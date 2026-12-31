@@ -23,7 +23,7 @@ export function landingNav(featuredSlug: string): NavConfig {
       section("challenges", "Challenges", routes.homeSection("challenges")),
       section("how", "How it works", routes.homeSection("how")),
       section("participate", "Participate", routes.homeSection("participate")),
-      section("faq", "FAQ", routes.homeSection("faq")),
+      section("starknet", "Starknet", routes.starknet),
     ],
     cta: { label: "Enter challenge", href: routes.challenge(featuredSlug) },
   }

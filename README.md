@@ -231,3 +231,44 @@ Fonts are injected by the app through `--ar-font-sans|mono|display`.
   `strict-boolean-expressions`, unused-disable directives are errors.
 - Prettier + `prettier-plugin-tailwindcss` (class sorting, also inside `cva`/`cn`).
 - Motion respects `prefers-reduced-motion` throughout.
+
+## Starknet programme
+
+Open `/starknet#cairo` locally. The hub and race pages share typography and theme.
+Only the race layout depends on GitHub feeds. The host rule sends the root of
+`starknet.autoresearch.fun` to the hub. Attach that hostname to the same Vercel
+project and verify DNS and TLS before announcing it. Check the apex still serves
+the race index, then check the subdomain returns 307 and the map loads.
+
+The public manifest is `apps/web/public/starknet.json`. Its node tuples contain
+name, status, public GitHub path (empty when unavailable), responsibility,
+local metric and experiment. IDs are permalinks. Keep private links and runner
+data out of this file. The proposed handoffs describe a target architecture.
+The signed challenge records remain independent.
+
+The homepage field is editable in Bleed. To regenerate it from the repository root:
+
+```sh
+bleed --file design/field.bleed render --renderer cpu --node n_1:2 -o field.png
+convert field.png -quality 94 apps/web/public/field.webp
+```
+
+### Acceptance for a ranked stack run
+
+1. Publish a licensed replay bundle and a versioned manifest with block hashes,
+   parent snapshots, expected outputs, protocol configuration, toolchain, exact
+   commits, machine and accelerator profile. A clean runner must work offline
+   after fetching the pinned dependencies and inputs.
+2. Record block ID, run ID, cold/warm mode, monotonic start and stop, stage spans,
+   peak RSS and VRAM, fallback counts, output references and verifier decision.
+   Compare the receipts, state diff, root and public inputs with the fixture.
+   Exclude network fetch time. Include all adaptation and transfer time.
+3. Run the same frozen basket on both revisions with interleaved order.
+   Publish every attempt. Any missing case, unapproved fallback or incorrect
+   output makes the batch ineligible. For each mode report the observation at
+   rank ceil(0.95 × N) of the sorted end-to-end samples, never a sum of stage
+   percentiles. Publish N and the sampling schedule before accepting submissions.
+4. Require independent reproduction and a judge-signed receipt before promotion.
+   Keep the prior baseline immutable. Link each accepted result to its parent,
+   author, reproducer, source diff and raw observations. Open the next experiment
+   against the largest remaining measured cost on the critical path.

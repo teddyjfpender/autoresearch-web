@@ -21,13 +21,11 @@
   --ar-fg-faint: oklch(0.52 0.005 270);
 
   /*
-   * Signal green: the one accent. Reserve it for a single moment per view.
-   * Hue 150 is a true green (not lime); gamut-checked for sRGB, 11:1 on --ar-bg.
    */
-  --ar-accent: oklch(0.8 0.2 150);
-  --ar-accent-strong: oklch(0.86 0.2 150);
-  --ar-accent-fg: oklch(0.2 0.05 150);
-  --ar-accent-soft: oklch(0.8 0.2 150 / 0.1);
+  --ar-accent: oklch(0.79 0.15 55);
+  --ar-accent-strong: oklch(0.86 0.12 55);
+  --ar-accent-fg: oklch(0.2 0.05 55);
+  --ar-accent-soft: oklch(0.79 0.15 55 / 0.1);
 
   /* Heat: used only for "live" state. */
   --ar-heat: oklch(0.74 0.13 50);

@@ -1,0 +1,168 @@
+.stack {
+  max-width: 1440px;
+  margin: auto;
+  padding: 0 5vw 6rem;
+  font-size: 16px;
+}
+.stack nav,
+.stack header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.stack nav {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--ar-line-strong);
+  font: 14px var(--ar-font-mono);
+}
+.stack header {
+  padding: 4rem 0 3rem;
+  align-items: end;
+}
+.stack header p {
+  max-width: 390px;
+  font-size: 1.22rem;
+  margin-top: 0.6rem;
+}
+.stack h1 {
+  font-size: clamp(4rem, 9vw, 9rem);
+  letter-spacing: -0.075em;
+  line-height: 1;
+}
+.stack span,
+.stack small,
+.stack section a {
+  color: var(--ar-accent);
+}
+.stack small,
+.lines strong {
+  font: 12px var(--ar-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.console,
+.protocol {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+}
+.console {
+  background: #101014;
+  color: #faf8f4;
+  border: 1px solid #34343b;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.console small {
+  color: #ffa562;
+}
+.lines,
+.console aside {
+  padding: clamp(1.25rem, 3vw, 3rem);
+}
+.lines {
+  background: radial-gradient(#ffffff17 1px, transparent 1px) 0 0/18px 18px;
+}
+.lines strong {
+  display: block;
+  margin: 1.6rem 0 0.8rem;
+}
+.chain,
+.stations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 0;
+}
+.lines a {
+  font-size: 14px;
+  position: relative;
+  padding: 5px 14px 5px 24px;
+  background: #101014;
+  color: inherit;
+  border-radius: 4px;
+}
+.lines a:before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 6px);
+  left: 5px;
+  width: 12px;
+  height: 12px;
+  border: 3px solid;
+  border-radius: 50%;
+}
+.chain a:not(:last-child) {
+  margin-right: 22px;
+}
+.chain a:not(:last-child):after {
+  content: "→";
+  position: absolute;
+  right: -18px;
+  top: 4px;
+  color: #aaa;
+}
+.lines a[aria-current],
+.lines a:hover {
+  outline: 1px solid currentColor;
+  background: #292932;
+}
+.console p {
+  color: #c3c2cd;
+  margin: 0.6rem 0 1.6rem;
+}
+.lines p {
+  font-size: 13px;
+  margin: 2rem 0 0;
+  max-width: 65ch;
+}
+.console aside {
+  background: #1c1c23;
+}
+.stack h2 {
+  font-size: clamp(2rem, 3vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  margin: 0.75rem 0 1rem;
+}
+.stack h3 {
+  font-size: 1.3rem;
+  margin: 0.4rem 0 1.4rem;
+}
+.console aside a {
+  display: inline-block;
+  margin: 0.5rem 1rem 0.5rem 0;
+  color: #ffa562;
+}
+.stack a:hover {
+  text-decoration: underline;
+}
+.stack section {
+  margin-top: 5rem;
+}
+.protocol {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin: 2rem 0;
+  color: var(--ar-fg-muted);
+}
+.protocol b {
+  display: block;
+  margin-bottom: 1rem;
+  color: var(--ar-fg);
+}
+@media (max-width: 850px) {
+  .console,
+  .protocol {
+    grid-template-columns: 1fr;
+  }
+  .stack header {
+    padding: 2rem 0;
+  }
+  .stack nav {
+    gap: 0.5rem;
+  }
+  .lines a {
+    font-size: 13px;
+  }
+}

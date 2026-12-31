@@ -1,0 +1,149 @@
+{
+  "objective": "Minimise p95 wall time from local block replay start to independent recursive proof verification",
+  "status": "Baseline pending",
+  "tracks": [
+    {
+      "name": "Starknet replay",
+      "color": "#ffa562",
+      "steps": ["jezero", "node", "executor", "snos", "cairo", "verify"]
+    },
+    {
+      "name": "Execution alternatives",
+      "color": "#aa9bff",
+      "steps": ["c", "blood", "vm-c", "vm-blood"]
+    },
+    { "name": "Assurance", "color": "#61dcca", "steps": ["hairy", "lean", "oracle"] },
+    { "name": "Browser", "color": "#f795c9", "steps": ["wasm", "tstwo"] },
+    { "name": "Ethereum", "color": "#86c7ff", "steps": ["rv64"] }
+  ],
+  "nodes": {
+    "jezero": [
+      "Jezero",
+      "Pre-release",
+      "teddyjfpender/jezero",
+      "Fetch a block and pin the chain profile. Time acquisition separately from replay.",
+      "RPC p95 · ms",
+      "Replay a fixed query set and check chain ID and RPC version."
+    ],
+    "node": [
+      "Perseverance",
+      "Testing only",
+      "",
+      "Coordinate admission, ordering, consensus, execution, state, sync and RPC. For replay, start with an ordered block and its parent state.",
+      "Replay p95 · ms",
+      "Pin the network rules and compare state roots and receipts across runs."
+    ],
+    "executor": [
+      "Blockifier",
+      "Integration point",
+      "",
+      "Apply ordered transactions to the parent state and emit receipts and a state diff.",
+      "Transactions / second",
+      "Compare events, fees, reverts and state updates against the reference executor."
+    ],
+    "snos": [
+      "Starknet OS",
+      "Integration point",
+      "",
+      "Replay the block in the OS and export a Cairo PIE for adaptation.",
+      "PIE generation · ms",
+      "Match public inputs to the block and record peak memory and PIE size."
+    ],
+    "cairo": [
+      "Stwo Zig · Cairo",
+      "Public",
+      "starknet-innovation/stwo-zig",
+      "Adapt the PIE, prove Cairo execution and aggregate proofs into a recursive root.",
+      "Prove + aggregate · s",
+      "Reproduce the pinned Cairo basket before changing one stage. Record transfer time separately."
+    ],
+    "verify": [
+      "Verification",
+      "Public",
+      "teddyjfpender/stwo-cuda-challenge",
+      "Check the root against expected public inputs. Stop the clock only on acceptance.",
+      "Verification · ms",
+      "Record verifier revision, public inputs and result for every block."
+    ],
+    "c": [
+      "Blockifier C",
+      "Experimental",
+      "teddyjfpender/cairo-vm-c/tree/HEAD/blockifier",
+      "Execute transactions with the C VM.",
+      "Block p95 · ms",
+      "Count unsupported transactions and fallbacks alongside receipt parity."
+    ],
+    "blood": [
+      "Blockifier Blood",
+      "Experimental",
+      "teddyjfpender/cairo-vm-blood",
+      "Execute transactions with the Blood VM.",
+      "Block p95 · ms",
+      "Replay the same state and compare ordered changes with the reference."
+    ],
+    "vm-c": [
+      "Cairo VM C",
+      "Public",
+      "teddyjfpender/cairo-vm-c",
+      "Run Cairo calls for the C executor and export trace and memory.",
+      "ns / step",
+      "Compare memory and trace on identical programs. Report builtin mix."
+    ],
+    "vm-blood": [
+      "Cairo VM Blood",
+      "Public",
+      "teddyjfpender/cairo-vm-blood",
+      "Run Cairo programs for the Blood executor.",
+      "ns / step",
+      "Compare final memory, errors and resource counts against the same fixtures."
+    ],
+    "hairy": [
+      "Hairy Cairo",
+      "Research",
+      "teddyjfpender/hairy-cairo",
+      "Check contract behaviour across compilation and execution.",
+      "Closed entry points / total",
+      "Publish assumptions and separate conditional results from closed proofs."
+    ],
+    "lean": [
+      "Cairo VM Lean",
+      "Restricted",
+      "",
+      "Specify Cairo execution and check traces.",
+      "Matched traces / total",
+      "Pin the reference VM version and account for every excluded fixture."
+    ],
+    "oracle": [
+      "Receipt oracle",
+      "Restricted",
+      "",
+      "Compare replay effects in Lean. Independent transaction execution still needs a separate executor.",
+      "Matched receipts / total",
+      "Distinguish supplied effects from independently executed bytecode."
+    ],
+    "wasm": [
+      "Cairo VM C · WASM",
+      "Experimental",
+      "teddyjfpender/cairo-vm-c",
+      "Execute in a browser and hand the witness to the browser prover.",
+      "Execution + export · ms",
+      "Compare witness bytes to native execution and report cold startup."
+    ],
+    "tstwo": [
+      "TStwo",
+      "Experimental",
+      "teddyjfpender/tstwo",
+      "Prove the browser witness and check the proof with the reference verifier.",
+      "Cold prove + verify · s",
+      "Pin browser and hardware. Separate CPU and physical GPU runs."
+    ],
+    "rv64": [
+      "Stwo Zig · RV64",
+      "Parallel programme",
+      "starknet-innovation/stwo-zig",
+      "Prove Ethereum execution via RV64 on a separate block basket.",
+      "Verified gas / second",
+      "Match Ethereum outputs and verify the proof. Keep scores separate from Starknet."
+    ]
+  }
+}
