@@ -5,7 +5,9 @@ import { EmptyChart } from "@/features/console/empty-chart"
 import { stopOn } from "@/features/console/map-spec"
 import { AgentPanel, Rounds, StationFrame, WaysIn } from "@/features/console/station-frame"
 import { History } from "@/features/live/history"
+import { RaceChart, RaceNote, RacePick, RaceTable } from "@/features/live/race"
 import { RunNote, RunsChart, RunsTable } from "@/features/live/runs"
+import { useRace } from "@/features/live/use-race"
 import { useRuns } from "@/features/live/use-runs"
 import type { StationProgress } from "@/lib/stack-manifest"
 import { station, waysIn } from "@/lib/station"
@@ -34,7 +36,8 @@ export function StarknetStation({
   const { input, output, metric, task, status, repo, implementations } = station(id)
   const { rounds = [], history, note, label, runs: home } = progress ?? {}
   /** Runs on named hardware have a table, which then stands in for the list beside the chart. */
-  const table = label !== undefined
+  const race = useRace(progress ?? NOTHING)
+  const table = label !== undefined || race.race !== undefined
   const runs = useRuns(progress ?? NOTHING)
   const { point, setPoint } = runs
   const sources =
@@ -65,7 +68,13 @@ export function StarknetStation({
               {output}
             </div>
           </div>
-          {history === undefined ? (
+          {race.race !== undefined ? (
+            <>
+              <RacePick view={race} />
+              <RaceChart view={race} />
+              <RaceTable view={race} />
+            </>
+          ) : history === undefined ? (
             <EmptyChart metric={metric} task={task} />
           ) : table ? (
             <>
@@ -108,7 +117,9 @@ export function StarknetStation({
             summary="The goal, the first experiment, every run so far and the rules, in one message."
             prompt={starknetPrompt(id, progress)}
           />
-          {table ? (
+          {race.race !== undefined ? (
+            <RaceNote view={race} />
+          ) : table ? (
             <RunNote runs={runs} />
           ) : rounds.length === 0 ? null : (
             <Rounds rounds={rounds} chosen={point} onChoose={setPoint} />

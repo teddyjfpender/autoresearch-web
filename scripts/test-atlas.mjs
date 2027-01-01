@@ -5,6 +5,7 @@ import test from "node:test"
 import { gunzipSync } from "node:zlib"
 
 import { clobRuns, ethereumRuns, mathRuns } from "./import-starknet-runs.mjs"
+import { samplesOf, stationRuns } from "./vm-runs.mjs"
 
 const root = new URL("../apps/web/public/", import.meta.url)
 const read = (name) => JSON.parse(readFileSync(new URL(name, root), "utf8"))
@@ -55,7 +56,8 @@ test("No station takes an address that a page has", () => {
   for (const map of maps) assert.ok(!Object.hasOwn(map.nodes, "proofs"))
 })
 test("The runs on the Starknet map match their source, and none of them is a model", () => {
-  const { rv64, cairo, clob, math, ...others } = manifest.progress
+  const { rv64, cairo, clob, math, vm, executor, ...others } = manifest.progress
+  assert.ok(vm.races.length > 0 && executor.races.length > 0)
   assert.deepEqual(others, {})
   const kept = (id) => {
     const file = new URL(`../src/data/content/gas/${id}.json`, root)
@@ -84,6 +86,48 @@ test("The runs on the Starknet map match their source, and none of them is a mod
   assert.notEqual(cairo.runs, manifest.nodes.cairo[2])
   // The source also holds modelled versions, which are named v33 to v18 and have no dates.
   for (const { name } of cairo.rounds) assert.match(name, /^PR #\d+$/)
+})
+test("The VM and Blockifier runs match their kept copy, and name their baseline and machine", () => {
+  for (const id of ["vm", "executor"]) {
+    const text = readFileSync(new URL(`../src/data/content/vm/${id}.json`, root), "utf8")
+    const kept = JSON.parse(text)
+    const station = manifest.progress[id]
+    assert.deepEqual(station, stationRuns(id, kept))
+    assert.deepEqual(read(station.samples.slice(1)), samplesOf(id, kept))
+    assert.deepEqual(
+      new Set(station.races.map((race) => race.by)),
+      new Set(Object.keys(manifest.implementations[id])),
+    )
+    for (const race of station.races) {
+      const { baseline, alone, peer, machine, build, workloads, runs } = race
+      const name = `${id} ${race.id}`
+      assert.ok(machine.length > 0 && build.length > 0 && race.clock.length > 0, name)
+      if (baseline === undefined) assert.match(alone, /^No public baseline was recorded\.$/, name)
+      else {
+        assert.equal(peer, undefined, name)
+        assert.match(
+          baseline.full,
+          /^(starkware-libs\/cairo-vm|StarkWare's Blockifier) \d+\.\d+\.\d+/,
+        )
+        assert.ok(baseline.full.includes(`${baseline.version}`), name)
+      }
+      assert.ok(race.snapshot !== true || runs.length === 1, name)
+      const times = runs.map(({ at }) => at)
+      assert.deepEqual(times, times.toSorted(), name)
+      for (const run of runs) {
+        assert.ok(run.source.startsWith("https://github.com/teddyjfpender/cairo-vm-c/"), name)
+        for (const side of [run.ours, run.theirs, run.times].filter(Boolean)) {
+          assert.equal(side.length, workloads.length, name)
+          for (const spread of side.filter((item) => item?.length === 3))
+            assert.ok(spread[1] <= spread[0] && spread[0] <= spread[2], name)
+        }
+        assert.equal(run.theirs !== undefined, baseline !== undefined || peer !== undefined, name)
+      }
+    }
+    // The sources also hold results against a VM that is not public.
+    for (const held of [text, JSON.stringify(station), JSON.stringify(read(`starknet/${id}.json`))])
+      assert.doesNotMatch(held, /persev|cairo-vm-lean|\/Users\/|\/home\/|\b\d+\.\d+\.\d+\.\d+\b/i)
+  }
 })
 test("Each Ethereum run keeps its 15 block times, and an interval and change that follow from them", () => {
   const url = new URL("../src/data/content/stwo-ethereum/board.json", root)

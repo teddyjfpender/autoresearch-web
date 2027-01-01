@@ -12,9 +12,13 @@
  * math   every commit in the Alexandria fork's. Each is read from its public repository at the newest
  *        commit and kept under src/data/content/gas. A new commit needs its words in WORDS below,
  *        unless its entry has a "name" and a "change" of its own.
+ * vm, executor  every run listed in src/data/content/vm, read again by commit and path, or from its
+ *        CI job. See vm-runs.mjs. It needs the gh command, signed in.
  */
 import { readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+
+import { printKept, refresh, samplesOf, stationRuns } from "./vm-runs.mjs"
 
 const web = new URL("../apps/web/", import.meta.url)
 const read = (name) => JSON.parse(readFileSync(new URL(name, web), "utf8"))
@@ -397,6 +401,16 @@ async function gasHistory(id, repository) {
   return JSON.parse(text)
 }
 
+/** The Cairo VM and the Blockifier: the copy is the list of runs, and it holds every sample. */
+async function vmRuns(id) {
+  const path = `src/data/content/vm/${id}.json`
+  const kept = await refresh(id, read(path))
+  writeFileSync(fileURLToPath(new URL(path, web)), printKept(kept))
+  const samples = new URL(`public/starknet/${id}.json`, web)
+  writeFileSync(fileURLToPath(samples), `${JSON.stringify(samplesOf(id, kept))}\n`)
+  return stationRuns(id, kept)
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const manifest = read("public/starknet.json")
   const stations = {
@@ -404,6 +418,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     cairo: cairoRuns,
     clob: async () => clobRuns(await gasHistory("clob", "teddyjfpender/cairo-clob")),
     math: async () => mathRuns(await gasHistory("math", "teddyjfpender/alexandria")),
+    vm: () => vmRuns("vm"),
+    executor: () => vmRuns("executor"),
   }
   const asked = process.argv.slice(2)
   for (const id of asked.length > 0 ? asked : Object.keys(stations))

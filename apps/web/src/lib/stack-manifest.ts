@@ -5,6 +5,69 @@ export interface Change {
   high: number
 }
 
+/** A middle value, then its low and high. A count has the value alone. */
+export type Spread = readonly number[]
+
+/** One implementation measured on named workloads, run by run, beside a baseline or another one. */
+export interface Race {
+  id: string
+  /** The implementation that was measured, such as C. */
+  by: string
+  /** What was measured, such as Time. */
+  label: string
+  title: string
+  /** What to call all the workloads at once, and one of them. */
+  all?: string
+  each: string
+  /** All workloads at once: as times as fast as the baseline, as a share of it, or in their own unit. */
+  scale: string
+  unit: string
+  /** True where the first workload leads, and the others only stand beside it. */
+  lead?: boolean
+  /** True for one run over many workloads, which makes no line through time. */
+  snapshot?: boolean
+  /** StarkWare's public code. Without one, `alone` says so. */
+  baseline?: { name: string; version: string; full: string }
+  alone?: string
+  /** Another implementation in the same runs. It is never the baseline. */
+  peer?: string
+  /** The machine in short, for the chart. */
+  on: string
+  machine: string
+  build: string
+  clock: string
+  note: string
+  /** What the low and high of each ratio are. */
+  interval?: string
+  /** What would add the next run, where there is one so far. */
+  next?: string
+  /** What was never recorded, and how to record it. */
+  missing?: string
+  /** How to run it again. */
+  again?: string
+  workloads: readonly string[]
+  /** Oldest first. Each list is in the order of `workloads`. */
+  runs: readonly {
+    name: string
+    words?: string
+    /** When its commit was made, in UTC. */
+    at: string
+    by: readonly string[]
+    commit?: string
+    /** The page that holds the result. */
+    source: string
+    /** True for the same build, measured again. */
+    repeat?: boolean
+    ours: readonly (Spread | null)[]
+    theirs?: readonly Spread[]
+    /** How many times as much the other side needs, with its interval. Above 1 is less for ours. */
+    times?: readonly Spread[]
+    /** All workloads added up, for both sides. */
+    total?: readonly Spread[]
+    totalTimes?: Spread
+  }[]
+}
+
 /** What has changed at a station so far, and how it was measured. */
 export interface StationProgress {
   /** Names the hardware, where one station has more than one series. */
@@ -74,6 +137,10 @@ export interface StationProgress {
       values: readonly (readonly number[])[]
     }
   }
+  /** Implementations that race each other, with a series for each thing that was measured. */
+  races?: readonly Race[]
+  /** Where every sample behind `races` is: by id, then run, workload and side. */
+  samples?: string
   note: string
   /** The public repository that holds the runs, where that is not the station's own source. */
   runs?: string

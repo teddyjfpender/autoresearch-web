@@ -103,9 +103,12 @@ export function RunsChart({ runs: { all, shown, series, point, setPoint, show } 
 export function RunNote({ runs: { all, shown, point } }: { runs: Runs }) {
   return (
     <div className="run-note" aria-live="polite">
-      {all.flatMap(({ rounds = [], history }, series) =>
+      {all.flatMap(({ id = "", rounds = [], history }, series) =>
         rounds.map((run, index) => (
-          <div key={run.name} data-shown={(series === shown && index === point) || undefined}>
+          <div
+            key={`${id} ${run.name}`}
+            data-shown={(series === shown && index === point) || undefined}
+          >
             <h3>{run.name}</h3>
             <p>
               {run.gas === undefined

@@ -8,7 +8,8 @@ import {
   statusOf,
   valueAt,
 } from "@/features/live/runs-data"
-import type { StationProgress } from "@/lib/stack-manifest"
+import { headline } from "@/features/live/race-data"
+import type { Race, Spread, StationProgress } from "@/lib/stack-manifest"
 import { station, waysIn } from "@/lib/station"
 
 /** Every run on one class of hardware, with its interval and its paired change. */
@@ -49,10 +50,62 @@ function targets(all: readonly StationProgress[]) {
   )
 }
 
+const spreadText = ([value = 0, low, high]: Spread) =>
+  `${String(value)}${low === undefined || high === undefined ? "" : ` (${String(low)} to ${String(high)})`}`
+
+/** One series with its baseline, machine and limits, then every workload of every run. */
+function raceText(race: Race) {
+  const { by, label, title, unit, baseline, alone = "", peer, workloads, runs } = race
+  const line = (run: Race["runs"][number], workload: number) => {
+    const ours = run.ours[workload]
+    const theirs = run.theirs?.[workload]
+    const times = run.times?.[workload]
+    if (ours === null || ours === undefined) return []
+    return [
+      `${workloads[workload] ?? ""} ${spreadText(ours)}${theirs === undefined ? "" : ` against ${spreadText(theirs)}`}${times === undefined ? "" : `, ratio ${spreadText(times)}`}`,
+    ]
+  }
+  const many = runs.length > 12
+  const named = runs.map((run) =>
+    `${run.name}, ${run.at} UTC${run.commit === undefined ? "" : `, ${run.commit.slice(0, 10)}`}${run.words === undefined ? "" : `. ${run.words}`}`.replace(
+      /\.$/,
+      "",
+    ),
+  )
+  const rows =
+    race.snapshot === true
+      ? [
+          `${named[0] ?? ""}: ${String(workloads.length)} workloads, each in starknet.json. ${headlineText(race)}`,
+        ]
+      : runs.flatMap((run, at) =>
+          many && at > 0 && at < runs.length - 1
+            ? []
+            : [`${named[at] ?? ""}: ${workloads.flatMap((_, item) => line(run, item)).join("; ")}`],
+        )
+  return [
+    `### ${by}, ${label.toLowerCase()}: ${title}`,
+    `In ${unit === "M" ? "millions" : unit}. ${baseline === undefined ? alone : `Baseline: ${baseline.full}.`}${peer === undefined ? "" : " The other side is C in the same run, which is not the baseline."}`,
+    race.interval === undefined ? "" : `After each ratio: the ${race.interval}.`,
+    `Machine: ${race.machine}. Build: ${race.build}.`,
+    `${race.clock} ${race.note}`,
+    list(rows),
+    many ? `The ${String(runs.length - 2)} runs between them are in starknet.json.` : "",
+    race.again === undefined ? "" : `Run it again: ${race.again}`,
+    race.next ?? "",
+    race.missing === undefined ? "" : `Missing: ${race.missing}`,
+  ]
+    .filter((part) => part !== "")
+    .join("\n")
+}
+function headlineText(race: Race) {
+  const now = headline(race)
+  return now === null ? "" : `${now.of} ${now.value} ${now.means}`.trim()
+}
+
 /** Everything an agent needs to start on a station, in one message. */
 export function starknetPrompt(id: string, progress: StationProgress | undefined) {
   const { name, role, input, output, metric, task, repo, implementations } = station(id)
-  const { rounds = [], history, note = "", label, runs } = progress ?? {}
+  const { rounds = [], history, note = "", label, runs, races = [], samples } = progress ?? {}
   const all = progress === undefined || label === undefined ? [] : seriesOf(progress)
   const gas = history?.each !== undefined
   const sources = [
@@ -65,31 +118,40 @@ export function starknetPrompt(id: string, progress: StationProgress | undefined
       Goal: `${role}\nInput: ${input}. Output: ${output}.\nMeasured by: ${metric}`,
       "First experiment": task,
       "Next target":
-        all.length === 0
-          ? ""
-          : gas
-            ? `Lower the mean without changing any result.\n${targets(all)}\nGas is exact, so one run is enough. Compare ${history.each} by ${history.each}, and list every one that got dearer.`
-            : `Beat the best on the same hardware. All 15 blocks must give a root that the independent verifier accepts.\n${targets(all)}\nThe same 15 blocks are in every run, so compare block by block, by block number. The 95% interval of that paired change must leave out zero.`,
+        races.length > 0
+          ? "Improve one workload in time or memory, without changing any result. Time the baseline beside it in the same session, and report every workload, also those that got worse. A change counts where the 95% interval of its ratio leaves out 1. Where a public baseline is missing, recording it is the best first step."
+          : all.length === 0
+            ? ""
+            : gas
+              ? `Lower the mean without changing any result.\n${targets(all)}\nGas is exact, so one run is enough. Compare ${history.each} by ${history.each}, and list every one that got dearer.`
+              : `Beat the best on the same hardware. All 15 blocks must give a root that the independent verifier accepts.\n${targets(all)}\nThe same 15 blocks are in every run, so compare block by block, by block number. The 95% interval of that paired change must leave out zero.`,
       "Runs so far":
-        history === undefined
-          ? "Nothing yet. Your first job is a baseline."
-          : gas
-            ? `In ${history.unit}. ${note}\n\n${all.map(runsOn).join("\n\n")}`
-            : all.length > 0
-              ? `${history.title}, in ${history.unit}, then the ${history.spread?.label ?? ""}. That interval is about small and large blocks, not run-to-run noise.\n\n${all.map(runsOn).join("\n\n")}`
-              : `${history.title}, in ${history.unit}, by time (UTC):\n${list(
-                  rounds.map(
-                    (round, index) =>
-                      `${String(history.points[index]?.[0])}, ${String(history.points[index]?.[1])} ${history.unit}, ${round.name}: ${round.change}`,
-                  ),
-                )}\n${note}${runs === undefined ? "" : `\nThese pull requests are in https://github.com/${runs}, not in the source below.`}`,
+        races.length > 0
+          ? `Each value is a median, then the middle half of its samples, or the smallest and largest where there are fewer than six. The ratio is the other side divided by ours, so above 1 ours needs less. Each series says what the interval of its ratios is. Compare only inside one series: machines and builds differ between them.\n\n${races.map(raceText).join("\n\n")}`
+          : history === undefined
+            ? "Nothing yet. Your first job is a baseline."
+            : gas
+              ? `In ${history.unit}. ${note}\n\n${all.map(runsOn).join("\n\n")}`
+              : all.length > 0
+                ? `${history.title}, in ${history.unit}, then the ${history.spread?.label ?? ""}. That interval is about small and large blocks, not run-to-run noise.\n\n${all.map(runsOn).join("\n\n")}`
+                : `${history.title}, in ${history.unit}, by time (UTC):\n${list(
+                    rounds.map(
+                      (round, index) =>
+                        `${String(history.points[index]?.[0])}, ${String(history.points[index]?.[1])} ${history.unit}, ${round.name}: ${round.change}`,
+                    ),
+                  )}\n${note}${runs === undefined ? "" : `\nThese pull requests are in https://github.com/${runs}, not in the source below.`}`,
       "Public source":
         sources.length === 0 ? "None is public yet. Ask before you start." : list(sources),
       Files: list([
-        `${SITE}/starknet.json (this station is "${id}"${gas ? ", with the first series in the entry itself and the others under more" : all.length === 0 ? "" : ", one card in the entry itself and two cards under more. In each, history.samples.values has one list of times for each run, in the order of the block numbers in history.samples.blocks"})`,
+        `${SITE}/starknet.json (this station is "${id}"${races.length > 0 ? ", with its series under progress.races" : gas ? ", with the first series in the entry itself and the others under more" : all.length === 0 ? "" : ", one card in the entry itself and two cards under more. In each, history.samples.values has one list of times for each run, in the order of the block numbers in history.samples.blocks"})`,
         ...(gas
           ? [`https://github.com/${repo}/blob/main/bench/README.md (how to run it again)`]
           : []),
+        ...(samples === undefined
+          ? []
+          : [
+              `${SITE}${samples} (every sample: by series id, then run, workload and side, in the order of starknet.json)`,
+            ]),
       ]),
       Rules: rules("commits, inputs and hardware", "time and memory"),
       "Hand in": handIn(

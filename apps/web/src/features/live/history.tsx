@@ -14,7 +14,7 @@ const amount = (value: number) =>
   value.toLocaleString("en-GB", { maximumSignificantDigits: Math.abs(value) >= 1000 ? 5 : 3 })
 
 /** Round steps from zero, about four of them. */
-function ticks(top: number) {
+export function ticks(top: number) {
   const power = 10 ** Math.floor(Math.log10(top / 4))
   const step = ([1, 2, 2.5, 5, 10].find((n) => n * power >= top / 4) ?? 10) * power
   return Array.from({ length: Math.floor(top / step) + 1 }, (_, index) => index * step)
