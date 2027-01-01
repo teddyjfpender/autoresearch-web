@@ -234,25 +234,25 @@ export const STAGES: { key: keyof Stages; label: string; color: string; hint: st
   {
     key: "execution",
     label: "Execution",
-    color: "var(--ar-fg-muted)",
+    color: "var(--ar-series-1)",
     hint: "Guest execution on the CPU and handoff of compact records to CUDA",
   },
   {
     key: "admission",
     label: "Admission",
-    color: "var(--ar-heat)",
+    color: "var(--ar-series-2)",
     hint: "Planning, setup and installation for this ticket, from zero preinstalled blocks",
   },
   {
     key: "proving",
     label: "Proving",
-    color: "var(--ar-accent)",
+    color: "var(--ar-series-3)",
     hint: "GPU proving: native proofs, service shards, recursive leaves, folds and the root",
   },
   {
     key: "publication",
     label: "Publication",
-    color: "var(--ar-fg-faint)",
+    color: "var(--ar-series-4)",
     hint: "Root publication and timing residuals",
   },
 ]

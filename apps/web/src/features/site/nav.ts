@@ -24,6 +24,7 @@ const section = (id: string, label: string, href: Route): NavItem => ({ id, labe
 export function landingNav(featuredSlug: string): NavConfig {
   return {
     items: [
+      section("stack", "Challenges", routes.homeSection("stack")),
       section("how", "How it works", routes.guide("how")),
       section("participate", "Participate", routes.guide("participate")),
       section("faq", "FAQ", routes.guide("faq")),

@@ -175,7 +175,7 @@ export function StageChart({ round, blocks }: { round: Round; blocks: readonly E
                       width={w}
                       height={ROW}
                       fill={stage.color}
-                      fillOpacity={bar.mean ? 0.95 : 0.75}
+                      fillOpacity={bar.mean ? 1 : 0.8}
                     >
                       <title>{`${bar.label} · ${stage.label} ${formatNumber(value, 2)} s`}</title>
                     </rect>

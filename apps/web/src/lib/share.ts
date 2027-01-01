@@ -13,11 +13,11 @@ export const SHARE_CARD = {
     {
       // The art and name sit in the middle square: some apps crop the card to a thumbnail. Apps
       // cache images by URL, so rename the file when the picture changes.
-      url: "/art/share-card.jpg",
+      url: "/art/share-card-mono.jpg",
       width: 1200,
       height: 630,
       type: "image/jpeg",
-      alt: "autoresearch.fun: blue ink sketch of a cowboy watching a flying saucer over the desert",
+      alt: "autoresearch.fun: ink sketch of a cowboy watching a flying saucer over the desert",
     },
   ],
 } satisfies Metadata["openGraph"]

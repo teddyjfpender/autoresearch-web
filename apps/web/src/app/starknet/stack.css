@@ -1,21 +1,3 @@
-/* Route colours from the Transport for London palette. */
-.stack {
-  --line-central: #e32017;
-  --line-piccadilly: #003688;
-  --line-metropolitan: #9b0056;
-  --line-district: #00782a;
-  --line-overground: #ee7c0e;
-  --line-elizabeth: #6950a1;
-  --line-dlr: #00a4a7;
-}
-/* The darkest lines are lifted so they still read on night paper. */
-[data-theme="dark"] .stack {
-  --line-central: #ff4a3d;
-  --line-piccadilly: #4c8dff;
-  --line-metropolitan: #e0489c;
-  --line-district: #2fb765;
-  --line-elizabeth: #a48be0;
-}
 .stack {
   max-width: 1600px;
   margin: auto;
@@ -322,7 +304,7 @@
   font-weight: 500;
 }
 @media (min-width: 741px) {
-  .route a:is([href="#wasm"], [href="#executor"], [href="#lean"]) b {
+  .route a:is([href="#wasm"], [href="#executor"], [href="#lean"], [href="#math"]) b {
     background: var(--ar-bg-raised);
     padding: 1px 5px;
     position: relative;
@@ -335,7 +317,7 @@
     transform: translateX(-55%);
     background: transparent;
   }
-  .route a[href="#lean"] b {
+  .route a:is([href="#lean"], [href="#math"]) b {
     transform: translateX(55%);
     background: transparent;
   }

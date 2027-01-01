@@ -37,30 +37,30 @@ const MONO = "var(--font-geist-mono), ui-monospace, Menlo, monospace"
 const css = (k: string) => `
 .${k} {
   --pb-board: oklch(0.975 0.01 90);
-  --pb-edge: oklch(0.3 0.05 262 / 0.35);
-  --pb-grid: oklch(0.3 0.05 262 / 0.08);
-  --pb-cu-top: oklch(0.8 0.055 250);
-  --pb-cu-bottom: oklch(0.88 0.035 250);
+  --pb-edge: oklch(0.3 0.008 90 / 0.35);
+  --pb-grid: oklch(0.3 0.008 90 / 0.08);
+  --pb-cu-top: oklch(0.8 0.008 90);
+  --pb-cu-bottom: oklch(0.88 0.008 90);
   --pb-pad: oklch(0.76 0.1 78);
   --pb-drill: oklch(0.975 0.01 90);
-  --pb-silk: oklch(0.28 0.05 262);
-  --pb-silk-dim: oklch(0.5 0.04 262);
+  --pb-silk: oklch(0.28 0.008 90);
+  --pb-silk-dim: oklch(0.5 0.008 90);
   --pb-hot: oklch(0.6 0.2 33);
-  --pb-ref: oklch(0.36 0.06 262);
+  --pb-ref: oklch(0.36 0.008 90);
   --pb-glow: 0.2;
 }
 [data-theme="dark"] .${k} {
-  --pb-board: oklch(0.21 0.045 262);
+  --pb-board: oklch(0.21 0.008 90);
   --pb-edge: oklch(0.88 0.06 90 / 0.5);
   --pb-grid: oklch(0.95 0.02 88 / 0.06);
-  --pb-cu-top: oklch(0.52 0.11 256);
-  --pb-cu-bottom: oklch(0.38 0.08 262);
+  --pb-cu-top: oklch(0.52 0.008 90);
+  --pb-cu-bottom: oklch(0.38 0.008 90);
   --pb-pad: oklch(0.8 0.11 82);
-  --pb-drill: oklch(0.16 0.035 262);
+  --pb-drill: oklch(0.16 0.008 90);
   --pb-silk: oklch(0.94 0.03 92);
   --pb-silk-dim: oklch(0.72 0.04 92);
   --pb-hot: oklch(0.8 0.15 60);
-  --pb-ref: oklch(0.86 0.05 230);
+  --pb-ref: oklch(0.86 0.008 90);
   --pb-glow: 0.45;
 }`
 

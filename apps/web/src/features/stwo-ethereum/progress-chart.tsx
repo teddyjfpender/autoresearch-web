@@ -25,7 +25,7 @@ const M = { top: 28, right: 40, bottom: 80, left: 56 }
 /**
  * How the score moved: the 15-block mean of every complete basket, in the order the runs were
  * submitted. Each point carries its change against the run before it. The verified record is in
- * blue; runs from PRs that are not merged are hollow.
+ * slate; runs from PRs that are not merged are hollow.
  */
 export function ProgressChart({ challenge }: { challenge: StwoEthereumChallenge }) {
   const [ref, width] = useWidth()

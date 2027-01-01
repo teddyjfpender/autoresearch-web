@@ -18,8 +18,8 @@ const display = Instrument_Serif({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#f6f1e6" },
-    { media: "(prefers-color-scheme: light)", color: "#f4f1e8" },
+    { media: "(prefers-color-scheme: dark)", color: "#eceae5" },
+    { media: "(prefers-color-scheme: light)", color: "#eceae5" },
   ],
 }
 

@@ -10,12 +10,12 @@
     {
       "name": "Execution in C",
       "color": "var(--line-piccadilly)",
-      "steps": ["c", "vm-c"]
+      "steps": ["vm-c", "c"]
     },
     {
       "name": "Execution in Blood",
       "color": "var(--line-metropolitan)",
-      "steps": ["blood", "vm-blood"]
+      "steps": ["vm-blood", "blood"]
     },
     {
       "name": "Assurance",
@@ -31,6 +31,11 @@
       "name": "Ethereum",
       "color": "var(--line-elizabeth)",
       "steps": ["rv64"]
+    },
+    {
+      "name": "Contracts",
+      "color": "var(--line-dlr)",
+      "steps": ["math", "signatures", "clob"]
     }
   ],
   "nodes": {
@@ -161,6 +166,30 @@
       "Prove Ethereum execution via RV64 on a separate block basket.",
       "Verified gas / second",
       "Match Ethereum outputs and verify the proof. Keep scores separate from Starknet."
+    ],
+    "math": [
+      "Math library",
+      "Planned",
+      "",
+      "Provide integer, fixed-point and field arithmetic that other contracts can build on. Follows the scope of the Alexandria math library.",
+      "Gas / operation",
+      "Compare results with exact arithmetic across the full input range. State the rounding and overflow behaviour of every function."
+    ],
+    "signatures": [
+      "Signature verifiers",
+      "Research",
+      "teddyjfpender/hairy-cairo/blob/HEAD/bench/contracts/FALCON.md",
+      "Verify signatures inside account contracts, including post-quantum Falcon-512.",
+      "Steps / verification",
+      "Keep the signature format and hash fixed. Accept every published vector and reject altered messages, keys and signatures."
+    ],
+    "clob": [
+      "Order book",
+      "Research",
+      "teddyjfpender/hairy-cairo/blob/HEAD/bench/contracts/CLOB.md",
+      "Match, cancel and settle limit orders in a contract that keeps its book onchain.",
+      "Gas / call",
+      "Replay the same order sequence against the original contract. Compare fills, claims, fees and every storage write."
     ]
   },
   "interfaces": {
@@ -227,6 +256,18 @@
     "rv64": {
       "input": "Ethereum block",
       "output": "Execution proof"
+    },
+    "math": {
+      "input": "Operands",
+      "output": "Result or overflow"
+    },
+    "signatures": {
+      "input": "Message, key + signature",
+      "output": "Accept or reject"
+    },
+    "clob": {
+      "input": "Orders + book state",
+      "output": "Fills + new book"
     }
   }
 }

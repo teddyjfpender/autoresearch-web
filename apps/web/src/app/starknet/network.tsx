@@ -4,7 +4,8 @@ import { lineStyle } from "./line"
 import stack from "../../../public/starknet.json"
 
 type Station = keyof typeof stack.nodes
-// A 900 × 450 drafting grid shared by the rails and station hit targets.
+// A 900 × 540 drafting grid shared by the rails and station hit targets. The contracts row sits
+// above zero, so y starts at -90.
 const positions: Record<Station, [number, number]> = {
   jezero: [58, 136],
   node: [198, 136],
@@ -12,6 +13,9 @@ const positions: Record<Station, [number, number]> = {
   snos: [507, 136],
   cairo: [670, 136],
   verify: [838, 136],
+  math: [198, -48],
+  signatures: [400, -48],
+  clob: [602, -48],
   hairy: [198, 42],
   lean: [352, 42],
   oracle: [570, 42],
@@ -25,6 +29,8 @@ const positions: Record<Station, [number, number]> = {
 }
 // Painted in order, so the replay line sits on top. C and Blood leave the executor side by side.
 const rails = [
+  { track: 3, d: "M198 -48V42", reference: true },
+  { track: 6, d: "M198 -48H602" },
   { track: 3, d: "M198 42H570", reference: true },
   { track: 3, d: "M352 42V136", reference: true },
   { track: 4, d: "M670 228H792Q826 228 826 262V400" },
@@ -80,13 +86,13 @@ export function Network({ active }: { active: Station }) {
   }
   return (
     <div className="drawing">
-      <svg viewBox="0 0 900 450" aria-hidden="true">
+      <svg viewBox="0 -90 900 540" aria-hidden="true">
         <defs>
           <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill="var(--ar-line-strong)" />
           </pattern>
         </defs>
-        <rect width="900" height="450" fill="url(#grid)" />
+        <rect y="-90" width="900" height="540" fill="url(#grid)" />
         {rails.map(({ track, d, reference = false }) => (
           <g
             key={d}
@@ -108,6 +114,9 @@ export function Network({ active }: { active: Station }) {
           </g>
         ))}
         <g fill="var(--ar-fg-muted)" fontSize="13" fontFamily="monospace">
+          <text x="39" y="-42">
+            CONTRACTS
+          </text>
           <text x="39" y="48">
             CHECKS
           </text>
@@ -142,7 +151,7 @@ export function Network({ active }: { active: Station }) {
                 key={id}
                 onKeyDown={move}
                 href={"#" + id}
-                style={{ left: String(x / 9) + "%", top: String(y / 4.5) + "%" }}
+                style={{ left: String(x / 9) + "%", top: String((y + 90) / 5.4) + "%" }}
                 data-interchange={interchanges.has(station) ? "" : undefined}
                 aria-current={active === id ? "true" : undefined}
               >

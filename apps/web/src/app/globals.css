@@ -90,9 +90,12 @@ html.lenis body {
   }
 }
 
-/* The rodeo sketch is blue ink on a transparent page; at night the ink is lifted to read. */
+/* The rodeo sketch is drawn in blue on a transparent page. It prints black, and cream at night. */
+.rodeo {
+  filter: grayscale(1) brightness(0.42);
+}
 [data-theme="dark"] .rodeo {
-  filter: grayscale(1) brightness(2.5) sepia(0.18) contrast(1.05);
+  filter: grayscale(1) brightness(2.5) sepia(0.1) contrast(1.05);
 }
 
 /* The result in a mission title: a highlighter band sweeps in behind the figure as it counts. */

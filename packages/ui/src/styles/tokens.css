@@ -2,39 +2,54 @@
  * Design tokens. Every color, radius, font and easing in the system resolves to one of
  * these custom properties, so a re-skin only means editing this file.
  *
- * Themes: light (cream and ink blue) is the default. `[data-theme="dark"]` opts into night.
+ * Themes: light (slate cream and black) is the default. `[data-theme="dark"]` opts into night.
+ * The system is monochrome: the route colours below are the only hues, apart from failures.
  */
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Cream paper and blue ink, after the rodeo sketch. Contrast comes from type; the ink blue
-     is the one accent. */
-  --ar-bg: oklch(0.965 0.016 88);
-  --ar-bg-raised: oklch(0.98 0.012 88);
-  --ar-surface: oklch(0.94 0.018 86);
-  --ar-surface-strong: oklch(0.905 0.02 84);
-  --ar-line: oklch(0.3 0.08 262 / 0.11);
-  --ar-line-strong: oklch(0.3 0.08 262 / 0.2);
+  /* Slate cream paper and black ink. Contrast comes from type and weight. */
+  --ar-bg: oklch(0.935 0.006 90);
+  --ar-bg-raised: oklch(0.962 0.005 90);
+  --ar-surface: oklch(0.905 0.007 90);
+  --ar-surface-strong: oklch(0.865 0.008 90);
+  --ar-line: oklch(0.2 0 0 / 0.12);
+  --ar-line-strong: oklch(0.2 0 0 / 0.24);
 
-  --ar-fg: oklch(0.24 0.06 262);
-  --ar-fg-muted: oklch(0.42 0.05 262);
-  --ar-fg-faint: oklch(0.58 0.035 262);
+  --ar-fg: oklch(0.19 0.002 90);
+  --ar-fg-muted: oklch(0.43 0.005 90);
+  --ar-fg-faint: oklch(0.495 0.006 90);
 
-  /* Cobalt ink, a clearer blue than the navy type: ~6:1 on --ar-bg, so text-safe. */
-  --ar-accent: oklch(0.49 0.17 257);
-  --ar-accent-strong: oklch(0.42 0.16 258);
-  --ar-accent-fg: oklch(0.98 0.012 88);
-  --ar-accent-soft: oklch(0.49 0.17 257 / 0.09);
+  /* Dark slate: a softer black that marks results and links beside the plain ink. */
+  --ar-accent: oklch(0.33 0.006 250);
+  --ar-accent-strong: oklch(0.25 0.006 250);
+  --ar-accent-fg: oklch(0.97 0.005 90);
+  --ar-accent-soft: oklch(0.33 0.006 250 / 0.1);
 
-  /* Heat: the "live" state, a warm rust that sits well on cream. */
-  --ar-heat: oklch(0.55 0.13 45);
-  --ar-heat-soft: oklch(0.55 0.13 45 / 0.1);
+  /* Baselines and references, set back from the results they are compared with. */
+  --ar-heat: oklch(0.52 0.006 90);
+  --ar-heat-soft: oklch(0.52 0.006 90 / 0.14);
 
   --ar-good: var(--ar-accent);
-  --ar-bad: oklch(0.52 0.16 25);
+  --ar-bad: oklch(0.48 0.13 28);
 
-  --ar-glow: oklch(0.3 0.08 262 / 0.035);
+  /* Stacked chart segments, in order. Neighbours differ strongly in lightness. */
+  --ar-series-1: oklch(0.42 0.006 90);
+  --ar-series-2: oklch(0.75 0.006 90);
+  --ar-series-3: oklch(0.2 0.006 90);
+  --ar-series-4: oklch(0.58 0.006 90);
+
+  /* Route colours from the Transport for London palette. */
+  --line-central: #e32017;
+  --line-piccadilly: #003688;
+  --line-metropolitan: #9b0056;
+  --line-district: #00782a;
+  --line-overground: #ee7c0e;
+  --line-elizabeth: #6950a1;
+  --line-dlr: #00a4a7;
+
+  --ar-glow: oklch(0.2 0 0 / 0.035);
 
   --ar-grain-opacity: 0.04;
 }
@@ -42,30 +57,42 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Night: deep ink-blue paper with cream type and a lifted blue. */
-  --ar-bg: oklch(0.19 0.035 262);
-  --ar-bg-raised: oklch(0.215 0.037 262);
-  --ar-surface: oklch(0.24 0.04 262);
-  --ar-surface-strong: oklch(0.29 0.042 262);
-  --ar-line: oklch(0.95 0.02 88 / 0.08);
-  --ar-line-strong: oklch(0.95 0.02 88 / 0.15);
+  /* Night: black paper with cream type. */
+  --ar-bg: oklch(0.17 0.003 90);
+  --ar-bg-raised: oklch(0.2 0.004 90);
+  --ar-surface: oklch(0.235 0.004 90);
+  --ar-surface-strong: oklch(0.29 0.005 90);
+  --ar-line: oklch(0.95 0.006 90 / 0.1);
+  --ar-line-strong: oklch(0.95 0.006 90 / 0.2);
 
-  --ar-fg: oklch(0.95 0.016 88);
-  --ar-fg-muted: oklch(0.76 0.025 255);
-  --ar-fg-faint: oklch(0.58 0.03 258);
+  --ar-fg: oklch(0.94 0.006 90);
+  --ar-fg-muted: oklch(0.75 0.006 90);
+  --ar-fg-faint: oklch(0.63 0.006 90);
 
-  --ar-accent: oklch(0.76 0.11 255);
-  --ar-accent-strong: oklch(0.82 0.09 255);
-  --ar-accent-fg: oklch(0.2 0.04 262);
-  --ar-accent-soft: oklch(0.76 0.11 255 / 0.12);
+  --ar-accent: oklch(0.86 0.006 250);
+  --ar-accent-strong: oklch(0.92 0.006 250);
+  --ar-accent-fg: oklch(0.17 0.003 90);
+  --ar-accent-soft: oklch(0.86 0.006 250 / 0.13);
 
-  --ar-heat: oklch(0.74 0.12 55);
-  --ar-heat-soft: oklch(0.74 0.12 55 / 0.12);
+  --ar-heat: oklch(0.64 0.006 90);
+  --ar-heat-soft: oklch(0.64 0.006 90 / 0.16);
 
   --ar-good: var(--ar-accent);
   --ar-bad: oklch(0.7 0.13 25);
 
-  --ar-glow: oklch(0.95 0.02 88 / 0.04);
+  --ar-series-1: oklch(0.72 0.006 90);
+  --ar-series-2: oklch(0.4 0.006 90);
+  --ar-series-3: oklch(0.94 0.006 90);
+  --ar-series-4: oklch(0.56 0.006 90);
+
+  /* The darkest lines are lifted so they still read on night paper. */
+  --line-central: #ff4a3d;
+  --line-piccadilly: #4c8dff;
+  --line-metropolitan: #e0489c;
+  --line-district: #2fb765;
+  --line-elizabeth: #a48be0;
+
+  --ar-glow: oklch(0.95 0.006 90 / 0.04);
 
   --ar-grain-opacity: 0.035;
 }

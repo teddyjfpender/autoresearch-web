@@ -28,11 +28,8 @@ test("The primary benchmark excludes other programmes", () => {
     "verify",
   ])
 })
-test("Every line has its own colour, defined in the stylesheet", () => {
-  const css = readFileSync(
-    new URL("../apps/web/src/app/starknet/stack.css", import.meta.url),
-    "utf8",
-  )
+test("Every line has its own colour, defined in the tokens", () => {
+  const css = readFileSync(new URL("../packages/ui/src/styles/tokens.css", import.meta.url), "utf8")
   const colors = manifest.tracks.map((track) => track.color)
   assert.equal(new Set(colors).size, colors.length)
   for (const color of colors) assert.ok(css.includes(color.slice(4, -1) + ":"), color)

@@ -29,7 +29,7 @@ interface Placed {
 
 /**
  * The Pareto plane of one track: mapped area across, critical-path proxy up, the Ibex reference
- * in rust and each measured candidate in blue (filled once recorded in the ledger, ringed while
+ * in grey and each measured candidate in slate (filled once recorded in the ledger, ringed while
  * only measured). Grey curves are equal area × delay, so a point under a curve beats that factor.
  * Lower-left is better on both axes.
  */
