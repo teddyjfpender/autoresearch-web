@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs"
 import test from "node:test"
 import { gunzipSync } from "node:zlib"
 
-import { ethereumRuns } from "./import-starknet-runs.mjs"
+import { clobRuns, ethereumRuns, mathRuns } from "./import-starknet-runs.mjs"
 
 const root = new URL("../apps/web/public/", import.meta.url)
 const read = (name) => JSON.parse(readFileSync(new URL(name, root), "utf8"))
@@ -54,11 +54,21 @@ test("No station takes an address that a page has", () => {
   for (const map of maps) assert.ok(!Object.hasOwn(map.nodes, "proofs"))
 })
 test("The runs on the Starknet map match their source, and none of them is a model", () => {
-  const { rv64, cairo, ...others } = manifest.progress
+  const { rv64, cairo, clob, math, ...others } = manifest.progress
   assert.deepEqual(others, {})
+  const kept = (id) => {
+    const file = new URL(`../src/data/content/gas/${id}.json`, root)
+    return JSON.parse(readFileSync(file, "utf8"))
+  }
+  assert.deepEqual(clob, clobRuns(kept("clob")))
+  assert.deepEqual(math, mathRuns(kept("math")))
+  for (const { rounds, history } of [clob, ...clob.more, math, ...math.more]) {
+    assert.ok(rounds.every(({ gas }) => gas.median <= gas.p95))
+    for (const row of history.points) assert.equal(row.length, history.names.length + 1)
+  }
   const board = new URL("../src/data/content/stwo-ethereum/board.json", root)
   assert.deepEqual(rv64, ethereumRuns(JSON.parse(readFileSync(board, "utf8"))))
-  for (const { rounds, history, note } of [rv64, ...rv64.more, cairo]) {
+  for (const { rounds, history, note } of [rv64, ...rv64.more, cairo, clob, ...clob.more, math]) {
     assert.ok(note.length > 0 && history.title.length > 0)
     const times = history.points.map(([at]) => at)
     assert.deepEqual(times, times.toSorted())

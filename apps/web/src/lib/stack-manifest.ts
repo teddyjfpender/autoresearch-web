@@ -28,6 +28,13 @@ export interface StationProgress {
     again?: readonly { block: number; times: readonly number[] }[]
     /** Against the best verified run before it on the same hardware, over the same blocks. */
     versus?: { name: string; faster: number; blocks: number; seconds: Change; percent: Change }
+    /** Gas across calls, in the unit of `history`. It is exact, so there is no interval to give. */
+    gas?: {
+      median: number
+      p95: number
+      /** Against what `history.against` names, over the same calls. */
+      versus?: { percent: number; cheaper: number; dearer: number; of: number }
+    }
   }[]
   /** The page renders this station live, in every round. */
   live?: boolean
@@ -49,6 +56,11 @@ export interface StationProgress {
     names: readonly string[]
     /** "seconds" for one run, or "runs" to give every run an equal step. Otherwise by date. */
     axis?: string
+    /** Where gas was measured: what each value is the mean of, and what a run is compared with. */
+    each?: string
+    against?: string
+    /** What to call the first point where it stands for a version without a date. */
+    start?: string
     /** How exactly to read its values out. */
     decimals?: number
     points: readonly (readonly (string | number)[])[]
@@ -57,8 +69,8 @@ export interface StationProgress {
     /** What each point of the first line is the mean of: one list a point, each in the order of `blocks`. */
     samples?: {
       label: string
-      /** Ethereum block numbers. */
-      blocks: readonly number[]
+      /** Ethereum block numbers, or the names of workloads. */
+      blocks: readonly (number | string)[]
       values: readonly (readonly number[])[]
     }
   }

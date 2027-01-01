@@ -132,11 +132,11 @@
     ],
     "math": [
       "Math library",
-      "Planned",
-      "",
+      "Research",
+      "teddyjfpender/alexandria",
       "Provide integer, fixed-point and field arithmetic that other contracts can build on. Follows the scope of the Alexandria math library.",
-      "Gas / operation",
-      "Compare results with exact arithmetic across the full input range. State the rounding and overflow behaviour of every function."
+      "Gas / test",
+      "Pick one costly function and lower its gas. Keep every test passing, and compare it with exact arithmetic across the full input range."
     ],
     "signatures": [
       "Signature verifiers",
@@ -149,7 +149,7 @@
     "clob": [
       "Order book",
       "Research",
-      "teddyjfpender/hairy-cairo/blob/HEAD/bench/contracts/CLOB.md",
+      "teddyjfpender/cairo-clob",
       "Match, cancel and settle limit orders in a contract that keeps its book onchain.",
       "Gas / call",
       "Replay the same order sequence against the original contract. Compare fills, claims, fees and every storage write."
@@ -546,6 +546,654 @@
       },
       "note": "The baseline is 1.450 s. Unranked, on one H200, without aggregation. Each run is timed beside the baseline, and placed by the date of its commit.",
       "runs": "teddyjfpender/stwo-cuda-challenge"
+    },
+    "clob": {
+      "id": "all",
+      "label": "All calls",
+      "rounds": [
+        {
+          "name": "Original contract",
+          "change": "The Clober order book, with only the edits it needs to build on Cairo 2.22.",
+          "at": "2026-12-31T21:27:20",
+          "by": ["clober-dex"],
+          "gas": {
+            "median": 1.692753,
+            "p95": 2.859253
+          }
+        },
+        {
+          "name": "Packing and price maths",
+          "change": "Packs four amounts into one word and works out prices in fixed point.",
+          "at": "2026-12-31T21:27:20",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 1.35135,
+            "p95": 1.992672,
+            "versus": {
+              "percent": -30.037,
+              "cheaper": 1452,
+              "dearer": 0,
+              "of": 1473
+            }
+          }
+        },
+        {
+          "name": "Fewer book reads",
+          "change": "Reads the price map and the pending amount once, not twice, when making and claiming.",
+          "at": "2027-01-01T14:24:44",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 1.35135,
+            "p95": 1.949948,
+            "versus": {
+              "percent": -30.831,
+              "cheaper": 1452,
+              "dearer": 0,
+              "of": 1473
+            }
+          }
+        }
+      ],
+      "history": {
+        "title": "Mean gas, 1,473 calls",
+        "unit": "M gas",
+        "names": ["Checked class", "Cairo alone"],
+        "points": [
+          ["2026-12-31T21:27:20", 1.484109, 1.484109],
+          ["2026-12-31T21:27:20", 1.03832, 1.072499],
+          ["2027-01-01T14:24:44", 1.026544, 1.060828]
+        ],
+        "axis": "runs",
+        "decimals": 3,
+        "each": "call",
+        "against": "the original",
+        "start": "Original",
+        "samples": {
+          "label": "Each workload",
+          "blocks": ["book", "fifo", "levels", "mixed", "rollback", "trade"],
+          "values": [
+            [0.654746, 1.315801, 1.128354, 1.686852, 0.622331, 1.032104],
+            [0.443478, 0.981164, 0.766992, 1.16945, 0.345941, 0.674471],
+            [0.437724, 0.975356, 0.75224, 1.155642, 0.343074, 0.661962]
+          ]
+        }
+      },
+      "note": "Local execution gas, without hooks, token transfers, validation or fees. The checked class is the Cairo build after a Sierra pass that hc-check verifies. Returns, panics and the order of effects match the original, and no call may cost more than it did there.",
+      "more": [
+        {
+          "id": "make",
+          "label": "Make",
+          "rounds": [
+            {
+              "name": "Original contract",
+              "change": "The Clober order book, with only the edits it needs to build on Cairo 2.22.",
+              "at": "2026-12-31T21:27:20",
+              "by": ["clober-dex"],
+              "gas": {
+                "median": 1.817063,
+                "p95": 2.043245
+              }
+            },
+            {
+              "name": "Packing and price maths",
+              "change": "Packs four amounts into one word and works out prices in fixed point.",
+              "at": "2026-12-31T21:27:20",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 1.370481,
+                "p95": 1.606692,
+                "versus": {
+                  "percent": -24.076,
+                  "cheaper": 367,
+                  "dearer": 0,
+                  "of": 367
+                }
+              }
+            },
+            {
+              "name": "Fewer book reads",
+              "change": "Reads the price map and the pending amount once, not twice, when making and claiming.",
+              "at": "2027-01-01T14:24:44",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 1.369271,
+                "p95": 1.555228,
+                "versus": {
+                  "percent": -24.405,
+                  "cheaper": 367,
+                  "dearer": 0,
+                  "of": 367
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 367 calls",
+            "unit": "M gas",
+            "names": ["Checked class", "Cairo alone"],
+            "points": [
+              ["2026-12-31T21:27:20", 1.821562, 1.821562],
+              ["2026-12-31T21:27:20", 1.383008, 1.412288],
+              ["2027-01-01T14:24:44", 1.377003, 1.406713]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "call",
+            "against": "the original",
+            "start": "Original"
+          },
+          "note": "Local execution gas, without hooks, token transfers, validation or fees. The checked class is the Cairo build after a Sierra pass that hc-check verifies. Returns, panics and the order of effects match the original, and no call may cost more than it did there."
+        },
+        {
+          "id": "take",
+          "label": "Take",
+          "rounds": [
+            {
+              "name": "Original contract",
+              "change": "The Clober order book, with only the edits it needs to build on Cairo 2.22.",
+              "at": "2026-12-31T21:27:20",
+              "by": ["clober-dex"],
+              "gas": {
+                "median": 1.763724,
+                "p95": 2.507561
+              }
+            },
+            {
+              "name": "Packing and price maths",
+              "change": "Packs four amounts into one word and works out prices in fixed point.",
+              "at": "2026-12-31T21:27:20",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 1.062435,
+                "p95": 1.289914,
+                "versus": {
+                  "percent": -41.69,
+                  "cheaper": 45,
+                  "dearer": 0,
+                  "of": 45
+                }
+              }
+            },
+            {
+              "name": "Fewer book reads",
+              "change": "Reads the price map and the pending amount once, not twice, when making and claiming.",
+              "at": "2027-01-01T14:24:44",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 1.062435,
+                "p95": 1.289914,
+                "versus": {
+                  "percent": -41.69,
+                  "cheaper": 45,
+                  "dearer": 0,
+                  "of": 45
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 45 calls",
+            "unit": "M gas",
+            "names": ["Checked class", "Cairo alone"],
+            "points": [
+              ["2026-12-31T21:27:20", 1.880033, 1.880033],
+              ["2026-12-31T21:27:20", 1.096245, 1.14896],
+              ["2027-01-01T14:24:44", 1.096245, 1.14896]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "call",
+            "against": "the original",
+            "start": "Original"
+          },
+          "note": "Local execution gas, without hooks, token transfers, validation or fees. The checked class is the Cairo build after a Sierra pass that hc-check verifies. Returns, panics and the order of effects match the original, and no call may cost more than it did there."
+        },
+        {
+          "id": "claim",
+          "label": "Claim",
+          "rounds": [
+            {
+              "name": "Original contract",
+              "change": "The Clober order book, with only the edits it needs to build on Cairo 2.22.",
+              "at": "2026-12-31T21:27:20",
+              "by": ["clober-dex"],
+              "gas": {
+                "median": 2.760917,
+                "p95": 2.899713
+              }
+            },
+            {
+              "name": "Packing and price maths",
+              "change": "Packs four amounts into one word and works out prices in fixed point.",
+              "at": "2026-12-31T21:27:20",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 1.919327,
+                "p95": 2.036334,
+                "versus": {
+                  "percent": -30.277,
+                  "cheaper": 341,
+                  "dearer": 0,
+                  "of": 341
+                }
+              }
+            },
+            {
+              "name": "Fewer book reads",
+              "change": "Reads the price map and the pending amount once, not twice, when making and claiming.",
+              "at": "2027-01-01T14:24:44",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 1.87497,
+                "p95": 1.991977,
+                "versus": {
+                  "percent": -31.927,
+                  "cheaper": 341,
+                  "dearer": 0,
+                  "of": 341
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 341 calls",
+            "unit": "M gas",
+            "names": ["Checked class", "Cairo alone"],
+            "points": [
+              ["2026-12-31T21:27:20", 2.692746, 2.692746],
+              ["2026-12-31T21:27:20", 1.877455, 1.967478],
+              ["2027-01-01T14:24:44", 1.83304, 1.923063]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "call",
+            "against": "the original",
+            "start": "Original"
+          },
+          "note": "Local execution gas, without hooks, token transfers, validation or fees. The checked class is the Cairo build after a Sierra pass that hc-check verifies. Returns, panics and the order of effects match the original, and no call may cost more than it did there."
+        },
+        {
+          "id": "cancel",
+          "label": "Cancel",
+          "rounds": [
+            {
+              "name": "Original contract",
+              "change": "The Clober order book, with only the edits it needs to build on Cairo 2.22.",
+              "at": "2026-12-31T21:27:20",
+              "by": ["clober-dex"],
+              "gas": {
+                "median": 2.700109,
+                "p95": 2.933998
+              }
+            },
+            {
+              "name": "Packing and price maths",
+              "change": "Packs four amounts into one word and works out prices in fixed point.",
+              "at": "2026-12-31T21:27:20",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 2.034025,
+                "p95": 2.172135,
+                "versus": {
+                  "percent": -27.307,
+                  "cheaper": 64,
+                  "dearer": 0,
+                  "of": 64
+                }
+              }
+            },
+            {
+              "name": "Fewer book reads",
+              "change": "Reads the price map and the pending amount once, not twice, when making and claiming.",
+              "at": "2027-01-01T14:24:44",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 2.034085,
+                "p95": 2.172195,
+                "versus": {
+                  "percent": -27.305,
+                  "cheaper": 64,
+                  "dearer": 0,
+                  "of": 64
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 64 calls",
+            "unit": "M gas",
+            "names": ["Checked class", "Cairo alone"],
+            "points": [
+              ["2026-12-31T21:27:20", 2.450406, 2.450406],
+              ["2026-12-31T21:27:20", 1.781264, 1.857741],
+              ["2027-01-01T14:24:44", 1.781323, 1.857741]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "call",
+            "against": "the original",
+            "start": "Original"
+          },
+          "note": "Local execution gas, without hooks, token transfers, validation or fees. The checked class is the Cairo build after a Sierra pass that hc-check verifies. Returns, panics and the order of effects match the original, and no call may cost more than it did there."
+        }
+      ]
+    },
+    "math": {
+      "id": "all",
+      "label": "Whole library",
+      "rounds": [
+        {
+          "name": "Upstream library",
+          "change": "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
+          "at": "2026-03-05T13:11:57",
+          "by": ["keep-starknet-strange"],
+          "gas": {
+            "median": 0.16825,
+            "p95": 20.935485
+          }
+        },
+        {
+          "name": "Newer tools",
+          "change": "Moves to Scarb 2.22 and Foundry 0.65 at once, so this is not the compiler alone. One storage stress test makes up most of the rise.",
+          "at": "2027-01-01T19:21:20",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 0.16013,
+            "p95": 20.956995,
+            "versus": {
+              "percent": 8.181,
+              "cheaper": 1225,
+              "dearer": 249,
+              "of": 1474
+            }
+          }
+        },
+        {
+          "name": "Byte operations",
+          "change": "Reverses bytes natively and writes Bitcoin words in fixed-width pieces.",
+          "at": "2027-01-01T19:25:03",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 0.15952,
+            "p95": 20.956995,
+            "versus": {
+              "percent": -0.105,
+              "cheaper": 24,
+              "dearer": 0,
+              "of": 1474
+            }
+          }
+        }
+      ],
+      "history": {
+        "title": "Mean gas, 1,474 tests",
+        "unit": "M gas",
+        "names": ["Mean"],
+        "points": [
+          ["2026-03-05T13:11:57", 5.532828],
+          ["2027-01-01T19:21:20", 5.985448],
+          ["2027-01-01T19:25:03", 5.97919]
+        ],
+        "axis": "runs",
+        "decimals": 3,
+        "each": "test",
+        "against": "the run before"
+      },
+      "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. The mean leans on a few large stress tests, so read it with the median.",
+      "more": [
+        {
+          "id": "alexandria_math",
+          "label": "Math",
+          "rounds": [
+            {
+              "name": "Upstream library",
+              "change": "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
+              "at": "2026-03-05T13:11:57",
+              "by": ["keep-starknet-strange"],
+              "gas": {
+                "median": 0.12271,
+                "p95": 23.93618
+              }
+            },
+            {
+              "name": "Newer tools",
+              "change": "Moves to Scarb 2.22 and Foundry 0.65 at once, so this is not the compiler alone.",
+              "at": "2027-01-01T19:21:20",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.11728,
+                "p95": 23.92845,
+                "versus": {
+                  "percent": -0.111,
+                  "cheaper": 214,
+                  "dearer": 4,
+                  "of": 218
+                }
+              }
+            },
+            {
+              "name": "Byte operations",
+              "change": "Reverses bytes natively and writes Bitcoin words in fixed-width pieces.",
+              "at": "2027-01-01T19:25:03",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.11728,
+                "p95": 23.92845,
+                "versus": {
+                  "percent": 0,
+                  "cheaper": 0,
+                  "dearer": 0,
+                  "of": 218
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 218 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2026-03-05T13:11:57", 9.637229],
+              ["2027-01-01T19:21:20", 9.626571],
+              ["2027-01-01T19:25:03", 9.626571]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the run before"
+          },
+          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. The mean leans on a few large stress tests, so read it with the median."
+        },
+        {
+          "id": "alexandria_bytes",
+          "label": "Bytes",
+          "rounds": [
+            {
+              "name": "Upstream library",
+              "change": "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
+              "at": "2026-03-05T13:11:57",
+              "by": ["keep-starknet-strange"],
+              "gas": {
+                "median": 0.09703,
+                "p95": 5.95598
+              }
+            },
+            {
+              "name": "Newer tools",
+              "change": "Moves to Scarb 2.22 and Foundry 0.65 at once, so this is not the compiler alone.",
+              "at": "2027-01-01T19:21:20",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.0893,
+                "p95": 6.05045,
+                "versus": {
+                  "percent": 1.77,
+                  "cheaper": 224,
+                  "dearer": 24,
+                  "of": 248
+                }
+              }
+            },
+            {
+              "name": "Byte operations",
+              "change": "Reverses bytes natively and writes Bitcoin words in fixed-width pieces.",
+              "at": "2027-01-01T19:25:03",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.08697,
+                "p95": 6.05045,
+                "versus": {
+                  "percent": -0.276,
+                  "cheaper": 7,
+                  "dearer": 0,
+                  "of": 248
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 248 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2026-03-05T13:11:57", 3.077131],
+              ["2027-01-01T19:21:20", 3.131611],
+              ["2027-01-01T19:25:03", 3.122978]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the run before"
+          },
+          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. The mean leans on a few large stress tests, so read it with the median."
+        },
+        {
+          "id": "alexandria_btc",
+          "label": "BTC",
+          "rounds": [
+            {
+              "name": "Upstream library",
+              "change": "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
+              "at": "2026-03-05T13:11:57",
+              "by": ["keep-starknet-strange"],
+              "gas": {
+                "median": 9.33532,
+                "p95": 45.835145
+              }
+            },
+            {
+              "name": "Newer tools",
+              "change": "Moves to Scarb 2.22 and Foundry 0.65 at once, so this is not the compiler alone.",
+              "at": "2027-01-01T19:21:20",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 9.32641,
+                "p95": 45.902545,
+                "versus": {
+                  "percent": 0.057,
+                  "cheaper": 151,
+                  "dearer": 77,
+                  "of": 228
+                }
+              }
+            },
+            {
+              "name": "Byte operations",
+              "change": "Reverses bytes natively and writes Bitcoin words in fixed-width pieces.",
+              "at": "2027-01-01T19:25:03",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 9.32641,
+                "p95": 45.902545,
+                "versus": {
+                  "percent": -0.205,
+                  "cheaper": 17,
+                  "dearer": 0,
+                  "of": 228
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 228 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2026-03-05T13:11:57", 15.112477],
+              ["2027-01-01T19:21:20", 15.12115],
+              ["2027-01-01T19:25:03", 15.090079]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the run before"
+          },
+          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. The mean leans on a few large stress tests, so read it with the median."
+        },
+        {
+          "id": "alexandria_storage",
+          "label": "Storage",
+          "rounds": [
+            {
+              "name": "Upstream library",
+              "change": "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
+              "at": "2026-03-05T13:11:57",
+              "by": ["keep-starknet-strange"],
+              "gas": {
+                "median": 0.57096,
+                "p95": 2.068302
+              }
+            },
+            {
+              "name": "Newer tools",
+              "change": "Moves to Scarb 2.22 and Foundry 0.65 at once, so this is not the compiler alone. One stress test makes up most of the rise.",
+              "at": "2027-01-01T19:21:20",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 2.577394,
+                "p95": 6.541202,
+                "versus": {
+                  "percent": 272.267,
+                  "cheaper": 0,
+                  "dearer": 25,
+                  "of": 25
+                }
+              }
+            },
+            {
+              "name": "Byte operations",
+              "change": "Reverses bytes natively and writes Bitcoin words in fixed-width pieces.",
+              "at": "2027-01-01T19:25:03",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 2.577394,
+                "p95": 6.541202,
+                "versus": {
+                  "percent": 0,
+                  "cheaper": 0,
+                  "dearer": 0,
+                  "of": 25
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 25 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2026-03-05T13:11:57", 9.383054],
+              ["2027-01-01T19:21:20", 34.930049],
+              ["2027-01-01T19:25:03", 34.930049]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the run before"
+          },
+          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. The mean leans on a few large stress tests, so read it with the median."
+        }
+      ]
     }
   }
 }

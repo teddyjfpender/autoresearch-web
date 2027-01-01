@@ -1,12 +1,17 @@
 /**
- * Fills the recorded runs of two Starknet stations in apps/web/public/starknet.json:
- *   node scripts/import-starknet-runs.mjs
+ * Fills the recorded runs of the Starknet stations in apps/web/public/starknet.json:
+ *   node scripts/import-starknet-runs.mjs              every station
+ *   node scripts/import-starknet-runs.mjs clob math    only these
  *
  * rv64   every complete basket in the Ethereum mission's board.json, with its 15 block times. Two cards
  *        are other hardware than one, so they are a second entry in `more` and never share a line.
  * cairo  every reviewed candidate of the CUDA mission, from its public repository at the commit in
  *        repo-pins.json. Each value is the measured baseline times that candidate's own paired
  *        ratio, as on the mission's page. Rows the source calls a model are never read.
+ * clob   every commit in the order book's own bench/history.json, and
+ * math   every commit in the Alexandria fork's. Each is read from its public repository at the newest
+ *        commit and kept under src/data/content/gas. A new commit needs its words in WORDS below,
+ *        unless its entry has a "name" and a "change" of its own.
  */
 import { readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
@@ -187,12 +192,222 @@ async function cairoRuns() {
   return { ...recorded, runs: REPOSITORY }
 }
 
+/** What each measured commit did. The histories hold figures only. */
+const WORDS = {
+  a4600c47bece7d35e291d1041d45b802ace5ae44: {
+    name: "Packing and price maths",
+    change: "Packs four amounts into one word and works out prices in fixed point.",
+  },
+  d1e33f9: {
+    name: "Fewer book reads",
+    change: "Reads the price map and the pending amount once, not twice, when making and claiming.",
+  },
+  "6d2cfcc0954c8d7796f028b25336faa8e9378da8": {
+    name: "Upstream library",
+    change: "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
+    by: ["keep-starknet-strange"],
+  },
+  fe04a2ce4762b35cb31f0c001d1c4b88b10b3e96: {
+    name: "Newer tools",
+    change: "Moves to Scarb 2.22 and Foundry 0.65 at once, so this is not the compiler alone.",
+    more: {
+      all: "One storage stress test makes up most of the rise.",
+      alexandria_storage: "One stress test makes up most of the rise.",
+    },
+  },
+  f9b91fbb3d9b3379a402ef1e38ad981dadd3bc05: {
+    name: "Byte operations",
+    change: "Reverses bytes natively and writes Bitcoin words in fixed-width pieces.",
+  },
+}
+const wordsFor = (commit, entry) => {
+  const key = Object.keys(WORDS).find((item) => commit.startsWith(item))
+  const words = entry.change === undefined ? WORDS[key] : entry
+  if (words === undefined) throw new Error(`${commit} needs a name and a change in WORDS`)
+  return { by: ["teddyjfpender"], ...words }
+}
+const millions = (gas) => Number((gas / 1e6).toFixed(6))
+const percent = (now, before) => round((now / before - 1) * 100)
+const commitsOf = (history) =>
+  Object.entries(history)
+    .map(([commit, entry]) => ({ commit, entry, at: utc(entry.committed_at) }))
+    .toSorted((a, b) => a.at.localeCompare(b.at))
+
+/** Gas is exact, so a rerun gives the same figure. The spread is across calls, never between runs. */
+function gasSeries({ id, label, title, names, each, against, runs, note, ...history }) {
+  return {
+    id,
+    label,
+    rounds: runs.map(({ name, change, at, by, median, p95, versus }) => ({
+      name,
+      change,
+      at,
+      by,
+      gas: { median: millions(median), p95: millions(p95), ...(versus ? { versus } : {}) },
+    })),
+    history: {
+      title,
+      unit: "M gas",
+      names,
+      points: runs.map(({ at, values }) => [at, ...values.map(millions)]),
+      axis: "runs",
+      decimals: 3,
+      each,
+      against,
+      ...history,
+    },
+    note,
+  }
+}
+
+/** The same calls on every commit. The first point is the original contract, which they all start from. */
+export function clobRuns(history) {
+  const commits = commitsOf(history)
+  const [first] = commits
+  if (new Set(commits.map(({ entry }) => entry.workloads_sha256)).size !== 1)
+    throw new Error("The order book's calls have changed, so its commits no longer compare")
+  const series = (id, label, pick) => {
+    const original = pick(first.entry.stages.baseline)
+    const per = ({ gas, calls }) => gas / calls
+    const workloads = Object.keys(first.entry.stages.baseline.scenarios)
+    const stages = [
+      first.entry.stages.baseline,
+      ...commits.map(({ entry }) => entry.stages.selected),
+    ]
+    return gasSeries({
+      id,
+      label,
+      title: id === "all" ? "Mean gas, 1,473 calls" : `Mean gas, ${String(original.calls)} calls`,
+      names: ["Checked class", "Cairo alone"],
+      each: "call",
+      against: "the original",
+      start: "Original",
+      ...(id === "all"
+        ? {
+            samples: {
+              label: "Each workload",
+              blocks: workloads,
+              values: stages.map(({ scenarios }) =>
+                workloads.map((name) => millions(per(scenarios[name]))),
+              ),
+            },
+          }
+        : {}),
+      runs: [
+        {
+          name: "Original contract",
+          change: "The Clober order book, with only the edits it needs to build on Cairo 2.22.",
+          by: ["clober-dex"],
+          at: first.at,
+          values: [per(original), per(original)],
+          median: original.gas_median_low,
+          p95: original.gas_p95,
+        },
+        ...commits.map(({ commit, entry, at }) => {
+          const now = pick(entry.stages.selected)
+          const before = pick(entry.stages.baseline)
+          if (before.gas !== original.gas) throw new Error(`${commit} has another original`)
+          const { name, change, by } = wordsFor(commit, entry)
+          return {
+            name,
+            change,
+            by,
+            at,
+            values: [per(now), per(pick(entry.stages.source))],
+            median: now.gas_median_low,
+            p95: now.gas_p95,
+            versus: {
+              percent: percent(now.gas, before.gas),
+              cheaper: now.cheaper,
+              dearer: now.dearer,
+              of: now.calls,
+            },
+          }
+        }),
+      ],
+      note: "Local execution gas, without hooks, token transfers, validation or fees. The checked class is the Cairo build after a Sierra pass that hc-check verifies. Returns, panics and the order of effects match the original, and no call may cost more than it did there.",
+    })
+  }
+  const [all, ...more] = [
+    series("all", "All calls", (stage) => stage.total),
+    ...["make", "take", "claim", "cancel"].map((name) =>
+      series(name, capital(name), (stage) => stage.entries[name]),
+    ),
+  ]
+  return { ...all, more }
+}
+
+/** Every test in the suite, and the packages where something has moved. */
+export function mathRuns(history) {
+  const commits = commitsOf(history)
+  const series = (id, label, pick) =>
+    gasSeries({
+      id,
+      label,
+      title: `Mean gas, ${pick(commits[0].entry).tests.toLocaleString("en-GB")} tests`,
+      names: ["Mean"],
+      each: "test",
+      against: "the run before",
+      runs: commits.map(({ commit, entry, at }, index) => {
+        const now = pick(entry)
+        const { name, change, by, more } = wordsFor(commit, entry)
+        const before = index === 0 ? undefined : pick(commits[index - 1].entry)
+        if (before && (now.tests !== before.tests || entry.previous !== commits[index - 1].commit))
+          throw new Error(`${commit} does not follow the run before it`)
+        return {
+          name,
+          change: [change, more?.[id]].filter(Boolean).join(" "),
+          by,
+          at,
+          values: [now.l2_gas / now.tests],
+          median: now.median_low_l2,
+          p95: now.p95_l2,
+          ...(before
+            ? {
+                versus: {
+                  percent: percent(now.l2_gas, before.l2_gas),
+                  cheaper: now.matched.cheaper,
+                  dearer: now.matched.dearer,
+                  of: now.tests,
+                },
+              }
+            : {}),
+        }
+      }),
+      note: "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. The mean leans on a few large stress tests, so read it with the median.",
+    })
+  const [all, ...more] = [
+    series("all", "Whole library", (entry) => entry.totals),
+    ...["math", "bytes", "btc", "storage"].map((name) =>
+      series(`alexandria_${name}`, name === "btc" ? "BTC" : capital(name), (entry) => {
+        return entry.packages[`alexandria_${name}`]
+      }),
+    ),
+  ]
+  return { ...all, more }
+}
+
+/** The newest history of a public repository, kept beside the site's other data. */
+async function gasHistory(id, repository) {
+  const url = `https://raw.githubusercontent.com/${repository}/main/bench/history.json`
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`${url}: ${String(response.status)}`)
+  const text = await response.text()
+  writeFileSync(fileURLToPath(new URL(`src/data/content/gas/${id}.json`, web)), text)
+  return JSON.parse(text)
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const manifest = read("public/starknet.json")
-  manifest.progress = {
-    rv64: ethereumRuns(read("src/data/content/stwo-ethereum/board.json")),
-    cairo: await cairoRuns(),
+  const stations = {
+    rv64: () => ethereumRuns(read("src/data/content/stwo-ethereum/board.json")),
+    cairo: cairoRuns,
+    clob: async () => clobRuns(await gasHistory("clob", "teddyjfpender/cairo-clob")),
+    math: async () => mathRuns(await gasHistory("math", "teddyjfpender/alexandria")),
   }
+  const asked = process.argv.slice(2)
+  for (const id of asked.length > 0 ? asked : Object.keys(stations))
+    manifest.progress[id] = await stations[id]()
   const { format, resolveConfig } = await import("prettier")
   const file = fileURLToPath(new URL("public/starknet.json", web))
   const options = { ...(await resolveConfig(file)), filepath: file }

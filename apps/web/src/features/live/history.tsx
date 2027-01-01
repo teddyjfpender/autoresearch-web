@@ -48,7 +48,7 @@ export function History({
   hollow?: (point: number) => boolean
   onPoint: (point: number) => void
 }) {
-  const { title, unit, names, axis, points, decimals, spread, samples } = history
+  const { title, unit, names, axis, points, decimals, spread, samples, start } = history
   const run = axis === "seconds"
   const even = axis === "runs"
   const read = (value: number) => (decimals === undefined ? amount(value) : value.toFixed(decimals))
@@ -148,17 +148,20 @@ export function History({
               style={{ left: `${String(across(point))}%`, top: `${String(y(value))}%` }}
             />
           ))}
-          {(run ? [] : values).map((line, index) =>
-            line.map((value, at) => (
-              <i
-                key={`${names[index] ?? ""} ${String(points[at]?.[0])}`}
-                data-kind={index === 0 ? "now" : "original"}
-                data-chosen={at === point ? "" : undefined}
-                data-hollow={hollow?.(at) === true ? "" : undefined}
-                style={{ left: `${String(across(at))}%`, top: `${String(y(value))}%` }}
-              />
-            )),
-          )}
+          {/* Painted like the lines, so the version that counts is on top. */}
+          {(run ? [] : values)
+            .map((line, index) =>
+              line.map((value, at) => (
+                <i
+                  key={`${names[index] ?? ""} ${String(at)}`}
+                  data-kind={index === 0 ? "now" : "original"}
+                  data-chosen={at === point ? "" : undefined}
+                  data-hollow={hollow?.(at) === true ? "" : undefined}
+                  style={{ left: `${String(across(at))}%`, top: `${String(y(value))}%` }}
+                />
+              )),
+            )
+            .toReversed()}
           <input
             type="range"
             aria-label={`Version. ${title}`}
@@ -192,11 +195,17 @@ export function History({
           {even
             ? dates.map((at, index) => (
                 <span
-                  key={at}
+                  key={index === 0 ? "first" : at}
                   style={{ left: `${String(across(index))}%` }}
                   data-chosen={index === point ? "" : undefined}
                 >
-                  {day.format(at)} <small>{clock.format(at)}</small>
+                  {index === 0 && start !== undefined ? (
+                    start
+                  ) : (
+                    <>
+                      {day.format(at)} <small>{clock.format(at)}</small>
+                    </>
+                  )}
                 </span>
               ))
             : marks.map((at) => (

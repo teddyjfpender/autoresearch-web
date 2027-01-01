@@ -1,0 +1,1121 @@
+{
+  "6d2cfcc0954c8d7796f028b25336faa8e9378da8": {
+    "committed_at": "2026-03-05T16:11:57+03:00",
+    "versions": {
+      "scarb": "scarb 2.16.0 (231227f3f 2026-02-18)",
+      "snforge": "snforge 0.56.0"
+    },
+    "command": [
+      "snforge",
+      "test",
+      "--fuzzer-seed",
+      "424242",
+      "--detailed-resources"
+    ],
+    "file": "runs/6d2cfcc0954c8d7796f028b25336faa8e9378da8.json",
+    "sha256": "e20b1244145c20738dd3fc3f539f1c2f432511d3c59d29ade47d6a93bc9a00d1",
+    "previous": null,
+    "ignored": 2,
+    "totals": {
+      "tests": 1474,
+      "l1_gas": 0,
+      "l1_data_gas": 110336,
+      "l2_gas": 8155388753,
+      "sierra_gas": 8155342673,
+      "median_low_l2": 168250,
+      "p95_l2": 20935485,
+      "max_l2": 439000430,
+      "syscalls": {
+        "CallContract": 1121,
+        "Deploy": 26,
+        "EmitEvent": 2,
+        "Keccak": 18,
+        "Secp256k1Add": 72,
+        "Secp256k1GetPointFromX": 98,
+        "Secp256k1GetXy": 155,
+        "Secp256k1Mul": 194,
+        "Secp256k1New": 137,
+        "Sha256ProcessBlock": 703,
+        "StorageRead": 3867,
+        "StorageWrite": 2758
+      }
+    },
+    "packages": {
+      "alexandria_data_structures": {
+        "tests": 271,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 703761863,
+        "sierra_gas": 703761863,
+        "median_low_l2": 38560,
+        "p95_l2": 3468810,
+        "max_l2": 439000430,
+        "syscalls": {}
+      },
+      "alexandria_encoding": {
+        "tests": 202,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 451393721,
+        "sierra_gas": 451393721,
+        "median_low_l2": 232660,
+        "p95_l2": 10849960,
+        "max_l2": 118955710,
+        "syscalls": {}
+      },
+      "alexandria_linalg": {
+        "tests": 8,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 613930,
+        "sierra_gas": 613930,
+        "median_low_l2": 23220,
+        "p95_l2": 223950,
+        "max_l2": 223950,
+        "syscalls": {}
+      },
+      "alexandria_macros": {
+        "tests": 0,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 0,
+        "sierra_gas": 0,
+        "median_low_l2": null,
+        "p95_l2": null,
+        "max_l2": null,
+        "syscalls": {}
+      },
+      "macros_tests": {
+        "tests": 14,
+        "l1_gas": 0,
+        "l1_data_gas": 288,
+        "l2_gas": 1227730,
+        "sierra_gas": 1181650,
+        "median_low_l2": 23220,
+        "p95_l2": 587690,
+        "max_l2": 587690,
+        "syscalls": {
+          "CallContract": 3,
+          "Deploy": 2,
+          "EmitEvent": 2,
+          "StorageRead": 2,
+          "StorageWrite": 1
+        }
+      },
+      "alexandria_math": {
+        "tests": 218,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 2100915919,
+        "sierra_gas": 2100915919,
+        "median_low_l2": 122710,
+        "p95_l2": 23936180,
+        "max_l2": 308559082,
+        "syscalls": {
+          "Keccak": 3
+        }
+      },
+      "alexandria_merkle_tree": {
+        "tests": 21,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 6747128,
+        "sierra_gas": 6747128,
+        "median_low_l2": 198740,
+        "p95_l2": 688428,
+        "max_l2": 1034027,
+        "syscalls": {}
+      },
+      "alexandria_numeric": {
+        "tests": 31,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 1179786,
+        "sierra_gas": 1179786,
+        "median_low_l2": 29140,
+        "p95_l2": 76720,
+        "max_l2": 217190,
+        "syscalls": {}
+      },
+      "alexandria_json": {
+        "tests": 70,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 152351070,
+        "sierra_gas": 152351070,
+        "median_low_l2": 991370,
+        "p95_l2": 7708310,
+        "max_l2": 13909810,
+        "syscalls": {}
+      },
+      "alexandria_searching": {
+        "tests": 28,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 7960420,
+        "sierra_gas": 7960420,
+        "median_low_l2": 140220,
+        "p95_l2": 1035350,
+        "max_l2": 1036610,
+        "syscalls": {}
+      },
+      "alexandria_sorting": {
+        "tests": 21,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 2532030,
+        "sierra_gas": 2532030,
+        "median_low_l2": 99750,
+        "p95_l2": 287670,
+        "max_l2": 296730,
+        "syscalls": {}
+      },
+      "alexandria_storage": {
+        "tests": 25,
+        "l1_gas": 0,
+        "l1_data_gas": 109088,
+        "l2_gas": 234576339,
+        "sierra_gas": 234576339,
+        "median_low_l2": 570960,
+        "p95_l2": 2068302,
+        "max_l2": 214636444,
+        "syscalls": {
+          "CallContract": 1113,
+          "Deploy": 21,
+          "StorageRead": 3857,
+          "StorageWrite": 2750
+        }
+      },
+      "alexandria_ascii": {
+        "tests": 6,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 2671280,
+        "sierra_gas": 2671280,
+        "median_low_l2": 56270,
+        "p95_l2": 2014720,
+        "max_l2": 2014720,
+        "syscalls": {}
+      },
+      "alexandria_bytes": {
+        "tests": 248,
+        "l1_gas": 0,
+        "l1_data_gas": 960,
+        "l2_gas": 763128386,
+        "sierra_gas": 763128386,
+        "median_low_l2": 97030,
+        "p95_l2": 5955980,
+        "max_l2": 439000430,
+        "syscalls": {
+          "CallContract": 5,
+          "Deploy": 3,
+          "Keccak": 7,
+          "Sha256ProcessBlock": 4,
+          "StorageRead": 8,
+          "StorageWrite": 7
+        }
+      },
+      "alexandria_utils": {
+        "tests": 0,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 0,
+        "sierra_gas": 0,
+        "median_low_l2": null,
+        "p95_l2": null,
+        "max_l2": null,
+        "syscalls": {}
+      },
+      "alexandria_evm": {
+        "tests": 83,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 280684326,
+        "sierra_gas": 280684326,
+        "median_low_l2": 1041480,
+        "p95_l2": 18851689,
+        "max_l2": 44499390,
+        "syscalls": {
+          "Keccak": 8,
+          "Secp256k1Add": 3,
+          "Secp256k1GetPointFromX": 3,
+          "Secp256k1GetXy": 3,
+          "Secp256k1Mul": 6,
+          "Secp256k1New": 3
+        }
+      },
+      "alexandria_btc": {
+        "tests": 228,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 3445644825,
+        "sierra_gas": 3445644825,
+        "median_low_l2": 9335320,
+        "p95_l2": 45835145,
+        "max_l2": 123202457,
+        "syscalls": {
+          "Secp256k1Add": 69,
+          "Secp256k1GetPointFromX": 95,
+          "Secp256k1GetXy": 152,
+          "Secp256k1Mul": 188,
+          "Secp256k1New": 134,
+          "Sha256ProcessBlock": 699
+        }
+      }
+    }
+  },
+  "fe04a2ce4762b35cb31f0c001d1c4b88b10b3e96": {
+    "committed_at": "2027-01-01T14:21:20-05:00",
+    "versions": {
+      "scarb": "scarb 2.22.0",
+      "snforge": "snforge 0.65.0"
+    },
+    "command": [
+      "snforge",
+      "test",
+      "--fuzzer-seed",
+      "424242",
+      "--detailed-resources"
+    ],
+    "file": "runs/fe04a2ce4762b35cb31f0c001d1c4b88b10b3e96.json",
+    "sha256": "8cc1d2accef999abb174fc658ce7fcaacfc7cf175f2475ab2704411202e33981",
+    "previous": "6d2cfcc0954c8d7796f028b25336faa8e9378da8",
+    "ignored": 2,
+    "totals": {
+      "tests": 1474,
+      "l1_gas": 0,
+      "l1_data_gas": 110336,
+      "l2_gas": 8822551063,
+      "sierra_gas": 8371460983,
+      "median_low_l2": 160130,
+      "p95_l2": 20956995,
+      "max_l2": 805623784,
+      "syscalls": {
+        "CallContract": 1121,
+        "Deploy": 26,
+        "EmitEvent": 2,
+        "Keccak": 18,
+        "Secp256k1Add": 72,
+        "Secp256k1GetPointFromX": 98,
+        "Secp256k1GetXy": 155,
+        "Secp256k1Mul": 194,
+        "Secp256k1New": 137,
+        "Sha256ProcessBlock": 703,
+        "StorageRead": 3867,
+        "StorageWrite": 2758
+      },
+      "matched": {
+        "calls": 1474,
+        "delta_l2": 667162310,
+        "cheaper": 1225,
+        "tied": 0,
+        "dearer": 249,
+        "added": 0,
+        "removed": 0
+      }
+    },
+    "packages": {
+      "alexandria_data_structures": {
+        "tests": 271,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 714029873,
+        "sierra_gas": 714029873,
+        "median_low_l2": 30530,
+        "p95_l2": 3563280,
+        "max_l2": 446928500,
+        "syscalls": {},
+        "matched": {
+          "calls": 271,
+          "delta_l2": 10268010,
+          "cheaper": 250,
+          "tied": 0,
+          "dearer": 21,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_encoding": {
+        "tests": 202,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 452787401,
+        "sierra_gas": 452787401,
+        "median_low_l2": 224510,
+        "p95_l2": 10866009,
+        "max_l2": 121280930,
+        "syscalls": {},
+        "matched": {
+          "calls": 202,
+          "delta_l2": 1393680,
+          "cheaper": 186,
+          "tied": 0,
+          "dearer": 16,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_linalg": {
+        "tests": 8,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 549390,
+        "sierra_gas": 549390,
+        "median_low_l2": 15190,
+        "p95_l2": 215320,
+        "max_l2": 215320,
+        "syscalls": {},
+        "matched": {
+          "calls": 8,
+          "delta_l2": -64540,
+          "cheaper": 8,
+          "tied": 0,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_macros": {
+        "tests": 0,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 0,
+        "sierra_gas": 0,
+        "median_low_l2": null,
+        "p95_l2": null,
+        "max_l2": null,
+        "syscalls": {},
+        "matched": {
+          "calls": 0,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 0,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "macros_tests": {
+        "tests": 14,
+        "l1_gas": 0,
+        "l1_data_gas": 288,
+        "l2_gas": 1593080,
+        "sierra_gas": 1145000,
+        "median_low_l2": 15490,
+        "p95_l2": 1044530,
+        "max_l2": 1044530,
+        "syscalls": {
+          "CallContract": 3,
+          "Deploy": 2,
+          "EmitEvent": 2,
+          "StorageRead": 2,
+          "StorageWrite": 1
+        },
+        "matched": {
+          "calls": 14,
+          "delta_l2": 365350,
+          "cheaper": 12,
+          "tied": 0,
+          "dearer": 2,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_math": {
+        "tests": 218,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 2098592409,
+        "sierra_gas": 2098592409,
+        "median_low_l2": 117280,
+        "p95_l2": 23928450,
+        "max_l2": 308551232,
+        "syscalls": {
+          "Keccak": 3
+        },
+        "matched": {
+          "calls": 218,
+          "delta_l2": -2323510,
+          "cheaper": 214,
+          "tied": 0,
+          "dearer": 4,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_merkle_tree": {
+        "tests": 21,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 6588278,
+        "sierra_gas": 6588278,
+        "median_low_l2": 191110,
+        "p95_l2": 680998,
+        "max_l2": 1025097,
+        "syscalls": {},
+        "matched": {
+          "calls": 21,
+          "delta_l2": -158850,
+          "cheaper": 21,
+          "tied": 0,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_numeric": {
+        "tests": 31,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 879666,
+        "sierra_gas": 879666,
+        "median_low_l2": 18900,
+        "p95_l2": 64880,
+        "max_l2": 198800,
+        "syscalls": {},
+        "matched": {
+          "calls": 31,
+          "delta_l2": -300120,
+          "cheaper": 31,
+          "tied": 0,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_json": {
+        "tests": 70,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 155423320,
+        "sierra_gas": 155423320,
+        "median_low_l2": 982020,
+        "p95_l2": 7903700,
+        "max_l2": 14263340,
+        "syscalls": {},
+        "matched": {
+          "calls": 70,
+          "delta_l2": 3072250,
+          "cheaper": 31,
+          "tied": 0,
+          "dearer": 39,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_searching": {
+        "tests": 28,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 7783220,
+        "sierra_gas": 7783220,
+        "median_low_l2": 132490,
+        "p95_l2": 1027720,
+        "max_l2": 1028980,
+        "syscalls": {},
+        "matched": {
+          "calls": 28,
+          "delta_l2": -177200,
+          "cheaper": 25,
+          "tied": 0,
+          "dearer": 3,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_sorting": {
+        "tests": 21,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 2360910,
+        "sierra_gas": 2360910,
+        "median_low_l2": 91020,
+        "p95_l2": 279940,
+        "max_l2": 289100,
+        "syscalls": {},
+        "matched": {
+          "calls": 21,
+          "delta_l2": -171120,
+          "cheaper": 21,
+          "tied": 0,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_storage": {
+        "tests": 25,
+        "l1_gas": 0,
+        "l1_data_gas": 109088,
+        "l2_gas": 873251219,
+        "sierra_gas": 425423219,
+        "median_low_l2": 2577394,
+        "p95_l2": 6541202,
+        "max_l2": 805623784,
+        "syscalls": {
+          "CallContract": 1113,
+          "Deploy": 21,
+          "StorageRead": 3857,
+          "StorageWrite": 2750
+        },
+        "matched": {
+          "calls": 25,
+          "delta_l2": 638674880,
+          "cheaper": 0,
+          "tied": 0,
+          "dearer": 25,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_ascii": {
+        "tests": 6,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 2622900,
+        "sierra_gas": 2622900,
+        "median_low_l2": 48340,
+        "p95_l2": 2006690,
+        "max_l2": 2006690,
+        "syscalls": {},
+        "matched": {
+          "calls": 6,
+          "delta_l2": -48380,
+          "cheaper": 6,
+          "tied": 0,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_bytes": {
+        "tests": 248,
+        "l1_gas": 0,
+        "l1_data_gas": 960,
+        "l2_gas": 776639536,
+        "sierra_gas": 773825536,
+        "median_low_l2": 89300,
+        "p95_l2": 6050450,
+        "max_l2": 446928500,
+        "syscalls": {
+          "CallContract": 5,
+          "Deploy": 3,
+          "Keccak": 7,
+          "Sha256ProcessBlock": 4,
+          "StorageRead": 8,
+          "StorageWrite": 7
+        },
+        "matched": {
+          "calls": 248,
+          "delta_l2": 13511150,
+          "cheaper": 224,
+          "tied": 0,
+          "dearer": 24,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_utils": {
+        "tests": 0,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 0,
+        "sierra_gas": 0,
+        "median_low_l2": null,
+        "p95_l2": null,
+        "max_l2": null,
+        "syscalls": {},
+        "matched": {
+          "calls": 0,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 0,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_evm": {
+        "tests": 83,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 281827736,
+        "sierra_gas": 281827736,
+        "median_low_l2": 1036160,
+        "p95_l2": 18827479,
+        "max_l2": 44646290,
+        "syscalls": {
+          "Keccak": 8,
+          "Secp256k1Add": 3,
+          "Secp256k1GetPointFromX": 3,
+          "Secp256k1GetXy": 3,
+          "Secp256k1Mul": 6,
+          "Secp256k1New": 3
+        },
+        "matched": {
+          "calls": 83,
+          "delta_l2": 1143410,
+          "cheaper": 45,
+          "tied": 0,
+          "dearer": 38,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_btc": {
+        "tests": 228,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 3447622125,
+        "sierra_gas": 3447622125,
+        "median_low_l2": 9326410,
+        "p95_l2": 45902545,
+        "max_l2": 123783757,
+        "syscalls": {
+          "Secp256k1Add": 69,
+          "Secp256k1GetPointFromX": 95,
+          "Secp256k1GetXy": 152,
+          "Secp256k1Mul": 188,
+          "Secp256k1New": 134,
+          "Sha256ProcessBlock": 699
+        },
+        "matched": {
+          "calls": 228,
+          "delta_l2": 1977300,
+          "cheaper": 151,
+          "tied": 0,
+          "dearer": 77,
+          "added": 0,
+          "removed": 0
+        }
+      }
+    }
+  },
+  "f9b91fbb3d9b3379a402ef1e38ad981dadd3bc05": {
+    "committed_at": "2027-01-01T14:25:03-05:00",
+    "versions": {
+      "scarb": "scarb 2.22.0",
+      "snforge": "snforge 0.65.0"
+    },
+    "command": [
+      "snforge",
+      "test",
+      "--fuzzer-seed",
+      "424242",
+      "--detailed-resources"
+    ],
+    "file": "runs/f9b91fbb3d9b3379a402ef1e38ad981dadd3bc05.json",
+    "sha256": "c6c9ff9eeb7a2d212bc1e01afcb737ec6bcf797d52a33979f6eab9254962a41f",
+    "previous": "fe04a2ce4762b35cb31f0c001d1c4b88b10b3e96",
+    "ignored": 2,
+    "totals": {
+      "tests": 1474,
+      "l1_gas": 0,
+      "l1_data_gas": 110336,
+      "l2_gas": 8813325771,
+      "sierra_gas": 8362235691,
+      "median_low_l2": 159520,
+      "p95_l2": 20956995,
+      "max_l2": 805623784,
+      "syscalls": {
+        "CallContract": 1121,
+        "Deploy": 26,
+        "EmitEvent": 2,
+        "Keccak": 18,
+        "Secp256k1Add": 72,
+        "Secp256k1GetPointFromX": 98,
+        "Secp256k1GetXy": 155,
+        "Secp256k1Mul": 194,
+        "Secp256k1New": 137,
+        "Sha256ProcessBlock": 703,
+        "StorageRead": 3867,
+        "StorageWrite": 2758
+      },
+      "matched": {
+        "calls": 1474,
+        "delta_l2": -9225292,
+        "cheaper": 24,
+        "tied": 1450,
+        "dearer": 0,
+        "added": 0,
+        "removed": 0
+      }
+    },
+    "packages": {
+      "alexandria_data_structures": {
+        "tests": 271,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 714029873,
+        "sierra_gas": 714029873,
+        "median_low_l2": 30530,
+        "p95_l2": 3563280,
+        "max_l2": 446928500,
+        "syscalls": {},
+        "matched": {
+          "calls": 271,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 271,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_encoding": {
+        "tests": 202,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 452787401,
+        "sierra_gas": 452787401,
+        "median_low_l2": 224510,
+        "p95_l2": 10866009,
+        "max_l2": 121280930,
+        "syscalls": {},
+        "matched": {
+          "calls": 202,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 202,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_linalg": {
+        "tests": 8,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 549390,
+        "sierra_gas": 549390,
+        "median_low_l2": 15190,
+        "p95_l2": 215320,
+        "max_l2": 215320,
+        "syscalls": {},
+        "matched": {
+          "calls": 8,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 8,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_macros": {
+        "tests": 0,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 0,
+        "sierra_gas": 0,
+        "median_low_l2": null,
+        "p95_l2": null,
+        "max_l2": null,
+        "syscalls": {},
+        "matched": {
+          "calls": 0,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 0,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "macros_tests": {
+        "tests": 14,
+        "l1_gas": 0,
+        "l1_data_gas": 288,
+        "l2_gas": 1593080,
+        "sierra_gas": 1145000,
+        "median_low_l2": 15490,
+        "p95_l2": 1044530,
+        "max_l2": 1044530,
+        "syscalls": {
+          "CallContract": 3,
+          "Deploy": 2,
+          "EmitEvent": 2,
+          "StorageRead": 2,
+          "StorageWrite": 1
+        },
+        "matched": {
+          "calls": 14,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 14,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_math": {
+        "tests": 218,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 2098592409,
+        "sierra_gas": 2098592409,
+        "median_low_l2": 117280,
+        "p95_l2": 23928450,
+        "max_l2": 308551232,
+        "syscalls": {
+          "Keccak": 3
+        },
+        "matched": {
+          "calls": 218,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 218,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_merkle_tree": {
+        "tests": 21,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 6588278,
+        "sierra_gas": 6588278,
+        "median_low_l2": 191110,
+        "p95_l2": 680998,
+        "max_l2": 1025097,
+        "syscalls": {},
+        "matched": {
+          "calls": 21,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 21,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_numeric": {
+        "tests": 31,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 879666,
+        "sierra_gas": 879666,
+        "median_low_l2": 18900,
+        "p95_l2": 64880,
+        "max_l2": 198800,
+        "syscalls": {},
+        "matched": {
+          "calls": 31,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 31,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_json": {
+        "tests": 70,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 155423320,
+        "sierra_gas": 155423320,
+        "median_low_l2": 982020,
+        "p95_l2": 7903700,
+        "max_l2": 14263340,
+        "syscalls": {},
+        "matched": {
+          "calls": 70,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 70,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_searching": {
+        "tests": 28,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 7783220,
+        "sierra_gas": 7783220,
+        "median_low_l2": 132490,
+        "p95_l2": 1027720,
+        "max_l2": 1028980,
+        "syscalls": {},
+        "matched": {
+          "calls": 28,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 28,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_sorting": {
+        "tests": 21,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 2360910,
+        "sierra_gas": 2360910,
+        "median_low_l2": 91020,
+        "p95_l2": 279940,
+        "max_l2": 289100,
+        "syscalls": {},
+        "matched": {
+          "calls": 21,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 21,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_storage": {
+        "tests": 25,
+        "l1_gas": 0,
+        "l1_data_gas": 109088,
+        "l2_gas": 873251219,
+        "sierra_gas": 425423219,
+        "median_low_l2": 2577394,
+        "p95_l2": 6541202,
+        "max_l2": 805623784,
+        "syscalls": {
+          "CallContract": 1113,
+          "Deploy": 21,
+          "StorageRead": 3857,
+          "StorageWrite": 2750
+        },
+        "matched": {
+          "calls": 25,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 25,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_ascii": {
+        "tests": 6,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 2622900,
+        "sierra_gas": 2622900,
+        "median_low_l2": 48340,
+        "p95_l2": 2006690,
+        "max_l2": 2006690,
+        "syscalls": {},
+        "matched": {
+          "calls": 6,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 6,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_bytes": {
+        "tests": 248,
+        "l1_gas": 0,
+        "l1_data_gas": 960,
+        "l2_gas": 774498436,
+        "sierra_gas": 771684436,
+        "median_low_l2": 86970,
+        "p95_l2": 6050450,
+        "max_l2": 446928500,
+        "syscalls": {
+          "CallContract": 5,
+          "Deploy": 3,
+          "Keccak": 7,
+          "Sha256ProcessBlock": 4,
+          "StorageRead": 8,
+          "StorageWrite": 7
+        },
+        "matched": {
+          "calls": 248,
+          "delta_l2": -2141100,
+          "cheaper": 7,
+          "tied": 241,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_utils": {
+        "tests": 0,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 0,
+        "sierra_gas": 0,
+        "median_low_l2": null,
+        "p95_l2": null,
+        "max_l2": null,
+        "syscalls": {},
+        "matched": {
+          "calls": 0,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 0,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_evm": {
+        "tests": 83,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 281827736,
+        "sierra_gas": 281827736,
+        "median_low_l2": 1036160,
+        "p95_l2": 18827479,
+        "max_l2": 44646290,
+        "syscalls": {
+          "Keccak": 8,
+          "Secp256k1Add": 3,
+          "Secp256k1GetPointFromX": 3,
+          "Secp256k1GetXy": 3,
+          "Secp256k1Mul": 6,
+          "Secp256k1New": 3
+        },
+        "matched": {
+          "calls": 83,
+          "delta_l2": 0,
+          "cheaper": 0,
+          "tied": 83,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "alexandria_btc": {
+        "tests": 228,
+        "l1_gas": 0,
+        "l1_data_gas": 0,
+        "l2_gas": 3440537933,
+        "sierra_gas": 3440537933,
+        "median_low_l2": 9326410,
+        "p95_l2": 45902545,
+        "max_l2": 123783757,
+        "syscalls": {
+          "Secp256k1Add": 69,
+          "Secp256k1GetPointFromX": 95,
+          "Secp256k1GetXy": 152,
+          "Secp256k1Mul": 188,
+          "Secp256k1New": 134,
+          "Sha256ProcessBlock": 699
+        },
+        "matched": {
+          "calls": 228,
+          "delta_l2": -7084192,
+          "cheaper": 17,
+          "tied": 211,
+          "dearer": 0,
+          "added": 0,
+          "removed": 0
+        }
+      }
+    }
+  }
+}

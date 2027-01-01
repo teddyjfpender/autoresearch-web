@@ -4,7 +4,17 @@ import type { CSSProperties } from "react"
 
 import type { Change as Range } from "@/lib/stack-manifest"
 import { History } from "./history"
-import { bestOf, clear, counts, describe, signed, statusOf, valueAt } from "./runs-data"
+import {
+  bestOf,
+  clear,
+  counts,
+  describe,
+  describeGas,
+  signed,
+  statusOf,
+  valueAt,
+} from "./runs-data"
+import type { Run } from "./runs-data"
 import type { Runs } from "./use-runs"
 
 const when = new Intl.DateTimeFormat("en-GB", {
@@ -24,6 +34,22 @@ export function Change({ percent }: { percent: Range }) {
   return (
     <span className="change" data-clear={clear(percent) ? "" : undefined}>
       <b>{signed(value)}%</b> <small>{`${signed(low)} to ${signed(high)}`}</small>
+    </span>
+  )
+}
+
+/** Gas is exact, so any change is a real one. Bold is for a change, in either direction. */
+function GasChange({ versus }: { versus: NonNullable<Run["gas"]>["versus"] }) {
+  if (versus === undefined) return "First run"
+  const { percent, cheaper, dearer } = versus
+  if (cheaper + dearer === 0) return "No change"
+  const sides = [
+    cheaper > 0 ? `${cheaper.toLocaleString("en-GB")} cheaper` : "",
+    dearer > 0 ? `${dearer.toLocaleString("en-GB")} dearer` : "",
+  ]
+  return (
+    <span className="change" data-clear="">
+      <b>{signed(percent)}%</b> <small>{sides.filter((side) => side !== "").join(", ")}</small>
     </span>
   )
 }
@@ -49,8 +75,14 @@ export function RunsChart({ runs: { all, shown, series, point, setPoint, show } 
           </button>
         ))}
         <p>
-          Best so far{best.run?.diagnostic === true ? ", diagnostic" : ""}{" "}
-          <b>{`${best.value.toFixed(2)} ${history.unit}`}</b>
+          {history.each === undefined
+            ? `Best so far${best.run?.diagnostic === true ? ", diagnostic" : ""}`
+            : `Now, per ${history.each}`}{" "}
+          <b>
+            {history.each === undefined
+              ? `${best.value.toFixed(2)} ${history.unit}`
+              : `${valueAt(series, rounds.length - 1).toFixed(history.decimals)} ${history.unit}`}
+          </b>
         </p>
       </div>
       <History
@@ -75,7 +107,11 @@ export function RunNote({ runs: { all, shown, point } }: { runs: Runs }) {
         rounds.map((run, index) => (
           <div key={run.name} data-shown={(series === shown && index === point) || undefined}>
             <h3>{run.name}</h3>
-            <p>{describe(run, history?.samples?.values[index]?.length ?? 0)}</p>
+            <p>
+              {run.gas === undefined
+                ? describe(run, history?.samples?.values[index]?.length ?? 0)
+                : describeGas(run, history)}
+            </p>
           </div>
         )),
       )}
@@ -85,10 +121,16 @@ export function RunNote({ runs: { all, shown, point } }: { runs: Runs }) {
 
 /** Every run, oldest first as on the chart above it. Choosing a row chooses its point. */
 export function RunsTable({ runs: { all, series, point, setPoint } }: { runs: Runs }) {
-  const { rounds = [] } = series
+  const { rounds = [], history } = series
+  const gas = history?.each !== undefined
+  const read = (value: number) => value.toFixed(history?.decimals)
   const most = Math.max(...all.map((item) => item.rounds?.length ?? 0))
   return (
-    <div className="runs" style={{ "--rows": most } as CSSProperties}>
+    <div
+      className="runs"
+      data-gas={gas ? "" : undefined}
+      style={{ "--rows": most } as CSSProperties}
+    >
       <table>
         <thead>
           <tr>
@@ -96,13 +138,25 @@ export function RunsTable({ runs: { all, series, point, setPoint } }: { runs: Ru
             <th scope="col">By</th>
             <th scope="col">Recorded, UTC</th>
             <th scope="col">Mean</th>
-            <th
-              scope="col"
-              title="Against the best verified run before it on the same hardware, paired over the same blocks, with its 95% interval"
-            >
-              Against the best, 95% interval
-            </th>
-            <th scope="col">Status</th>
+            {gas ? (
+              <>
+                <th scope="col">Median</th>
+                <th scope="col" title={`95 of 100 ${history.each ?? ""}s cost this or less`}>
+                  95th pct.
+                </th>
+                <th scope="col">Against {history.against}</th>
+              </>
+            ) : (
+              <>
+                <th
+                  scope="col"
+                  title="Against the best verified run before it on the same hardware, paired over the same blocks, with its 95% interval"
+                >
+                  Against the best, 95% interval
+                </th>
+                <th scope="col">Status</th>
+              </>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -127,12 +181,35 @@ export function RunsTable({ runs: { all, series, point, setPoint } }: { runs: Ru
                   </a>
                 ))}
               </td>
-              <td>{run.at === undefined ? "" : recorded(run.at)}</td>
-              <td>{`${valueAt(series, index).toFixed(2)} s`}</td>
               <td>
-                {run.versus === undefined ? "First run" : <Change percent={run.versus.percent} />}
+                {index === 0 && history?.start !== undefined
+                  ? "Starting point"
+                  : run.at === undefined
+                    ? ""
+                    : recorded(run.at)}
               </td>
-              <td data-hollow={counts(run) ? undefined : ""}>{statusOf(run)}</td>
+              {run.gas === undefined ? (
+                <>
+                  <td>{`${valueAt(series, index).toFixed(2)} s`}</td>
+                  <td>
+                    {run.versus === undefined ? (
+                      "First run"
+                    ) : (
+                      <Change percent={run.versus.percent} />
+                    )}
+                  </td>
+                  <td data-hollow={counts(run) ? undefined : ""}>{statusOf(run)}</td>
+                </>
+              ) : (
+                <>
+                  <td>{read(valueAt(series, index))}</td>
+                  <td data-label="Median">{read(run.gas.median)}</td>
+                  <td data-label="95th pct.">{read(run.gas.p95)}</td>
+                  <td>
+                    <GasChange versus={run.gas.versus} />
+                  </td>
+                </>
+              )}
             </tr>
           ))}
         </tbody>

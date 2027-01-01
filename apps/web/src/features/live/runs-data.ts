@@ -29,6 +29,18 @@ export const clear = ({ low, high }: Change) => low > 0 || high < 0
 export const changeText = ({ value, low, high }: Change) =>
   `${signed(value)}% (${signed(low)} to ${signed(high)})`
 
+const count = (value: number) => value.toLocaleString("en-GB")
+
+/** What one change did to the gas, call by call. */
+export function describeGas({ change, gas }: Run, history: StationProgress["history"]) {
+  const { each = "call", against = "" } = history ?? {}
+  if (gas?.versus === undefined) return change
+  const { percent, cheaper, dearer, of } = gas.versus
+  if (cheaper + dearer === 0) return `${change} No ${each} here changed.`
+  const by = `${Math.abs(percent).toFixed(1)}% ${percent < 0 ? "less" : "more"} gas than ${against}`
+  return `${change} ${by}: ${count(cheaper)} of ${count(of)} ${each}s got cheaper, ${dearer === 0 ? "none" : count(dearer)} dearer.`
+}
+
 /** What one run changed, how it compares block by block, and how often it was timed. */
 export function describe({ change, versus, again = [] }: Run, blocks: number) {
   const compared =
