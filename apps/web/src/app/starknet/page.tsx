@@ -3,12 +3,16 @@ import { ThemeToggle } from "@autoresearch/ui/components/theme-toggle"
 import { Domains } from "./domains"
 import Link from "next/link"
 import stack from "../../../public/starknet.json"
+import { getCrew } from "@/lib/crew"
 import { Atlas } from "./atlas"
 import "./stack.css"
 
 export const metadata = { title: "Starknet · autoresearch.fun", description: stack.objective }
 
-export default function Stack() {
+export const revalidate = 300
+
+export default async function Stack() {
+  const crew = await getCrew()
   return (
     <main id="main" className="stack">
       <nav>
@@ -33,7 +37,7 @@ export default function Stack() {
           <p>{stack.objective}.</p>
         </div>
       </header>
-      <Atlas />
+      <Atlas crew={crew} />
       <section className="domains">
         <small>02 / Inside Perseverance</small>
         <h2>From admission to state.</h2>

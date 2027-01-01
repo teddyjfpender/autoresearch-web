@@ -125,3 +125,20 @@ html.lenis body {
     animation: none;
   }
 }
+
+/* A stop on the home page opens and closes smoothly where the browser can animate to auto. */
+@media (prefers-reduced-motion: no-preference) {
+  .stop {
+    interpolate-size: allow-keywords;
+  }
+  .stop::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 450ms var(--ar-ease-out-expo),
+      content-visibility 450ms allow-discrete;
+  }
+  .stop[open]::details-content {
+    block-size: auto;
+  }
+}

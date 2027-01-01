@@ -2,6 +2,9 @@
 import { lineStyle } from "./line"
 import { Network } from "./network"
 import { useState, useSyncExternalStore } from "react"
+import { OPEN_STATION } from "@/data/stack"
+import type { Crew } from "@/lib/crew"
+import { nextStop, stationBrief, waysIn } from "@/lib/station"
 import stack from "../../../public/starknet.json"
 
 type Key = keyof typeof stack.nodes
@@ -18,24 +21,15 @@ function selected(): Key {
 function initial(): Key {
   return "cairo"
 }
-export function Atlas() {
+export function Atlas({ crew }: { crew: Crew | null }) {
   const key = useSyncExternalStore(subscribe, selected, initial)
   const [name, status, repo = "", role, metric, task] = stack.nodes[key]
   const [paused, setPaused] = useState(false)
   const track = stack.tracks.find((item) => item.steps.includes(key))
   const io = stack.interfaces[key]
-  const brief = [
-    name,
-    role,
-    io.input + " → " + io.output,
-    metric,
-    task,
-    stack.objective,
-    "Pin commits, inputs and hardware. Attach commands, raw timings, correctness checks and an independent rerun.",
-    repo !== "" && "https://github.com/" + repo,
-  ]
-    .filter(Boolean)
-    .join("\n\n")
+  const ways = waysIn(key)
+  const next = nextStop(key)
+  const people = crew?.[key] ?? []
   return (
     <div className="console" data-paused={paused}>
       <div className="map">
@@ -92,9 +86,21 @@ export function Atlas() {
           <h3>{metric}</h3>
           <small>Experiment</small>
           <p>{task}</p>
+          {key === OPEN_STATION ? (
+            <a className="act" href="https://autoresearch.fun/missions/stwo-ethereum">
+              Enter the open mission ↗
+            </a>
+          ) : (
+            ways.map((way, index) => (
+              <a key={way.id} className={index === 0 ? "act" : undefined} href={way.href}>
+                {way.label}
+                {index === 0 ? " ↗" : ""}
+              </a>
+            ))
+          )}
           <a
             download={key + ".txt"}
-            href={"data:text/plain;charset=utf-8," + encodeURIComponent(brief)}
+            href={"data:text/plain;charset=utf-8," + encodeURIComponent(stationBrief(key))}
           >
             Download brief ↓
           </a>
@@ -102,6 +108,22 @@ export function Atlas() {
             <a href={"https://github.com/" + repo}>Source ↗</a>
           ) : (
             <p>Public source link pending</p>
+          )}
+          {people.length === 0 ? null : (
+            <div className="crew">
+              <small>On this stop</small>
+              {people.map((person) => (
+                <a key={person.login} href={person.url}>
+                  @{person.login}
+                </a>
+              ))}
+            </div>
+          )}
+          {next === null ? null : (
+            <a className="next" href={"#" + next.id}>
+              <small>Next stop</small>
+              {next.name} →
+            </a>
           )}
         </div>
       </aside>

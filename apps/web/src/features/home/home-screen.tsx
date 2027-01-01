@@ -4,9 +4,12 @@ import Image from "next/image"
 
 import { CURRENT_SEASON } from "@/data/seasons"
 import { STACK_SIZE } from "@/data/stack"
+import type { StwoEthereumChallenge } from "@/data/stwo-ethereum/source"
+import type { Crew } from "@/lib/crew"
 import type { MissionSummary } from "@/lib/mission-list"
 
 import hero from "../../../public/art/hero.png"
+import { LatestRuns } from "./latest-runs"
 import { LeadMission } from "./lead-mission"
 import { StackList } from "./stack-list"
 
@@ -14,7 +17,15 @@ import { StackList } from "./stack-list"
  * The landing page. The first screen holds the sketch, the mission that is open and the name; the
  * rest of the stack follows underneath.
  */
-export function HomeScreen({ missions }: { missions: readonly MissionSummary[] }) {
+export function HomeScreen({
+  missions,
+  challenge,
+  crew,
+}: {
+  missions: readonly MissionSummary[]
+  challenge: StwoEthereumChallenge | null
+  crew: Crew | null
+}) {
   const lead = missions[0]
   return (
     <>
@@ -43,13 +54,14 @@ export function HomeScreen({ missions }: { missions: readonly MissionSummary[] }
                 <h2 className="mt-2 text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.05] font-normal tracking-[-0.035em] text-balance">
                   Hard problems, measured in public.
                 </h2>
-                <p className="mt-4 max-w-md text-fg-muted">
+                <p className="mt-4 max-w-lg text-pretty text-fg-muted">
                   {STACK_SIZE} challenges, from checking one contract to verifying a whole block.
-                  One is open now. The rest are on their way.
+                  One is open now, and you can help shape the rest.
                 </p>
               </Reveal>
               <Reveal delay={0.25} className="mt-8 flex min-h-0 flex-1 flex-col">
                 {lead === undefined ? null : <LeadMission mission={lead} />}
+                {challenge === null ? null : <LatestRuns challenge={challenge} />}
               </Reveal>
             </div>
           </div>
@@ -60,7 +72,7 @@ export function HomeScreen({ missions }: { missions: readonly MissionSummary[] }
           <span className="font-display text-accent italic">.fun</span>
         </h1>
       </section>
-      <StackList lead={lead} />
+      <StackList lead={lead} challenge={challenge} crew={crew} />
     </>
   )
 }

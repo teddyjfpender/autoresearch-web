@@ -176,7 +176,7 @@
   color: var(--ar-accent);
   font-size: 14px;
 }
-.console aside a[download] {
+.console aside a.act {
   background: var(--ar-accent);
   color: var(--ar-accent-fg);
   padding: 0.65rem 1rem;
@@ -374,10 +374,10 @@
 .stack span {
   color: var(--ar-accent);
 }
-.console aside a[download] {
+.console aside a.act {
   font-weight: 560;
 }
-.console aside a[download]:hover {
+.console aside a.act:hover {
   background: var(--ar-accent-strong);
 }
 .stack .jump-foot span {
@@ -533,4 +533,20 @@
   .jump[open] {
     animation: none;
   }
+}
+.console aside .next {
+  display: block;
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ar-line-strong);
+  color: var(--ar-fg);
+  font-size: 1.12rem;
+}
+.console aside .next small,
+.crew small {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.crew {
+  margin-top: 1rem;
 }

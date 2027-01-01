@@ -22,7 +22,7 @@ export function AgentPromptDialog({
   description = "Copy the prompt below. No API key is needed.",
 }: {
   challenge: PromptChallenge
-  size?: "sm" | "lg"
+  size?: "sm" | "md" | "lg"
   variant?: "accent" | "outline"
   /** The text of the button that opens the dialog. */
   label?: string

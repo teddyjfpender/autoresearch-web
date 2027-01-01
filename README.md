@@ -84,6 +84,12 @@ Reviewed measurements and promotion states come from the challenge repository's
 current `data/site/sources.json` manifest. Every direct H200 highlight is
 explicitly unranked; only signed judge receipts can create leaderboard scores.
 
+### People on the Starknet stack
+
+Each stop on the home page and the Starknet map drafts a GitHub issue in this repository, titled
+`[station] …`. To show its author on that stop, give the open issue the label `on the map`. Nothing
+appears without the label, and closing the issue takes the name down.
+
 ## Circuit challenges
 
 Quantum-circuit challenges come from a second kind of repository and have their own data path,

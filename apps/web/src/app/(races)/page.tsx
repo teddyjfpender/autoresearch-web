@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { isListed, LEAD_MISSION } from "@/data/listed"
 import { getStwoEthereumChallenge } from "@/data/stwo-ethereum/source"
 import { HomeScreen } from "@/features/home/home-screen"
+import { getCrew } from "@/lib/crew"
 import { getMissions } from "@/lib/mission-list"
 import { routes } from "@/lib/routes"
 import { stwoEthereumShare } from "@/lib/share"
@@ -16,6 +17,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const missions = (await getMissions()).filter((mission) => isListed(mission.key))
-  return <HomeScreen missions={missions} />
+  const [missions, challenge, crew] = await Promise.all([
+    getMissions(),
+    getStwoEthereumChallenge(LEAD_MISSION),
+    getCrew(),
+  ])
+  return (
+    <HomeScreen
+      missions={missions.filter((mission) => isListed(mission.key))}
+      challenge={challenge}
+      crew={crew}
+    />
+  )
 }

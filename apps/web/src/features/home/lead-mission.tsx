@@ -25,7 +25,7 @@ export function LeadMission({ mission }: { mission: MissionSummary }) {
             />
           </p>
         )}
-        <p className="mt-3 max-w-md text-sm text-fg-muted">
+        <p className="mt-3 max-w-lg text-sm text-fg-muted">
           {mission.score === undefined
             ? mission.label
             : "Average time per block, over 15 mainnet blocks on one RTX PRO 6000."}

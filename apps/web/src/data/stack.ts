@@ -1,9 +1,9 @@
+import { station, type StationId } from "@/lib/station"
+
 import manifest from "../../public/starknet.json"
 
-type StationId = keyof typeof manifest.nodes
-
 export interface StackChallenge {
-  id: string
+  id: StationId
   name: string
   /** One sentence on what this layer does. */
   role: string
@@ -37,8 +37,8 @@ export const STACK: readonly StackLine[] = manifest.tracks
     name: track.name,
     color: track.color,
     challenges: track.steps.toReversed().map((id) => {
-      const [name = id, , , role = "", metric = ""] = manifest.nodes[id as StationId]
-      return { id, name, role: role.replace(/\. .*$/, "."), metric }
+      const { name, role, metric } = station(id as StationId)
+      return { id: id as StationId, name, role: role.replace(/\. .*$/, "."), metric }
     }),
   }))
 
