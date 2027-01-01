@@ -31,13 +31,29 @@ export const changeText = ({ value, low, high }: Change) =>
 
 const count = (value: number) => value.toLocaleString("en-GB")
 
+/** What every change to the code did together, in percent. A change of tools is left out. */
+export const codeChange = ({ rounds = [] }: StationProgress) =>
+  (rounds.reduce((total, { gas }) => total * (1 + (gas?.versus?.percent ?? 0) / 100), 1) - 1) * 100
+
+/** A small share keeps a second decimal, so it never reads as nothing. */
+export const share = (value: number) =>
+  `${value < 0 ? "−" : "+"}${Math.abs(value).toFixed(Math.abs(value) < 0.1 ? 2 : 1)}%`
+
 /** What one change did to the gas, call by call. */
 export function describeGas({ change, gas }: Run, history: StationProgress["history"]) {
-  const { each = "call", against = "" } = history ?? {}
+  const { each = "call", against = "", tools } = history ?? {}
+  if (gas?.retooled !== undefined) {
+    const { percent, cheaper, dearer, of, prices, compiler } = gas.retooled
+    const parts =
+      prices === undefined || compiler === undefined
+        ? ""
+        : ` Starknet prices and test accounting give ${share(prices)}, then the compiler ${share(compiler)}.`
+    return `${change} No code changed, so the ${share(percent)} is from the tools.${parts} ${cheaper === 0 ? "None" : count(cheaper)} of ${count(of)} ${each}s got cheaper, ${count(dearer)} dearer.`
+  }
   if (gas?.versus === undefined) return change
   const { percent, cheaper, dearer, of } = gas.versus
   if (cheaper + dearer === 0) return `${change} No ${each} here changed.`
-  const by = `${Math.abs(percent).toFixed(1)}% ${percent < 0 ? "less" : "more"} gas than ${against}`
+  const by = `${share(Math.abs(percent)).slice(1)} ${percent < 0 ? "less" : "more"} gas than ${against}${tools === undefined ? "" : ", on the same tools"}`
   return `${change} ${by}: ${count(cheaper)} of ${count(of)} ${each}s got cheaper, ${dearer === 0 ? "none" : count(dearer)} dearer.`
 }
 

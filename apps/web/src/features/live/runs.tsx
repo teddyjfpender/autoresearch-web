@@ -7,9 +7,11 @@ import { History } from "./history"
 import {
   bestOf,
   clear,
+  codeChange,
   counts,
   describe,
   describeGas,
+  share,
   signed,
   statusOf,
   valueAt,
@@ -39,7 +41,13 @@ export function Change({ percent }: { percent: Range }) {
 }
 
 /** Gas is exact, so any change is a real one. Bold is for a change, in either direction. */
-function GasChange({ versus }: { versus: NonNullable<Run["gas"]>["versus"] }) {
+function GasChange({ versus, retooled }: NonNullable<Run["gas"]>) {
+  if (retooled !== undefined)
+    return (
+      <span className="change">
+        Tools, not code <small>{share(retooled.percent)}</small>
+      </span>
+    )
   if (versus === undefined) return "First run"
   const { percent, cheaper, dearer } = versus
   if (cheaper + dearer === 0) return "No change"
@@ -49,7 +57,7 @@ function GasChange({ versus }: { versus: NonNullable<Run["gas"]>["versus"] }) {
   ]
   return (
     <span className="change" data-clear="">
-      <b>{signed(percent)}%</b> <small>{sides.filter((side) => side !== "").join(", ")}</small>
+      <b>{share(percent)}</b> <small>{sides.filter((side) => side !== "").join(", ")}</small>
     </span>
   )
 }
@@ -59,6 +67,7 @@ export function RunsChart({ runs: { all, shown, series, point, setPoint, show } 
   const { rounds = [], history } = series
   const best = bestOf(series)
   if (history === undefined) return null
+  const changed = codeChange(series)
   return (
     <>
       <div className="stage-tools runs-pick">
@@ -77,11 +86,17 @@ export function RunsChart({ runs: { all, shown, series, point, setPoint, show } 
         <p>
           {history.each === undefined
             ? `Best so far${best.run?.diagnostic === true ? ", diagnostic" : ""}`
-            : `Now, per ${history.each}`}{" "}
+            : history.tools === undefined
+              ? `Now, per ${history.each}`
+              : "Code changes so far, on the same tools"}{" "}
           <b>
             {history.each === undefined
               ? `${best.value.toFixed(2)} ${history.unit}`
-              : `${valueAt(series, rounds.length - 1).toFixed(history.decimals)} ${history.unit}`}
+              : history.tools === undefined
+                ? `${valueAt(series, rounds.length - 1).toFixed(history.decimals)} ${history.unit}`
+                : changed === 0
+                  ? "No change"
+                  : `${share(changed)} gas`}
           </b>
         </p>
       </div>
@@ -209,7 +224,7 @@ export function RunsTable({ runs: { all, series, point, setPoint } }: { runs: Ru
                   <td data-label="Median">{read(run.gas.median)}</td>
                   <td data-label="95th pct.">{read(run.gas.p95)}</td>
                   <td>
-                    <GasChange versus={run.gas.versus} />
+                    <GasChange {...run.gas} />
                   </td>
                 </>
               )}

@@ -44,6 +44,39 @@
 [data-history] .time-axis span[data-chosen] {
   color: var(--ar-fg);
 }
+/* The same tools from edge to edge. The rule is where they changed, and no line crosses it. Its words
+   are above the rule of the chosen run, which passes behind them on a phone. */
+.plot .era {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  color: var(--ar-fg-muted);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  pointer-events: none;
+}
+.plot .era ~ .era {
+  border-left: 2px dashed var(--ar-fg-muted);
+}
+.plot .era b {
+  position: absolute;
+  top: 50%;
+  left: -1px;
+  padding: 2px 6px;
+  background: var(--ar-bg-raised);
+  color: var(--ar-fg);
+  font-weight: 560;
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+.plot .era span {
+  position: absolute;
+  inset: auto 4px 5px;
+  width: fit-content;
+  margin-inline: auto;
+  background: var(--ar-bg-raised);
+}
 
 .runs-pick {
   align-items: center;
@@ -53,18 +86,22 @@
 }
 .runs-pick p,
 .console .runs-pick p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
   margin: 0 0 0 auto;
   color: var(--ar-fg-muted);
   font-size: 15px;
 }
 .runs-pick b {
-  margin-left: 0.5rem;
   color: var(--ar-fg);
   font-size: 1.5rem;
   font-weight: 620;
   letter-spacing: -0.03em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* The tallest series sets the height, so the chart stays still when another takes its place. */

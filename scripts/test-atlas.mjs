@@ -4,6 +4,7 @@ import path from "node:path"
 import test from "node:test"
 import { gunzipSync } from "node:zlib"
 
+import { codeChange, describeGas, share } from "../apps/web/src/features/live/runs-data.ts"
 import { clobRuns, ethereumRuns, mathRuns } from "./import-starknet-runs.mjs"
 import { samplesOf, stationRuns } from "./vm-runs.mjs"
 
@@ -12,6 +13,8 @@ const read = (name) => JSON.parse(readFileSync(new URL(name, root), "utf8"))
 const manifest = read("starknet.json")
 const games = read("games.json")
 const maps = [manifest, games]
+/** The repositories that the VM and Blockifier runs may name. */
+const PUBLIC = new Set(["teddyjfpender/cairo-vm-c", "teddyjfpender/cairo-vm-blood"])
 test("Every station is on a line, with a complete brief and an interface", () => {
   for (const manifest of maps) {
     const stations = manifest.tracks.flatMap((track) => track.steps)
@@ -124,10 +127,57 @@ test("The VM and Blockifier runs match their kept copy, and name their baseline 
         assert.equal(run.theirs !== undefined, baseline !== undefined || peer !== undefined, name)
       }
     }
-    // The sources also hold results against a VM that is not public.
-    for (const held of [text, JSON.stringify(station), JSON.stringify(read(`starknet/${id}.json`))])
-      assert.doesNotMatch(held, /persev|cairo-vm-lean|\/Users\/|\/home\/|\b\d+\.\d+\.\d+\.\d+\b/i)
+    // Only public sources are named, and nothing about the machine that made the file.
+    for (const held of [
+      text,
+      JSON.stringify(station),
+      JSON.stringify(read(`starknet/${id}.json`)),
+    ]) {
+      assert.doesNotMatch(held, /\/Users\/|\/home\/|\b\d+\.\d+\.\d+\.\d+\b/i)
+      for (const [, repo] of held.matchAll(/github\.com\/([\w.-]+\/[\w.-]+)/g))
+        assert.ok(PUBLIC.has(repo), repo)
+    }
   }
+})
+test("A change of tools is never counted as a change to the math library", () => {
+  const kept = readFileSync(new URL("../src/data/content/gas/math.json", root), "utf8")
+  const commits = Object.values(JSON.parse(kept))
+  const versions = commits.map((entry) => JSON.stringify(entry.versions).match(/\d+\.\d+\.\d+/g))
+  const sameTools = (index) => String(versions[index]) === String(versions[index - 1])
+  const close = (a, b, what) => assert.ok(Math.abs(a - b) < 0.002, what)
+  const { math } = manifest.progress
+  assert.ok(versions.some((_, index) => index > 0 && !sameTools(index)))
+  for (const series of [math, ...math.more]) {
+    const { rounds, history } = series
+    const totals = commits.map(({ totals, packages }) =>
+      series.id === "all" ? totals : packages[series.id],
+    )
+    let code = 1
+    for (const [index, run] of rounds.entries()) {
+      const { versus, retooled } = run.gas
+      const text = describeGas(run, history)
+      assert.equal(versus !== undefined, index > 0 && sameTools(index), run.name)
+      assert.equal(retooled !== undefined, index > 0 && !sameTools(index), run.name)
+      if (index === 0) continue
+      // The chart breaks its line wherever these two differ.
+      assert.equal(history.tools[index] === history.tools[index - 1], sameTools(index))
+      const ratio = totals[index].l2_gas / totals[index - 1].l2_gas
+      close((versus ?? retooled).percent, (ratio - 1) * 100, run.name)
+      if (sameTools(index)) code *= ratio
+      else {
+        assert.match(text, /No code changed/)
+        const { prices, compiler } = retooled
+        close((1 + prices / 100) * (1 + compiler / 100), ratio, run.name)
+      }
+    }
+    close(codeChange(series), (code - 1) * 100, series.id)
+  }
+  // A change too small for one decimal is still not nothing.
+  assert.equal(share(-0.04), "−0.04%")
+  // The importer refuses a commit that changes tools without saying that the code is the same.
+  const mixed = JSON.parse(kept)
+  Object.values(mixed).at(-1).versions.scarb = "scarb 2.23.0"
+  assert.throws(() => mathRuns(mixed), /other tools/)
 })
 test("Each Ethereum run keeps its 15 block times, and an interval and change that follow from them", () => {
   const url = new URL("../src/data/content/stwo-ethereum/board.json", root)

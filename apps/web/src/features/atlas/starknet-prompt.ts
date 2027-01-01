@@ -2,9 +2,11 @@ import { handIn, list, rules, SITE, writePrompt } from "@/features/console/promp
 import {
   bestOf,
   changeText,
+  codeChange,
   describe,
   describeGas,
   seriesOf,
+  share,
   statusOf,
   valueAt,
 } from "@/features/live/runs-data"
@@ -20,7 +22,7 @@ function runsOn(series: StationProgress) {
     return `### ${label}: ${history.title.toLowerCase()}\n${list(
       rounds.map(
         (run, index) =>
-          `${run.name}, ${index === 0 && history.start !== undefined ? "the starting point" : `${run.at ?? ""} UTC`}: mean ${String(valueAt(series, index))}, median ${String(run.gas?.median)}, 95th percentile ${String(run.gas?.p95)}. ${describeGas(run, history)}`,
+          `${run.name}, ${index === 0 && history.start !== undefined ? "the starting point" : `${run.at ?? ""} UTC`}${history.tools === undefined ? "" : `, on ${history.tools[index] ?? ""}`}: mean ${String(valueAt(series, index))}, median ${String(run.gas?.median)}, 95th percentile ${String(run.gas?.p95)}. ${describeGas(run, history)}`,
       ),
     )}`
   return `### ${label}\n${list(
@@ -43,7 +45,7 @@ function targets(all: readonly StationProgress[]) {
     all.map((series) => {
       const { rounds = [], history } = series
       if (history?.each !== undefined)
-        return `${series.label ?? ""}: under ${String(valueAt(series, rounds.length - 1))} ${history.unit} per ${history.each}.`
+        return `${series.label ?? ""}: under ${String(valueAt(series, rounds.length - 1))} ${history.unit} per ${history.each}${history.tools === undefined ? "" : `, on ${history.tools.at(-1) ?? ""}. Code changes so far, on the same tools: ${codeChange(series) === 0 ? "none" : share(codeChange(series))}`}.`
       const { run, value } = bestOf(series)
       return `${series.label ?? ""}: under ${value.toFixed(2)} s, set by ${run?.name ?? ""}${run?.diagnostic === true ? " (a diagnostic timing)" : ""}.`
     }),
@@ -123,7 +125,7 @@ export function starknetPrompt(id: string, progress: StationProgress | undefined
           : all.length === 0
             ? ""
             : gas
-              ? `Lower the mean without changing any result.\n${targets(all)}\nGas is exact, so one run is enough. Compare ${history.each} by ${history.each}, and list every one that got dearer.`
+              ? `Lower the mean without changing any result.\n${targets(all)}\nGas is exact, so one run is enough. Compare ${history.each} by ${history.each}, and list every one that got dearer.${history.tools === undefined ? "" : " Measure the code before and after your change on the same tools. A move to other tools is never a change to the library."}`
               : `Beat the best on the same hardware. All 15 blocks must give a root that the independent verifier accepts.\n${targets(all)}\nThe same 15 blocks are in every run, so compare block by block, by block number. The 95% interval of that paired change must leave out zero.`,
       "Runs so far":
         races.length > 0

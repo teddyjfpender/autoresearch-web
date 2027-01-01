@@ -20,6 +20,14 @@ export function ticks(top: number) {
   return Array.from({ length: Math.floor(top / step) + 1 }, (_, index) => index * step)
 }
 
+/** Runs of points measured with the same tools, each as the place of its first point and the next one's. */
+const erasOf = (tools: readonly string[]) =>
+  tools.flatMap((name, from) => {
+    if (name === tools[from - 1]) return []
+    const end = tools.findIndex((other, index) => index > from && other !== name)
+    return [{ name, from, to: end < 0 ? tools.length : end }]
+  })
+
 /** The last point measured at or before a moment, or the first. */
 export const pointAt = ({ points }: HistoryData, at: string | undefined) =>
   Math.max(0, at === undefined ? 0 : points.findLastIndex(([date]) => time(date) <= time(at)))
@@ -34,7 +42,7 @@ export function firstPoint({ axis, points }: HistoryData) {
 /**
  * One measurement of every dated version, or of one run in seconds. Each dot was measured, and the
  * line only joins them. Where a dot is a mean, its interval is a band and the chosen one shows
- * everything it is the mean of.
+ * everything it is the mean of. Other tools measure the same code otherwise, so no line crosses there.
  */
 export function History({
   history,
@@ -48,7 +56,7 @@ export function History({
   hollow?: (point: number) => boolean
   onPoint: (point: number) => void
 }) {
-  const { title, unit, names, axis, points, decimals, spread, samples, start } = history
+  const { title, unit, names, axis, points, decimals, spread, samples, start, tools } = history
   const run = axis === "seconds"
   const even = axis === "runs"
   const read = (value: number) => (decimals === undefined ? amount(value) : value.toFixed(decimals))
@@ -133,13 +141,28 @@ export function History({
                   d={line
                     .map(
                       (value, at) =>
-                        `${at === 0 ? "M" : "L"}${across(at).toFixed(2)} ${y(value).toFixed(2)}`,
+                        `${at === 0 || tools?.[at] !== tools?.[at - 1] ? "M" : "L"}${across(at).toFixed(2)} ${y(value).toFixed(2)}`,
                     )
                     .join("")}
                 />
               ))
               .toReversed()}
           </svg>
+          {tools === undefined
+            ? null
+            : erasOf(tools).map(({ name, from, to }) => (
+                <div
+                  key={from}
+                  className="era"
+                  style={{
+                    left: `${String((from / points.length) * 100)}%`,
+                    width: `${String(((to - from) / points.length) * 100)}%`,
+                  }}
+                >
+                  {from === 0 ? null : <b>New tools, same code</b>}
+                  <span>{name}</span>
+                </div>
+              ))}
           {samples?.values[point]?.map((value, index) => (
             // Every run lists the same blocks in the same order, so each mark stays one block.
             <i
@@ -165,7 +188,7 @@ export function History({
           <input
             type="range"
             aria-label={`Version. ${title}`}
-            aria-valuetext={`${moment}, ${values.map((line) => `${read(line[point] ?? 0)} ${unit}`).join(", ")}${spread === undefined ? "" : `, ${spread.label} ${interval} ${unit}`}`}
+            aria-valuetext={`${moment}, ${values.map((line) => `${read(line[point] ?? 0)} ${unit}`).join(", ")}${tools === undefined ? "" : `, on ${tools[point] ?? ""}`}${spread === undefined ? "" : `, ${spread.label} ${interval} ${unit}`}`}
             min={0}
             max={points.length - 1}
             step={1}

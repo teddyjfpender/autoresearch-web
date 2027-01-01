@@ -11,7 +11,8 @@
  * clob   every commit in the order book's own bench/history.json, and
  * math   every commit in the Alexandria fork's. Each is read from its public repository at the newest
  *        commit and kept under src/data/content/gas. A new commit needs its words in WORDS below,
- *        unless its entry has a "name" and a "change" of its own.
+ *        unless its entry has a "name" and a "change" of its own. A commit that moves to other tools
+ *        must be marked sameCode, and is never counted as a change to the library.
  * vm, executor  every run listed in src/data/content/vm, read again by commit and path, or from its
  *        CI job. See vm-runs.mjs. It needs the gh command, signed in.
  */
@@ -207,16 +208,26 @@ const WORDS = {
     change: "Reads the price map and the pending amount once, not twice, when making and claiming.",
   },
   "6d2cfcc0954c8d7796f028b25336faa8e9378da8": {
-    name: "Upstream library",
+    name: "Upstream, older tools",
     change: "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
     by: ["keep-starknet-strange"],
   },
   fe04a2ce4762b35cb31f0c001d1c4b88b10b3e96: {
-    name: "Newer tools",
-    change: "Moves to Scarb 2.22 and Foundry 0.65 at once, so this is not the compiler alone.",
+    name: "Upstream, newer tools",
+    change: "The same library on Scarb 2.22 and Foundry 0.65.",
+    sameCode: true,
     more: {
       all: "One storage stress test makes up most of the rise.",
       alexandria_storage: "One stress test makes up most of the rise.",
+    },
+    // L2 gas of this code in a run with Foundry 0.65 and still Scarb 2.16, which sets the newer
+    // prices and test accounting apart from the newer compiler.
+    oldCompiler: {
+      all: 8_785_100_793,
+      alexandria_math: 2_099_214_579,
+      alexandria_bytes: 764_430_046,
+      alexandria_btc: 3_442_132_855,
+      alexandria_storage: 873_679_839,
     },
   },
   f9b91fbb3d9b3379a402ef1e38ad981dadd3bc05: {
@@ -232,6 +243,14 @@ const wordsFor = (commit, entry) => {
 }
 const millions = (gas) => Number((gas / 1e6).toFixed(6))
 const percent = (now, before) => round((now / before - 1) * 100)
+const TOOLS = { scarb: "Scarb", snforge: "Foundry" }
+const toolsOf = ({ versions }) =>
+  Object.entries(versions)
+    .map(([tool, text]) => {
+      const [version] = /\d+(?:\.\d+)+(?:-[\w.]+)?/.exec(text)
+      return `${TOOLS[tool] ?? tool} ${version.replace(/\.0$/, "")}`
+    })
+    .join(", ")
 const commitsOf = (history) =>
   Object.entries(history)
     .map(([commit, entry]) => ({ commit, entry, at: utc(entry.committed_at) }))
@@ -242,12 +261,17 @@ function gasSeries({ id, label, title, names, each, against, runs, note, ...hist
   return {
     id,
     label,
-    rounds: runs.map(({ name, change, at, by, median, p95, versus }) => ({
+    rounds: runs.map(({ name, change, at, by, median, p95, versus, retooled }) => ({
       name,
       change,
       at,
       by,
-      gas: { median: millions(median), p95: millions(p95), ...(versus ? { versus } : {}) },
+      gas: {
+        median: millions(median),
+        p95: millions(p95),
+        ...(versus ? { versus } : {}),
+        ...(retooled ? { retooled } : {}),
+      },
     })),
     history: {
       title,
@@ -341,9 +365,14 @@ export function clobRuns(history) {
   return { ...all, more }
 }
 
-/** Every test in the suite, and the packages where something has moved. */
+/**
+ * Every test in the suite, and four of its packages. Gas depends on the tools as well
+ * as on the code, so a run is compared only with one on the same tools, and other tools start a new line.
+ */
 export function mathRuns(history) {
   const commits = commitsOf(history)
+  const parts = ["math", "bytes", "btc", "storage"]
+  const tested = Object.values(commits.at(-1).entry.packages).filter(({ tests }) => tests > 0)
   const series = (id, label, pick) =>
     gasSeries({
       id,
@@ -351,13 +380,18 @@ export function mathRuns(history) {
       title: `Mean gas, ${pick(commits[0].entry).tests.toLocaleString("en-GB")} tests`,
       names: ["Mean"],
       each: "test",
-      against: "the run before",
+      against: "the code before",
+      tools: commits.map(({ entry }) => toolsOf(entry)),
       runs: commits.map(({ commit, entry, at }, index) => {
         const now = pick(entry)
-        const { name, change, by, more } = wordsFor(commit, entry)
+        const { name, change, by, more, sameCode, oldCompiler } = wordsFor(commit, entry)
         const before = index === 0 ? undefined : pick(commits[index - 1].entry)
         if (before && (now.tests !== before.tests || entry.previous !== commits[index - 1].commit))
           throw new Error(`${commit} does not follow the run before it`)
+        const retooled = before && toolsOf(entry) !== toolsOf(commits[index - 1].entry)
+        if (retooled && sameCode !== true)
+          throw new Error(`${commit} has other tools, so measure the code before it on them first`)
+        const between = oldCompiler?.[id]
         return {
           name,
           change: [change, more?.[id]].filter(Boolean).join(" "),
@@ -368,21 +402,27 @@ export function mathRuns(history) {
           p95: now.p95_l2,
           ...(before
             ? {
-                versus: {
+                [retooled ? "retooled" : "versus"]: {
                   percent: percent(now.l2_gas, before.l2_gas),
                   cheaper: now.matched.cheaper,
                   dearer: now.matched.dearer,
                   of: now.tests,
+                  ...(retooled && between
+                    ? {
+                        prices: percent(between, before.l2_gas),
+                        compiler: percent(now.l2_gas, between),
+                      }
+                    : {}),
                 },
               }
             : {}),
         }
       }),
-      note: "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. The mean leans on a few large stress tests, so read it with the median.",
+      note: `Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So only runs on the same tools compare the library, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only ${parts.length} of the ${tested.length} packages with tests are shown apart, and the whole library holds them all.`,
     })
   const [all, ...more] = [
     series("all", "Whole library", (entry) => entry.totals),
-    ...["math", "bytes", "btc", "storage"].map((name) =>
+    ...parts.map((name) =>
       series(`alexandria_${name}`, name === "btc" ? "BTC" : capital(name), (entry) => {
         return entry.packages[`alexandria_${name}`]
       }),

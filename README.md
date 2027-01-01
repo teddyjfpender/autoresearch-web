@@ -231,7 +231,9 @@ The signed challenge records remain independent.
 
 A station with recorded runs has a `progress` entry, drawn as a chart over time. The others say that
 nothing has been measured. Never type a run by hand: `node scripts/import-starknet-runs.mjs` reads
-them from the Ethereum mission's board and the CUDA mission's public repository.
+them from the Ethereum mission's board and the CUDA mission's public repository. Gas depends on the
+tools as well as on the code, so the math library starts a new line when its tools change, and that
+step is never counted as a change to the library. Measure the same code on both sets of tools first.
 
 ### One map library
 

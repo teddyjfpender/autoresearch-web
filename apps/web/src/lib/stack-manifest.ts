@@ -68,6 +68,14 @@ export interface Race {
   }[]
 }
 
+/** An exact change in gas, in percent, and how many calls or tests moved each way. */
+interface GasChange {
+  percent: number
+  cheaper: number
+  dearer: number
+  of: number
+}
+
 /** What has changed at a station so far, and how it was measured. */
 export interface StationProgress {
   /** Names the hardware, where one station has more than one series. */
@@ -96,7 +104,12 @@ export interface StationProgress {
       median: number
       p95: number
       /** Against what `history.against` names, over the same calls. */
-      versus?: { percent: number; cheaper: number; dearer: number; of: number }
+      versus?: GasChange
+      /**
+       * In place of `versus` where the same code was measured again on other tools. It is then no change
+       * to the code. Where known, it is split into prices with test accounting, and then the compiler.
+       */
+      retooled?: GasChange & { prices?: number; compiler?: number }
     }
   }[]
   /** The page renders this station live, in every round. */
@@ -122,6 +135,8 @@ export interface StationProgress {
     /** Where gas was measured: what each value is the mean of, and what a run is compared with. */
     each?: string
     against?: string
+    /** What each point was measured with. The line stops where this changes, and starts again. */
+    tools?: readonly string[]
     /** What to call the first point where it stands for a version without a date. */
     start?: string
     /** How exactly to read its values out. */
