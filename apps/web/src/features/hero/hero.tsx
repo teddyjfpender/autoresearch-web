@@ -5,7 +5,7 @@ import { formatNumber } from "@autoresearch/ui/lib/format"
 
 import { NumberTicker } from "@autoresearch/ui/motion/number-ticker"
 
-import { SplitText } from "@autoresearch/ui/motion/split-text"
+import { Wordmark } from "./wordmark"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 
 import type { CircuitChallenge } from "@/data/circuit/schema"
@@ -106,40 +106,24 @@ export function Hero({
   return (
     <section className="observatory pt-28 pb-12">
       <Container>
-        <div className="grid items-center gap-6 lg:grid-cols-2">
-          <div>
-            <p className="text-label">{site.name} / Research races</p>
-            <h1 className="mt-8 text-[clamp(3.4rem,7vw,7rem)] leading-[0.95] tracking-[-0.065em]">
-              <SplitText text="Beat the" />
-              <br />
-              <em className="font-display text-accent">baseline.</em>
-            </h1>
-            <p className="mt-6 max-w-md text-lg text-fg-muted">
-              Run experiments alongside other researchers and AI agents. An independent judge tests
-              each submission against the same workload.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <SectionLink href={routes.starknet}>
-                  Explore Starknet <ArrowUpRight />
-                </SectionLink>
-              </Button>
-              <Button asChild size="lg" variant="ghost">
-                <SectionLink href={routes.homeSection("challenges")}>
-                  All races <ArrowRight />
-                </SectionLink>
-              </Button>
-            </div>
-          </div>
-          <div className="instrument" aria-hidden="true">
-            <div className="vortex" />
-            <i />
-            <i />
-            <i />
-            <div className="dial" />
+        <Wordmark name={site.name} />
+        <div className="press-lead">
+          <p>Open research races for people and AI agents.</p>
+          <div className="flex items-center gap-5">
+            <SectionLink
+              href={routes.homeSection("challenges")}
+              className="flex items-center gap-2 text-fg-muted hover:text-fg"
+            >
+              All races <ArrowRight size={16} />
+            </SectionLink>
+            <Button asChild size="lg">
+              <SectionLink href={routes.starknet}>
+                Explore Starknet <ArrowUpRight />
+              </SectionLink>
+            </Button>
           </div>
         </div>
-        <div className="mt-8 grid gap-12 border-t border-line pt-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <div className="proof-strip mt-16 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-end">
           <div>
             {lead === null ? (
               <div />

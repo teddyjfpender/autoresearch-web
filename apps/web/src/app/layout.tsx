@@ -2,25 +2,18 @@ import { TooltipProvider } from "@autoresearch/ui/components/tooltip"
 import { themeInitScript } from "@autoresearch/ui/hooks/use-theme"
 import { cn } from "@autoresearch/ui/lib/cn"
 import type { Viewport } from "next"
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google"
+import { Inter, JetBrains_Mono } from "next/font/google"
 import type { ReactNode } from "react"
 
 import { SmoothScroll } from "@/features/site/smooth-scroll"
 import "./globals.css"
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" })
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
-const display = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
-})
-
+const sans = Inter({ subsets: ["latin"], variable: "--font-inter" })
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" })
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0f" },
-    { media: "(prefers-color-scheme: light)", color: "#f4f1e8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0c0d" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f5f2" },
   ],
 }
 
@@ -30,13 +23,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       data-theme="dark"
       suppressHydrationWarning
-      className={cn(sans.variable, mono.variable, display.variable)}
+      className={cn(sans.variable, mono.variable)}
     >
       <head>
         {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- static, first-party theme bootstrap */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="grain min-h-dvh overflow-x-clip">
+      <body className="min-h-dvh overflow-x-clip">
         <TooltipProvider>
           <SmoothScroll />
           <a

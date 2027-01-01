@@ -4,9 +4,9 @@
 
 /* App-level font wiring: next/font exposes these variables on <html>. */
 :root {
-  --ar-font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --ar-font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --ar-font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --ar-font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --ar-font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --ar-font-display: var(--ar-font-sans);
 }
 
 html.lenis,
@@ -79,52 +79,6 @@ html.lenis body {
 [data-hairline] > svg .dot.m {
   fill: var(--hl-edge);
 }
-/* The artwork is rendered in Bleed. Registration marks stay fixed as the field rotates. */
-.instrument {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 1;
-  width: min(100%, 56vh);
-  margin: auto;
-  background:
-    linear-gradient(var(--ar-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--ar-line) 1px, transparent 1px);
-  background-size: 12.5% 12.5%;
-  mask-image: radial-gradient(ellipse, black 68%, transparent 78%);
-}
-.instrument i,
-.vortex,
-.dial {
-  position: absolute;
-  inset: 4%;
-  border-radius: 50%;
-}
-.instrument i {
-  border: 1px solid var(--ar-line-strong);
-}
-.instrument i:nth-child(3) {
-  inset: 8%;
-}
-.instrument i:nth-child(4) {
-  inset: 13%;
-}
-.dial {
-  background: repeating-conic-gradient(var(--ar-fg-muted) 0deg 0.24deg, transparent 0.24deg 3deg);
-  mask-image: radial-gradient(closest-side, transparent 97%, black 97%);
-  inset: 5%;
-}
-.vortex {
-  inset: 9%;
-  background: #101014 url(/field.webp) center / auto 108% no-repeat;
-  mask-image: radial-gradient(closest-side, black 98%, transparent);
-}
-.observatory {
-  background: radial-gradient(ellipse at 72% 41%, #9273ff13, transparent 51%);
-}
-.observatory h1 {
-  font-size: clamp(4.5rem, 8.8vw, 9.25rem);
-  line-height: 0.92;
-}
 [data-plate="cascade"] {
   --art: url(/cascade.webp);
 }
@@ -137,10 +91,11 @@ html.lenis body {
 .race-art {
   background: var(--art) center/contain no-repeat;
   height: 145px;
+  filter: grayscale(1);
   mix-blend-mode: screen;
 }
 [data-theme="light"] .race-art {
-  filter: invert(1) hue-rotate(180deg);
+  filter: grayscale(1) invert(1);
   mix-blend-mode: multiply;
 }
 .race-tile .race-art {
@@ -155,7 +110,7 @@ a:hover .race-tile .race-art {
   background-position: left center;
 }
 #overview[data-plate] {
-  background: linear-gradient(165deg, #9273ff0e, transparent 64%);
+  background: var(--ar-bg);
   border-bottom: 1px solid var(--ar-line);
 }
 @media (min-width: 1100px) {
@@ -185,19 +140,8 @@ a:hover .race-tile .race-art {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .vortex {
-    animation: orbit 24s linear infinite;
-  }
-  .dial {
-    animation: orbit 80s linear infinite reverse;
-  }
   #overview .race-art {
     animation: float-art 7s ease-in-out infinite alternate;
-  }
-}
-@keyframes orbit {
-  to {
-    transform: rotate(360deg);
   }
 }
 @keyframes float-art {
@@ -206,5 +150,142 @@ a:hover .race-tile .race-art {
   }
   to {
     transform: translateY(6px) rotate(4deg);
+  }
+}
+
+body {
+  font-weight: 480;
+  letter-spacing: -0.008em;
+}
+:is(h1, h2, h3),
+.font-display {
+  font-weight: 540;
+  letter-spacing: -0.036em;
+  font-style: normal;
+}
+[data-slot="button"],
+header .rounded-full,
+header [class*="rounded-3xl"] {
+  border-radius: 5px;
+}
+[data-slot="button"]:is(.bg-fg, .bg-accent) {
+  background: var(--ar-brand);
+  color: white;
+  font-weight: 560;
+}
+[data-slot="button"]:is(.bg-fg, .bg-accent):hover {
+  background: var(--ar-brand-press);
+}
+[data-slot="button"].h-14 {
+  height: 44px;
+  padding-inline: 18px;
+}
+.press-word {
+  position: relative;
+  line-height: 1;
+  margin: 1.2vw 0 2.1vw;
+}
+.press-word svg {
+  display: block;
+  width: 100%;
+  font: 640 199px var(--ar-font-sans);
+  letter-spacing: -0.052em;
+}
+.press-word input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.press-word:focus-within {
+  outline: 1px solid var(--ar-brand);
+}
+.press-lead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 24px;
+}
+.press-lead p {
+  font-size: clamp(21px, 2vw, 29px);
+  font-weight: 540;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.proof-strip,
+.console,
+.domain-map {
+  position: relative;
+}
+.proof-strip {
+  border: 1px solid var(--ar-line-strong);
+  padding: clamp(18px, 3vw, 48px);
+  background: var(--ar-bg-raised);
+}
+.proof-strip:before,
+.console:before,
+.domain-map:before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ar-fg-faint) 0 0) top left,
+    linear-gradient(var(--ar-fg-faint) 0 0) top right,
+    linear-gradient(var(--ar-fg-faint) 0 0) bottom left,
+    linear-gradient(var(--ar-fg-faint) 0 0) bottom right;
+  background-repeat: no-repeat;
+  background-size: 10px 1px;
+}
+.proof-strip:after,
+.console:after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ar-fg-faint) 0 0) top left,
+    linear-gradient(var(--ar-fg-faint) 0 0) top right,
+    linear-gradient(var(--ar-fg-faint) 0 0) bottom left,
+    linear-gradient(var(--ar-fg-faint) 0 0) bottom right;
+  background-repeat: no-repeat;
+  background-size: 1px 10px;
+}
+.observatory + section {
+  padding-top: clamp(48px, 6vw, 100px);
+}
+.observatory .proof-strip p.tabular {
+  color: var(--ar-good);
+}
+.proof-strip > div,
+.proof-strip dl > div {
+  min-width: 0;
+}
+.proof-strip dd {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .press-lead {
+    gap: 16px;
+  }
+  .proof-strip {
+    margin-top: 36px;
+    gap: 24px;
+  }
+  .proof-strip dl {
+    gap: 10px;
+  }
+  .proof-strip:before,
+  .proof-strip:after {
+    inset: -9px;
+  }
+}
+@media (min-width: 1100px) {
+  #overview dl dd.tabular {
+    font-size: clamp(20px, 1.75vw, 26px);
   }
 }

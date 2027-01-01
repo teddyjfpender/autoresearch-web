@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@autoresearch/ui/components/theme-toggle"
 import { Domains } from "./domains"
 import Link from "next/link"
 import stack from "../../../public/starknet.json"
@@ -11,9 +12,12 @@ export default function Stack() {
     <main id="main" className="stack">
       <nav>
         <a href="https://autoresearch.fun">↖ autoresearch.fun</a>
-        <a href="/starknet.json" download>
-          Manifest ↓
-        </a>
+        <div className="flex items-center gap-5">
+          <ThemeToggle />
+          <a href="/starknet.json" download>
+            Manifest ↓
+          </a>
+        </div>
       </nav>
       <header>
         <div>

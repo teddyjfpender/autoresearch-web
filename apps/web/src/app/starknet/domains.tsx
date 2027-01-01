@@ -9,36 +9,55 @@ export function Domains() {
       >
         <defs>
           <pattern id="domain-grid" width="15" height="15" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="#363640" />
+            <circle cx="2" cy="2" r="1" fill="var(--ar-line-strong)" />
           </pattern>
         </defs>
         <rect width="1160" height="210" fill="url(#domain-grid)" />
         <g strokeWidth="4" fill="none">
-          <path stroke="#ffa562" d="M70 107H1080" />
-          <path stroke="#61dcca" strokeDasharray="6 6" d="M245 107V58Q245 36 267 36H460" />
-          <path stroke="#86c7ff" d="M640 179H1056Q1080 179 1080 155V107" />
+          <path stroke="var(--ar-accent)" d="M70 107H1080" />
+          <path stroke="var(--ar-fg)" strokeDasharray="6 6" d="M245 107V58Q245 36 267 36H460" />
+          <path stroke="var(--ar-fg-muted)" d="M640 179H1056Q1080 179 1080 155V107" />
         </g>
         {[156, 352, 565, 756, 966].map((x) => (
-          <path key={x} fill="#ffa562" d={"M" + String(x) + " 98l13 9-13 9z"} />
+          <path key={x} fill="var(--ar-accent)" d={"M" + String(x) + " 98l13 9-13 9z"} />
         ))}
-        <g fontSize="17" textAnchor="middle" fill="#f5f4ee">
+        <g fontSize="17" textAnchor="middle" fill="var(--ar-fg)">
           {["RPC", "Admission", "Block production", "Execution", "Consensus", "State"].map(
             (name, index) => (
               <g
                 key={name}
                 transform={"translate(" + String([70, 245, 460, 660, 860, 1080][index]) + " 107)"}
               >
-                <circle r="9" fill="#101014" stroke="#ffa562" strokeWidth="4" />
-                <text y="34">{name}</text>
+                <circle
+                  r="9"
+                  fill="var(--ar-bg-raised)"
+                  stroke="var(--ar-accent)"
+                  strokeWidth="4"
+                />
+                <text y={index === 5 ? -22 : 34}>{name}</text>
               </g>
             ),
           )}
-          <circle cx="460" cy="36" r="8" fill="#101014" stroke="#61dcca" strokeWidth="4" />
-          <text x="488" y="42" textAnchor="start" fill="#61dcca">
+          <circle
+            cx="460"
+            cy="36"
+            r="8"
+            fill="var(--ar-bg-raised)"
+            stroke="var(--ar-fg)"
+            strokeWidth="4"
+          />
+          <text x="488" y="42" textAnchor="start" fill="var(--ar-fg)">
             Signature checks
           </text>
-          <circle cx="640" cy="179" r="8" fill="#101014" stroke="#86c7ff" strokeWidth="4" />
-          <text x="613" y="185" textAnchor="end" fill="#86c7ff">
+          <circle
+            cx="640"
+            cy="179"
+            r="8"
+            fill="var(--ar-bg-raised)"
+            stroke="var(--ar-fg-muted)"
+            strokeWidth="4"
+          />
+          <text x="613" y="185" textAnchor="end" fill="var(--ar-fg-muted)">
             Peer sync
           </text>
         </g>

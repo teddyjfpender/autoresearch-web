@@ -51,14 +51,13 @@
   grid-template-columns: minmax(0, 2.5fr) minmax(330px, 1fr);
 }
 .console {
-  background: #101014;
-  color: #faf8f4;
-  border: 1px solid #34343b;
-  border-radius: 18px;
-  overflow: hidden;
+  background: var(--ar-bg-raised);
+  color: var(--ar-fg);
+  border: 1px solid var(--ar-line-strong);
+  border-radius: 5px;
 }
 .console small {
-  color: #ffa562;
+  color: var(--ar-accent);
 }
 .map {
   padding: 1.5rem;
@@ -68,11 +67,11 @@
 }
 .tools {
   padding-bottom: 1rem;
-  border-bottom: 1px solid #323239;
+  border-bottom: 1px solid var(--ar-line-strong);
 }
 .tools button {
   cursor: pointer;
-  color: #d4d4df;
+  color: var(--ar-fg);
 }
 .legend {
   gap: 0.6rem;
@@ -112,24 +111,23 @@
   width: 2.2cqw;
   height: 2.2cqw;
   border: solid 0.45cqw currentColor;
-  background: #101014;
+  background: var(--ar-bg-raised);
   border-radius: 50%;
   transition: box-shadow 0.3s;
 }
 .route a[aria-current] i,
 .route a:hover i {
-  background: white;
+  background: var(--ar-fg);
   box-shadow:
-    0 0 0 0.6cqw #101014,
-    0 0 0 0.8cqw currentColor,
-    0 0 2.4cqw currentColor;
+    0 0 0 0.6cqw var(--ar-bg-raised),
+    0 0 0 0.8cqw var(--ar-brand);
 }
 .route a[aria-current] {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .console p {
-  color: #c3c2cd;
+  color: var(--ar-fg-muted);
   margin: 0.45rem 0 1.2rem;
   line-height: 1.5;
   font-size: 15px;
@@ -137,10 +135,10 @@
 .map p {
   font-size: 13px;
   margin: 1rem 0 0;
-  color: #aaaab8;
+  color: var(--ar-fg-muted);
 }
 .console aside {
-  background: linear-gradient(145deg, #21212c, #17171d);
+  background: var(--ar-surface);
   padding: 2rem;
   min-height: 515px;
 }
@@ -163,14 +161,14 @@
 .console aside a {
   display: inline-block;
   margin: 0.4rem 1rem 0.4rem 0;
-  color: #ffa562;
+  color: var(--ar-accent);
   font-size: 14px;
 }
 .console aside a[download] {
-  background: #ffac70;
-  color: #19171b;
+  background: var(--ar-brand);
+  color: white;
   padding: 0.65rem 1rem;
-  border-radius: 40px;
+  border-radius: 5px;
 }
 .stack a:hover {
   text-decoration: underline;
@@ -295,7 +293,7 @@
 }
 @media (min-width: 741px) {
   .route a:is([href="#wasm"], [href="#executor"], [href="#lean"]) b {
-    background: #101014;
+    background: var(--ar-bg-raised);
     padding: 1px 5px;
     position: relative;
   }
@@ -324,21 +322,21 @@
   font-size: 13px;
   padding: 1rem 0;
   margin: 1rem 0;
-  border-block: 1px solid #ffffff21;
+  border-block: 1px solid var(--ar-line-strong);
 }
 .io small {
   display: block;
   margin-bottom: 0.3rem;
-  color: #aaaab7;
+  color: var(--ar-fg-muted);
 }
 .io div:last-child {
   text-align: right;
 }
 .domain-map {
   margin-top: 2rem;
-  background: #101014;
-  border: 1px solid #34343b;
-  border-radius: 18px;
+  background: var(--ar-bg-raised);
+  border: 1px solid var(--ar-line-strong);
+  border-radius: 5px;
   padding: 1.25rem;
   overflow: auto;
 }
@@ -349,6 +347,27 @@
 }
 .domain-map figcaption {
   margin: 0.8rem 0 0;
-  color: #bcbcc7;
+  color: var(--ar-fg-muted);
   font-size: 13px;
+}
+
+.stack h1 {
+  font-weight: 640;
+  letter-spacing: -0.052em;
+}
+.stack small,
+.console small {
+  color: var(--ar-fg-muted);
+}
+.stack span {
+  color: var(--ar-brand);
+}
+.route a[aria-current] {
+  color: var(--ar-accent);
+}
+.console aside a[download] {
+  font-weight: 560;
+}
+.console aside a[download]:hover {
+  background: var(--ar-brand-press);
 }

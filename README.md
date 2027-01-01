@@ -246,12 +246,10 @@ local metric and experiment. IDs are permalinks. Keep private links and runner
 data out of this file. The proposed handoffs describe a target architecture.
 The signed challenge records remain independent.
 
-The homepage field is editable in Bleed. To regenerate it from the repository root:
-
-```sh
-bleed --file design/field.bleed render --renderer cpu --node n_1:2 -o field.png
-convert field.png -quality 94 apps/web/public/field.webp
-```
+The theme adapts the [Bleed landing palette](https://bleed.build/css/landing.css)
+and [control tokens](https://bleed.build/css/tokens.css). Keep the red action
+fill separate from text accents and positive result indicators. The wordmark
+uses a keyboard-accessible range input to move the red print overlay.
 
 ### Acceptance for a ranked stack run
 

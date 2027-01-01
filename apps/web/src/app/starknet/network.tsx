@@ -35,7 +35,7 @@ export function Network({ active }: { active: Station }) {
       <svg viewBox="0 0 900 450" aria-hidden="true">
         <defs>
           <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="#34343d" />
+            <circle cx="2" cy="2" r="1" fill="var(--ar-line-strong)" />
           </pattern>
         </defs>
         <rect width="900" height="450" fill="url(#grid)" />
@@ -58,7 +58,7 @@ export function Network({ active }: { active: Station }) {
             )}
           </g>
         ))}
-        <g fill="#aaaab7" fontSize="13" fontFamily="monospace">
+        <g fill="var(--ar-fg-muted)" fontSize="13" fontFamily="monospace">
           <text x="39" y="48">
             CHECKS
           </text>

@@ -4,27 +4,27 @@
   "tracks": [
     {
       "name": "Starknet replay",
-      "color": "#ffa562",
+      "color": "var(--ar-accent)",
       "steps": ["jezero", "node", "executor", "snos", "cairo", "verify"]
     },
     {
       "name": "Execution alternatives",
-      "color": "#aa9bff",
+      "color": "var(--ar-fg)",
       "steps": ["c", "vm-c", "blood", "vm-blood"]
     },
     {
       "name": "Assurance",
-      "color": "#61dcca",
+      "color": "var(--ar-fg-muted)",
       "steps": ["hairy", "lean", "oracle"]
     },
     {
       "name": "Browser",
-      "color": "#f795c9",
+      "color": "var(--ar-fg)",
       "steps": ["wasm", "tstwo"]
     },
     {
       "name": "Ethereum",
-      "color": "#86c7ff",
+      "color": "var(--ar-fg-muted)",
       "steps": ["rv64"]
     }
   ],
