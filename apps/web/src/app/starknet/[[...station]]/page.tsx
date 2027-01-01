@@ -51,6 +51,8 @@ export function generateStaticParams() {
 }
 
 export const revalidate = 300
+// Any other address gets the finished page for a lost visitor. notFound() would send an empty one.
+export const dynamicParams = false
 
 export default async function Starknet({ params }: Props) {
   const initial = openIn((await params).station)

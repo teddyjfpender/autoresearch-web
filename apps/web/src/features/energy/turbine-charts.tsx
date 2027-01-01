@@ -177,7 +177,7 @@ export function TurbineCharts({
           width={W}
           height={H}
           viewBox={`0 0 ${String(W)} ${String(H)}`}
-          className="block overflow-visible"
+          className="block max-w-full overflow-visible"
           role="img"
           aria-label={
             mode === "history"

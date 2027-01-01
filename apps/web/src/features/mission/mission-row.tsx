@@ -1,4 +1,4 @@
-import { NumberTicker } from "@autoresearch/ui/motion/number-ticker"
+import { formatNumber } from "@autoresearch/ui/lib/format"
 import { ArrowUpRight } from "lucide-react"
 import Link from "next/link"
 
@@ -59,7 +59,7 @@ export function MissionRow({ mission }: { mission: MissionSummary }) {
               : "text-2xl leading-none font-light tracking-[-0.04em] text-accent tabular sm:text-3xl"
           }
         >
-          {mission.figure === null ? "Open" : <NumberTicker value={mission.figure} suffix="%" />}
+          {mission.figure === null ? "Open" : `${formatNumber(mission.figure)}%`}
         </p>
         <p className="mt-1 text-xs text-fg-faint">{mission.label}</p>
       </div>

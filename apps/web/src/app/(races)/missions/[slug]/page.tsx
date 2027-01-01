@@ -35,6 +35,8 @@ interface Props {
 
 // Refresh GitHub research metadata while keeping candidate claims separate from ranked receipts.
 export const revalidate = 300
+// Any other address gets the finished page for a lost visitor. notFound() would send an empty one.
+export const dynamicParams = false
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   const [challenges, circuits, turbines] = await Promise.all([

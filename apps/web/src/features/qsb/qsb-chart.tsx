@@ -173,7 +173,7 @@ export function QsbChart({
           width={width}
           height={H}
           viewBox={`0 0 ${String(width)} ${String(H)}`}
-          className="block overflow-visible"
+          className="block max-w-full overflow-visible"
           role="img"
           aria-label={`Total cost against GPU time for designs with at least ${String(threshold)} bits`}
         >

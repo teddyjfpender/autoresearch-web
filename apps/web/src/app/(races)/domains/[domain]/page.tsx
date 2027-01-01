@@ -12,6 +12,8 @@ interface Props {
 }
 
 export const revalidate = 300
+// Any other address gets the finished page for a lost visitor. notFound() would send an empty one.
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return DOMAINS.map((domain) => ({ domain: domain.id }))

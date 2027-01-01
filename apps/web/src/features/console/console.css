@@ -139,6 +139,32 @@
   font-size: 15px;
 }
 
+/* The console places the page itself. Safari would take the slide of the page for a change in its
+   layout, and scroll to make up for it. */
+.stack:has(> .console) {
+  overflow-anchor: none;
+}
+/* While one gives way to the other, the frame ends this far above the end of the taller one. */
+@property --cut {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.console[data-moving] {
+  clip-path: inset(0 0 var(--cut) 0 round 5px);
+}
+.console[data-moving]:after {
+  --cut: inherit;
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 var(--cut);
+  height: 5px;
+  border: solid var(--ar-line-strong);
+  border-width: 0 0 1px;
+  border-radius: 0 0 5px 5px;
+  pointer-events: none;
+}
 /* The map has no panel beside it: a station opens in its place, in the same frame. */
 .console {
   --bar: 0rem;
@@ -172,6 +198,9 @@
 /* A station that is not on the map has a name of its own, so the stop keeps the one it has. */
 .console[data-off][data-moving] .route a[aria-current]:not(.again) > b {
   visibility: inherit;
+}
+.console[data-open]:not([data-moving]) .route a:after {
+  visibility: hidden;
 }
 .console p {
   margin: 0.45rem 0 1.2rem;
@@ -247,6 +276,8 @@
 }
 .route a {
   position: absolute;
+  top: var(--y);
+  left: var(--x);
   display: grid;
   justify-items: center;
   gap: 0.8cqw;
@@ -300,14 +331,16 @@
   outline-offset: 4px;
   border-radius: 3px;
 }
-@media (min-width: 741px) {
+/* An interchange is a stop on each of its lines, and is drawn once. */
+.route a.again,
+.drawing > .phone {
+  display: none;
+}
+@media (width >= 700px) {
   .route a[data-interchange] i {
     width: 2.9cqw;
     height: 2.9cqw;
     margin: -0.35cqw 0;
-  }
-  .route a.again {
-    display: none;
   }
   .route a[data-label] b {
     position: relative;
@@ -422,6 +455,10 @@
   display: inline-block;
   transform-origin: left;
   font-weight: inherit;
+}
+.console[data-moving] .station-bar h2 span {
+  display: inline-block;
+  transform-origin: left;
 }
 .console .station-bar p {
   flex: 1;
@@ -653,7 +690,7 @@
   }
 }
 @media (max-width: 900px) {
-  .console > .map {
+  .console > :is(.map, .station) {
     align-self: start;
   }
   /* The station is often the shorter of the two here, and sets the height while it is open. */
@@ -672,7 +709,139 @@
     height: 148px;
   }
 }
+/* A phone has a drawing of its own, upright, where a unit is about a pixel. map-spec.ts asks for
+   the same width. */
+@media (width < 700px) {
+  .map {
+    padding: 1rem 0.75rem;
+  }
+  .legend span,
+  .legend:not(:has(> :not(span))),
+  .drawing > svg {
+    display: none;
+  }
+  .drawing > .phone {
+    display: block;
+  }
+  .drawing {
+    max-width: 27rem;
+    margin-inline: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .route strong {
+    position: absolute;
+    top: var(--phone-y);
+    left: var(--phone-x);
+    display: block;
+    transform: translateY(-50%);
+    color: var(--ar-fg-muted);
+    font-size: max(10.5px, 3.2cqw);
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .route strong:before {
+    display: none;
+  }
+  .drawing > .phone > g:last-child {
+    font-size: 12px;
+  }
+  .route a {
+    top: var(--phone-y);
+    left: var(--phone-x);
+    display: block;
+    transform: translate(-50%, -50%);
+    font-size: max(11.5px, 3.9cqw);
+  }
+  .route i {
+    width: 4.7cqw;
+    height: 4.7cqw;
+    border-width: 1.1cqw;
+  }
+  .route a[data-interchange] i {
+    width: 5.9cqw;
+    height: 5.9cqw;
+  }
+  .route a[aria-current] i,
+  .route a:hover i {
+    box-shadow:
+      0 0 0 0.9cqw var(--ar-bg-raised),
+      0 0 0 1.5cqw var(--line);
+  }
+  .route b {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(
+      calc(var(--phone-dx, 4.1cqw) + var(--hold, 0%)),
+      calc(var(--phone-dy, 0cqw) - 50%)
+    );
+    width: var(--phone-wrap, max-content);
+    text-align: left;
+    white-space: normal;
+  }
+  /* The ring of the marked stop needs room beside it. */
+  .route a[aria-current]:not([data-phone="middle"]) b {
+    margin-left: 1.2cqw;
+  }
+  .route a[data-phone="middle"] {
+    --hold: -50%;
+  }
+  .route a[data-phone="end"] {
+    --hold: -100%;
+  }
+  /* The rings fit a phone held on its side. */
+  .drawing[data-hub] {
+    max-width: min(27rem, max(18rem, 100svh - 1rem));
+  }
+  /* The middle of the rings names the marked stop and its line, and opens it. */
+  .drawing[data-hub] .route:not(:has([aria-current])) strong {
+    display: none;
+  }
+  .drawing[data-hub] .route strong {
+    transform: translate(-50%, -50%);
+  }
+  .drawing[data-hub] .route a:not([aria-current]) b {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .drawing[data-hub] .route a[aria-current] b {
+    font-size: max(13px, 4.4cqw);
+  }
+  .drawing[data-hub] .route a[aria-current]:after {
+    content: "Open →";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    padding: 0.5rem 1.25rem;
+    transform: translate(calc(var(--phone-dx) - 50%), calc(var(--phone-dy) + 7.6cqw - 50%));
+    color: var(--ar-fg-muted);
+    font-size: max(12px, 3.8cqw);
+    text-decoration: underline;
+    text-decoration-color: var(--ar-line-strong);
+    text-underline-offset: 4px;
+  }
+}
 @media (max-width: 740px) {
+  /* The title gives way, so that the map is there as the page opens. */
+  .stack:has(> .console) > header {
+    gap: 0.5rem;
+    padding: 1rem 0;
+  }
+  .stack:has(> .console) > header h1 {
+    font-size: 3.25rem;
+  }
+  .stack:has(> .console) > header div + div small {
+    display: none;
+  }
+  .stack:has(> .console) > header p {
+    margin: 0;
+    font-size: 1rem;
+  }
   .stack > nav {
     gap: 0;
     font-size: 12px;
@@ -683,36 +852,6 @@
   .protocol,
   .stages {
     grid-template-columns: 1fr;
-  }
-  .map {
-    padding: 1.2rem;
-  }
-  .console .map > p,
-  .legend span,
-  .drawing svg {
-    display: none;
-  }
-  .legend {
-    padding: 0;
-  }
-  .route strong {
-    display: block;
-    margin: 1rem 0 0.35rem;
-  }
-  .route a {
-    position: static;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 42px;
-    padding: 7px 12px 7px 0;
-    transform: none;
-    font-size: 14px;
-  }
-  .route i {
-    width: 11px;
-    height: 11px;
-    border-width: 2px;
   }
   .station-bar {
     flex-wrap: wrap;
@@ -725,7 +864,7 @@
     margin: 0;
   }
   .station-bar > i {
-    margin-left: 0;
+    margin-left: 0.4rem;
   }
   .station-bar > a {
     margin-left: auto;
@@ -737,6 +876,43 @@
   .station-main,
   .station-body > aside {
     padding: 1rem;
+  }
+  /* The figures over a chart turn to a second line before they reach the edge. */
+  .console .series figcaption div {
+    flex-wrap: wrap;
+    gap: 0.2rem 1.1rem;
+  }
+  .console .series figcaption :is(time, b) {
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+/* A phone on its side is short, so the title stands on one line with what it says. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stack:has(> .console) > header {
+    flex-wrap: nowrap;
+    align-items: baseline;
+    height: auto;
+    padding: 0.6rem 0;
+  }
+  .stack:has(> .console) > header h1 {
+    font-size: 1.9rem;
+  }
+  .stack:has(> .console) > header p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+  .stack:has(> .console) > header small {
+    display: none;
+  }
+  .stack:has(> .console) > .top-bar {
+    padding-block: 0.25rem;
+  }
+  .console > .map {
+    padding-top: 0.6rem;
+  }
+  .console .legend {
+    padding-bottom: 0.4rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

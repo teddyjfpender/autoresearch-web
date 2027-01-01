@@ -111,7 +111,7 @@ export function MapConsole({
   layer?: ReactNode
 }) {
   const [open, setOpen] = useState(initial)
-  /** The station the map marks, which is where an open one came from. */
+  /** The station the map marks: one that was touched, or the one that was open. */
   const [latest, setLatest] = useState(initial)
   const last = latest ?? mark ?? map.start
   /**
@@ -258,6 +258,7 @@ export function MapConsole({
             seen={seen}
             hrefOf={pathOf}
             onOpen={visit}
+            onMark={setLatest}
             onNear={warm}
           />
           <p>{caption ?? map.caption}</p>

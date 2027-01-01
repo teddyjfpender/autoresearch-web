@@ -1,7 +1,6 @@
 import { TooltipProvider } from "@autoresearch/ui/components/tooltip"
-import { themeInitScript } from "@autoresearch/ui/hooks/use-theme"
 import { cn } from "@autoresearch/ui/lib/cn"
-import type { Viewport } from "next"
+import { themeInitScript } from "@autoresearch/ui/lib/theme"
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google"
 import type { ReactNode } from "react"
 
@@ -15,13 +14,6 @@ const display = Instrument_Serif({
   style: ["normal", "italic"],
   variable: "--font-instrument-serif",
 })
-
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#eceae5" },
-    { media: "(prefers-color-scheme: light)", color: "#eceae5" },
-  ],
-}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

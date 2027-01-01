@@ -17,7 +17,6 @@ function leadFor(track: CircuitTrack) {
     ? null
     : {
         value: `${formatNumber(reduction * 100, 1)}%`,
-        count: { to: Number((reduction * 100).toFixed(1)), decimals: 1, suffix: "%" },
         label: reference.kind === "first" ? "below the first circuit" : "below the baseline",
         hint:
           best === null

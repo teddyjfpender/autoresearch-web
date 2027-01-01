@@ -1,10 +1,11 @@
-import type { MapSpec } from "./map-spec"
+import { isOnPhone, widthOf, type MapSpec, type Sheet } from "./map-spec"
 
 /* ─────────────────────────────────────────────────────────
  * OPENING A STATION           (ms after the click)
  *
  *    0   the page slides until the console fills the window
  *    0   the chosen dot and name leave for the top left
+ *    0   the lower edge of the frame goes to where the station ends
  *    0   every line runs back along its track: the chosen stop's
  *        own lines into it, the others off their far ends
  *        each stop closes as its line leaves it
@@ -58,6 +59,13 @@ const CLOSE: typeof OPEN = {
   bar: { at: 0, for: 140 },
 }
 const RAIL_SPREAD = 100
+/** How far along its way a name on two lines becomes a name on one. */
+const TURN_AT = 0.6
+/** Where the map names a stop in its middle, the dot has to pass the name to stand before it. */
+const HUB = {
+  dot: { open: { at: 0, for: 420 }, close: { at: 130, for: 300 } },
+  name: { open: { at: 140, for: 410 }, close: { at: 0, for: 260 } },
+}
 const PASS: Beat = { at: 0, for: 480 }
 /** For the stylesheet. The chart draws and the scene is uncovered whenever they are ready. */
 export const CUES = {
@@ -78,29 +86,38 @@ type Pose = Readonly<Record<string, string>>
 /** A whole station, uncovered from its left edge and all there. */
 const COVERED: Pose = { clipPath: "inset(0% 100% 0% 0%)" }
 const WHOLE: Pose = { clipPath: "inset(0% 0% 0% 0%)" }
+type Layer = "after" | "frame"
 interface Part {
   el: Element
+  /** What the stylesheet draws after `el`, or its frame, which can slide as well. */
+  layer?: Layer | undefined
   map: Pose
   station: Pose
   open: Beat
   close: Beat
   ease?: string
+  /** A pose on the way, `TURN_AT` from the map. */
+  via?: Pose
 }
 
 /** What is moving now. There is one console on the page. */
 const moving = new Map<Element, { animation: Animation; pose: Pose }>()
+/** The same for the parts that are a layer of their element, which move apart from it. */
+const layers = new Map<Element, { animation: Animation; pose: Pose; layer: Layer }>()
 let turn = 0
 
 function halt() {
   turn += 1
-  for (const { animation } of moving.values()) animation.cancel()
-  moving.clear()
+  for (const list of [moving, layers]) {
+    for (const { animation } of list.values()) animation.cancel()
+    list.clear()
+  }
 }
 
 /** Each rail's length, and how far along it each stop lies. It does not change, so it is kept. */
-const measured = new WeakMap<MapSpec, { length: number; stops: Map<string, number> }[]>()
-function measureTracks(map: MapSpec, paths: readonly SVGPathElement[]) {
-  const known = measured.get(map)
+const measured = new WeakMap<Sheet, { length: number; stops: Map<string, number> }[]>()
+function measureTracks(sheet: Sheet, paths: readonly SVGPathElement[]) {
+  const known = measured.get(sheet)
   if (known !== undefined) return known
   const tracks = paths.map((path) => {
     const length = path.getTotalLength()
@@ -108,7 +125,7 @@ function measureTracks(map: MapSpec, paths: readonly SVGPathElement[]) {
     const near = new Map<string, number>()
     for (let step = 0; step <= 200; step++) {
       const at = path.getPointAtLength((step / 200) * length)
-      for (const [id, [x, y]] of Object.entries(map.positions)) {
+      for (const [id, [x, y]] of Object.entries(sheet.positions)) {
         const gap = Math.hypot(at.x - x, at.y - y)
         if (gap > 6 || gap >= (near.get(id) ?? Infinity)) continue
         near.set(id, gap)
@@ -117,13 +134,28 @@ function measureTracks(map: MapSpec, paths: readonly SVGPathElement[]) {
     }
     return { length, stops }
   })
-  measured.set(map, tracks)
+  measured.set(sheet, tracks)
   return tracks
+}
+
+/** Each word of the name on the map that turns to a second line, or nothing for a name on one. */
+function wordsOf(name: Element): DOMRect[] {
+  const text = name.firstChild
+  if (!(text instanceof Text)) return []
+  const words = [...text.data.matchAll(/\S+/g)].map(({ index, 0: word }) => {
+    const range = document.createRange()
+    range.setStart(text, index)
+    range.setEnd(text, index + word.length)
+    return range.getBoundingClientRect()
+  })
+  const tops = words.map(({ top }) => top)
+  return Math.max(...tops) - Math.min(...tops) > 4 ? words : []
 }
 
 /** Everything that moves between the map and a station, with its two poses. Nothing may be moving while this measures. */
 function cast(root: HTMLElement, map: MapSpec): Part[] {
   const parts: Part[] = []
+  const onPhone = isOnPhone()
   const all = (query: string) => root.querySelectorAll(query)
   const add = (
     el: Element | null,
@@ -141,36 +173,70 @@ function cast(root: HTMLElement, map: MapSpec): Part[] {
   const id = chosen?.getAttribute("data-stop") ?? ""
   // A station that is not on the map only borrows the dot. Its name opens and closes where it stands.
   const off = root.hasAttribute("data-off")
+  const hub = onPhone && map.phone.hub === true
+  /** The pose of a title on the map, where it stands over the stop's own dot or name. */
+  const posed = (x: number, y: number, size: number): Pose => ({
+    transform: `translate(${String(x)}px, ${String(y)}px) scale(${String(size)})`,
+  })
+  const over = (source: DOMRect, title: Element, origin: string) => {
+    const is = title.getBoundingClientRect()
+    return {
+      x:
+        origin === "left"
+          ? source.left - is.left
+          : source.left + source.width / 2 - is.left - is.width / 2,
+      y: source.top + source.height / 2 - is.top - is.height / 2,
+      size: source.width / is.width,
+      left: is.left,
+    }
+  }
   for (const [from, to, origin, beat] of [
     ["i", ".station-bar > i", "center", "dot"],
     ["b", ".station-bar h2 b", "left", "name"],
   ] as const) {
     if (off && from === "b") continue
-    const a = chosen?.querySelector(from)?.getBoundingClientRect()
-    const b = root.querySelector(to)?.getBoundingClientRect()
-    if (a === undefined || b === undefined) continue
-    const x = origin === "left" ? a.left - b.left : a.left + a.width / 2 - b.left - b.width / 2
-    const y = a.top + a.height / 2 - b.top - b.height / 2
-    add(
-      root.querySelector(to),
-      beat,
-      {
-        transform: `translate(${String(x)}px, ${String(y)}px) scale(${String(a.width / b.width)})`,
-      },
-      { transform: "translate(0px, 0px) scale(1)" },
-      { ease: TRAVEL },
-    )
+    const named = chosen?.querySelector(from) ?? undefined
+    const title = root.querySelector(to)
+    if (named === undefined || title === null) continue
+    const more = { ease: TRAVEL, ...(hub ? HUB[beat] : {}) }
+    const here = posed(0, 0, 1)
+    const words = from === "b" ? wordsOf(named) : []
+    const spans = [...title.querySelectorAll("span")]
+    if (words.length === 0 || words.length !== spans.length) {
+      const { x, y, size } = over(named.getBoundingClientRect(), title, origin)
+      add(title, beat, posed(x, y, size), here, more)
+      continue
+    }
+    const spots = words.flatMap((word, index) => {
+      const span = spans[index]
+      return span === undefined ? [] : [{ span, ...over(word, span, origin) }]
+    })
+    const [first] = spots
+    if (first === undefined) continue
+    const rest = 1 - TURN_AT
+    const size = first.size * rest + TURN_AT
+    for (const { span, ...spot } of spots)
+      add(span, beat, posed(spot.x, spot.y, spot.size), here, {
+        ...more,
+        // The second line first goes along under the first one, and then rises to stand after it.
+        via: posed(
+          first.x * rest + (spot.left - first.left) * (size - 1),
+          first.y * rest + ((spot.y - first.y) * size) / first.size,
+          size,
+        ),
+      })
   }
 
   // The lines, and when each one's end passes each stop.
   const leaves = new Map<string, number>()
   const reaches = new Map<string, number>()
-  const drawing = root.querySelector(".drawing svg")
-  if (drawing !== null && getComputedStyle(drawing).display !== "none") {
+  const sheet = onPhone ? map.phone : map
+  const drawing = root.querySelector(onPhone ? ".drawing > .phone" : ".drawing > svg")
+  if (drawing !== null) {
     const paths = [...drawing.querySelectorAll<SVGPathElement>("g > path:not(.pulse)")]
-    const tracks = measureTracks(map, paths)
+    const tracks = measureTracks(sheet, paths)
     const longest = Math.max(...tracks.map(({ length }) => length))
-    const [cx = 0, cy = 0] = map.positions[id] ?? []
+    const [cx = 0, cy = 0] = sheet.positions[id] ?? []
     for (const [index, path] of paths.entries()) {
       const { length, stops } = tracks[index] ?? { length: 0, stops: new Map<string, number>() }
       const gap = (at: number) => {
@@ -195,6 +261,17 @@ function cast(root: HTMLElement, map: MapSpec): Part[] {
       }
     }
   }
+  // A ring closes onto the point that is nearest to the chosen stop.
+  const [hx, hy] = [widthOf(sheet) / 2, sheet.view.top + sheet.view.height / 2]
+  const [sx = hx, sy = hy] = sheet.positions[id] ?? []
+  const turned = (Math.atan2(sy - hy, sx - hx) / (2 * Math.PI) + 1) % 1
+  for (const ring of drawing?.querySelectorAll<SVGCircleElement>(":scope > circle") ?? []) {
+    const length = ring.getTotalLength()
+    const arc = (from: number, to: number) => ({
+      strokeDasharray: `0px ${String(from * length)}px ${String((to - from) * length)}px ${String(length * 2)}px`,
+    })
+    add(ring, "rail", arc(0, 1), arc(turned, turned))
+  }
   for (const stop of all(".route a:not([aria-current])")) {
     const name = stop.getAttribute("data-stop") ?? ""
     // The tail of a line slows down, but a stop should not wait for it.
@@ -218,6 +295,8 @@ function cast(root: HTMLElement, map: MapSpec): Part[] {
     add(chosen?.querySelector("b") ?? null, "words", wide, shut)
     add(root.querySelector(".station-bar h2 b"), "bar", shut, wide)
   }
+  // What the middle of the rings offers under the name.
+  if (hub && chosen !== null) add(chosen, "words", wide, shut, { layer: "after" })
   for (const words of all(".legend > *, .route strong, .map > p, .drawing g > text"))
     add(words, "words", wide, shut)
   for (const words of all(".station-bar > p, .station-bar > a")) add(words, "bar", shut, wide)
@@ -228,12 +307,20 @@ function cast(root: HTMLElement, map: MapSpec): Part[] {
     { transform: "scale(1)" },
   )
   add(root.querySelector(".station-main"), "main", COVERED, WHOLE)
-  add(
-    root.querySelector(".station-body > aside"),
-    "aside",
-    { clipPath: "inset(0% 0% 0% 100%)" },
-    WHOLE,
+  const aside = root.querySelector(".station-body > aside")
+  // In one column the parts of the aside can stand among the rest, each in a box of its own.
+  const boxes =
+    aside !== null && getComputedStyle(aside).display === "contents" ? aside.children : [aside]
+  // Both stand in one frame, as tall as the taller. Its lower edge goes from the end of one to the other.
+  const [onMap = 0, inStation = 0] = [".map", ".station"].map(
+    (query) => root.querySelector<HTMLElement>(query)?.offsetHeight ?? 0,
   )
+  const cut = (height: number) => ({
+    "--cut": `${String(Math.max(onMap, inStation) - height)}px`,
+  })
+  if (onMap < inStation)
+    add(root, "page", cut(onMap), cut(inStation), { ease: TRAVEL, layer: "frame" })
+  for (const box of boxes) add(box, "aside", { clipPath: "inset(0% 0% 0% 100%)" }, WHOLE)
   return parts
 }
 
@@ -247,22 +334,35 @@ export function placesOnScreen(root: HTMLElement) {
 }
 
 /** Where a part has got to. */
-function poseNow(el: Element, pose: Pose): Keyframe {
-  const style = getComputedStyle(el)
+function poseNow(el: Element, pose: Pose, layer?: Layer): Keyframe {
+  const style = getComputedStyle(el, layer === "after" ? "::after" : null)
   return Object.fromEntries(
-    Object.keys(pose).map((key) => [key, style[key as "transform" | "clipPath"]]),
+    Object.keys(pose).map((key) => [
+      key,
+      key.startsWith("--") ? style.getPropertyValue(key) : style[key as "transform" | "clipPath"],
+    ]),
   )
 }
 
-function start(el: Element, from: Keyframe, pose: Pose, beat: Beat, easing = EASE) {
-  const animation = el.animate([from, pose], {
+function start(
+  el: Element,
+  from: Keyframe | Keyframe[],
+  pose: Pose,
+  beat: Beat,
+  easing = EASE,
+  layer?: Layer,
+) {
+  const animation = el.animate([from, pose].flat(), {
     delay: beat.at,
     duration: beat.for,
     easing,
     fill: "both",
+    pseudoElement: layer === "after" ? "::after" : null,
   })
-  moving.get(el)?.animation.cancel()
-  moving.set(el, { animation, pose })
+  const list = layer === undefined ? moving : layers
+  list.get(el)?.animation.cancel()
+  if (layer === undefined) moving.set(el, { animation, pose })
+  else layers.set(el, { animation, pose, layer })
 }
 
 /** Puts the page where it belongs, and slides everything there from `before`. */
@@ -290,14 +390,14 @@ function slide(before: ReadonlyMap<Element, number>, scroll: () => void, beat: B
 function whenLanded(root: HTMLElement, done: () => void) {
   turn += 1
   const mine = turn
-  void Promise.allSettled([...moving.values()].map(({ animation }) => animation.finished)).then(
-    () => {
-      if (mine !== turn) return
-      halt()
-      delete root.dataset["moving"]
-      done()
-    },
-  )
+  void Promise.allSettled(
+    [...moving.values(), ...layers.values()].map(({ animation }) => animation.finished),
+  ).then(() => {
+    if (mine !== turn) return
+    halt()
+    delete root.dataset["moving"]
+    done()
+  })
 }
 
 /** Goes straight to the state the page describes, with nothing moving. */
@@ -327,6 +427,9 @@ export function fly(
     return
   }
   const reached = new Map([...moving].map(([el, { pose }]) => [el, poseNow(el, pose)]))
+  const reachedLayers = new Map(
+    [...layers].map(([el, { pose, layer }]) => [el, poseNow(el, pose, layer)]),
+  )
   halt()
   delete root.dataset["moving"]
 
@@ -335,11 +438,15 @@ export function fly(
   const parts = cast(root, map)
   slideAll()
   root.dataset["moving"] = ""
-  for (const { el, map: onMap, station, open, close, ease } of parts) {
-    const from = reached.get(el)
+  for (const { el, map: onMap, station, open, close, ease, layer, via } of parts) {
+    const from = (layer === undefined ? reached : reachedLayers).get(el)
     const [away, pose, beat] = to === "map" ? [station, onMap, close] : [onMap, station, open]
     // A part caught on its way turns at once.
-    start(el, from ?? away, pose, from === undefined ? beat : { at: 0, for: beat.for }, ease)
+    if (from !== undefined) start(el, from, pose, { at: 0, for: beat.for }, ease, layer)
+    else {
+      const offset = to === "map" ? 1 - TURN_AT : TURN_AT
+      start(el, via === undefined ? away : [away, { ...via, offset }], pose, beat, ease, layer)
+    }
   }
   whenLanded(root, done)
 }

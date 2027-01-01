@@ -6,13 +6,11 @@ import { Container } from "@autoresearch/ui/components/layout"
 import { Stat } from "@autoresearch/ui/components/stat"
 import { cn } from "@autoresearch/ui/lib/cn"
 import { Reveal } from "@autoresearch/ui/motion/reveal"
-import { ScrambleText } from "@autoresearch/ui/motion/scramble-text"
-import { SplitText } from "@autoresearch/ui/motion/split-text"
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
 
 import { getChallenge, getChallenges, getScorecards } from "@/data/source"
 import { RatioCell } from "@/features/scorecard/ratio-cell"
+import { Lost } from "@/features/site/lost"
 import { authorLine } from "@/lib/authors"
 import { formatDateTime } from "@/lib/dates"
 import { formatRatio, formatScore } from "@/lib/format"
@@ -38,16 +36,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const card = (await getScorecards(slug)).find((item) => item.id === id)
   return card
     ? { title: `${authorLine(card.authors)}: ${card.title}`, description: card.notes }
-    : {}
+    : { title: "Not found", robots: { index: false } }
 }
 
+/**
+ * A new submission can arrive between releases, so an unknown one is only found out here. notFound()
+ * would send a page with nothing in it, not even the theme, until the scripts had run.
+ */
 export default async function ScorecardPage({ params }: Props) {
   const { slug, id } = await params
   const [challenge, cards] = await Promise.all([getChallenge(slug), getScorecards(slug)])
-  if (!challenge) notFound()
+  if (!challenge) return <Lost bar={false} />
   const summary = summarize(challenge, cards)
   const scored = summary.scored.find((entry) => entry.card.id === id)
-  if (!scored) notFound()
+  if (!scored) return <Lost bar={false} />
   const { card } = scored
   const leading = challenge.tracks.filter(
     (track) => summary.leaders[track.id]?.scored.card.id === id,
@@ -70,7 +72,7 @@ export default async function ScorecardPage({ params }: Props) {
         </div>
 
         <h1 className="mt-6 max-w-[22ch] text-5xl leading-[0.98] font-normal tracking-[-0.045em] sm:text-7xl">
-          <SplitText text={card.title} />
+          {card.title}
         </h1>
         <Reveal delay={0.25}>
           <p className="mt-6 max-w-2xl leading-relaxed text-fg-muted">{card.notes}</p>
@@ -203,9 +205,7 @@ export default async function ScorecardPage({ params }: Props) {
               <dl className="space-y-3 text-sm">
                 <div className="flex justify-between gap-6">
                   <dt className="text-fg-muted">Submission commit</dt>
-                  <dd className="font-mono">
-                    <ScrambleText text={card.commit.slice(0, 12)} />
-                  </dd>
+                  <dd className="font-mono">{card.commit.slice(0, 12)}</dd>
                 </div>
                 <div className="flex justify-between gap-6">
                   <dt className="text-fg-muted">Patch SHA-256</dt>

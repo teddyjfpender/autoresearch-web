@@ -1,5 +1,5 @@
 import { Button } from "@autoresearch/ui/components/button"
-import { NumberTicker } from "@autoresearch/ui/motion/number-ticker"
+import { formatNumber } from "@autoresearch/ui/lib/format"
 import { ArrowUpRight } from "lucide-react"
 import Link from "next/link"
 
@@ -32,11 +32,8 @@ export function LeadMission({ mission }: { mission: MissionSummary }) {
           <p className="mt-1 text-sm text-fg-muted">
             An Ethereum block in{" "}
             <span className="text-fg tabular">
-              <NumberTicker
-                value={mission.score.value}
-                fractionDigits={mission.score.decimals}
-                suffix={mission.score.suffix}
-              />
+              {formatNumber(mission.score.value, mission.score.decimals)}
+              {mission.score.suffix}
             </span>{" "}
             on one GPU
           </p>

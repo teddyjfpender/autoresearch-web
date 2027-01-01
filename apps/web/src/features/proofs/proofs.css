@@ -7,7 +7,7 @@ html[data-opening] .proofs .map {
 .proofs .legend {
   column-gap: 1.1rem;
 }
-@media (min-width: 741px) {
+@media (width >= 700px) {
   /* The rings are as tall as the panel, so the drawing is narrower than it. The dots fill it all the
      same, behind the legend and the caption. */
   .proofs .map {
@@ -68,7 +68,7 @@ html[data-opening] .proofs .map {
 }
 
 /* On a tablet the names would run into each other at the usual smallest size. */
-@media (min-width: 741px) and (max-width: 900px) {
+@media (width >= 700px) and (max-width: 900px) {
   .proofs .route a {
     font-size: 10.5px;
   }

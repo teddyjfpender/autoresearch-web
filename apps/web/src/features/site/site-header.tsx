@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowUpRight, Menu, X } from "lucide-react"
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react"
 import type { Route } from "next"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { useSelectedLayoutSegments } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
 
 import { routes } from "@/lib/routes"
@@ -68,7 +68,9 @@ export function SiteHeader({
   /** Listed first in the search. */
   destinations: readonly Destination[]
 }) {
-  const pathname = usePathname()
+  // The address can differ from the page's own path (a subdomain, or the home page on Vercel), and only
+  // the browser sees it. The segments are the same on both sides.
+  const pathname = `/${useSelectedLayoutSegments().join("/")}`
   const apex = useApex()
   const current = challenges.find((challenge) => {
     const base = routes.challenge(challenge.slug)
@@ -202,19 +204,14 @@ export function SiteHeader({
               id="mobile-nav"
               aria-label="Mobile"
               className="my-2 overflow-hidden rounded-lg border border-line-strong bg-bg-raised xl:hidden"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
+              initial={{ height: 0 }}
+              animate={{ height: "auto" }}
+              exit={{ height: 0 }}
               transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
             >
               <ul className="flex flex-col p-3">
                 {nav.items.map((item, index) => (
-                  <motion.li
-                    key={item.id}
-                    initial={{ opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 * index + 0.1 }}
-                  >
+                  <li key={item.id}>
                     <SectionLink
                       href={item.href}
                       onClick={close}
@@ -228,7 +225,7 @@ export function SiteHeader({
                         {String(index + 1).padStart(2, "0")}
                       </span>
                     </SectionLink>
-                  </motion.li>
+                  </li>
                 ))}
                 <li className="mt-2 px-1">
                   <Button asChild className="w-full">

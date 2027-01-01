@@ -18,12 +18,6 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 450ms;
-  animation-timing-function: var(--ar-ease-out-expo);
-}
-
 /*
  * Line figures (features/hairline). Plates are filled with the page colour and painted back to
  * front; the stroke is the only highlight. After Hairline by Lucas Marques (MIT).
@@ -98,7 +92,7 @@ html.lenis body {
   filter: grayscale(1) brightness(2.5) sepia(0.1) contrast(1.05);
 }
 
-/* The result in a mission title: a highlighter band sweeps in behind the figure as it counts. */
+/* The result in a mission title: a highlighter band sweeps in behind the figure. */
 .result-mark::before {
   content: "";
   position: absolute;

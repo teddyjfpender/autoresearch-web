@@ -5,10 +5,38 @@ export interface Place {
   dx: number
   dy: number
   anchor?: "start" | "middle" | "end"
+  /** Where a long label turns to a second line. */
+  width?: number
 }
 
-/** How a map is drawn: one drafting grid shared by the rails and the stations. */
-export interface MapSpec {
+/** One drawing of a map: a drafting grid shared by the rails and the stations. */
+export interface Sheet {
+  view: { top: number; height: number; width?: number }
+  /** Circles about the middle of the view, drawn faintly under the rails that follow them. */
+  rings?: readonly number[]
+  positions: Readonly<Record<string, readonly [x: number, y: number]>>
+  /** Painted in order, so the last rail sits on top. */
+  rails: readonly { line: string; d: string }[]
+  notes: readonly (readonly [x: number, y: number, text: string])[]
+}
+
+/**
+ * The same lines and stops, drawn again for a phone. A name stands to the right of its dot, level
+ * with it, unless `places` moves it.
+ */
+export interface PhoneSheet extends Sheet {
+  places?: Readonly<Record<string, Place>>
+  /** Where the name of each line starts, beside the line. */
+  lines?: Readonly<Record<string, readonly [x: number, y: number]>>
+  /**
+   * There are too many stops for their names. The middle of the drawing names the marked one, and
+   * a touch marks a stop before it opens.
+   */
+  hub?: boolean
+}
+
+/** How a map is drawn. */
+export interface MapSpec extends Sheet {
   /** What the browser calls the page while no station is open. */
   title: string
   manifest: Pick<StackManifest, "tracks" | "nodes">
@@ -16,22 +44,19 @@ export interface MapSpec {
   caption: string
   /** The station the map marks until another is opened. */
   start: string
-  view: { top: number; height: number; width?: number }
-  /** Circles about the middle of the view, drawn faintly under the rails that follow them. */
-  rings?: readonly number[]
-  positions: Readonly<Record<string, readonly [x: number, y: number]>>
-  /** Painted in order, so the last rail sits on top. */
-  rails: readonly { line: string; d: string }[]
   /** Where a passenger could change lines. */
   interchanges: readonly string[]
   /** Labels moved off a rail that runs below their station. */
   labels: Readonly<Record<string, "left" | "right" | "wrap">>
   /** Labels that none of those would clear. */
   places?: Readonly<Record<string, Place>>
-  notes: readonly (readonly [x: number, y: number, text: string])[]
+  phone: PhoneSheet
 }
 
-export const widthOf = ({ view }: MapSpec) => view.width ?? 900
+export const widthOf = ({ view }: Sheet) => view.width ?? 900
+
+/** Whether the page shows the phone's drawing. console.css asks the same. */
+export const isOnPhone = () => window.matchMedia("(width < 700px)").matches
 
 /** The station an address may name, or null for anything else. */
 export const stationOf = ({ manifest }: MapSpec, id: string) =>

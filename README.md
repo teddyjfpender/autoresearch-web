@@ -34,7 +34,7 @@ packages/ui       design system, framework-agnostic (no Next imports, lint-enfor
   src/styles      tokens.css (every color/radius/font/ease) + globals.css (Tailwind v4 theme)
   src/components  shadcn-style primitives on Radix + cva: button, badge, card, table, tooltip,
                   segmented-control, accordion, avatar, copy-command, theme-toggle, layout…
-  src/motion      reveal, split-text, number-ticker, magnetic, marquee, spotlight, scramble-text
+  src/motion      reveal, magnetic, marquee, spotlight
   src/hooks       use-theme, use-copy, use-pointer
 ```
 

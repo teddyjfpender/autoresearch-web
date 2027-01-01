@@ -267,13 +267,14 @@ export function CircuitChart({
         <svg
           width={width}
           height={HEIGHT}
+          viewBox={`0 0 ${String(width)} ${String(HEIGHT)}`}
           role="img"
           aria-label={
             mode === "frontier"
               ? "Validated circuits by peak qubits and Toffolis per step, with the Pareto front"
               : "Validated circuits by date and score, with the running best"
           }
-          className="overflow-visible"
+          className="max-w-full overflow-visible"
         >
           {model === null ? null : (
             <g transform={`translate(${String(MARGIN.left)},${String(MARGIN.top)})`}>
@@ -359,16 +360,12 @@ export function CircuitChart({
                 </g>
               ))}
 
-              <motion.path
-                key={`line-${mode}`}
+              <path
                 d={model.path}
                 fill="none"
                 stroke="var(--ar-accent)"
                 strokeWidth={1.5}
                 strokeLinejoin="round"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1] }}
               />
 
               {model.points.map((point) => {

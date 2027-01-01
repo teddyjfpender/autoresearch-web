@@ -3,8 +3,8 @@
 import { SegmentedControl } from "@autoresearch/ui/components/segmented-control"
 import { formatNumber } from "@autoresearch/ui/lib/format"
 import { cn } from "@autoresearch/ui/lib/cn"
-import { AnimatePresence, animate, motion, useInView, useReducedMotion } from "motion/react"
-import { useEffect, useId, useRef, useState, type SVGProps } from "react"
+import { AnimatePresence, animate, motion, useInView } from "motion/react"
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type SVGProps } from "react"
 
 import type { Challenge } from "@/data/schema"
 import { formatSeconds } from "@/lib/format"
@@ -246,8 +246,23 @@ function sceneSpec(challenge: Challenge): SceneSpec {
   }
 }
 
+const STILL = "(prefers-reduced-motion: reduce)"
+/** The server cannot know this, so the page starts as the server drew it. */
+const useStill = () =>
+  useSyncExternalStore(
+    (changed) => {
+      const query = window.matchMedia(STILL)
+      query.addEventListener("change", changed)
+      return () => {
+        query.removeEventListener("change", changed)
+      }
+    },
+    () => window.matchMedia(STILL).matches,
+    () => false,
+  )
+
 function useTimeline(count: number) {
-  const reduce = useReducedMotion() === true
+  const reduce = useStill()
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { amount: 0.4 })
   const [phase, setPhase] = useState(0)
@@ -886,7 +901,7 @@ const INSTRUCTIONS = [
 /** Counts cycles up while execution runs; a static total otherwise. */
 function CycleCount({ cycles, status }: { cycles: number; status: Status }) {
   const ref = useRef<SVGTSpanElement>(null)
-  const reduce = useReducedMotion() === true
+  const reduce = useStill()
   useEffect(() => {
     const node = ref.current
     if (!node || reduce || status !== "active") return

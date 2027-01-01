@@ -2,9 +2,11 @@ import assert from "node:assert/strict"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import test from "node:test"
+import { runInNewContext } from "node:vm"
 import { gunzipSync } from "node:zlib"
 
 import { codeChange, describeGas, share } from "../apps/web/src/features/live/runs-data.ts"
+import { themeInitScript } from "../packages/ui/src/lib/theme.ts"
 import { clobRuns, ethereumRuns, mathRuns } from "./import-starknet-runs.mjs"
 import { samplesOf, stationRuns } from "./vm-runs.mjs"
 
@@ -54,6 +56,20 @@ test("Every line has its own colour, defined in the tokens", () => {
 test("No station is on two maps, because each is found by its id alone", () => {
   const ids = maps.flatMap((map) => Object.keys(map.nodes))
   assert.equal(new Set(ids).size, ids.length)
+})
+test("A phone's map has every station, far enough apart for a finger", () => {
+  for (const [name, map] of [
+    ["atlas/starknet-map", manifest],
+    ["live/games-map", games],
+  ]) {
+    const text = readFileSync(new URL(`../src/features/${name}.ts`, root), "utf8")
+    const [, drawn] = text.slice(text.indexOf("phone: {")).match(/positions: \{([^}]*)\}/)
+    const stops = [...drawn.matchAll(/(\w+): \[(\d+), (\d+)\]/g)]
+    assert.deepEqual(stops.map(([, id]) => id).toSorted(), Object.keys(map.nodes).toSorted())
+    for (const [, id, x, y] of stops)
+      for (const [, other, left, top] of stops)
+        assert.ok(id === other || Math.hypot(x - left, y - top) >= 44, `${id} and ${other}`)
+  }
 })
 test("No station takes an address that a page has", () => {
   for (const map of maps) assert.ok(!Object.hasOwn(map.nodes, "proofs"))
@@ -452,4 +468,132 @@ test("The Ethereum mission lives on its station, and nothing links to the page i
   assert.match(config, /source: "\/missions\/stwo-ethereum\/:rest\*"/)
   assert.match(config, /destination: "https:\/\/starknet\.autoresearch\.fun\/rv64"/)
   assert.ok(Object.hasOwn(manifest.nodes, "rv64"))
+})
+/** Just enough of a browser for the theme's script: one page, and what it may keep. */
+function themePage({ cookie = "", storage = {}, refused = false } = {}) {
+  const jar = new Map(cookie === "" ? [] : [cookie.split("=")])
+  const heard = new Map()
+  const listen = (type, run) => heard.set(type, run)
+  const refuse = () => {
+    if (refused) throw new Error("refused")
+  }
+  const html = { dataset: { theme: "light" }, getBoundingClientRect: String }
+  const head = []
+  const document = {
+    documentElement: html,
+    head: { append: (node) => head.push(node) },
+    createElement: () => ({ remove: String }),
+    querySelector: () => head.find((node) => node.name === "theme-color") ?? null,
+    addEventListener: listen,
+    get cookie() {
+      refuse()
+      return [...jar].map((pair) => pair.join("=")).join("; ")
+    },
+    set cookie(line) {
+      refuse()
+      const [name, value] = line.split(";")[0].split("=")
+      if (value !== "") jar.set(name, value)
+    },
+  }
+  let rebuilt
+  const window = { location: { hostname: "gaming.autoresearch.fun" }, addEventListener: listen }
+  class Element {
+    closest = String
+  }
+  runInNewContext(themeInitScript, {
+    window,
+    Element,
+    document,
+    localStorage: {
+      getItem: (key) => (refuse(), storage[key] ?? null),
+      setItem: (key, value) => (refuse(), (storage[key] = value)),
+    },
+    MutationObserver: class {
+      constructor(run) {
+        rebuilt = run
+      }
+      observe = String
+    },
+  })
+  return {
+    html,
+    jar,
+    storage,
+    bars: () => document.querySelector().content,
+    theme: window.arTheme,
+    hear: (type) => heard.get(type)(),
+    press: () => heard.get("click")({ target: new Element() }),
+    /** React clears the attributes of the page and writes its own. */
+    rebuild() {
+      html.dataset.theme = "light"
+      rebuilt()
+    },
+  }
+}
+test("The theme is the visitor's choice, and stays when React rebuilds the page", () => {
+  assert.equal(themePage().html.dataset.theme, "light")
+  const page = themePage({ cookie: "ar-theme=dark", storage: { "ar-theme": "light" } })
+  assert.equal(page.html.dataset.theme, "dark")
+  assert.equal(page.storage["ar-theme"], "dark")
+  page.rebuild()
+  assert.equal(page.html.dataset.theme, "dark")
+})
+test("A theme chosen before there was a cookie is kept, and shared", () => {
+  const page = themePage({ storage: { "ar-theme": "dark" } })
+  assert.equal(page.html.dataset.theme, "dark")
+  assert.equal(page.jar.get("ar-theme"), "dark")
+})
+test("A page that was kept, made ready or left open takes the theme chosen since", () => {
+  for (const event of ["pageshow", "prerenderingchange", "visibilitychange", "focus", "storage"]) {
+    const page = themePage({ cookie: "ar-theme=light" })
+    let told = 0
+    page.theme.subscribe(() => told++)
+    page.jar.set("ar-theme", "dark")
+    page.hear(event)
+    assert.equal(page.html.dataset.theme, "dark", event)
+    assert.equal(told, 1, event)
+  }
+})
+test("The button works from the start, and its choice is kept for every subdomain", () => {
+  const page = themePage()
+  for (const theme of ["dark", "light"]) {
+    page.press()
+    assert.equal(page.html.dataset.theme, theme)
+    assert.equal(page.jar.get("ar-theme"), theme)
+  }
+})
+test("With cookies and storage refused, the theme lasts as long as the page", () => {
+  const page = themePage({ refused: true })
+  page.press()
+  for (const event of ["pageshow", "focus"]) page.hear(event)
+  page.rebuild()
+  assert.equal(page.html.dataset.theme, "dark")
+  assert.equal(page.theme.get(), "dark")
+})
+test("The bars of a phone have the colour of the page", () => {
+  const css = readFileSync(new URL("../packages/ui/src/styles/tokens.css", import.meta.url), "utf8")
+  const papers = [...css.matchAll(/--ar-bg: oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/g)]
+  assert.equal(papers.length, 2)
+  for (const [index, [, ...parts]] of papers.entries()) {
+    const [light, chroma, hue] = parts.map(Number)
+    const a = chroma * Math.cos((hue * Math.PI) / 180)
+    const b = chroma * Math.sin((hue * Math.PI) / 180)
+    const l = (light + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    const m = (light - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    const s = (light - 0.0894841775 * a - 1.291485548 * b) ** 3
+    const hex = [
+      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+    ].map((c) => Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)))
+    const page = themePage({ cookie: `ar-theme=${["light", "dark"][index]}` })
+    assert.equal(page.bars(), `#${hex.map((c) => c.toString(16).padStart(2, "0")).join("")}`)
+  }
+})
+test("Nothing waits for a scroll before it can be seen", () => {
+  for (const folder of ["../apps/web/src/", "../packages/ui/src/"]) {
+    const src = new URL(folder, import.meta.url)
+    for (const name of readdirSync(src, { recursive: true }).filter((file) => /\.tsx$/.test(file)))
+      assert.doesNotMatch(readFileSync(new URL(name, src), "utf8"), /whileInView/, name)
+  }
 })

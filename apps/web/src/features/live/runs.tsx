@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react"
 
+import { formatClock, formatDay } from "@/lib/dates"
 import type { Change as Range } from "@/lib/stack-manifest"
 import { History } from "./history"
 import {
@@ -19,16 +20,9 @@ import {
 import type { Run } from "./runs-data"
 import type { Runs } from "./use-runs"
 
-const when = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "UTC",
-})
-
 /** The day stays whole, so a narrow cell can only put the time below it. */
-const recorded = (at: string) => when.format(Date.parse(`${at}Z`)).replace(" ", "\u00a0")
+const recorded = (at: string) =>
+  `${formatDay(`${at}Z`).replace(" ", "\u00a0")}, ${formatClock(`${at}Z`)}`
 
 /** A paired change with its interval. It is bold only where the interval leaves out zero. */
 export function Change({ percent }: { percent: Range }) {

@@ -30,7 +30,6 @@ export function TurbinePage({ challenge }: { challenge: TurbineChallenge }) {
             ? null
             : {
                 value: `${formatNumber(kwh, 0)} kWh`,
-                count: { to: Math.round(kwh), decimals: 0, suffix: " kWh" },
                 label:
                   lift === null
                     ? "a year"

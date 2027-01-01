@@ -1,5 +1,4 @@
 import { formatNumber } from "@autoresearch/ui/lib/format"
-import { NumberTicker } from "@autoresearch/ui/motion/number-ticker"
 import Link from "next/link"
 
 import { DOMAINS } from "@/data/domains"
@@ -50,7 +49,7 @@ export function SeasonBoard({ missions }: { missions: readonly MissionSummary[] 
                   <span className="ml-2 text-xs text-fg-faint">{areaName(mission.domain)}</span>
                 </p>
                 <p className="shrink-0 text-xl font-light tracking-tight text-accent tabular">
-                  <NumberTicker value={mission.figure ?? 0} suffix="%" delay={0.6 + i * 0.12} />
+                  {formatNumber(mission.figure ?? 0)}%
                 </p>
               </div>
               <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-strong">

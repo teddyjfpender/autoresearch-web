@@ -669,22 +669,28 @@
     flex: none;
   }
 }
-@media (max-width: 740px) {
-  /* Three in a row, so the order of the course is there before the long list. */
+/* The rings come first on a phone, then one way to begin, and then the parts in order. */
+@media (width < 700px) {
   .part-key {
     width: calc((100% - 1.2rem) / 3);
-    min-height: 32px;
+    min-height: 40px;
     white-space: nowrap;
   }
   .proofs .legend {
-    gap: 0.1rem 0.6rem;
+    order: 2;
+    gap: 0 0.6rem;
+    padding: 0.5rem 0 0;
   }
   .console .map > p:has(> a) {
     display: grid;
-    order: -1;
     justify-content: stretch;
-    margin: 0 0 0.9rem;
+    margin: 0.9rem 0 0;
   }
+  .console .map > p > a {
+    min-height: 44px;
+  }
+}
+@media (max-width: 740px) {
   .guide,
   .reading,
   .claim-tabs,

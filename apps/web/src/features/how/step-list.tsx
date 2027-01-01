@@ -24,27 +24,16 @@ export function StepList({ steps, className }: { steps: readonly Step[]; classNa
         style={{ scaleY }}
       />
       {steps.map((step, index) => (
-        <motion.li
-          key={step.title}
-          className="relative border-b border-line pt-2 pb-10 last:border-0"
-          initial={{ opacity: 0, x: 24 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <motion.span
+        <li key={step.title} className="relative border-b border-line pt-2 pb-10 last:border-0">
+          <span
             aria-hidden
-            className="absolute top-1 -left-10 flex size-6 items-center justify-center rounded-full border border-line-strong bg-bg font-mono text-[0.625rem] text-fg-muted sm:-left-14 sm:size-10 sm:text-xs"
-            initial={{ scale: 0.6 }}
-            whileInView={{ scale: 1, color: "var(--ar-fg)" }}
-            viewport={{ amount: 0.8 }}
-            transition={{ type: "spring", stiffness: 400, damping: 20 }}
+            className="absolute top-1 -left-10 flex size-6 items-center justify-center rounded-full border border-line-strong bg-bg font-mono text-[0.625rem] text-fg sm:-left-14 sm:size-10 sm:text-xs"
           >
             {String(index + 1).padStart(2, "0")}
-          </motion.span>
+          </span>
           <h3 className="text-2xl font-normal tracking-tight sm:text-3xl">{step.title}</h3>
           <p className="mt-3 max-w-xl text-fg-muted">{step.body}</p>
-        </motion.li>
+        </li>
       ))}
     </ol>
   )

@@ -1,29 +1,25 @@
-"use client"
+import type { CSSProperties, ReactNode } from "react"
 
-import { motion, useReducedMotion } from "motion/react"
-import type { ReactNode } from "react"
+import { cn } from "../lib/cn"
 
 export interface RevealProps {
   children: ReactNode
   delay?: number
+  /** How far below its place the block starts, in pixels. */
   y?: number
   className?: string
-  /** Animate once when 15% of the element enters the viewport. */
-  once?: boolean
 }
 
-/** Fade + rise + de-blur into place as the element scrolls into view. */
-export function Reveal({ children, delay = 0, y = 14, className, once = true }: RevealProps) {
-  const reduce = useReducedMotion()
+/**
+ * Rises into place as the page opens. The block is there to be read from the first paint, with or
+ * without scripts, and only its position moves.
+ */
+export function Reveal({ children, delay = 0, y = 14, className }: RevealProps) {
+  const style = { "--rise": `${String(y)}px`, animationDelay: `${String(delay)}s` } as CSSProperties
   return (
-    <motion.div
-      className={className}
-      initial={reduce === true ? false : { opacity: 0, y, filter: "blur(4px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once, amount: 0.15 }}
-      transition={{ duration: 1.1, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
+    // The browser would take the rise for a change in the layout, and scroll to make up for it.
+    <div className={cn("animate-rise [overflow-anchor:none]", className)} style={style}>
       {children}
-    </motion.div>
+    </div>
   )
 }

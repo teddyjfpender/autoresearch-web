@@ -82,7 +82,6 @@ export function QsbView({
     const paper = configA.preimageBits
     return {
       value: `${formatNumber(times, 1)}×`,
-      count: { to: Number(times.toFixed(1)), decimals: 1, suffix: "×" },
       label:
         bits < paper
           ? `cheaper than the original mainnet spend, at ${formatNumber(bits, 1)} instead of its ${formatNumber(paper, 1)} bits of security`

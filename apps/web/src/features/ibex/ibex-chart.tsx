@@ -188,7 +188,7 @@ export function IbexChart({
           width={width}
           height={height}
           viewBox={`0 0 ${String(width)} ${String(height)}`}
-          className="block"
+          className="block max-w-full"
           role="img"
           aria-label={`Area against critical-path proxy for the ${track} track`}
         >

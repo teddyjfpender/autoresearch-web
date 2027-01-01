@@ -78,7 +78,7 @@ export function ProofConsole({ proofs, teaching }: Proofs) {
   const { course } = teaching
   const base = useBase("starknet")
   const shelfRef = useRef<HTMLDivElement>(null)
-  const { theme } = useTheme()
+  const theme = useTheme()
   const labelOf = labeller(proofs)
   const [dialog, setDialog] = useState<{ part?: string } | "help" | null>(null)
   /** Claims that were reached by following a name, each with the place it was followed from. */
@@ -152,9 +152,18 @@ export function ProofConsole({ proofs, teaching }: Proofs) {
         caption={
           <>
             <span>
-              {isStarted
-                ? `You have opened ${String(seen.size)} of ${String(course.parts.flatMap(({ claims }) => claims).length)} claims. They are filled in on the map.`
-                : "New to Lean? Begin with one short proof. Or open any claim."}
+              {isStarted ? (
+                `You have opened ${String(seen.size)} of ${String(course.parts.flatMap(({ claims }) => claims).length)} claims. They are filled in on the map.`
+              ) : (
+                <>
+                  <span className="max-[700px]:hidden">
+                    New to Lean? Begin with one short proof. Or open any claim.
+                  </span>
+                  <span className="min-[700px]:hidden">
+                    New to Lean? Begin with one short proof. Or touch a stop to see its name.
+                  </span>
+                </>
+              )}
               {isStarted || last === undefined ? null : (
                 <> {linkTo(last, `Back to ${labelOf(last)}`)}</>
               )}
@@ -291,8 +300,9 @@ function ClaimStation({
     if (here && !isOnMap) warm()
   }, [here, isOnMap])
   useEffect(() => {
-    if (here && isReading && placeIn(course, id).part !== null) opened.add(id)
-  }, [here, isReading, id, course])
+    // Counting it changes the words under the map, which are still in view until this has landed.
+    if (here && landed && isReading && placeIn(course, id).part !== null) opened.add(id)
+  }, [here, landed, isReading, id, course])
   // An address can name a declaration that has since gone.
   const claim = claims[id] ?? (state === "loaded" ? proofViewer().claim(id) : undefined)
   const isMissing = here && landed && state === "loaded" && claim === undefined

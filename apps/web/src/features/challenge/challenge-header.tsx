@@ -1,6 +1,5 @@
 import { Container } from "@autoresearch/ui/components/layout"
 import { Reveal } from "@autoresearch/ui/motion/reveal"
-import { NumberTicker } from "@autoresearch/ui/motion/number-ticker"
 
 import type { ReactNode } from "react"
 
@@ -20,15 +19,12 @@ export interface HeaderLead {
   hint?: string | null
   /** Replaces "is now" when the sentence needs another verb, e.g. "has not yet beaten Stwo at". */
   verb?: string
-  /** When set, the figure counts up to this number on load instead of showing `value`. */
-  count?: { to: number; decimals: number; suffix: string }
 }
 
 /**
  * Shared header of every mission page. The title states the result as a sentence ("FeMoco walk
- * step is now 64.1% below the baseline."), with the figure counted up and marked like a
- * highlighter, so the page is understood from its first line. Kept short so the board starts
- * at eye level.
+ * step is now 64.1% below the baseline."), with the figure marked like a highlighter, so the page is
+ * understood from its first line. Kept short so the board starts at eye level.
  */
 export function ChallengeHeader({
   slug,
@@ -133,16 +129,7 @@ function Copy({
         <>
           <span className="text-fg-faint"> {lead.verb ?? "is now"} </span>
           <span className="result-mark relative inline-block px-[0.12em] text-accent tabular">
-            {lead.count === undefined || still ? (
-              lead.value
-            ) : (
-              <NumberTicker
-                value={lead.count.to}
-                fractionDigits={lead.count.decimals}
-                suffix={lead.count.suffix}
-                delay={0.35}
-              />
-            )}
+            {lead.value}
           </span>{" "}
           <span className="text-fg-faint">{lead.label}.</span>
         </>

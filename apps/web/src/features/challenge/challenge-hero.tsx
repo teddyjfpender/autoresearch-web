@@ -49,14 +49,12 @@ export function ChallengeHero({
     summary.ranked > 0 && trackLeader !== undefined
       ? {
           value: `${formatNumber(trackLeader.score, 2)}×`,
-          count: { to: Number(trackLeader.score.toFixed(2)), decimals: 2, suffix: "×" },
           label: `faster on the ${trackLeader.track.name.toLowerCase()} track`,
           hint: `${formatNumber(summary.ranked)} ranked scorecards · against the pinned baseline`,
         }
       : progress
         ? {
             value: `${formatNumber(progress.speedup, 1)}×`,
-            count: { to: Number(progress.speedup.toFixed(1)), decimals: 1, suffix: "×" },
             label: `faster at ${focus.label}s since ${progress.since}`,
             hint: `${String(Math.round(progress.reduction * 100))}% less proof time · best reviewed candidate against ${progress.since}, the first recorded prover`,
           }

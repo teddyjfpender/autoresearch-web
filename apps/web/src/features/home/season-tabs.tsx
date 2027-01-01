@@ -1,7 +1,7 @@
 "use client"
 
 import { cn } from "@autoresearch/ui/lib/cn"
-import { NumberTicker } from "@autoresearch/ui/motion/number-ticker"
+import { formatNumber } from "@autoresearch/ui/lib/format"
 import { ArrowUpRight } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
@@ -95,15 +95,7 @@ export function SeasonTabs({
                         mission.figure === null ? "text-fg-faint" : "text-accent",
                       )}
                     >
-                      {mission.figure === null ? (
-                        "open"
-                      ) : (
-                        <NumberTicker
-                          key={`${tab}-${mission.key}`}
-                          value={mission.figure}
-                          suffix="%"
-                        />
-                      )}
+                      {mission.figure === null ? "open" : `${formatNumber(mission.figure)}%`}
                     </p>
                   </div>
                   <p className="mt-0.5 truncate text-xs text-fg-faint">{mission.label}</p>

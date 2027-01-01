@@ -43,6 +43,7 @@
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
   --animate-pulse-dot: pulse-dot 3.2s ease-in-out infinite;
   --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-rise: rise 700ms var(--ar-ease-out-expo) backwards;
   --animate-pop-in: pop-in 260ms var(--ar-ease-out-expo);
   --animate-accordion-down: accordion-down 450ms var(--ar-ease-out-expo);
   --animate-accordion-up: accordion-up 300ms var(--ar-ease-out-expo);
@@ -65,6 +66,12 @@
     to {
       height: 0;
       opacity: 0;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(var(--rise, 14px));
     }
   }
 

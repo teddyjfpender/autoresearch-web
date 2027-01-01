@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowLeft, Check, Copy } from "lucide-react"
-import { useState, type ReactNode, type Ref } from "react"
+import { Fragment, useState, type ReactNode, type Ref } from "react"
 
 import type { CrewMember } from "@/lib/crew"
 import { lineStyle } from "./line"
@@ -57,7 +57,16 @@ export function StationFrame({
         </button>
         <i data-interchange={interchange ? "" : undefined} />
         <h2 id={`${id}-name`}>
-          <b>{name}</b>
+          <b>
+            {name.split(" ").map((word, index) => (
+              // A name can stand on two lines on the map, and its words then travel one by one.
+              // eslint-disable-next-line @eslint-react/no-array-index-key
+              <Fragment key={index}>
+                {index === 0 ? null : " "}
+                <span>{word}</span>
+              </Fragment>
+            ))}
+          </b>
         </h2>
         <p>{role}</p>
         {next === null ? null : (

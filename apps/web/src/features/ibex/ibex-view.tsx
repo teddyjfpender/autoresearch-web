@@ -100,7 +100,6 @@ export function IbexView({
       return {
         verb: `has a ${TRACK_LABEL[t].toLowerCase()}`,
         value: `${formatNumber(screen.improvement, 3)}×`,
-        count: { to: Number(screen.improvement.toFixed(3)), decimals: 3, suffix: "×" },
         label: better
           ? "better in area × delay than the combined leader, unranked"
           : "area × delay of its best screen against the combined leader, unranked",
@@ -122,7 +121,6 @@ export function IbexView({
     return {
       verb: `has ${t === "alu" ? "an ALU" : "a multiplier"}`,
       value: `${formatNumber(best.improvement, 3)}×`,
-      count: { to: Number(best.improvement.toFixed(3)), decimals: 3, suffix: "×" },
       label: "smaller in area × delay than lowRISC's, proven equivalent",
       hint: `${best.id}: ${formatNumber(best.candidate.areaKge ?? 0, 2)} vs ${formatNumber(best.baseline.areaKge ?? 0, 2)} kGE · ${formatNumber(best.candidate.delayNs ?? 0, 4)} vs ${formatNumber(best.baseline.delayNs ?? 0, 4)} ns · against the reference synthesised in the same run and flow · Nangate45 mapped synthesis, pre-route · ${recorded}`,
     }

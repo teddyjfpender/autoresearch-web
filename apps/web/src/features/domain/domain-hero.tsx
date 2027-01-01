@@ -1,7 +1,6 @@
 import { Container } from "@autoresearch/ui/components/layout"
 import { formatNumber } from "@autoresearch/ui/lib/format"
 import { Reveal } from "@autoresearch/ui/motion/reveal"
-import { SplitText } from "@autoresearch/ui/motion/split-text"
 
 import type { Domain } from "@/data/domains"
 import { CURRENT_SEASON } from "@/data/seasons"
@@ -45,7 +44,7 @@ export function DomainHero({
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16">
           <div className="max-w-2xl">
             <h1 className="text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.92] font-normal tracking-[-0.055em]">
-              <SplitText text={area.name} />
+              {area.name}
             </h1>
             <Reveal delay={0.15}>
               <p className="mt-5 text-lg leading-relaxed text-fg-muted">{area.story}</p>
