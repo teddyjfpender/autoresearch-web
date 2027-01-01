@@ -1,15 +1,36 @@
 "use client"
 
+import Lenis from "lenis"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 
-import { SCROLL_OFFSET, scrollToHash } from "./scroll"
+import { registerLenis, SCROLL_OFFSET, scrollToHash } from "./scroll"
 
+/**
+ * Inertial scrolling (skipped under reduced motion), plus route-change scrolling: a new
+ * route opens at the top, or exactly on its `#section` below the fixed header.
+ */
 export function SmoothScroll() {
   const pathname = usePathname()
 
   useEffect(() => {
-    if (pathname === "/starknet") return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const lenis = new Lenis({ lerp: 0.11 })
+    registerLenis(lenis)
+    let frame = 0
+    const raf = (time: number) => {
+      lenis.raf(time)
+      frame = requestAnimationFrame(raf)
+    }
+    frame = requestAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(frame)
+      registerLenis(null)
+      lenis.destroy()
+    }
+  }, [])
+
+  useEffect(() => {
     // A new route opens at the very top, or on its #section. The target can mount a few
     // frames after the pathname changes (e.g. leaving a not-found boundary), so retry for a
     // short window before falling back to the top.

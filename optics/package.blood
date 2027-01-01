@@ -1,5 +1,5 @@
 Package {
     name: "optics"
     version: "0.1.0"
-    ffi: Ffi { symbols: ["strand", "distance", "rank"] }
+    ffi: Ffi { symbols: ["distance", "rank"] }
 }

@@ -1,15 +1,18 @@
 import type { NextConfig } from "next"
 
 const config: NextConfig = {
-  async redirects() {
-    return [
-      {
-        source: "/",
-        has: [{ type: "host", value: "starknet[.]autoresearch[.]fun" }],
-        destination: "/starknet",
-        permanent: false,
-      },
-    ]
+  rewrites() {
+    return Promise.resolve({
+      beforeFiles: [
+        {
+          source: "/",
+          has: [{ type: "host" as const, value: "starknet[.]autoresearch[.]fun" }],
+          destination: "/starknet",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    })
   },
   reactStrictMode: true,
   poweredByHeader: false,

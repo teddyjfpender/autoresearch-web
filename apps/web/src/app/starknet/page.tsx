@@ -1,4 +1,4 @@
-import { Jump } from "@/features/site/jump"
+import { Jump } from "./jump"
 import { ThemeToggle } from "@autoresearch/ui/components/theme-toggle"
 import { Domains } from "./domains"
 import Link from "next/link"
@@ -105,7 +105,9 @@ export default function Stack() {
             set before ranking p95. Reject mismatches and disclose every fallback.
           </p>
         </div>
-        <Link href="/challenges/stwo-cuda">See the existing prover race ↗</Link>
+        <Link href="https://autoresearch.fun/challenges/stwo-cuda">
+          See the existing prover race ↗
+        </Link>
       </section>
     </main>
   )

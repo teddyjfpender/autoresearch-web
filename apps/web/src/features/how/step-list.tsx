@@ -27,7 +27,7 @@ export function StepList({ steps, className }: { steps: readonly Step[]; classNa
         <motion.li
           key={step.title}
           className="relative border-b border-line pt-2 pb-10 last:border-0"
-          initial={{ opacity: 0, x: 12 }}
+          initial={{ opacity: 0, x: 24 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}

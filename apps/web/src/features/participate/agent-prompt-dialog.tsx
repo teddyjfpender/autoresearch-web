@@ -60,7 +60,10 @@ export function AgentPromptDialog({
             <X className="size-5" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-7">
+        <div
+          data-lenis-prevent
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-7"
+        >
           <div className="overflow-hidden rounded-xl border border-line bg-surface">
             <div className="flex items-center gap-2 border-b border-line px-4 py-3">
               <span aria-hidden className="size-1.5 rounded-full bg-accent" />

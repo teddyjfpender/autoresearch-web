@@ -1,5 +1,4 @@
 export interface Optics {
-  strand: (x: number, layer: number, phase: number, lens: number) => number
   distance: (forward: number, side: number) => number
   rank: (query: string, label: string) => number
 }
@@ -9,14 +8,12 @@ interface Kernel extends WebAssembly.Exports {
   blood_alloc: (size: number, align: number) => number
   blood_free: (ptr: number, size: number) => void
   rank: (ptr: number, n: number, labelPtr: number, m: number) => number
-  strand: Optics["strand"]
   distance: Optics["distance"]
 }
 
 function bind(kernel: Kernel): Optics {
   const encoder = new TextEncoder()
   return {
-    strand: kernel.strand,
     distance: kernel.distance,
     rank(query, label) {
       const needle = encoder.encode(query)
@@ -42,7 +39,7 @@ export function loadOptics() {
       if (!response.ok) return null
       const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), {})
       const api = instance.exports
-      return ["strand", "distance", "rank", "blood_alloc", "blood_free"].every(
+      return ["distance", "rank", "blood_alloc", "blood_free"].every(
         (name) => typeof api[name] === "function",
       ) && api["memory"] instanceof WebAssembly.Memory
         ? bind(api as Kernel)

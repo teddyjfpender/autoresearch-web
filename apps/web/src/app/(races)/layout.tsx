@@ -1,3 +1,4 @@
+import { SmoothScroll } from "@/features/site/smooth-scroll"
 import type { Metadata } from "next"
 import { SiteFooter } from "@/features/site/site-footer"
 import { SiteHeader } from "@/features/site/site-header"
@@ -9,7 +10,7 @@ import { getChallenges, getSite } from "@/data/source"
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite()
-  const siteUrl = process.env["SITE_URL"] ?? "https://autoresearch.fun"
+  const siteUrl = process.env["SITE_URL"] ?? "https://autoresearch-web-lac.vercel.app"
   return {
     metadataBase: new URL(siteUrl),
     title: { default: `${site.name} · ${site.tagline}`, template: `%s · ${site.name}` },
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     throw new Error("Featured challenge is missing")
   return (
     <>
+      <SmoothScroll />
       <SiteHeader
         name={site.name}
         featuredSlug={site.featuredChallenge}

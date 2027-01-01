@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from "react"
 import stack from "../../../public/starknet.json"
 
 const destinations = [
-  ["Research races", "/", "Home"],
-  ["Stack atlas", "/starknet", "Starknet"],
+  ["Research races", "https://autoresearch.fun/", "Home"],
+  ["Stack atlas", "#cairo", "Starknet"],
   ...[
     "stwo-cuda",
     "stwo-metal",
@@ -16,12 +16,12 @@ const destinations = [
     "riscv-csp-cpu",
     "femoco",
     "binohash",
-  ].map((slug) => [slug.replaceAll("-", " ").toUpperCase(), "/challenges/" + slug, "Challenge"]),
-  ...Object.entries(stack.nodes).map(([key, entry]) => [
-    entry[0] ?? key,
-    "/starknet#" + key,
-    "Station",
+  ].map((slug) => [
+    slug.replaceAll("-", " ").toUpperCase(),
+    "https://autoresearch.fun/challenges/" + slug,
+    "Challenge",
   ]),
+  ...Object.entries(stack.nodes).map(([key, entry]) => [entry[0] ?? key, "#" + key, "Station"]),
 ].map(([name = "", url = "", group = ""]) => ({ name, url, group }))
 
 export function Jump() {

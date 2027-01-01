@@ -18,7 +18,6 @@ export function CircuitCard({ challenge }: { challenge: CircuitChallenge }) {
   const reduction = lead?.reduction ?? null
   return (
     <ShowcaseCard
-      plate="qubit"
       href={routes.challenge(challenge.slug)}
       status={<StatusBadge status={challenge.status} />}
       name={challenge.name}

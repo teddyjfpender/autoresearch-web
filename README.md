@@ -238,7 +238,7 @@ Open `/starknet#cairo` locally. The hub and race pages share typography and them
 Only the race layout depends on GitHub feeds. The host rule sends the root of
 `starknet.autoresearch.fun` to the hub. Attach that hostname to the same Vercel
 project and verify DNS and TLS before announcing it. Check the apex still serves
-the race index, then check the subdomain returns 307 and the map loads.
+the race index, then check the subdomain returns 200 and serves the map without changing the URL.
 
 The public manifest is `apps/web/public/starknet.json`. Its node tuples contain
 name, status, public GitHub path (empty when unavailable), responsibility,
@@ -248,35 +248,22 @@ The signed challenge records remain independent.
 
 ### Interaction and rendering
 
-The site uses Inter and JetBrains Mono on dark navy or light paper. The primary
-map route uses the blue from the earlier Ethereum track. Keyboard shortcuts:
+The hub uses the original site theme. Control/Command + K opens its route
+finder. Arrow keys move among focused stations and Tab visits each station in
+document order. The URL fragment identifies the selection.
 
-- Control/Command + K opens the route finder. Enter jumps, Escape closes.
-- Arrow keys move among focused stations by screen position. Tab visits each
-  station in document order. The URL fragment identifies the selection.
-- Drag the homepage field or focus the phase control and use arrow keys.
-
-The interactive geometry, spatial navigation score and fuzzy route matcher live
-in `optics/lib.blood`. Blood 0.0.25 compiles them into the checked-in WebAssembly
-module. The Next.js shell serves the document and handles canvas drawing and
-browser events. Blood is unnecessary on the deployment host.
+Only the hub loads the Blood navigation module. It scores directional moves and
+search matches. Without WebAssembly, keyboard navigation and substring search
+still work. Rebuild the checked-in module with Blood 0.0.25.
 
 ```sh
 cd optics
 blood check
 blood test --engine vm
-blood build optics.strand --release --opt s --emit cdylib --target wasm32-unknown-unknown -o ../apps/web/public/optics.wasm
+blood build optics.distance --release --opt s --emit cdylib --target wasm32-unknown-unknown -o ../apps/web/public/optics.wasm
 cd ..
 node --test scripts/test-optics.mjs scripts/test-atlas.mjs
 ```
-
-The module has no host imports. It loads once per document, on demand. On race
-pages the first search triggers loading. If WebAssembly is unavailable, the
-palette still supports substring search and the atlas uses equivalent JS
-distance scoring. The decorative canvas requires WebAssembly. The page title,
-race figures and links render independently. The canvas redraws on size or
-phase changes only. The map animates the selected track and respects reduced
-motion. Scrolling is native.
 
 ### Acceptance for a ranked stack run
 
@@ -299,18 +286,6 @@ motion. Scrolling is native.
    against the largest remaining measured cost on the critical path.
 
 ### Visual system and checks
-
-The challenge plates use the editable Bleed frames in `design/`. Export the dark
-matte as transparent to preserve both page themes. Use Bleed CLI 0.1.0 and
-ImageMagick from the repository root.
-
-```sh
-for plate in cascade qubit script; do
-  bleed --file "design/$plate.bleed" render --renderer cpu --node n_1:2 -o "/tmp/$plate.png"
-  convert "/tmp/$plate.png" -transparent black -quality 94 "apps/web/public/$plate.webp"
-done
-node --test scripts/test-atlas.mjs
-```
 
 The SVG map uses a 900 × 450 coordinate system. Each node has a station position
 in `network.tsx` and a proposed input and output in the manifest. The lines

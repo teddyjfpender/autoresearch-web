@@ -1,17 +1,5 @@
 namespace optics
 
-// A stack of phase-shifted curves. Input and output coordinates are normalised.
-@export("strand")
-pub fn strand(x: f64, layer: f64, phase: f64, lens: f64) -> f64 {
-    let a = x * 6.283185307 + phase
-    let d = x - lens
-    let focus = 1.0 / (1.0 + 32.0 * d * d)
-    let offset = layer - 0.5
-    0.5 + 0.20 * std.f64.sin(a + offset * 2.8)
-        + 0.13 * std.f64.sin(2.0 * a - layer * 3.0)
-        + 0.28 * offset * focus
-}
-
 // Choose the closest forward station, penalising motion across the requested axis.
 @export("distance")
 pub fn distance(forward: f64, side: f64) -> f64 {
@@ -19,8 +7,7 @@ pub fn distance(forward: f64, side: f64) -> f64 {
     forward * forward + 3.0 * side * side
 }
 
-test "normalised strands and directional selection" {
-    assert strand(0.5, 0.5, 0.0, 0.5) > 0.0
+test "directional selection" {
     assert distance(-1.0, 0.0) < 0.0
     assert distance(10.0, 0.0) < distance(8.0, 8.0)
 }
