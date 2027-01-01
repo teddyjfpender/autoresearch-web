@@ -23,6 +23,13 @@ import type { MapSpec } from "./map-spec"
  *        line runs: the new station, chart and all, is uncovered over
  *        the old one, which stays where it is until it is covered
  *  480   the old station leaves the page, and the scene is built
+ *
+ * ARRIVING FROM THE HOME PAGE
+ *
+ *    0   the same edge uncovers the station's whole page over the home page
+ *    0   the dot and name leave the home page for the top left, over that edge
+ *  550   the name has landed, and the browser moves to the real page, which
+ *        looks the same and does not draw its chart again
  * ───────────────────────────────────────────────────────── */
 interface Beat {
   at: number
@@ -361,13 +368,87 @@ export function pass(
     if (now !== undefined) start(el, poseNow(el, pose), pose, PASS, SWEEP)
     else if (index > 0) {
       start(el, COVERED, pose, PASS, SWEEP)
-      // The edge draws the new chart as it passes, so the chart does not draw itself as well.
-      for (const drawing of el.getAnimations({ subtree: true }))
-        if (drawing instanceof CSSAnimation && drawing.animationName === "draw-line")
-          drawing.finish()
+      finishCharts(el)
     }
   }
   whenLanded(root, done)
+}
+
+/** The edge has already drawn what it uncovers, so a chart does not draw itself as well. */
+function finishCharts(el: Element) {
+  for (const drawing of el.getAnimations({ subtree: true }))
+    if (drawing instanceof CSSAnimation && drawing.animationName === "draw-line") drawing.finish()
+}
+
+/** A copy that looks the same wherever it stands, laid exactly over the original. */
+function lift(el: HTMLElement) {
+  const copy = document.createElement("span")
+  copy.textContent = el.textContent
+  const style = getComputedStyle(el)
+  for (const key of style) copy.style.setProperty(key, style.getPropertyValue(key))
+  const { left, top, width, height } = el.getBoundingClientRect()
+  Object.assign(copy.style, {
+    position: "fixed",
+    inset: `${String(top)}px auto auto ${String(left)}px`,
+    width: `${String(width)}px`,
+    height: `${String(height)}px`,
+    margin: "0",
+  })
+  return copy
+}
+
+/**
+ * Uncovers a whole page that holds a station, while the station's dot and name travel to it from
+ * `from`. Returns what puts everything back.
+ */
+export function arrive(
+  root: HTMLElement,
+  page: HTMLElement,
+  from: Element | null,
+  done: () => void,
+) {
+  finishCharts(page)
+  const undo: (() => void)[] = []
+  const running = [page.animate([COVERED, WHOLE], { duration: PASS.for, easing: SWEEP })]
+  for (const [source, target, origin, beat] of [
+    ["[data-ride=dot]", ".station-bar > i", "center", OPEN.dot],
+    ["[data-ride=name]", ".station-bar h2 b", "left", OPEN.name],
+  ] as const) {
+    const a = from?.querySelector<HTMLElement>(source)
+    const b = page.querySelector<HTMLElement>(target)
+    if (a == null || b === null) continue
+    const was = a.getBoundingClientRect()
+    const is = b.getBoundingClientRect()
+    const copy = lift(b)
+    copy.style.transformOrigin = origin
+    root.append(copy)
+    a.style.visibility = b.style.visibility = "hidden"
+    const x =
+      origin === "left" ? was.left - is.left : was.left + (was.width - is.width) / 2 - is.left
+    const y = was.top + was.height / 2 - is.top - is.height / 2
+    running.push(
+      copy.animate(
+        [
+          {
+            transform: `translate(${String(x)}px, ${String(y)}px) scale(${String(was.width / is.width)})`,
+          },
+          { transform: "none" },
+        ],
+        { duration: beat.for, easing: TRAVEL, fill: "backwards" },
+      ),
+    )
+    undo.push(() => {
+      copy.remove()
+      a.style.visibility = b.style.visibility = ""
+    })
+  }
+  void Promise.all(running.map(({ finished }) => finished)).then(done, () => {
+    // It was cancelled, because the home page is back.
+  })
+  return () => {
+    for (const animation of running) animation.cancel()
+    for (const put of undo) put()
+  }
 }
 
 /** Uncovers something that has just changed in its place, the way the next stop is uncovered. */

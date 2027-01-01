@@ -16,6 +16,7 @@ import {
 } from "@/data/stwo-ethereum/source"
 import { getTurbineChallenges, turbineRecord, type TurbineChallenge } from "@/data/turbine/source"
 import { summarizeCircuits } from "@/lib/circuit"
+import { missionHref } from "@/lib/domain-url"
 import { routes } from "@/lib/routes"
 import { loadShowcaseEntries } from "@/lib/showcase-data"
 
@@ -181,7 +182,7 @@ function stwoEthereumMission(challenge: StwoEthereumChallenge): MissionSummary {
     section: "stark",
     name: challenge.name,
     headline: challenge.headline,
-    href: routes.challenge(challenge.slug),
+    href: missionHref(challenge.slug),
     status: challenge.status,
     // The label carries the record itself, so there is no separate improvement figure.
     figure: null,

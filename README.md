@@ -19,8 +19,8 @@ Leaderboard site for open research races. It hosts two kinds of challenge:
 apps/web          Next.js 16 app (App Router, RSC, automatic GitHub data refresh)
   src/app         routes:
                     /                                      landing (hero, challenges, how, participate, faq)
-                    /challenges/[slug]                     challenge (chart hero, leaderboard, workload, scoring, judging)
-                    /challenges/[slug]/submissions/[id]    scorecard detail (track scores, per-case ratios)
+                    /missions/[slug]                       challenge (chart hero, leaderboard, workload, scoring, judging)
+                    /missions/[slug]/submissions/[id]      scorecard detail (track scores, per-case ratios)
   src/data        schema.ts (zod), source.ts (content + GitHub data adapter)
                   content/   authored copy: site.json, challenges/<slug>/challenge.json
                   challenge-parser.ts (contract, baseline and research TSV parsing)

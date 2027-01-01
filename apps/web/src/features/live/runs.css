@@ -192,18 +192,6 @@
   text-wrap: pretty;
 }
 
-/* On the mission's page the chart has the width of the page, and a height of its own. */
-.mission-runs .time-chart .plot {
-  flex: none;
-  height: 260px;
-}
-.mission-runs .run-note {
-  margin-top: 1.1rem;
-}
-.mission-runs .run-note p {
-  max-width: 80ch;
-}
-
 /* A station with its runs in the window needs every line of a short one. */
 .handoff ~ .runs-pick {
   margin-top: 0.9rem;

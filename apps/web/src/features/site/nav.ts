@@ -2,9 +2,8 @@ import type { Route } from "next"
 
 import { IBEX_SLUGS } from "@/data/ibex/slugs"
 import { QSB_SLUGS } from "@/data/qsb/slugs"
-import { STWO_ETHEREUM_SLUGS } from "@/data/stwo-ethereum/slugs"
 import { TURBINE_SLUGS } from "@/data/turbine/slugs"
-import { mapHref } from "@/lib/domain-url"
+import { mapHref, missionHref } from "@/lib/domain-url"
 import { routes } from "@/lib/routes"
 
 export interface NavItem {
@@ -30,7 +29,7 @@ export function landingNav(featuredSlug: string): NavConfig {
       section("participate", "Participate", routes.guide("participate")),
       section("faq", "FAQ", routes.guide("faq")),
     ],
-    cta: { label: "Enter mission", href: routes.challenge(featuredSlug) },
+    cta: { label: "Enter mission", href: missionHref(featuredSlug) },
   }
 }
 
@@ -98,19 +97,6 @@ export function ibexNav(slug: string): NavConfig {
   }
 }
 
-/** Stwo on Ethereum: the scored mean and its stages, every round, then the brief. */
-export function stwoEthereumNav(slug: string): NavConfig {
-  return {
-    items: [
-      section("leaderboard", "Leaderboard", routes.challengeSection(slug, "leaderboard")),
-      section("rounds", "Rounds", routes.challengeSection(slug, "rounds")),
-      section("about", "About", routes.challengeSection(slug, "about")),
-      section("details", "Details", routes.challengeSection(slug, "details")),
-    ],
-    cta: { label: "Start solving", href: routes.challengeSection(slug, "details") },
-  }
-}
-
 /** Pick the nav for the current URL. */
 export function navFor(
   pathname: string,
@@ -122,6 +108,5 @@ export function navFor(
   if ((TURBINE_SLUGS as readonly string[]).includes(slug)) return turbineNav(slug)
   if ((QSB_SLUGS as readonly string[]).includes(slug)) return qsbNav(slug)
   if ((IBEX_SLUGS as readonly string[]).includes(slug)) return ibexNav(slug)
-  if ((STWO_ETHEREUM_SLUGS as readonly string[]).includes(slug)) return stwoEthereumNav(slug)
   return circuitSlugs.includes(slug) ? circuitNav(slug) : challengeNav(slug)
 }

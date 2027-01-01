@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react"
 
 import type { CircuitChallenge } from "@/data/circuit/schema"
 import type { Challenge, Site } from "@/data/schema"
-import { routes } from "@/lib/routes"
+import { missionHref } from "@/lib/domain-url"
 
 import { LEAD_MISSION } from "@/data/listed"
 import { GROUP_HEADLINES } from "@/data/sections"
@@ -77,7 +77,7 @@ export function SiteFooter({
               ...turbines,
             ].map((challenge) => (
               <li key={challenge.slug}>
-                <SectionLink href={routes.challenge(challenge.slug)} className={linkClass}>
+                <SectionLink href={missionHref(challenge.slug)} className={linkClass}>
                   {challenge.name}
                 </SectionLink>
               </li>

@@ -319,6 +319,11 @@
   .plot svg {
     animation: draw-line var(--chart-for) cubic-bezier(0.25, 1, 0.5, 1) var(--chart-at) backwards;
   }
+  /* No time rather than no animation, which would start one when the mark is taken off. */
+  [data-still] .plot svg {
+    animation-delay: 0s;
+    animation-duration: 0s;
+  }
   .stage canvas {
     animation: uncover var(--model-for) cubic-bezier(0.25, 1, 0.5, 1) backwards;
   }

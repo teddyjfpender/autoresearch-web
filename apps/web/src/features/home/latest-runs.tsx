@@ -7,7 +7,7 @@ import {
   type StwoEthereumChallenge,
 } from "@/data/stwo-ethereum/source"
 import { formatDate } from "@/lib/dates"
-import { routes } from "@/lib/routes"
+import { missionHref } from "@/lib/domain-url"
 
 /** The newest runs on the open mission, by the people who made them. */
 export function LatestRuns({ challenge }: { challenge: StwoEthereumChallenge }) {
@@ -22,7 +22,7 @@ export function LatestRuns({ challenge }: { challenge: StwoEthereumChallenge }) 
         {latest.map(({ submission, head, authors }) => (
           <li key={submission.id} className="border-t border-line">
             <a
-              href={submission.url ?? routes.challengeSection(challenge.slug, "rounds")}
+              href={submission.url ?? missionHref(challenge.slug)}
               className="group/run -mx-2 grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 px-2 py-2.5 text-sm transition-colors hover:bg-bg-raised"
             >
               <Avatar name={authors[0]?.login ?? "?"} src={authors[0]?.avatarUrl} />

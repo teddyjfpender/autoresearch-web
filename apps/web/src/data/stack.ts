@@ -16,9 +16,6 @@ export interface StackLine {
   challenges: readonly StackChallenge[]
 }
 
-/** The station whose challenge is already running: Ethereum block proving. */
-export const OPEN_STATION = "rv64"
-
 // From the top of the stack down. Within a line, the last step of the route comes first.
 const TOP_DOWN = ["Ethereum", "Starknet replay", "Browser", "Execution", "Contracts", "Assurance"]
 

@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { SiteFooter } from "@/features/site/site-footer"
 import { SiteHeader } from "@/features/site/site-header"
 import { agentPrompt } from "@/lib/prompt"
+import { missionHref } from "@/lib/domain-url"
 import { routes } from "@/lib/routes"
 import { SHARE_CARD } from "@/lib/share"
 import { SmoothScroll } from "@/features/site/smooth-scroll"
@@ -51,7 +52,7 @@ export default async function RacesLayout({ children }: { children: ReactNode })
             .filter((item) => item.slug === LEAD_MISSION)
             .map((item) => ({
               name: item.name,
-              url: routes.challenge(item.slug),
+              url: missionHref(item.slug),
               group: "Open now",
             })),
           { name: "How it works", url: routes.guide("how"), group: "Guide" },

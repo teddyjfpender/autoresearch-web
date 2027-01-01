@@ -5,13 +5,7 @@
       "scarb": "scarb 2.16.0 (231227f3f 2026-02-18)",
       "snforge": "snforge 0.56.0"
     },
-    "command": [
-      "snforge",
-      "test",
-      "--fuzzer-seed",
-      "424242",
-      "--detailed-resources"
-    ],
+    "command": ["snforge", "test", "--fuzzer-seed", "424242", "--detailed-resources"],
     "file": "runs/6d2cfcc0954c8d7796f028b25336faa8e9378da8.json",
     "sha256": "e20b1244145c20738dd3fc3f539f1c2f432511d3c59d29ade47d6a93bc9a00d1",
     "previous": null,
@@ -270,13 +264,7 @@
       "scarb": "scarb 2.22.0",
       "snforge": "snforge 0.65.0"
     },
-    "command": [
-      "snforge",
-      "test",
-      "--fuzzer-seed",
-      "424242",
-      "--detailed-resources"
-    ],
+    "command": ["snforge", "test", "--fuzzer-seed", "424242", "--detailed-resources"],
     "file": "runs/fe04a2ce4762b35cb31f0c001d1c4b88b10b3e96.json",
     "sha256": "8cc1d2accef999abb174fc658ce7fcaacfc7cf175f2475ab2704411202e33981",
     "previous": "6d2cfcc0954c8d7796f028b25336faa8e9378da8",
@@ -697,13 +685,7 @@
       "scarb": "scarb 2.22.0",
       "snforge": "snforge 0.65.0"
     },
-    "command": [
-      "snforge",
-      "test",
-      "--fuzzer-seed",
-      "424242",
-      "--detailed-resources"
-    ],
+    "command": ["snforge", "test", "--fuzzer-seed", "424242", "--detailed-resources"],
     "file": "runs/f9b91fbb3d9b3379a402ef1e38ad981dadd3bc05.json",
     "sha256": "c6c9ff9eeb7a2d212bc1e01afcb737ec6bcf797d52a33979f6eab9254962a41f",
     "previous": "fe04a2ce4762b35cb31f0c001d1c4b88b10b3e96",

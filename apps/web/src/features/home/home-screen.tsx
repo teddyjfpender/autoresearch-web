@@ -11,6 +11,7 @@ import hero from "../../../public/art/hero.png"
 import { LatestRuns } from "./latest-runs"
 import { LeadMission } from "./lead-mission"
 import { MapDoors } from "./map-doors"
+import { Ride } from "./ride"
 import { StackList } from "./stack-list"
 
 /**
@@ -74,6 +75,7 @@ export function HomeScreen({
         </h1>
       </section>
       <StackList lead={lead} challenge={challenge} crew={crew} />
+      {lead === undefined ? null : <Ride to={lead.href} />}
     </>
   )
 }

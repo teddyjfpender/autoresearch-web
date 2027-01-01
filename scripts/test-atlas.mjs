@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import test from "node:test"
 import { gunzipSync } from "node:zlib"
 
@@ -220,4 +220,15 @@ test("Every guide belongs to a station and stays on the site", () => {
   for (const map of maps)
     for (const [id, { label, href }] of Object.entries(map.guides ?? {}))
       assert.ok(Object.hasOwn(map.nodes, id) && label.length > 0 && href.startsWith("/"), id)
+})
+test("The Ethereum mission lives on its station, and nothing links to the page it had", () => {
+  const src = new URL("../src/", root)
+  const files = readdirSync(src, { recursive: true }).filter((name) => /\.tsx?$/.test(name))
+  assert.ok(files.length > 100)
+  for (const name of files)
+    assert.doesNotMatch(readFileSync(new URL(name, src), "utf8"), /missions\/stwo-ethereum/, name)
+  const config = readFileSync(new URL("../next.config.ts", root), "utf8")
+  assert.match(config, /source: "\/missions\/stwo-ethereum\/:rest\*"/)
+  assert.match(config, /destination: "https:\/\/starknet\.autoresearch\.fun\/rv64"/)
+  assert.ok(Object.hasOwn(manifest.nodes, "rv64"))
 })

@@ -7,15 +7,14 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { ThemeToggle } from "@autoresearch/ui/components/theme-toggle"
-
 import { StarknetConsole } from "@/features/atlas/starknet-console"
-import { Jump } from "@/features/console/jump"
-import { TopBar } from "@/features/console/top-bar"
+import { StarknetTop } from "@/features/atlas/starknet-top"
 import { Fold } from "@/features/fold/fold"
 import { Folds } from "@/features/fold/folds"
+import { LEAD_MISSION, OPEN_STATION } from "@/data/listed"
+import { getStwoEthereumChallenge } from "@/data/stwo-ethereum/source"
 import { getCrew } from "@/lib/crew"
-import { pageShare } from "@/lib/share"
+import { pageShare, stwoEthereumShare } from "@/lib/share"
 import type { StackManifest } from "@/lib/stack-manifest"
 
 import starknet from "../../../../public/starknet.json"
@@ -35,12 +34,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { station } = await params
   const id = openIn(station) ?? ""
   const [name, , , role] = manifest.nodes[id] ?? []
-  return pageShare(
+  const ethereum = id === OPEN_STATION ? await getStwoEthereumChallenge(LEAD_MISSION) : null
+  const share = pageShare(
     name === undefined ? "Starknet · autoresearch.fun" : `${name} · Starknet · autoresearch.fun`,
     role ??
       "Open research on the whole Starknet stack, from contracts to proofs. Open a station, see what it needs, then hand it to your agent.",
     `https://starknet.autoresearch.fun/${id}`,
   )
+  return ethereum === null
+    ? share
+    : { ...share, ...stwoEthereumShare(ethereum, `https://starknet.autoresearch.fun/${id}`) }
 }
 
 export function generateStaticParams() {
@@ -55,33 +58,7 @@ export default async function Starknet({ params }: Props) {
   const crew = await getCrew()
   return (
     <main id="main" className="stack">
-      <TopBar back={{ label: "autoresearch.fun", href: "https://autoresearch.fun" }}>
-        <Jump
-          site="starknet"
-          inPlace
-          destinations={Object.entries(manifest.nodes).map(([id, [name = id]]) => ({
-            name,
-            url: `/${id}`,
-            group: "Station",
-          }))}
-        />
-        <ThemeToggle />
-        <a href="/starknet.json" aria-label="Download manifest" download>
-          <span className="hidden sm:inline">Manifest </span>↓
-        </a>
-      </TopBar>
-      <header>
-        <div>
-          <small>Open research / Stack atlas</small>
-          <h1>
-            Starknet<span>.</span>
-          </h1>
-        </div>
-        <div>
-          <small>Proposed objective · {manifest.status}</small>
-          <p>{manifest.objective}.</p>
-        </div>
-      </header>
+      <StarknetTop />
       <StarknetConsole initial={initial} crew={crew} />
       <section className="domains">
         <small>02 / Inside Perseverance</small>

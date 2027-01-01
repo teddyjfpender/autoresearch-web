@@ -23,6 +23,15 @@ const config: NextConfig = {
       fallback: [],
     })
   },
+  // Lets the home page have a station ready on its subdomain before the visitor gets there.
+  headers: () =>
+    Promise.resolve([
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: "starknet[.]autoresearch[.]fun" }],
+        headers: [{ key: "Supports-Loading-Mode", value: "credentialed-prerender" }],
+      },
+    ]),
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ["@autoresearch/ui"],
@@ -30,6 +39,12 @@ const config: NextConfig = {
   redirects: () =>
     Promise.resolve([
       { source: "/challenges/:path*", destination: "/missions/:path*", permanent: true },
+      // The Ethereum mission is a station on the Starknet map.
+      {
+        source: "/missions/stwo-ethereum/:rest*",
+        destination: "https://starknet.autoresearch.fun/rv64",
+        permanent: false,
+      },
       // Files keep their place under /games, and each has a dot in its name.
       { source: "/games/:station([a-z0-9-]+)", destination: "/gaming/:station", permanent: true },
       { source: "/games", destination: "/gaming", permanent: true },

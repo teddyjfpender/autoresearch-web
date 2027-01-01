@@ -7,7 +7,8 @@ import { ArrowUpRight, Plus } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { OPEN_STATION, STACK, type StackChallenge } from "@/data/stack"
+import { OPEN_STATION } from "@/data/listed"
+import { STACK, type StackChallenge } from "@/data/stack"
 import {
   submissionName,
   submissionResults,
@@ -146,7 +147,7 @@ function Stop({
   const score = open?.score
   const { input, output, task, implementations } = station(challenge.id)
   return (
-    <li>
+    <li data-ride="from">
       <Fold
         name="stack"
         className="group/stop"
@@ -166,11 +167,12 @@ function Stop({
             />
             <span
               aria-hidden
+              data-ride="dot"
               className="relative size-5.5 justify-self-center rounded-full border-4 bg-bg transition-[scale,background-color] duration-200 group-open/stop:bg-current group-hover/stop:scale-120"
               style={{ borderColor: color, color }}
             />
             <span className="flex items-center gap-3 text-lg leading-tight tracking-tight sm:text-xl">
-              {open?.name ?? challenge.name}
+              <span data-ride="name">{challenge.name}</span>
               {members === undefined || members.length === 0 ? null : (
                 <span className="inline-flex -space-x-1.5">
                   {members.slice(0, 3).map((member) => (

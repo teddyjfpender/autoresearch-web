@@ -1,1 +1,3034 @@
-{"source":{"repo":"teddyjfpender/qsb-research","ref":"origin/main","commit":"7ee61c417c9c876ef7475eb38b6c05accf586d01","originCommit":"7ee61c417c9c876ef7475eb38b6c05accf586d01","published":true},"judge":{"name":"qsb-judge-3","digest":"ffb31e8bd64490dd","feeSatPerVbyte":5,"gpuSatsPerHour":690,"txOverheadVbytes":60,"admissible":{"min_preimage_bits":80.0,"min_quantum_bits":32.0,"min_collision_bits":60.0},"minExpectedSolutions":1.0},"runs":{"total":98,"current":4,"deep":4,"designs":4,"deepDesigns":4,"submissions":44,"history":42},"redteam":{"cases":36,"ok":36},"hypervolume":7269810.520000001,"cheapest":[{"bits":85,"id":"spacer_d"},{"bits":90,"id":"spacer_d"},{"bits":100,"id":"spacer_d"},{"bits":110,"id":"spacer_d"},{"bits":116,"id":"spacer_e"},{"bits":120,"id":null},{"bits":128,"id":null}],"configA":{"label":"Paper Config A (recounted) on Layr's tuned kernels","preimageBits":116.3,"honestShotsLog2":48.89,"gpuHours":101.3,"source":"gpu/README.md:241","note":"measured (Layr harness)","ops":201,"scriptBytes":"~9.5k"},"designs":[{"id":"spacer_d","kind":"submission","judge":"qsb-judge-3","current":true,"file":"20261027T134022Z_spacer_d_deep.json","at":"2026-10-27T13:40:22Z","mode":"deep","seconds":445.0,"design":{"hash":"sha256","n":129,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":2,"sign_j":false,"sign_lvl":false,"destructive_chain":true,"rounds":[{"t":7,"b":0,"k":96,"chain":4},{"t":7,"b":0,"k":96,"chain":5}],"schema":"qsb-design-v3","selection_layout":"spacer"},"designSha256":"09c53b2c9b0aaef9cfa22091b72aa7477e6cb645c6e8028abdbc792d4a0ee319","score":{"sats":57143,"preimage_bits":113.56,"quantum_bits":50.19,"collision_bits":82.23,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"target":"QSB.SpacerSoundness.SelectionSoundWithPinChain","note":"spacer pairing and chain cleanup lemmas proved; full-family target unproved"},"cost":{"ok":true,"gpu_hours_rtx4090":4.657,"stage_rates":[7.885,8.774,8.902],"script_bytes":9717,"scriptsig_bytes":1009,"total_vbytes":10786,"measurement_profile":"spacer_d_rtx4090_20261027","gpu_hours_measured_projection":4.413,"measured_stage_rates":[8.314,9.266,9.395],"pricing_policy":"slowest real-DER repeat per stage, times 0.95 rate margin","measurement_source":"challenge/mechanisms/spacer_selection/gpu_validation/report.json"},"static":{"ops":200,"bytes":9717,"test_bytes":9948,"max_stack":924},"security":{"P":45.426,"E":[4.872,6.09],"S":[2352,2940]},"audit":{"seeds":3,"runs":101352,"honestSamples":1000},"consensus":{"vectors":264,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":1,"script_bytes":283,"min_expected_solutions":4.87},"cost_split":{"fee_sats":53930,"gpu_sats":3213,"fee_share":0.944},"sats_at_other_fee_rates":{"1_sat_per_vB":13999,"5_sat_per_vB":57143,"20_sat_per_vB":218933,"50_sat_per_vB":542513}},"frontier":true,"dominatedBy":null},{"id":"spacer_e","kind":"submission","judge":"qsb-judge-3","current":true,"file":"20261027T134022Z_spacer_e_deep.json","at":"2026-10-27T13:40:22Z","mode":"deep","seconds":445.6,"design":{"hash":"sha1","n":135,"k":64,"pool_deep":true,"force_comp":false,"chain_pin":2,"sign_j":false,"sign_lvl":false,"destructive_chain":true,"rounds":[{"t":7,"b":0,"k":64,"chain":4},{"t":7,"b":0,"k":64,"chain":5}],"schema":"qsb-design-v3","selection_layout":"spacer"},"designSha256":"3481d7fcb8982d934a9660e4ddaca559a02cee7771e61eab8fae04b91d88e484","score":{"sats":57360,"preimage_bits":117.7,"quantum_bits":52.56,"collision_bits":84.03,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"target":"QSB.SpacerSoundness.SelectionSoundWithPinChain","note":"spacer pairing and chain cleanup lemmas proved; full-family target unproved"},"cost":{"ok":true,"gpu_hours_rtx4090":4.739,"stage_rates":[15.454,19.699,20.172],"script_bytes":9749,"scriptsig_bytes":1009,"total_vbytes":10818,"measurement_profile":"spacer_e_rtx4090_20261027","gpu_hours_measured_projection":4.498,"measured_stage_rates":[16.281,20.763,21.244],"pricing_policy":"slowest real-DER repeat per stage, times 0.95 rate margin","measurement_source":"challenge/mechanisms/spacer_selection/gpu_validation/report.json"},"static":{"ops":200,"bytes":9749,"test_bytes":9980,"max_stack":928},"security":{"P":46.425,"E":[2.25,2.813],"S":[1584,1980]},"audit":{"seeds":3,"runs":101592,"honestSamples":1000},"consensus":{"vectors":264,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":1,"script_bytes":251,"min_expected_solutions":2.25},"cost_split":{"fee_sats":54090,"gpu_sats":3270,"fee_share":0.943},"sats_at_other_fee_rates":{"1_sat_per_vB":14088,"5_sat_per_vB":57360,"20_sat_per_vB":219630,"50_sat_per_vB":544170}},"frontier":true,"dominatedBy":null},{"id":"gpu_e_0","kind":"submission","judge":"qsb-judge-3","current":true,"file":"20261027T134022Z_gpu_e_0_deep.json","at":"2026-10-27T13:40:22Z","mode":"deep","seconds":410.5,"design":{"schema":"qsb-design-v2","hash":"sha256","n":140,"k":64,"chain_pin":2,"pool_deep":true,"force_comp":false,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":64,"chain":1},{"t":7,"b":0,"k":64,"chain":4}]},"designSha256":"da637996c7448a84d685a919efc3e2eb0b60f74b0e332d169d7e4597caee8a69","score":{"sats":58499,"preimage_bits":117.02,"quantum_bits":52.22,"collision_bits":83.18,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":5.846,"stage_rates":[8.145,5.548,9.614],"script_bytes":9826,"scriptsig_bytes":1007,"total_vbytes":10893},"static":{"ops":201,"bytes":9826,"test_bytes":9973,"max_stack":675},"security":{"P":45.426,"E":[1.459,5.836],"S":[396,1584]},"audit":{"seeds":3,"runs":84354,"honestSamples":1000},"consensus":{"vectors":259,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":0,"script_bytes":174,"min_expected_solutions":1.46},"cost_split":{"fee_sats":54465,"gpu_sats":4034,"fee_share":0.931},"sats_at_other_fee_rates":{"1_sat_per_vB":14927,"5_sat_per_vB":58499,"20_sat_per_vB":221894,"50_sat_per_vB":548684}},"frontier":false,"dominatedBy":"spacer_e"},{"id":"gpu_d_0","kind":"submission","judge":"qsb-judge-3","current":true,"file":"20261027T134022Z_gpu_d_0_deep.json","at":"2026-10-27T13:40:22Z","mode":"deep","seconds":415.7,"design":{"schema":"qsb-design-v2","hash":"sha256","n":135,"k":96,"chain_pin":1,"pool_deep":true,"force_comp":false,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":96,"chain":2},{"t":7,"b":0,"k":96,"chain":3}]},"designSha256":"36a9573800e1b03ef46b94231875e29f34e62f432b1c3e224f627caf7b523535","score":{"sats":58511,"preimage_bits":115.35,"quantum_bits":51.59,"collision_bits":82.77,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":5.567,"stage_rates":[6.081,8.006,7.877],"script_bytes":9867,"scriptsig_bytes":1007,"total_vbytes":10934},"static":{"ops":200,"bytes":9867,"test_bytes":9993,"max_stack":687},"security":{"P":45.426,"E":[3.374,5.061],"S":[1152,1728]},"audit":{"seeds":3,"runs":85038,"honestSamples":1000},"consensus":{"vectors":264,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":1,"script_bytes":133,"min_expected_solutions":3.37},"cost_split":{"fee_sats":54670,"gpu_sats":3841,"fee_share":0.934},"sats_at_other_fee_rates":{"1_sat_per_vB":14775,"5_sat_per_vB":58511,"20_sat_per_vB":222521,"50_sat_per_vB":550541}},"frontier":false,"dominatedBy":"spacer_e"},{"id":"front_82b_00","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090926Z_front_82b_00_deep.json","at":"2026-09-26T09:09:26Z","mode":"deep","seconds":256.2,"design":{"schema":"qsb-design-v2","hash":"sha1","n":48,"k":16,"pool_deep":true,"force_comp":false,"chain_pin":8,"sign_j":false,"sign_lvl":false,"rounds":[{"t":13,"b":0,"k":16,"chain":8}]},"designSha256":"eb24dccd3c64e98387602d7e390eb820257155c82e4a1a1a5860fc305ea675bb","score":{"sats":16327,"preimage_bits":82.45,"quantum_bits":34.93,"collision_bits":64.88,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":2.293,"stage_rates":[24.311,22.586],"script_bytes":2017,"scriptsig_bytes":872,"total_vbytes":2949},"static":{"ops":201,"bytes":2017,"test_bytes":2353,"max_stack":163},"security":{"P":46.31,"E":[1.698],"S":[1152]},"audit":{"seeds":3,"runs":54102,"honestSamples":1000},"consensus":{"vectors":261,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":0,"script_bytes":7983,"min_expected_solutions":1.7},"cost_split":{"fee_sats":14745,"gpu_sats":1582,"fee_share":0.903},"sats_at_other_fee_rates":{"1_sat_per_vB":4531,"5_sat_per_vB":16327,"20_sat_per_vB":60562,"50_sat_per_vB":149032}},"frontier":false,"dominatedBy":null},{"id":"front_82b_01","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090931Z_front_82b_01_deep.json","at":"2026-09-26T09:09:31Z","mode":"deep","seconds":256.8,"design":{"schema":"qsb-design-v2","hash":"sha1","n":48,"k":12,"pool_deep":true,"force_comp":false,"chain_pin":8,"sign_j":false,"sign_lvl":false,"rounds":[{"t":13,"b":0,"k":12,"chain":8}]},"designSha256":"1b6bbffb24351e36e91a283ece1839d95792bfb94e33830b37337ce3ec0cefea","score":{"sats":16460,"preimage_bits":82.71,"quantum_bits":35.27,"collision_bits":65.01,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":2.826,"stage_rates":[21.663,19.032],"script_bytes":1970,"scriptsig_bytes":872,"total_vbytes":2902},"static":{"ops":201,"bytes":1970,"test_bytes":2306,"max_stack":159},"security":{"P":46.31,"E":[1.274],"S":[960]},"audit":{"seeds":3,"runs":53898,"honestSamples":1000},"consensus":{"vectors":261,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":0,"script_bytes":8030,"min_expected_solutions":1.27},"cost_split":{"fee_sats":14510,"gpu_sats":1950,"fee_share":0.882},"sats_at_other_fee_rates":{"1_sat_per_vB":4852,"5_sat_per_vB":16460,"20_sat_per_vB":59990,"50_sat_per_vB":147050}},"frontier":false,"dominatedBy":null},{"id":"front_82b_02","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090935Z_front_82b_02_deep.json","at":"2026-09-26T09:09:35Z","mode":"deep","seconds":235.8,"design":{"schema":"qsb-design-v2","hash":"sha1","n":52,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":8,"sign_j":false,"sign_lvl":false,"rounds":[{"t":12,"b":0,"k":8,"chain":9}]},"designSha256":"5c93a45a0120b984e364503a4c01f948d6fcbb0b6225c61d44613028efa0fb21","score":{"sats":16639,"preimage_bits":82.87,"quantum_bits":35.64,"collision_bits":65.09,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.021,"stage_rates":[21.663,19.032],"script_bytes":2036,"scriptsig_bytes":815,"total_vbytes":2911},"static":{"ops":193,"bytes":2036,"test_bytes":2393,"max_stack":160},"security":{"P":46.31,"E":[1.022],"S":[864]},"audit":{"seeds":3,"runs":53436,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":8,"script_bytes":7964,"min_expected_solutions":1.02},"cost_split":{"fee_sats":14555,"gpu_sats":2084,"fee_share":0.875},"sats_at_other_fee_rates":{"1_sat_per_vB":4995,"5_sat_per_vB":16639,"20_sat_per_vB":60304,"50_sat_per_vB":147634}},"frontier":false,"dominatedBy":null},{"id":"front_82b_03","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090949Z_front_82b_03_deep.json","at":"2026-09-26T09:09:49Z","mode":"deep","seconds":254.1,"design":{"schema":"qsb-design-v2","hash":"sha1","n":48,"k":16,"pool_deep":true,"force_comp":false,"chain_pin":4,"sign_j":false,"sign_lvl":false,"rounds":[{"t":13,"b":0,"k":16,"chain":7}]},"designSha256":"ed36febeb0e7d6eecc0eeb7fa85816c92504e9fd29bd89d6388ff41de3fdd07e","score":{"sats":16778,"preimage_bits":82.91,"quantum_bits":35.66,"collision_bits":65.11,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.069,"stage_rates":[18.992,17.066],"script_bytes":2004,"scriptsig_bytes":868,"total_vbytes":2932},"static":{"ops":191,"bytes":2004,"test_bytes":2235,"max_stack":159},"security":{"P":46.31,"E":[1.486],"S":[840]},"audit":{"seeds":3,"runs":53898,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":10,"script_bytes":7996,"min_expected_solutions":1.49},"cost_split":{"fee_sats":14660,"gpu_sats":2118,"fee_share":0.874},"sats_at_other_fee_rates":{"1_sat_per_vB":5050,"5_sat_per_vB":16778,"20_sat_per_vB":60758,"50_sat_per_vB":148718}},"frontier":false,"dominatedBy":null},{"id":"front_83b_04","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091331Z_front_83b_04_deep.json","at":"2026-09-26T09:13:31Z","mode":"deep","seconds":257.5,"design":{"schema":"qsb-design-v2","hash":"sha1","n":48,"k":16,"pool_deep":true,"force_comp":false,"chain_pin":4,"sign_j":false,"sign_lvl":false,"rounds":[{"t":13,"b":0,"k":16,"chain":6}]},"designSha256":"dd4c21c2e1d48e8df75eaed09f2c62250844ce9dd689adc6ac9735f750af9afe","score":{"sats":16847,"preimage_bits":83.13,"quantum_bits":35.77,"collision_bits":65.22,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.191,"stage_rates":[18.992,17.066],"script_bytes":2001,"scriptsig_bytes":868,"total_vbytes":2929},"static":{"ops":188,"bytes":2001,"test_bytes":2211,"max_stack":159},"security":{"P":46.31,"E":[1.274],"S":[720]},"audit":{"seeds":3,"runs":53898,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":13,"script_bytes":7999,"min_expected_solutions":1.27},"cost_split":{"fee_sats":14645,"gpu_sats":2202,"fee_share":0.869},"sats_at_other_fee_rates":{"1_sat_per_vB":5131,"5_sat_per_vB":16847,"20_sat_per_vB":60782,"50_sat_per_vB":148652}},"frontier":false,"dominatedBy":null},{"id":"front_83b_05","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091343Z_front_83b_05_deep.json","at":"2026-09-26T09:13:43Z","mode":"deep","seconds":265.1,"design":{"schema":"qsb-design-v2","hash":"sha1","n":48,"k":16,"pool_deep":true,"force_comp":false,"chain_pin":4,"sign_j":false,"sign_lvl":false,"rounds":[{"t":14,"b":0,"k":16,"chain":5}]},"designSha256":"45b77c2b6117829aaa16fdf537bdbcd24c602eef591ccdbd0834f72c4f352956","score":{"sats":16957,"preimage_bits":83.39,"quantum_bits":35.9,"collision_bits":65.35,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":2.792,"stage_rates":[18.992,17.066],"script_bytes":2021,"scriptsig_bytes":925,"total_vbytes":3006},"static":{"ops":197,"bytes":2021,"test_bytes":2210,"max_stack":162},"security":{"P":46.31,"E":[2.654],"S":[600]},"audit":{"seeds":3,"runs":54570,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":4,"script_bytes":7979,"min_expected_solutions":2.65},"cost_split":{"fee_sats":15030,"gpu_sats":1926,"fee_share":0.886},"sats_at_other_fee_rates":{"1_sat_per_vB":4932,"5_sat_per_vB":16956,"20_sat_per_vB":62046,"50_sat_per_vB":152226}},"frontier":false,"dominatedBy":null},{"id":"front_83b_06","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091348Z_front_83b_06_deep.json","at":"2026-09-26T09:13:48Z","mode":"deep","seconds":274.9,"design":{"schema":"qsb-design-v2","hash":"sha1","n":48,"k":16,"pool_deep":true,"force_comp":false,"chain_pin":4,"sign_j":false,"sign_lvl":false,"rounds":[{"t":14,"b":0,"k":16,"chain":4}]},"designSha256":"b7110b40dce30eb28f549a91a848b34df71dd3bc3b3757da071ff38f9da010bb","score":{"sats":16995,"preimage_bits":83.71,"quantum_bits":36.06,"collision_bits":65.51,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":2.869,"stage_rates":[18.992,17.066],"script_bytes":2018,"scriptsig_bytes":925,"total_vbytes":3003},"static":{"ops":194,"bytes":2018,"test_bytes":2186,"max_stack":162},"security":{"P":46.31,"E":[2.123],"S":[480]},"audit":{"seeds":3,"runs":54570,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":7,"script_bytes":7982,"min_expected_solutions":2.12},"cost_split":{"fee_sats":15015,"gpu_sats":1980,"fee_share":0.884},"sats_at_other_fee_rates":{"1_sat_per_vB":4983,"5_sat_per_vB":16995,"20_sat_per_vB":62040,"50_sat_per_vB":152130}},"frontier":false,"dominatedBy":null},{"id":"front_83b_07","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091403Z_front_83b_07_deep.json","at":"2026-09-26T09:14:03Z","mode":"deep","seconds":274.9,"design":{"schema":"qsb-design-v2","hash":"sha1","n":48,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":4,"sign_j":false,"sign_lvl":false,"rounds":[{"t":14,"b":0,"k":8,"chain":6}]},"designSha256":"9a0b725f2c47be88061b14b1e33eaf5430cdbcd5533a017c9de7c05d68f35433","score":{"sats":17127,"preimage_bits":83.87,"quantum_bits":36.64,"collision_bits":65.59,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.705,"stage_rates":[15.957,13.471],"script_bytes":1929,"scriptsig_bytes":925,"total_vbytes":2914},"static":{"ops":199,"bytes":1929,"test_bytes":2139,"max_stack":154},"security":{"P":46.31,"E":[1.592],"S":[432]},"audit":{"seeds":3,"runs":54138,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":2,"script_bytes":8071,"min_expected_solutions":1.59},"cost_split":{"fee_sats":14570,"gpu_sats":2556,"fee_share":0.851},"sats_at_other_fee_rates":{"1_sat_per_vB":5470,"5_sat_per_vB":17126,"20_sat_per_vB":60836,"50_sat_per_vB":148256}},"frontier":false,"dominatedBy":null},{"id":"front_84b_08","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091556Z_front_84b_08_deep.json","at":"2026-09-26T09:15:56Z","mode":"deep","seconds":242.4,"design":{"schema":"qsb-design-v2","hash":"sha1","n":52,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":8,"sign_j":false,"sign_lvl":false,"rounds":[{"t":13,"b":0,"k":8,"chain":4}]},"designSha256":"e6877e1c04662c31cacf7128f2e04b24b847e40f8207a9a31e143405c10e0932","score":{"sats":17141,"preimage_bits":84.04,"quantum_bits":36.23,"collision_bits":65.67,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.285,"stage_rates":[21.663,13.471],"script_bytes":2043,"scriptsig_bytes":872,"total_vbytes":2975},"static":{"ops":191,"bytes":2043,"test_bytes":2295,"max_stack":163},"security":{"P":46.31,"E":[1.398],"S":[384]},"audit":{"seeds":3,"runs":54102,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":10,"script_bytes":7957,"min_expected_solutions":1.4},"cost_split":{"fee_sats":14875,"gpu_sats":2267,"fee_share":0.868},"sats_at_other_fee_rates":{"1_sat_per_vB":5242,"5_sat_per_vB":17142,"20_sat_per_vB":61767,"50_sat_per_vB":151017}},"frontier":false,"dominatedBy":null},{"id":"front_84b_09","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091604Z_front_84b_09_deep.json","at":"2026-09-26T09:16:04Z","mode":"deep","seconds":262.1,"design":{"schema":"qsb-design-v2","hash":"sha1","n":48,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":4,"sign_j":false,"sign_lvl":false,"rounds":[{"t":14,"b":0,"k":8,"chain":5}]},"designSha256":"3bf404b1f4b6ece38f1cb0643e77f848e0aa3677c012a8fbb61fa482c979fe7e","score":{"sats":17227,"preimage_bits":84.13,"quantum_bits":36.77,"collision_bits":65.72,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.866,"stage_rates":[15.957,13.471],"script_bytes":1927,"scriptsig_bytes":925,"total_vbytes":2912},"static":{"ops":197,"bytes":1927,"test_bytes":2116,"max_stack":154},"security":{"P":46.31,"E":[1.327],"S":[360]},"audit":{"seeds":3,"runs":54138,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":4,"script_bytes":8073,"min_expected_solutions":1.33},"cost_split":{"fee_sats":14560,"gpu_sats":2668,"fee_share":0.845},"sats_at_other_fee_rates":{"1_sat_per_vB":5580,"5_sat_per_vB":17228,"20_sat_per_vB":60908,"50_sat_per_vB":148268}},"frontier":false,"dominatedBy":null},{"id":"front_84b_10","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091630Z_front_84b_10_deep.json","at":"2026-09-26T09:16:30Z","mode":"deep","seconds":252.3,"design":{"schema":"qsb-design-v2","hash":"sha1","n":48,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":4,"sign_j":false,"sign_lvl":false,"rounds":[{"t":14,"b":0,"k":8,"chain":4}]},"designSha256":"74a4498aa214a189f6b771c2f293393149343c75b2ba1358ce24f1ceb6e1aa27","score":{"sats":17388,"preimage_bits":84.45,"quantum_bits":36.93,"collision_bits":65.88,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":4.121,"stage_rates":[15.957,13.471],"script_bytes":1924,"scriptsig_bytes":925,"total_vbytes":2909},"static":{"ops":194,"bytes":1924,"test_bytes":2092,"max_stack":154},"security":{"P":46.31,"E":[1.062],"S":[288]},"audit":{"seeds":3,"runs":54138,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":7,"script_bytes":8076,"min_expected_solutions":1.06},"cost_split":{"fee_sats":14545,"gpu_sats":2843,"fee_share":0.836},"sats_at_other_fee_rates":{"1_sat_per_vB":5752,"5_sat_per_vB":17388,"20_sat_per_vB":61023,"50_sat_per_vB":148293}},"frontier":false,"dominatedBy":null},{"id":"front_85b_11","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091749Z_front_85b_11_deep.json","at":"2026-09-26T09:17:49Z","mode":"deep","seconds":223.7,"design":{"schema":"qsb-design-v2","hash":"sha256","n":48,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":4,"sign_j":true,"sign_lvl":false,"rounds":[{"t":13,"b":0,"k":8,"chain":8}]},"designSha256":"9912295fe35dad2eab66b7d7bc471195163c8ec927d398174400fac7de0d11b1","score":{"sats":17524,"preimage_bits":85.15,"quantum_bits":37.28,"collision_bits":64.8,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.339,"stage_rates":[8.203,8.818],"script_bytes":2095,"scriptsig_bytes":889,"total_vbytes":3044},"static":{"ops":199,"bytes":2095,"test_bytes":2347,"max_stack":160},"security":{"P":45.367,"E":[1.633],"S":[48]},"audit":{"seeds":3,"runs":53949,"honestSamples":1000},"consensus":{"vectors":263,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":2,"script_bytes":7905,"min_expected_solutions":1.63},"cost_split":{"fee_sats":15220,"gpu_sats":2304,"fee_share":0.869},"sats_at_other_fee_rates":{"1_sat_per_vB":5348,"5_sat_per_vB":17524,"20_sat_per_vB":63184,"50_sat_per_vB":154504}},"frontier":false,"dominatedBy":null},{"id":"front_85b_12","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091808Z_front_85b_12_deep.json","at":"2026-09-26T09:18:08Z","mode":"deep","seconds":251.3,"design":{"schema":"qsb-design-v2","hash":"sha1","n":48,"k":16,"pool_deep":true,"force_comp":false,"chain_pin":4,"sign_j":false,"sign_lvl":true,"rounds":[{"t":14,"b":0,"k":16,"chain":4}]},"designSha256":"3be86870d38d566d3eb042b376a22bae496f76be75ee53ea5c5bac65b91a1856","score":{"sats":17585,"preimage_bits":85.71,"quantum_bits":37.06,"collision_bits":66.27,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":2.869,"stage_rates":[18.992,17.066],"script_bytes":2115,"scriptsig_bytes":946,"total_vbytes":3121},"static":{"ops":200,"bytes":2115,"test_bytes":2283,"max_stack":167},"security":{"P":46.31,"E":[2.123],"S":[120]},"audit":{"seeds":3,"runs":54840,"honestSamples":1000},"consensus":{"vectors":261,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":1,"script_bytes":7885,"min_expected_solutions":2.12},"cost_split":{"fee_sats":15605,"gpu_sats":1980,"fee_share":0.887},"sats_at_other_fee_rates":{"1_sat_per_vB":5101,"5_sat_per_vB":17585,"20_sat_per_vB":64400,"50_sat_per_vB":158030}},"frontier":false,"dominatedBy":null},{"id":"front_86b_13","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091824Z_front_86b_13_deep.json","at":"2026-09-26T09:18:24Z","mode":"deep","seconds":205.9,"design":{"schema":"qsb-design-v2","hash":"sha1","n":52,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":8,"sign_j":true,"sign_lvl":false,"rounds":[{"t":12,"b":0,"k":8,"chain":10}]},"designSha256":"4ec1774cfb5c0a147c60d0ed4fbea2071b2cce1c8fcf9a124a6e01dd47065f02","score":{"sats":17686,"preimage_bits":86.71,"quantum_bits":37.56,"collision_bits":66.01,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":2.921,"stage_rates":[21.663,19.032],"script_bytes":2238,"scriptsig_bytes":836,"total_vbytes":3134},"static":{"ops":201,"bytes":2238,"test_bytes":2616,"max_stack":169},"security":{"P":46.31,"E":[1.136],"S":[60]},"audit":{"seeds":3,"runs":53868,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":0,"script_bytes":7762,"min_expected_solutions":1.14},"cost_split":{"fee_sats":15670,"gpu_sats":2015,"fee_share":0.886},"sats_at_other_fee_rates":{"1_sat_per_vB":5149,"5_sat_per_vB":17685,"20_sat_per_vB":64695,"50_sat_per_vB":158715}},"frontier":false,"dominatedBy":null},{"id":"front_86b_14","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091839Z_front_86b_14_deep.json","at":"2026-09-26T09:18:39Z","mode":"deep","seconds":208.2,"design":{"schema":"qsb-design-v2","hash":"sha1","n":52,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":8,"sign_j":true,"sign_lvl":false,"rounds":[{"t":12,"b":0,"k":8,"chain":9}]},"designSha256":"4d64e7e425e337580a85550fd3bf3a7eecd02cb81a8bb1c077b80fd6d269c454","score":{"sats":17744,"preimage_bits":86.87,"quantum_bits":37.64,"collision_bits":66.09,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.021,"stage_rates":[21.663,19.032],"script_bytes":2236,"scriptsig_bytes":836,"total_vbytes":3132},"static":{"ops":199,"bytes":2236,"test_bytes":2593,"max_stack":169},"security":{"P":46.31,"E":[1.022],"S":[54]},"audit":{"seeds":3,"runs":53868,"honestSamples":1000},"consensus":{"vectors":263,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":2,"script_bytes":7764,"min_expected_solutions":1.02},"cost_split":{"fee_sats":15660,"gpu_sats":2084,"fee_share":0.883},"sats_at_other_fee_rates":{"1_sat_per_vB":5216,"5_sat_per_vB":17744,"20_sat_per_vB":64724,"50_sat_per_vB":158684}},"frontier":false,"dominatedBy":null},{"id":"front_87b_15","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T091959Z_front_87b_15_deep.json","at":"2026-09-26T09:19:59Z","mode":"deep","seconds":212.7,"design":{"schema":"qsb-design-v2","hash":"sha1","n":56,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":8,"sign_j":true,"sign_lvl":false,"rounds":[{"t":12,"b":0,"k":8,"chain":8}]},"designSha256":"db731e186ba32030f90ea1c26e13ca0584602ca07fa483e14e01d09818d1b117","score":{"sats":18045,"preimage_bits":87.04,"quantum_bits":37.73,"collision_bits":66.31,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":2.5,"stage_rates":[21.663,18.974],"script_bytes":2367,"scriptsig_bytes":837,"total_vbytes":3264},"static":{"ops":196,"bytes":2367,"test_bytes":2703,"max_stack":177},"security":{"P":46.31,"E":[2.458],"S":[48]},"audit":{"seeds":3,"runs":54252,"honestSamples":1000},"consensus":{"vectors":263,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":5,"script_bytes":7633,"min_expected_solutions":2.46},"cost_split":{"fee_sats":16320,"gpu_sats":1725,"fee_share":0.904},"sats_at_other_fee_rates":{"1_sat_per_vB":4989,"5_sat_per_vB":18045,"20_sat_per_vB":67005,"50_sat_per_vB":164925}},"frontier":false,"dominatedBy":null},{"id":"front_87b_16","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T092026Z_front_87b_16_deep.json","at":"2026-09-26T09:20:26Z","mode":"deep","seconds":216.7,"design":{"schema":"qsb-design-v2","hash":"sha1","n":52,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":8,"sign_j":true,"sign_lvl":false,"rounds":[{"t":13,"b":0,"k":8,"chain":5}]},"designSha256":"ad5855ed32a033e05aa0d8417c462b57e5c428069b8de8984933b4b644c908ea","score":{"sats":18176,"preimage_bits":87.71,"quantum_bits":38.06,"collision_bits":66.57,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.154,"stage_rates":[21.663,13.471],"script_bytes":2247,"scriptsig_bytes":893,"total_vbytes":3200},"static":{"ops":200,"bytes":2247,"test_bytes":2520,"max_stack":172},"security":{"P":46.31,"E":[1.747],"S":[30]},"audit":{"seeds":3,"runs":54561,"honestSamples":1000},"consensus":{"vectors":263,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":1,"script_bytes":7753,"min_expected_solutions":1.75},"cost_split":{"fee_sats":16000,"gpu_sats":2176,"fee_share":0.88},"sats_at_other_fee_rates":{"1_sat_per_vB":5376,"5_sat_per_vB":18176,"20_sat_per_vB":66176,"50_sat_per_vB":162176}},"frontier":false,"dominatedBy":null},{"id":"front_88b_17","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T092043Z_front_88b_17_deep.json","at":"2026-09-26T09:20:43Z","mode":"deep","seconds":220.2,"design":{"schema":"qsb-design-v2","hash":"sha1","n":52,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":8,"sign_j":true,"sign_lvl":false,"rounds":[{"t":13,"b":0,"k":8,"chain":4}]},"designSha256":"cd312c3b771e3688b948742c3e816bf20b357f32e97e31b9a3476b0633bae5db","score":{"sats":18251,"preimage_bits":88.04,"quantum_bits":38.23,"collision_bits":66.69,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.285,"stage_rates":[21.663,13.471],"script_bytes":2244,"scriptsig_bytes":893,"total_vbytes":3197},"static":{"ops":197,"bytes":2244,"test_bytes":2496,"max_stack":172},"security":{"P":46.31,"E":[1.398],"S":[24]},"audit":{"seeds":3,"runs":54561,"honestSamples":1000},"consensus":{"vectors":263,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":4,"script_bytes":7756,"min_expected_solutions":1.4},"cost_split":{"fee_sats":15985,"gpu_sats":2267,"fee_share":0.876},"sats_at_other_fee_rates":{"1_sat_per_vB":5464,"5_sat_per_vB":18252,"20_sat_per_vB":66207,"50_sat_per_vB":162117}},"frontier":false,"dominatedBy":null},{"id":"front_88b_18","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T092133Z_front_88b_18_deep.json","at":"2026-09-26T09:21:33Z","mode":"deep","seconds":200.6,"design":{"schema":"qsb-design-v2","hash":"sha256","n":56,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":8,"sign_j":true,"sign_lvl":true,"rounds":[{"t":12,"b":0,"k":8,"chain":4}]},"designSha256":"46837c170f39de779da73c5f38b62ae519d740d42d5c0800476860738c30194a","score":{"sats":19033,"preimage_bits":88.15,"quantum_bits":38.28,"collision_bits":65.39,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.149,"stage_rates":[10.101,7.114],"script_bytes":2454,"scriptsig_bytes":858,"total_vbytes":3372},"static":{"ops":192,"bytes":2454,"test_bytes":2706,"max_stack":182},"security":{"P":45.367,"E":[2.363],"S":[6]},"audit":{"seeds":3,"runs":54492,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":9,"script_bytes":7546,"min_expected_solutions":2.36},"cost_split":{"fee_sats":16860,"gpu_sats":2173,"fee_share":0.886},"sats_at_other_fee_rates":{"1_sat_per_vB":5545,"5_sat_per_vB":19033,"20_sat_per_vB":69613,"50_sat_per_vB":170773}},"frontier":false,"dominatedBy":null},{"id":"front_90b_19","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T092150Z_front_90b_19_deep.json","at":"2026-09-26T09:21:50Z","mode":"deep","seconds":199.2,"design":{"schema":"qsb-design-v2","hash":"sha1","n":56,"k":8,"pool_deep":true,"force_comp":false,"chain_pin":8,"sign_j":true,"sign_lvl":true,"rounds":[{"t":12,"b":0,"k":8,"chain":4}]},"designSha256":"ec5841ffd72aa371819768d5a1e9d02bf153dea34e299848904c7d1bd9af4374","score":{"sats":19198,"preimage_bits":90.04,"quantum_bits":39.23,"collision_bits":66.68,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.388,"stage_rates":[21.663,13.413],"script_bytes":2454,"scriptsig_bytes":858,"total_vbytes":3372},"static":{"ops":192,"bytes":2454,"test_bytes":2706,"max_stack":182},"security":{"P":46.31,"E":[1.229],"S":[6]},"audit":{"seeds":3,"runs":54492,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":9,"script_bytes":7546,"min_expected_solutions":1.23},"cost_split":{"fee_sats":16860,"gpu_sats":2338,"fee_share":0.878},"sats_at_other_fee_rates":{"1_sat_per_vB":5710,"5_sat_per_vB":19198,"20_sat_per_vB":69778,"50_sat_per_vB":170938}},"frontier":false,"dominatedBy":null},{"id":"front_91b_20","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T092207Z_front_91b_20_deep.json","at":"2026-09-26T09:22:07Z","mode":"deep","seconds":196.5,"design":{"schema":"qsb-design-v2","hash":"sha1","n":56,"k":16,"pool_deep":true,"force_comp":true,"chain_pin":4,"sign_j":true,"sign_lvl":true,"rounds":[{"t":12,"b":0,"k":16,"chain":8}]},"designSha256":"e6156053f0a39ac3ea207e874cfea834e3345b6eb3acf77ae92be88224d32503","score":{"sats":20520,"preimage_bits":91.62,"quantum_bits":40.02,"collision_bits":66.51,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":3.05,"stage_rates":[18.992,16.518],"script_bytes":2800,"scriptsig_bytes":823,"total_vbytes":3683},"static":{"ops":196,"bytes":2800,"test_bytes":3052,"max_stack":198},"security":{"P":46.31,"E":[1.639],"S":[2]},"audit":{"seeds":3,"runs":55260,"honestSamples":1000},"consensus":{"vectors":264,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":5,"script_bytes":7200,"min_expected_solutions":1.64},"cost_split":{"fee_sats":18415,"gpu_sats":2104,"fee_share":0.897},"sats_at_other_fee_rates":{"1_sat_per_vB":5788,"5_sat_per_vB":20520,"20_sat_per_vB":75764,"50_sat_per_vB":186254}},"frontier":false,"dominatedBy":null},{"id":"L_lean","kind":"baseline","judge":"qsb-judge-2","current":false,"file":"20260926T093137Z_L_lean_deep.json","at":"2026-09-26T09:31:37Z","mode":"deep","seconds":176.7,"design":{"schema":"qsb-design-v2","hash":"sha256","n":64,"k":16,"pool_deep":true,"force_comp":true,"chain_pin":8,"sign_j":true,"sign_lvl":true,"rounds":[{"t":11,"b":0,"k":16,"chain":8}]},"designSha256":"fe0bb8b6c9878c83317a44b091680c19f146989e93e885ba00bce54c5b3798c0","score":{"sats":21014,"preimage_bits":89.73,"quantum_bits":38.57,"collision_bits":65.39,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":2.455,"stage_rates":[11.288,9.538],"script_bytes":3034,"scriptsig_bytes":770,"total_vbytes":3864},"static":{"ops":193,"bytes":3034,"test_bytes":3370,"max_stack":215},"security":{"P":45.367,"E":[4.195],"S":[2]},"audit":{"seeds":3,"runs":55398,"honestSamples":1000},"consensus":{"vectors":264,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":8,"script_bytes":6966,"min_expected_solutions":4.2},"cost_split":{"fee_sats":19320,"gpu_sats":1694,"fee_share":0.919},"sats_at_other_fee_rates":{"1_sat_per_vB":5558,"5_sat_per_vB":21014,"20_sat_per_vB":78974,"50_sat_per_vB":194894}},"frontier":false,"dominatedBy":null},{"id":"A1_TS4_SHA1","kind":"baseline","judge":"qsb-judge-2","current":false,"file":"20260926T094033Z_A1_TS4_SHA1_deep.json","at":"2026-09-26T09:40:33Z","mode":"deep","seconds":190.9,"design":{"schema":"qsb-design-v2","hash":"sha1","n":120,"k":300,"pool_deep":true,"force_comp":true,"chain_pin":16,"sign_j":true,"sign_lvl":true,"rounds":[{"t":8,"b":0,"k":64,"chain":16}]},"designSha256":"598fa648fee5b34c02e15980e9751550cef93eb75085913af1c5c24538f5e14e","score":{"sats":50633,"preimage_bits":91.62,"quantum_bits":36.9,"collision_bits":66.19,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":1.75,"stage_rates":[28.392,27.029],"script_bytes":9219,"scriptsig_bytes":606,"total_vbytes":9885},"static":{"ops":196,"bytes":9219,"test_bytes":9891,"max_stack":666},"security":{"P":46.31,"E":[19.727],"S":[2]},"audit":{"seeds":3,"runs":69600,"honestSamples":1000},"consensus":{"vectors":266,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":5,"script_bytes":781,"min_expected_solutions":19.73},"cost_split":{"fee_sats":49425,"gpu_sats":1208,"fee_share":0.976},"sats_at_other_fee_rates":{"1_sat_per_vB":11092,"5_sat_per_vB":50632,"20_sat_per_vB":198908,"50_sat_per_vB":495458}},"frontier":false,"dominatedBy":null},{"id":"TS2","kind":"baseline","judge":"qsb-judge-2","current":false,"file":"20260926T092554Z_TS2_deep.json","at":"2026-09-26T09:25:54Z","mode":"deep","seconds":342.2,"design":{"schema":"qsb-design-v2","hash":"sha256","n":150,"k":300,"pool_deep":true,"force_comp":true,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":16,"b":0,"k":64,"chain":1}]},"designSha256":"9ffa0648ab19dfac066038c5fa088cead66fa1efc531707adc356ddc73ce743e","score":{"sats":51239,"preimage_bits":83.73,"quantum_bits":34.96,"collision_bits":65.05,"bits_confidence":"proven"},"proof":{"label":"proven","theorem":"QSB.TS2.ts2_family_sound","note":"family theorem; the instance side condition SideTS2 is checked by native_decide"},"cost":{"ok":true,"gpu_hours_rtx4090":4.426,"stage_rates":[6.511,5.061],"script_bytes":8574,"scriptsig_bytes":1003,"total_vbytes":9637},"static":{"ops":198,"bytes":8574,"test_bytes":8616,"max_stack":653},"security":{"P":45.367,"E":[3865145507.617],"S":[128]},"audit":{"seeds":3,"runs":81084,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":3,"script_bytes":1426,"min_expected_solutions":3865145507.62},"cost_split":{"fee_sats":48185,"gpu_sats":3054,"fee_share":0.94},"sats_at_other_fee_rates":{"1_sat_per_vB":12691,"5_sat_per_vB":51239,"20_sat_per_vB":195794,"50_sat_per_vB":484904}},"frontier":false,"dominatedBy":null},{"id":"front_115b_21","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T085555Z_front_115b_21_deep.json","at":"2026-09-26T08:55:55Z","mode":"deep","seconds":392.8,"design":{"schema":"qsb-design-v2","hash":"sha256","n":116,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":96,"chain":2},{"t":7,"b":0,"k":96,"chain":3}]},"designSha256":"010d277eb4f9f6f3e2e276236854feef53ca3f6c3419a39242db11bd9134910d","score":{"sats":53563,"preimage_bits":115.18,"quantum_bits":51.5,"collision_bits":81.84,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":7.084,"stage_rates":[6.081,8.017,7.904],"script_bytes":8668,"scriptsig_bytes":1007,"total_vbytes":9735},"static":{"ops":200,"bytes":8668,"test_bytes":8794,"max_stack":611},"security":{"P":45.367,"E":[1.184,1.776],"S":[1152,1728]},"audit":{"seeds":3,"runs":80706,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":1,"script_bytes":1332,"min_expected_solutions":1.18},"cost_split":{"fee_sats":48675,"gpu_sats":4888,"fee_share":0.909},"sats_at_other_fee_rates":{"1_sat_per_vB":14623,"5_sat_per_vB":53563,"20_sat_per_vB":199588,"50_sat_per_vB":491638}},"frontier":false,"dominatedBy":null},{"id":"front_115b_22","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T085555Z_front_115b_22_deep.json","at":"2026-09-26T08:55:55Z","mode":"deep","seconds":386.0,"design":{"schema":"qsb-design-v2","hash":"sha256","n":116,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":96,"chain":2},{"t":7,"b":0,"k":96,"chain":2}]},"designSha256":"b2e321483f120a72c138cf08a9516778a70725d8db061457327c4abbec7212ea","score":{"sats":54305,"preimage_bits":115.76,"quantum_bits":51.8,"collision_bits":82.16,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":8.181,"stage_rates":[6.081,8.017,7.829],"script_bytes":8665,"scriptsig_bytes":1007,"total_vbytes":9732},"static":{"ops":197,"bytes":8665,"test_bytes":8770,"max_stack":611},"security":{"P":45.367,"E":[1.184,1.184],"S":[1152,1152]},"audit":{"seeds":3,"runs":80706,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":4,"script_bytes":1335,"min_expected_solutions":1.18},"cost_split":{"fee_sats":48660,"gpu_sats":5645,"fee_share":0.896},"sats_at_other_fee_rates":{"1_sat_per_vB":15377,"5_sat_per_vB":54305,"20_sat_per_vB":200285,"50_sat_per_vB":492245}},"frontier":false,"dominatedBy":null},{"id":"front_116b_23","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T085555Z_front_116b_23_deep.json","at":"2026-09-26T08:55:55Z","mode":"deep","seconds":397.7,"design":{"schema":"qsb-design-v2","hash":"sha256","n":120,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":48,"chain":3},{"t":7,"b":0,"k":96,"chain":2}]},"designSha256":"5fa2d7bdc0c87ff470648a0d5f4f52cbd7d2be8f587ec02230299d7e6f4d0ca3","score":{"sats":55264,"preimage_bits":116.18,"quantum_bits":52.0,"collision_bits":82.33,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":7.753,"stage_rates":[6.081,7.297,7.822],"script_bytes":8916,"scriptsig_bytes":1007,"total_vbytes":9983},"static":{"ops":200,"bytes":8916,"test_bytes":9042,"max_stack":627},"security":{"P":45.367,"E":[1.133,1.51],"S":[864,1152]},"audit":{"seeds":3,"runs":81618,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":1,"script_bytes":1084,"min_expected_solutions":1.13},"cost_split":{"fee_sats":49915,"gpu_sats":5350,"fee_share":0.903},"sats_at_other_fee_rates":{"1_sat_per_vB":15333,"5_sat_per_vB":55265,"20_sat_per_vB":205010,"50_sat_per_vB":504500}},"frontier":false,"dominatedBy":null},{"id":"front_116b_24","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T085555Z_front_116b_24_deep.json","at":"2026-09-26T08:55:55Z","mode":"deep","seconds":400.3,"design":{"schema":"qsb-design-v2","hash":"sha256","n":120,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":64,"chain":2},{"t":7,"b":0,"k":96,"chain":2}]},"designSha256":"ffe7e763b671338424e373bb42423e97797459117fc188e44b87dbd5b41996ca","score":{"sats":55335,"preimage_bits":116.35,"quantum_bits":52.09,"collision_bits":82.37,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":7.877,"stage_rates":[6.081,7.798,7.822],"script_bytes":8913,"scriptsig_bytes":1007,"total_vbytes":9980},"static":{"ops":197,"bytes":8913,"test_bytes":9018,"max_stack":627},"security":{"P":45.367,"E":[1.007,1.51],"S":[768,1152]},"audit":{"seeds":3,"runs":81618,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":4,"script_bytes":1087,"min_expected_solutions":1.01},"cost_split":{"fee_sats":49900,"gpu_sats":5435,"fee_share":0.902},"sats_at_other_fee_rates":{"1_sat_per_vB":15415,"5_sat_per_vB":55335,"20_sat_per_vB":205035,"50_sat_per_vB":504435}},"frontier":false,"dominatedBy":null},{"id":"front_117b_25","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T085555Z_front_117b_25_deep.json","at":"2026-09-26T08:55:55Z","mode":"deep","seconds":398.7,"design":{"schema":"qsb-design-v2","hash":"sha256","n":130,"k":48,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":48,"chain":2},{"t":7,"b":0,"k":48,"chain":3}]},"designSha256":"0a0ffc29a32cd71324f1554bcd32e2f6634aba915d3fed50579ea4a3b8870332","score":{"sats":55521,"preimage_bits":117.18,"quantum_bits":53.0,"collision_bits":82.89,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":7.35,"stage_rates":[5.535,7.263,7.058],"script_bytes":9023,"scriptsig_bytes":1007,"total_vbytes":10090},"static":{"ops":200,"bytes":9023,"test_bytes":9149,"max_stack":619},"security":{"P":45.367,"E":[1.341,2.011],"S":[576,864]},"audit":{"seeds":3,"runs":81162,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":1,"script_bytes":977,"min_expected_solutions":1.34},"cost_split":{"fee_sats":50450,"gpu_sats":5072,"fee_share":0.909},"sats_at_other_fee_rates":{"1_sat_per_vB":15162,"5_sat_per_vB":55522,"20_sat_per_vB":206872,"50_sat_per_vB":509572}},"frontier":false,"dominatedBy":null},{"id":"front_117b_26","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T085555Z_front_117b_26_deep.json","at":"2026-09-26T08:55:55Z","mode":"deep","seconds":389.8,"design":{"schema":"qsb-design-v2","hash":"sha256","n":130,"k":48,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":48,"chain":2},{"t":7,"b":0,"k":48,"chain":2}]},"designSha256":"70f645a05f917f8d9a29011ad6dce43c3fc3713cda576aa45ab53c1e2482c000","score":{"sats":56195,"preimage_bits":117.76,"quantum_bits":53.3,"collision_bits":83.19,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":8.347,"stage_rates":[5.535,7.263,6.924],"script_bytes":9020,"scriptsig_bytes":1007,"total_vbytes":10087},"static":{"ops":197,"bytes":9020,"test_bytes":9125,"max_stack":619},"security":{"P":45.367,"E":[1.341,1.341],"S":[576,576]},"audit":{"seeds":3,"runs":81162,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":4,"script_bytes":980,"min_expected_solutions":1.34},"cost_split":{"fee_sats":50435,"gpu_sats":5759,"fee_share":0.898},"sats_at_other_fee_rates":{"1_sat_per_vB":15846,"5_sat_per_vB":56194,"20_sat_per_vB":207499,"50_sat_per_vB":510109}},"frontier":false,"dominatedBy":null},{"id":"front_118b_27","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T085555Z_front_118b_27_deep.json","at":"2026-09-26T08:55:55Z","mode":"deep","seconds":390.8,"design":{"schema":"qsb-design-v2","hash":"sha256","n":136,"k":32,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":32,"chain":2},{"t":7,"b":0,"k":32,"chain":3}]},"designSha256":"b18b69decbfbf78548669ba747c764b8cc4d6c3ebaadde99b3b9004f4f7380eb","score":{"sats":56777,"preimage_bits":118.35,"quantum_bits":53.88,"collision_bits":83.44,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":7.706,"stage_rates":[5.535,7.215,6.904],"script_bytes":9225,"scriptsig_bytes":1007,"total_vbytes":10292},"static":{"ops":200,"bytes":9225,"test_bytes":9351,"max_stack":627},"security":{"P":45.367,"E":[1.235,1.853],"S":[384,576]},"audit":{"seeds":3,"runs":81618,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":1,"script_bytes":775,"min_expected_solutions":1.24},"cost_split":{"fee_sats":51460,"gpu_sats":5317,"fee_share":0.906},"sats_at_other_fee_rates":{"1_sat_per_vB":15609,"5_sat_per_vB":56777,"20_sat_per_vB":211157,"50_sat_per_vB":519917}},"frontier":false,"dominatedBy":null},{"id":"E_116","kind":"baseline","judge":"qsb-judge-2","current":false,"file":"20260926T093434Z_E_116_deep.json","at":"2026-09-26T09:34:34Z","mode":"deep","seconds":358.8,"design":{"schema":"qsb-design-v2","hash":"sha256","n":130,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":48,"chain":3},{"t":7,"b":0,"k":96,"chain":2}]},"designSha256":"04956f0c6c9e18d36a03aac4cf3fd72402951d9b69b0469095f52c52a8f0c955","score":{"sats":57258,"preimage_bits":116.18,"quantum_bits":52.0,"collision_bits":82.63,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":6.041,"stage_rates":[6.081,7.289,7.8],"script_bytes":9551,"scriptsig_bytes":1007,"total_vbytes":10618},"static":{"ops":200,"bytes":9551,"test_bytes":9677,"max_stack":667},"security":{"P":45.367,"E":[2.011,2.682],"S":[864,1152]},"audit":{"seeds":3,"runs":83898,"honestSamples":1000},"consensus":{"vectors":264,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":1,"script_bytes":449,"min_expected_solutions":2.01},"cost_split":{"fee_sats":53090,"gpu_sats":4168,"fee_share":0.927},"sats_at_other_fee_rates":{"1_sat_per_vB":14786,"5_sat_per_vB":57258,"20_sat_per_vB":216528,"50_sat_per_vB":535068}},"frontier":false,"dominatedBy":null},{"id":"front_118b_28","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090222Z_front_118b_28_deep.json","at":"2026-09-26T09:02:22Z","mode":"deep","seconds":390.7,"design":{"schema":"qsb-design-v2","hash":"sha256","n":136,"k":32,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":32,"chain":2},{"t":7,"b":0,"k":24,"chain":3}]},"designSha256":"1ed27e36057484120cf0ab72b322292dbff9704a9bdac6b238a5d48501555a24","score":{"sats":57432,"preimage_bits":118.76,"quantum_bits":54.09,"collision_bits":83.66,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":8.655,"stage_rates":[5.535,7.215,6.145],"script_bytes":9225,"scriptsig_bytes":1007,"total_vbytes":10292},"static":{"ops":200,"bytes":9225,"test_bytes":9351,"max_stack":627},"security":{"P":45.367,"E":[1.235,1.389],"S":[384,432]},"audit":{"seeds":3,"runs":81618,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":1,"script_bytes":775,"min_expected_solutions":1.24},"cost_split":{"fee_sats":51460,"gpu_sats":5972,"fee_share":0.896},"sats_at_other_fee_rates":{"1_sat_per_vB":16264,"5_sat_per_vB":57432,"20_sat_per_vB":211812,"50_sat_per_vB":520572}},"frontier":false,"dominatedBy":null},{"id":"front_118b_29","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090225Z_front_118b_29_deep.json","at":"2026-09-26T09:02:25Z","mode":"deep","seconds":394.6,"design":{"schema":"qsb-design-v2","hash":"sha256","n":136,"k":32,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":32,"chain":2},{"t":7,"b":0,"k":32,"chain":2}]},"designSha256":"6bd709896a5b594796e1b1c4cd63e8d94df8fa74dc28251e656cc1980b0ab3e8","score":{"sats":57566,"preimage_bits":118.93,"quantum_bits":54.17,"collision_bits":83.76,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":8.872,"stage_rates":[5.535,7.215,6.704],"script_bytes":9222,"scriptsig_bytes":1007,"total_vbytes":10289},"static":{"ops":197,"bytes":9222,"test_bytes":9327,"max_stack":627},"security":{"P":45.367,"E":[1.235,1.235],"S":[384,384]},"audit":{"seeds":3,"runs":81618,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":4,"script_bytes":778,"min_expected_solutions":1.24},"cost_split":{"fee_sats":51445,"gpu_sats":6122,"fee_share":0.894},"sats_at_other_fee_rates":{"1_sat_per_vB":16411,"5_sat_per_vB":57567,"20_sat_per_vB":211902,"50_sat_per_vB":520572}},"frontier":false,"dominatedBy":null},{"id":"front_119b_30","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090226Z_front_119b_30_deep.json","at":"2026-09-26T09:02:26Z","mode":"deep","seconds":419.2,"design":{"schema":"qsb-design-v2","hash":"sha256","n":130,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":2,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":96,"chain":1},{"t":8,"b":0,"k":32,"chain":1}]},"designSha256":"1e1cd3b112b26e38bd9d00a2771a865097a4c7cf4a3fe15a83a4b0c709b4bb71","score":{"sats":58256,"preimage_bits":119.23,"quantum_bits":53.03,"collision_bits":84.29,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":7.002,"stage_rates":[8.302,5.742,4.59],"script_bytes":9561,"scriptsig_bytes":1064,"total_vbytes":10685},"static":{"ops":201,"bytes":9561,"test_bytes":9645,"max_stack":669},"security":{"P":45.367,"E":[1.341,6.872],"S":[588,204]},"audit":{"seeds":3,"runs":84012,"honestSamples":1000},"consensus":{"vectors":259,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":0,"script_bytes":439,"min_expected_solutions":1.34},"cost_split":{"fee_sats":53425,"gpu_sats":4831,"fee_share":0.917},"sats_at_other_fee_rates":{"1_sat_per_vB":15516,"5_sat_per_vB":58256,"20_sat_per_vB":218531,"50_sat_per_vB":539081}},"frontier":false,"dominatedBy":null},{"id":"front_119b_31","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090228Z_front_119b_31_deep.json","at":"2026-09-26T09:02:28Z","mode":"deep","seconds":415.4,"design":{"schema":"qsb-design-v2","hash":"sha256","n":130,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":2,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":96,"chain":1},{"t":8,"b":0,"k":24,"chain":1}]},"designSha256":"d51c0e7d553d822b82e69a8335a791d0f29ae67d619b2efaa6710838f09abfc9","score":{"sats":58595,"preimage_bits":119.62,"quantum_bits":53.22,"collision_bits":84.38,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":7.493,"stage_rates":[8.302,5.742,3.918],"script_bytes":9561,"scriptsig_bytes":1064,"total_vbytes":10685},"static":{"ops":201,"bytes":9561,"test_bytes":9645,"max_stack":669},"security":{"P":45.367,"E":[1.341,5.154],"S":[588,156]},"audit":{"seeds":3,"runs":84012,"honestSamples":1000},"consensus":{"vectors":259,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":0,"script_bytes":439,"min_expected_solutions":1.34},"cost_split":{"fee_sats":53425,"gpu_sats":5170,"fee_share":0.912},"sats_at_other_fee_rates":{"1_sat_per_vB":15855,"5_sat_per_vB":58595,"20_sat_per_vB":218870,"50_sat_per_vB":539420}},"frontier":false,"dominatedBy":null},{"id":"front_120b_32","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090233Z_front_120b_32_deep.json","at":"2026-09-26T09:02:33Z","mode":"deep","seconds":417.4,"design":{"schema":"qsb-design-v2","hash":"sha256","n":130,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":2,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":96,"chain":1},{"t":8,"b":0,"k":16,"chain":1}]},"designSha256":"4c82e72aaa89c999faf3751561583522c7b31a5c36fc568648d25c023bf3fa97","score":{"sats":58819,"preimage_bits":120.15,"quantum_bits":53.49,"collision_bits":84.55,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":7.817,"stage_rates":[8.302,5.742,3.681],"script_bytes":9561,"scriptsig_bytes":1064,"total_vbytes":10685},"static":{"ops":201,"bytes":9561,"test_bytes":9645,"max_stack":669},"security":{"P":45.367,"E":[1.341,3.436],"S":[588,108]},"audit":{"seeds":3,"runs":84012,"honestSamples":1000},"consensus":{"vectors":259,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":0,"script_bytes":439,"min_expected_solutions":1.34},"cost_split":{"fee_sats":53425,"gpu_sats":5394,"fee_share":0.908},"sats_at_other_fee_rates":{"1_sat_per_vB":16079,"5_sat_per_vB":58819,"20_sat_per_vB":219094,"50_sat_per_vB":539644}},"frontier":false,"dominatedBy":null},{"id":"front_120b_33","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090234Z_front_120b_33_deep.json","at":"2026-09-26T09:02:34Z","mode":"deep","seconds":434.3,"design":{"schema":"qsb-design-v2","hash":"sha256","n":130,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":96,"chain":1},{"t":8,"b":0,"k":16,"chain":1}]},"designSha256":"35f47907ddc3333fd2a9912b0a0f03dada3dbdeba501e610e96744409243f44a","score":{"sats":59304,"preimage_bits":120.35,"quantum_bits":54.09,"collision_bits":84.55,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":8.593,"stage_rates":[6.081,5.742,3.681],"script_bytes":9552,"scriptsig_bytes":1063,"total_vbytes":10675},"static":{"ops":196,"bytes":9552,"test_bytes":9615,"max_stack":668},"security":{"P":45.367,"E":[1.341,3.436],"S":[576,96]},"audit":{"seeds":3,"runs":81918,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":5,"script_bytes":448,"min_expected_solutions":1.34},"cost_split":{"fee_sats":53375,"gpu_sats":5929,"fee_share":0.9},"sats_at_other_fee_rates":{"1_sat_per_vB":16604,"5_sat_per_vB":59304,"20_sat_per_vB":219429,"50_sat_per_vB":539679}},"frontier":false,"dominatedBy":null},{"id":"front_120b_34","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090236Z_front_120b_34_deep.json","at":"2026-09-26T09:02:36Z","mode":"deep","seconds":418.5,"design":{"schema":"qsb-design-v2","hash":"sha256","n":130,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":2,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":96,"chain":1},{"t":8,"b":0,"k":12,"chain":1}]},"designSha256":"654697bca4370044cd508cfbd125cb836313161c4b58e2956eaed5f706f8e6a6","score":{"sats":59670,"preimage_bits":120.51,"quantum_bits":53.67,"collision_bits":84.7,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":9.051,"stage_rates":[8.302,5.742,2.832],"script_bytes":9561,"scriptsig_bytes":1064,"total_vbytes":10685},"static":{"ops":201,"bytes":9561,"test_bytes":9645,"max_stack":669},"security":{"P":45.367,"E":[1.341,2.577],"S":[588,84]},"audit":{"seeds":3,"runs":84012,"honestSamples":1000},"consensus":{"vectors":259,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":0,"script_bytes":439,"min_expected_solutions":1.34},"cost_split":{"fee_sats":53425,"gpu_sats":6245,"fee_share":0.895},"sats_at_other_fee_rates":{"1_sat_per_vB":16930,"5_sat_per_vB":59670,"20_sat_per_vB":219945,"50_sat_per_vB":540495}},"frontier":false,"dominatedBy":null},{"id":"front_120b_35","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090853Z_front_120b_35_deep.json","at":"2026-09-26T09:08:53Z","mode":"deep","seconds":430.4,"design":{"schema":"qsb-design-v2","hash":"sha256","n":130,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":96,"chain":1},{"t":8,"b":0,"k":12,"chain":1}]},"designSha256":"40638ece2cbdda9d50cf491b96791a41f7107294c6567c2b38a3496096b5536a","score":{"sats":60181,"preimage_bits":120.76,"quantum_bits":54.3,"collision_bits":84.7,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":9.864,"stage_rates":[6.081,5.742,2.832],"script_bytes":9552,"scriptsig_bytes":1063,"total_vbytes":10675},"static":{"ops":196,"bytes":9552,"test_bytes":9615,"max_stack":668},"security":{"P":45.367,"E":[1.341,2.577],"S":[576,72]},"audit":{"seeds":3,"runs":81918,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":5,"script_bytes":448,"min_expected_solutions":1.34},"cost_split":{"fee_sats":53375,"gpu_sats":6806,"fee_share":0.887},"sats_at_other_fee_rates":{"1_sat_per_vB":17481,"5_sat_per_vB":60181,"20_sat_per_vB":220306,"50_sat_per_vB":540556}},"frontier":false,"dominatedBy":null},{"id":"front_120b_36","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090901Z_front_120b_36_deep.json","at":"2026-09-26T09:09:01Z","mode":"deep","seconds":415.0,"design":{"schema":"qsb-design-v2","hash":"sha256","n":130,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":2,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":96,"chain":1},{"t":8,"b":0,"k":8,"chain":1}]},"designSha256":"9d36af917de899df291cc24ec494828f8c2dcaf9ebf55c17f1dc628d04fc8a78","score":{"sats":60356,"preimage_bits":120.99,"quantum_bits":53.91,"collision_bits":84.97,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":10.046,"stage_rates":[8.302,5.742,2.591],"script_bytes":9561,"scriptsig_bytes":1064,"total_vbytes":10685},"static":{"ops":201,"bytes":9561,"test_bytes":9645,"max_stack":669},"security":{"P":45.367,"E":[1.341,1.718],"S":[588,60]},"audit":{"seeds":3,"runs":84012,"honestSamples":1000},"consensus":{"vectors":259,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":0,"script_bytes":439,"min_expected_solutions":1.34},"cost_split":{"fee_sats":53425,"gpu_sats":6932,"fee_share":0.885},"sats_at_other_fee_rates":{"1_sat_per_vB":17617,"5_sat_per_vB":60357,"20_sat_per_vB":220632,"50_sat_per_vB":541182}},"frontier":false,"dominatedBy":null},{"id":"front_121b_37","kind":"submission","judge":"qsb-judge-2","current":false,"file":"20260926T090924Z_front_121b_37_deep.json","at":"2026-09-26T09:09:24Z","mode":"deep","seconds":425.5,"design":{"schema":"qsb-design-v2","hash":"sha256","n":130,"k":96,"pool_deep":true,"force_comp":false,"chain_pin":1,"sign_j":false,"sign_lvl":false,"rounds":[{"t":7,"b":0,"k":96,"chain":1},{"t":8,"b":0,"k":8,"chain":1}]},"designSha256":"57cf2cd465098977570a5b5ce059b9379efa600d09e32e99819be1695bdda548","score":{"sats":60938,"preimage_bits":121.35,"quantum_bits":54.59,"collision_bits":84.97,"bits_confidence":"audited"},"proof":{"label":"audited","theorem":null,"note":"no Lean soundness theorem covers this family yet (M4/M5)"},"cost":{"ok":true,"gpu_hours_rtx4090":10.96,"stage_rates":[6.081,5.742,2.591],"script_bytes":9552,"scriptsig_bytes":1063,"total_vbytes":10675},"static":{"ops":196,"bytes":9552,"test_bytes":9615,"max_stack":668},"security":{"P":45.367,"E":[1.341,1.718],"S":[576,48]},"audit":{"seeds":3,"runs":81918,"honestSamples":1000},"consensus":{"vectors":262,"core":"unexpected results: 0","leanBuilder":"Lean builder rebuilt identical bytes"},"diagnostics":{"headroom":{"ops":5,"script_bytes":448,"min_expected_solutions":1.34},"cost_split":{"fee_sats":53375,"gpu_sats":7562,"fee_share":0.876},"sats_at_other_fee_rates":{"1_sat_per_vB":18237,"5_sat_per_vB":60937,"20_sat_per_vB":221062,"50_sat_per_vB":541312}},"frontier":false,"dominatedBy":null}]}
+{
+  "source": {
+    "repo": "teddyjfpender/qsb-research",
+    "ref": "origin/main",
+    "commit": "7ee61c417c9c876ef7475eb38b6c05accf586d01",
+    "originCommit": "7ee61c417c9c876ef7475eb38b6c05accf586d01",
+    "published": true
+  },
+  "judge": {
+    "name": "qsb-judge-3",
+    "digest": "ffb31e8bd64490dd",
+    "feeSatPerVbyte": 5,
+    "gpuSatsPerHour": 690,
+    "txOverheadVbytes": 60,
+    "admissible": {
+      "min_preimage_bits": 80.0,
+      "min_quantum_bits": 32.0,
+      "min_collision_bits": 60.0
+    },
+    "minExpectedSolutions": 1.0
+  },
+  "runs": {
+    "total": 98,
+    "current": 4,
+    "deep": 4,
+    "designs": 4,
+    "deepDesigns": 4,
+    "submissions": 44,
+    "history": 42
+  },
+  "redteam": { "cases": 36, "ok": 36 },
+  "hypervolume": 7269810.520000001,
+  "cheapest": [
+    { "bits": 85, "id": "spacer_d" },
+    { "bits": 90, "id": "spacer_d" },
+    { "bits": 100, "id": "spacer_d" },
+    { "bits": 110, "id": "spacer_d" },
+    { "bits": 116, "id": "spacer_e" },
+    { "bits": 120, "id": null },
+    { "bits": 128, "id": null }
+  ],
+  "configA": {
+    "label": "Paper Config A (recounted) on Layr's tuned kernels",
+    "preimageBits": 116.3,
+    "honestShotsLog2": 48.89,
+    "gpuHours": 101.3,
+    "source": "gpu/README.md:241",
+    "note": "measured (Layr harness)",
+    "ops": 201,
+    "scriptBytes": "~9.5k"
+  },
+  "designs": [
+    {
+      "id": "spacer_d",
+      "kind": "submission",
+      "judge": "qsb-judge-3",
+      "current": true,
+      "file": "20261027T134022Z_spacer_d_deep.json",
+      "at": "2026-10-27T13:40:22Z",
+      "mode": "deep",
+      "seconds": 445.0,
+      "design": {
+        "hash": "sha256",
+        "n": 129,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 2,
+        "sign_j": false,
+        "sign_lvl": false,
+        "destructive_chain": true,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 4 },
+          { "t": 7, "b": 0, "k": 96, "chain": 5 }
+        ],
+        "schema": "qsb-design-v3",
+        "selection_layout": "spacer"
+      },
+      "designSha256": "09c53b2c9b0aaef9cfa22091b72aa7477e6cb645c6e8028abdbc792d4a0ee319",
+      "score": {
+        "sats": 57143,
+        "preimage_bits": 113.56,
+        "quantum_bits": 50.19,
+        "collision_bits": 82.23,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "target": "QSB.SpacerSoundness.SelectionSoundWithPinChain",
+        "note": "spacer pairing and chain cleanup lemmas proved; full-family target unproved"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 4.657,
+        "stage_rates": [7.885, 8.774, 8.902],
+        "script_bytes": 9717,
+        "scriptsig_bytes": 1009,
+        "total_vbytes": 10786,
+        "measurement_profile": "spacer_d_rtx4090_20261027",
+        "gpu_hours_measured_projection": 4.413,
+        "measured_stage_rates": [8.314, 9.266, 9.395],
+        "pricing_policy": "slowest real-DER repeat per stage, times 0.95 rate margin",
+        "measurement_source": "challenge/mechanisms/spacer_selection/gpu_validation/report.json"
+      },
+      "static": { "ops": 200, "bytes": 9717, "test_bytes": 9948, "max_stack": 924 },
+      "security": { "P": 45.426, "E": [4.872, 6.09], "S": [2352, 2940] },
+      "audit": { "seeds": 3, "runs": 101352, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 264,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 1, "script_bytes": 283, "min_expected_solutions": 4.87 },
+        "cost_split": { "fee_sats": 53930, "gpu_sats": 3213, "fee_share": 0.944 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 13999,
+          "5_sat_per_vB": 57143,
+          "20_sat_per_vB": 218933,
+          "50_sat_per_vB": 542513
+        }
+      },
+      "frontier": true,
+      "dominatedBy": null
+    },
+    {
+      "id": "spacer_e",
+      "kind": "submission",
+      "judge": "qsb-judge-3",
+      "current": true,
+      "file": "20261027T134022Z_spacer_e_deep.json",
+      "at": "2026-10-27T13:40:22Z",
+      "mode": "deep",
+      "seconds": 445.6,
+      "design": {
+        "hash": "sha1",
+        "n": 135,
+        "k": 64,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 2,
+        "sign_j": false,
+        "sign_lvl": false,
+        "destructive_chain": true,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 64, "chain": 4 },
+          { "t": 7, "b": 0, "k": 64, "chain": 5 }
+        ],
+        "schema": "qsb-design-v3",
+        "selection_layout": "spacer"
+      },
+      "designSha256": "3481d7fcb8982d934a9660e4ddaca559a02cee7771e61eab8fae04b91d88e484",
+      "score": {
+        "sats": 57360,
+        "preimage_bits": 117.7,
+        "quantum_bits": 52.56,
+        "collision_bits": 84.03,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "target": "QSB.SpacerSoundness.SelectionSoundWithPinChain",
+        "note": "spacer pairing and chain cleanup lemmas proved; full-family target unproved"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 4.739,
+        "stage_rates": [15.454, 19.699, 20.172],
+        "script_bytes": 9749,
+        "scriptsig_bytes": 1009,
+        "total_vbytes": 10818,
+        "measurement_profile": "spacer_e_rtx4090_20261027",
+        "gpu_hours_measured_projection": 4.498,
+        "measured_stage_rates": [16.281, 20.763, 21.244],
+        "pricing_policy": "slowest real-DER repeat per stage, times 0.95 rate margin",
+        "measurement_source": "challenge/mechanisms/spacer_selection/gpu_validation/report.json"
+      },
+      "static": { "ops": 200, "bytes": 9749, "test_bytes": 9980, "max_stack": 928 },
+      "security": { "P": 46.425, "E": [2.25, 2.813], "S": [1584, 1980] },
+      "audit": { "seeds": 3, "runs": 101592, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 264,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 1, "script_bytes": 251, "min_expected_solutions": 2.25 },
+        "cost_split": { "fee_sats": 54090, "gpu_sats": 3270, "fee_share": 0.943 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 14088,
+          "5_sat_per_vB": 57360,
+          "20_sat_per_vB": 219630,
+          "50_sat_per_vB": 544170
+        }
+      },
+      "frontier": true,
+      "dominatedBy": null
+    },
+    {
+      "id": "gpu_e_0",
+      "kind": "submission",
+      "judge": "qsb-judge-3",
+      "current": true,
+      "file": "20261027T134022Z_gpu_e_0_deep.json",
+      "at": "2026-10-27T13:40:22Z",
+      "mode": "deep",
+      "seconds": 410.5,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 140,
+        "k": 64,
+        "chain_pin": 2,
+        "pool_deep": true,
+        "force_comp": false,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 64, "chain": 1 },
+          { "t": 7, "b": 0, "k": 64, "chain": 4 }
+        ]
+      },
+      "designSha256": "da637996c7448a84d685a919efc3e2eb0b60f74b0e332d169d7e4597caee8a69",
+      "score": {
+        "sats": 58499,
+        "preimage_bits": 117.02,
+        "quantum_bits": 52.22,
+        "collision_bits": 83.18,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 5.846,
+        "stage_rates": [8.145, 5.548, 9.614],
+        "script_bytes": 9826,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 10893
+      },
+      "static": { "ops": 201, "bytes": 9826, "test_bytes": 9973, "max_stack": 675 },
+      "security": { "P": 45.426, "E": [1.459, 5.836], "S": [396, 1584] },
+      "audit": { "seeds": 3, "runs": 84354, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 259,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 0, "script_bytes": 174, "min_expected_solutions": 1.46 },
+        "cost_split": { "fee_sats": 54465, "gpu_sats": 4034, "fee_share": 0.931 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 14927,
+          "5_sat_per_vB": 58499,
+          "20_sat_per_vB": 221894,
+          "50_sat_per_vB": 548684
+        }
+      },
+      "frontier": false,
+      "dominatedBy": "spacer_e"
+    },
+    {
+      "id": "gpu_d_0",
+      "kind": "submission",
+      "judge": "qsb-judge-3",
+      "current": true,
+      "file": "20261027T134022Z_gpu_d_0_deep.json",
+      "at": "2026-10-27T13:40:22Z",
+      "mode": "deep",
+      "seconds": 415.7,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 135,
+        "k": 96,
+        "chain_pin": 1,
+        "pool_deep": true,
+        "force_comp": false,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 2 },
+          { "t": 7, "b": 0, "k": 96, "chain": 3 }
+        ]
+      },
+      "designSha256": "36a9573800e1b03ef46b94231875e29f34e62f432b1c3e224f627caf7b523535",
+      "score": {
+        "sats": 58511,
+        "preimage_bits": 115.35,
+        "quantum_bits": 51.59,
+        "collision_bits": 82.77,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 5.567,
+        "stage_rates": [6.081, 8.006, 7.877],
+        "script_bytes": 9867,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 10934
+      },
+      "static": { "ops": 200, "bytes": 9867, "test_bytes": 9993, "max_stack": 687 },
+      "security": { "P": 45.426, "E": [3.374, 5.061], "S": [1152, 1728] },
+      "audit": { "seeds": 3, "runs": 85038, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 264,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 1, "script_bytes": 133, "min_expected_solutions": 3.37 },
+        "cost_split": { "fee_sats": 54670, "gpu_sats": 3841, "fee_share": 0.934 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 14775,
+          "5_sat_per_vB": 58511,
+          "20_sat_per_vB": 222521,
+          "50_sat_per_vB": 550541
+        }
+      },
+      "frontier": false,
+      "dominatedBy": "spacer_e"
+    },
+    {
+      "id": "front_82b_00",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090926Z_front_82b_00_deep.json",
+      "at": "2026-09-26T09:09:26Z",
+      "mode": "deep",
+      "seconds": 256.2,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 48,
+        "k": 16,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 8,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 13, "b": 0, "k": 16, "chain": 8 }]
+      },
+      "designSha256": "eb24dccd3c64e98387602d7e390eb820257155c82e4a1a1a5860fc305ea675bb",
+      "score": {
+        "sats": 16327,
+        "preimage_bits": 82.45,
+        "quantum_bits": 34.93,
+        "collision_bits": 64.88,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 2.293,
+        "stage_rates": [24.311, 22.586],
+        "script_bytes": 2017,
+        "scriptsig_bytes": 872,
+        "total_vbytes": 2949
+      },
+      "static": { "ops": 201, "bytes": 2017, "test_bytes": 2353, "max_stack": 163 },
+      "security": { "P": 46.31, "E": [1.698], "S": [1152] },
+      "audit": { "seeds": 3, "runs": 54102, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 261,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 0, "script_bytes": 7983, "min_expected_solutions": 1.7 },
+        "cost_split": { "fee_sats": 14745, "gpu_sats": 1582, "fee_share": 0.903 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 4531,
+          "5_sat_per_vB": 16327,
+          "20_sat_per_vB": 60562,
+          "50_sat_per_vB": 149032
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_82b_01",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090931Z_front_82b_01_deep.json",
+      "at": "2026-09-26T09:09:31Z",
+      "mode": "deep",
+      "seconds": 256.8,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 48,
+        "k": 12,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 8,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 13, "b": 0, "k": 12, "chain": 8 }]
+      },
+      "designSha256": "1b6bbffb24351e36e91a283ece1839d95792bfb94e33830b37337ce3ec0cefea",
+      "score": {
+        "sats": 16460,
+        "preimage_bits": 82.71,
+        "quantum_bits": 35.27,
+        "collision_bits": 65.01,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 2.826,
+        "stage_rates": [21.663, 19.032],
+        "script_bytes": 1970,
+        "scriptsig_bytes": 872,
+        "total_vbytes": 2902
+      },
+      "static": { "ops": 201, "bytes": 1970, "test_bytes": 2306, "max_stack": 159 },
+      "security": { "P": 46.31, "E": [1.274], "S": [960] },
+      "audit": { "seeds": 3, "runs": 53898, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 261,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 0, "script_bytes": 8030, "min_expected_solutions": 1.27 },
+        "cost_split": { "fee_sats": 14510, "gpu_sats": 1950, "fee_share": 0.882 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 4852,
+          "5_sat_per_vB": 16460,
+          "20_sat_per_vB": 59990,
+          "50_sat_per_vB": 147050
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_82b_02",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090935Z_front_82b_02_deep.json",
+      "at": "2026-09-26T09:09:35Z",
+      "mode": "deep",
+      "seconds": 235.8,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 52,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 8,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 12, "b": 0, "k": 8, "chain": 9 }]
+      },
+      "designSha256": "5c93a45a0120b984e364503a4c01f948d6fcbb0b6225c61d44613028efa0fb21",
+      "score": {
+        "sats": 16639,
+        "preimage_bits": 82.87,
+        "quantum_bits": 35.64,
+        "collision_bits": 65.09,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.021,
+        "stage_rates": [21.663, 19.032],
+        "script_bytes": 2036,
+        "scriptsig_bytes": 815,
+        "total_vbytes": 2911
+      },
+      "static": { "ops": 193, "bytes": 2036, "test_bytes": 2393, "max_stack": 160 },
+      "security": { "P": 46.31, "E": [1.022], "S": [864] },
+      "audit": { "seeds": 3, "runs": 53436, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 8, "script_bytes": 7964, "min_expected_solutions": 1.02 },
+        "cost_split": { "fee_sats": 14555, "gpu_sats": 2084, "fee_share": 0.875 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 4995,
+          "5_sat_per_vB": 16639,
+          "20_sat_per_vB": 60304,
+          "50_sat_per_vB": 147634
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_82b_03",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090949Z_front_82b_03_deep.json",
+      "at": "2026-09-26T09:09:49Z",
+      "mode": "deep",
+      "seconds": 254.1,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 48,
+        "k": 16,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 4,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 13, "b": 0, "k": 16, "chain": 7 }]
+      },
+      "designSha256": "ed36febeb0e7d6eecc0eeb7fa85816c92504e9fd29bd89d6388ff41de3fdd07e",
+      "score": {
+        "sats": 16778,
+        "preimage_bits": 82.91,
+        "quantum_bits": 35.66,
+        "collision_bits": 65.11,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.069,
+        "stage_rates": [18.992, 17.066],
+        "script_bytes": 2004,
+        "scriptsig_bytes": 868,
+        "total_vbytes": 2932
+      },
+      "static": { "ops": 191, "bytes": 2004, "test_bytes": 2235, "max_stack": 159 },
+      "security": { "P": 46.31, "E": [1.486], "S": [840] },
+      "audit": { "seeds": 3, "runs": 53898, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 10, "script_bytes": 7996, "min_expected_solutions": 1.49 },
+        "cost_split": { "fee_sats": 14660, "gpu_sats": 2118, "fee_share": 0.874 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5050,
+          "5_sat_per_vB": 16778,
+          "20_sat_per_vB": 60758,
+          "50_sat_per_vB": 148718
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_83b_04",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091331Z_front_83b_04_deep.json",
+      "at": "2026-09-26T09:13:31Z",
+      "mode": "deep",
+      "seconds": 257.5,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 48,
+        "k": 16,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 4,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 13, "b": 0, "k": 16, "chain": 6 }]
+      },
+      "designSha256": "dd4c21c2e1d48e8df75eaed09f2c62250844ce9dd689adc6ac9735f750af9afe",
+      "score": {
+        "sats": 16847,
+        "preimage_bits": 83.13,
+        "quantum_bits": 35.77,
+        "collision_bits": 65.22,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.191,
+        "stage_rates": [18.992, 17.066],
+        "script_bytes": 2001,
+        "scriptsig_bytes": 868,
+        "total_vbytes": 2929
+      },
+      "static": { "ops": 188, "bytes": 2001, "test_bytes": 2211, "max_stack": 159 },
+      "security": { "P": 46.31, "E": [1.274], "S": [720] },
+      "audit": { "seeds": 3, "runs": 53898, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 13, "script_bytes": 7999, "min_expected_solutions": 1.27 },
+        "cost_split": { "fee_sats": 14645, "gpu_sats": 2202, "fee_share": 0.869 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5131,
+          "5_sat_per_vB": 16847,
+          "20_sat_per_vB": 60782,
+          "50_sat_per_vB": 148652
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_83b_05",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091343Z_front_83b_05_deep.json",
+      "at": "2026-09-26T09:13:43Z",
+      "mode": "deep",
+      "seconds": 265.1,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 48,
+        "k": 16,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 4,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 14, "b": 0, "k": 16, "chain": 5 }]
+      },
+      "designSha256": "45b77c2b6117829aaa16fdf537bdbcd24c602eef591ccdbd0834f72c4f352956",
+      "score": {
+        "sats": 16957,
+        "preimage_bits": 83.39,
+        "quantum_bits": 35.9,
+        "collision_bits": 65.35,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 2.792,
+        "stage_rates": [18.992, 17.066],
+        "script_bytes": 2021,
+        "scriptsig_bytes": 925,
+        "total_vbytes": 3006
+      },
+      "static": { "ops": 197, "bytes": 2021, "test_bytes": 2210, "max_stack": 162 },
+      "security": { "P": 46.31, "E": [2.654], "S": [600] },
+      "audit": { "seeds": 3, "runs": 54570, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 4, "script_bytes": 7979, "min_expected_solutions": 2.65 },
+        "cost_split": { "fee_sats": 15030, "gpu_sats": 1926, "fee_share": 0.886 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 4932,
+          "5_sat_per_vB": 16956,
+          "20_sat_per_vB": 62046,
+          "50_sat_per_vB": 152226
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_83b_06",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091348Z_front_83b_06_deep.json",
+      "at": "2026-09-26T09:13:48Z",
+      "mode": "deep",
+      "seconds": 274.9,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 48,
+        "k": 16,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 4,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 14, "b": 0, "k": 16, "chain": 4 }]
+      },
+      "designSha256": "b7110b40dce30eb28f549a91a848b34df71dd3bc3b3757da071ff38f9da010bb",
+      "score": {
+        "sats": 16995,
+        "preimage_bits": 83.71,
+        "quantum_bits": 36.06,
+        "collision_bits": 65.51,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 2.869,
+        "stage_rates": [18.992, 17.066],
+        "script_bytes": 2018,
+        "scriptsig_bytes": 925,
+        "total_vbytes": 3003
+      },
+      "static": { "ops": 194, "bytes": 2018, "test_bytes": 2186, "max_stack": 162 },
+      "security": { "P": 46.31, "E": [2.123], "S": [480] },
+      "audit": { "seeds": 3, "runs": 54570, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 7, "script_bytes": 7982, "min_expected_solutions": 2.12 },
+        "cost_split": { "fee_sats": 15015, "gpu_sats": 1980, "fee_share": 0.884 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 4983,
+          "5_sat_per_vB": 16995,
+          "20_sat_per_vB": 62040,
+          "50_sat_per_vB": 152130
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_83b_07",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091403Z_front_83b_07_deep.json",
+      "at": "2026-09-26T09:14:03Z",
+      "mode": "deep",
+      "seconds": 274.9,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 48,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 4,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 14, "b": 0, "k": 8, "chain": 6 }]
+      },
+      "designSha256": "9a0b725f2c47be88061b14b1e33eaf5430cdbcd5533a017c9de7c05d68f35433",
+      "score": {
+        "sats": 17127,
+        "preimage_bits": 83.87,
+        "quantum_bits": 36.64,
+        "collision_bits": 65.59,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.705,
+        "stage_rates": [15.957, 13.471],
+        "script_bytes": 1929,
+        "scriptsig_bytes": 925,
+        "total_vbytes": 2914
+      },
+      "static": { "ops": 199, "bytes": 1929, "test_bytes": 2139, "max_stack": 154 },
+      "security": { "P": 46.31, "E": [1.592], "S": [432] },
+      "audit": { "seeds": 3, "runs": 54138, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 2, "script_bytes": 8071, "min_expected_solutions": 1.59 },
+        "cost_split": { "fee_sats": 14570, "gpu_sats": 2556, "fee_share": 0.851 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5470,
+          "5_sat_per_vB": 17126,
+          "20_sat_per_vB": 60836,
+          "50_sat_per_vB": 148256
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_84b_08",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091556Z_front_84b_08_deep.json",
+      "at": "2026-09-26T09:15:56Z",
+      "mode": "deep",
+      "seconds": 242.4,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 52,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 8,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 13, "b": 0, "k": 8, "chain": 4 }]
+      },
+      "designSha256": "e6877e1c04662c31cacf7128f2e04b24b847e40f8207a9a31e143405c10e0932",
+      "score": {
+        "sats": 17141,
+        "preimage_bits": 84.04,
+        "quantum_bits": 36.23,
+        "collision_bits": 65.67,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.285,
+        "stage_rates": [21.663, 13.471],
+        "script_bytes": 2043,
+        "scriptsig_bytes": 872,
+        "total_vbytes": 2975
+      },
+      "static": { "ops": 191, "bytes": 2043, "test_bytes": 2295, "max_stack": 163 },
+      "security": { "P": 46.31, "E": [1.398], "S": [384] },
+      "audit": { "seeds": 3, "runs": 54102, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 10, "script_bytes": 7957, "min_expected_solutions": 1.4 },
+        "cost_split": { "fee_sats": 14875, "gpu_sats": 2267, "fee_share": 0.868 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5242,
+          "5_sat_per_vB": 17142,
+          "20_sat_per_vB": 61767,
+          "50_sat_per_vB": 151017
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_84b_09",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091604Z_front_84b_09_deep.json",
+      "at": "2026-09-26T09:16:04Z",
+      "mode": "deep",
+      "seconds": 262.1,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 48,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 4,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 14, "b": 0, "k": 8, "chain": 5 }]
+      },
+      "designSha256": "3bf404b1f4b6ece38f1cb0643e77f848e0aa3677c012a8fbb61fa482c979fe7e",
+      "score": {
+        "sats": 17227,
+        "preimage_bits": 84.13,
+        "quantum_bits": 36.77,
+        "collision_bits": 65.72,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.866,
+        "stage_rates": [15.957, 13.471],
+        "script_bytes": 1927,
+        "scriptsig_bytes": 925,
+        "total_vbytes": 2912
+      },
+      "static": { "ops": 197, "bytes": 1927, "test_bytes": 2116, "max_stack": 154 },
+      "security": { "P": 46.31, "E": [1.327], "S": [360] },
+      "audit": { "seeds": 3, "runs": 54138, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 4, "script_bytes": 8073, "min_expected_solutions": 1.33 },
+        "cost_split": { "fee_sats": 14560, "gpu_sats": 2668, "fee_share": 0.845 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5580,
+          "5_sat_per_vB": 17228,
+          "20_sat_per_vB": 60908,
+          "50_sat_per_vB": 148268
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_84b_10",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091630Z_front_84b_10_deep.json",
+      "at": "2026-09-26T09:16:30Z",
+      "mode": "deep",
+      "seconds": 252.3,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 48,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 4,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 14, "b": 0, "k": 8, "chain": 4 }]
+      },
+      "designSha256": "74a4498aa214a189f6b771c2f293393149343c75b2ba1358ce24f1ceb6e1aa27",
+      "score": {
+        "sats": 17388,
+        "preimage_bits": 84.45,
+        "quantum_bits": 36.93,
+        "collision_bits": 65.88,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 4.121,
+        "stage_rates": [15.957, 13.471],
+        "script_bytes": 1924,
+        "scriptsig_bytes": 925,
+        "total_vbytes": 2909
+      },
+      "static": { "ops": 194, "bytes": 1924, "test_bytes": 2092, "max_stack": 154 },
+      "security": { "P": 46.31, "E": [1.062], "S": [288] },
+      "audit": { "seeds": 3, "runs": 54138, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 7, "script_bytes": 8076, "min_expected_solutions": 1.06 },
+        "cost_split": { "fee_sats": 14545, "gpu_sats": 2843, "fee_share": 0.836 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5752,
+          "5_sat_per_vB": 17388,
+          "20_sat_per_vB": 61023,
+          "50_sat_per_vB": 148293
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_85b_11",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091749Z_front_85b_11_deep.json",
+      "at": "2026-09-26T09:17:49Z",
+      "mode": "deep",
+      "seconds": 223.7,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 48,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 4,
+        "sign_j": true,
+        "sign_lvl": false,
+        "rounds": [{ "t": 13, "b": 0, "k": 8, "chain": 8 }]
+      },
+      "designSha256": "9912295fe35dad2eab66b7d7bc471195163c8ec927d398174400fac7de0d11b1",
+      "score": {
+        "sats": 17524,
+        "preimage_bits": 85.15,
+        "quantum_bits": 37.28,
+        "collision_bits": 64.8,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.339,
+        "stage_rates": [8.203, 8.818],
+        "script_bytes": 2095,
+        "scriptsig_bytes": 889,
+        "total_vbytes": 3044
+      },
+      "static": { "ops": 199, "bytes": 2095, "test_bytes": 2347, "max_stack": 160 },
+      "security": { "P": 45.367, "E": [1.633], "S": [48] },
+      "audit": { "seeds": 3, "runs": 53949, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 263,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 2, "script_bytes": 7905, "min_expected_solutions": 1.63 },
+        "cost_split": { "fee_sats": 15220, "gpu_sats": 2304, "fee_share": 0.869 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5348,
+          "5_sat_per_vB": 17524,
+          "20_sat_per_vB": 63184,
+          "50_sat_per_vB": 154504
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_85b_12",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091808Z_front_85b_12_deep.json",
+      "at": "2026-09-26T09:18:08Z",
+      "mode": "deep",
+      "seconds": 251.3,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 48,
+        "k": 16,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 4,
+        "sign_j": false,
+        "sign_lvl": true,
+        "rounds": [{ "t": 14, "b": 0, "k": 16, "chain": 4 }]
+      },
+      "designSha256": "3be86870d38d566d3eb042b376a22bae496f76be75ee53ea5c5bac65b91a1856",
+      "score": {
+        "sats": 17585,
+        "preimage_bits": 85.71,
+        "quantum_bits": 37.06,
+        "collision_bits": 66.27,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 2.869,
+        "stage_rates": [18.992, 17.066],
+        "script_bytes": 2115,
+        "scriptsig_bytes": 946,
+        "total_vbytes": 3121
+      },
+      "static": { "ops": 200, "bytes": 2115, "test_bytes": 2283, "max_stack": 167 },
+      "security": { "P": 46.31, "E": [2.123], "S": [120] },
+      "audit": { "seeds": 3, "runs": 54840, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 261,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 1, "script_bytes": 7885, "min_expected_solutions": 2.12 },
+        "cost_split": { "fee_sats": 15605, "gpu_sats": 1980, "fee_share": 0.887 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5101,
+          "5_sat_per_vB": 17585,
+          "20_sat_per_vB": 64400,
+          "50_sat_per_vB": 158030
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_86b_13",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091824Z_front_86b_13_deep.json",
+      "at": "2026-09-26T09:18:24Z",
+      "mode": "deep",
+      "seconds": 205.9,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 52,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 8,
+        "sign_j": true,
+        "sign_lvl": false,
+        "rounds": [{ "t": 12, "b": 0, "k": 8, "chain": 10 }]
+      },
+      "designSha256": "4ec1774cfb5c0a147c60d0ed4fbea2071b2cce1c8fcf9a124a6e01dd47065f02",
+      "score": {
+        "sats": 17686,
+        "preimage_bits": 86.71,
+        "quantum_bits": 37.56,
+        "collision_bits": 66.01,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 2.921,
+        "stage_rates": [21.663, 19.032],
+        "script_bytes": 2238,
+        "scriptsig_bytes": 836,
+        "total_vbytes": 3134
+      },
+      "static": { "ops": 201, "bytes": 2238, "test_bytes": 2616, "max_stack": 169 },
+      "security": { "P": 46.31, "E": [1.136], "S": [60] },
+      "audit": { "seeds": 3, "runs": 53868, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 0, "script_bytes": 7762, "min_expected_solutions": 1.14 },
+        "cost_split": { "fee_sats": 15670, "gpu_sats": 2015, "fee_share": 0.886 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5149,
+          "5_sat_per_vB": 17685,
+          "20_sat_per_vB": 64695,
+          "50_sat_per_vB": 158715
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_86b_14",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091839Z_front_86b_14_deep.json",
+      "at": "2026-09-26T09:18:39Z",
+      "mode": "deep",
+      "seconds": 208.2,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 52,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 8,
+        "sign_j": true,
+        "sign_lvl": false,
+        "rounds": [{ "t": 12, "b": 0, "k": 8, "chain": 9 }]
+      },
+      "designSha256": "4d64e7e425e337580a85550fd3bf3a7eecd02cb81a8bb1c077b80fd6d269c454",
+      "score": {
+        "sats": 17744,
+        "preimage_bits": 86.87,
+        "quantum_bits": 37.64,
+        "collision_bits": 66.09,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.021,
+        "stage_rates": [21.663, 19.032],
+        "script_bytes": 2236,
+        "scriptsig_bytes": 836,
+        "total_vbytes": 3132
+      },
+      "static": { "ops": 199, "bytes": 2236, "test_bytes": 2593, "max_stack": 169 },
+      "security": { "P": 46.31, "E": [1.022], "S": [54] },
+      "audit": { "seeds": 3, "runs": 53868, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 263,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 2, "script_bytes": 7764, "min_expected_solutions": 1.02 },
+        "cost_split": { "fee_sats": 15660, "gpu_sats": 2084, "fee_share": 0.883 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5216,
+          "5_sat_per_vB": 17744,
+          "20_sat_per_vB": 64724,
+          "50_sat_per_vB": 158684
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_87b_15",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T091959Z_front_87b_15_deep.json",
+      "at": "2026-09-26T09:19:59Z",
+      "mode": "deep",
+      "seconds": 212.7,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 56,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 8,
+        "sign_j": true,
+        "sign_lvl": false,
+        "rounds": [{ "t": 12, "b": 0, "k": 8, "chain": 8 }]
+      },
+      "designSha256": "db731e186ba32030f90ea1c26e13ca0584602ca07fa483e14e01d09818d1b117",
+      "score": {
+        "sats": 18045,
+        "preimage_bits": 87.04,
+        "quantum_bits": 37.73,
+        "collision_bits": 66.31,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 2.5,
+        "stage_rates": [21.663, 18.974],
+        "script_bytes": 2367,
+        "scriptsig_bytes": 837,
+        "total_vbytes": 3264
+      },
+      "static": { "ops": 196, "bytes": 2367, "test_bytes": 2703, "max_stack": 177 },
+      "security": { "P": 46.31, "E": [2.458], "S": [48] },
+      "audit": { "seeds": 3, "runs": 54252, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 263,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 5, "script_bytes": 7633, "min_expected_solutions": 2.46 },
+        "cost_split": { "fee_sats": 16320, "gpu_sats": 1725, "fee_share": 0.904 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 4989,
+          "5_sat_per_vB": 18045,
+          "20_sat_per_vB": 67005,
+          "50_sat_per_vB": 164925
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_87b_16",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T092026Z_front_87b_16_deep.json",
+      "at": "2026-09-26T09:20:26Z",
+      "mode": "deep",
+      "seconds": 216.7,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 52,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 8,
+        "sign_j": true,
+        "sign_lvl": false,
+        "rounds": [{ "t": 13, "b": 0, "k": 8, "chain": 5 }]
+      },
+      "designSha256": "ad5855ed32a033e05aa0d8417c462b57e5c428069b8de8984933b4b644c908ea",
+      "score": {
+        "sats": 18176,
+        "preimage_bits": 87.71,
+        "quantum_bits": 38.06,
+        "collision_bits": 66.57,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.154,
+        "stage_rates": [21.663, 13.471],
+        "script_bytes": 2247,
+        "scriptsig_bytes": 893,
+        "total_vbytes": 3200
+      },
+      "static": { "ops": 200, "bytes": 2247, "test_bytes": 2520, "max_stack": 172 },
+      "security": { "P": 46.31, "E": [1.747], "S": [30] },
+      "audit": { "seeds": 3, "runs": 54561, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 263,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 1, "script_bytes": 7753, "min_expected_solutions": 1.75 },
+        "cost_split": { "fee_sats": 16000, "gpu_sats": 2176, "fee_share": 0.88 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5376,
+          "5_sat_per_vB": 18176,
+          "20_sat_per_vB": 66176,
+          "50_sat_per_vB": 162176
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_88b_17",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T092043Z_front_88b_17_deep.json",
+      "at": "2026-09-26T09:20:43Z",
+      "mode": "deep",
+      "seconds": 220.2,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 52,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 8,
+        "sign_j": true,
+        "sign_lvl": false,
+        "rounds": [{ "t": 13, "b": 0, "k": 8, "chain": 4 }]
+      },
+      "designSha256": "cd312c3b771e3688b948742c3e816bf20b357f32e97e31b9a3476b0633bae5db",
+      "score": {
+        "sats": 18251,
+        "preimage_bits": 88.04,
+        "quantum_bits": 38.23,
+        "collision_bits": 66.69,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.285,
+        "stage_rates": [21.663, 13.471],
+        "script_bytes": 2244,
+        "scriptsig_bytes": 893,
+        "total_vbytes": 3197
+      },
+      "static": { "ops": 197, "bytes": 2244, "test_bytes": 2496, "max_stack": 172 },
+      "security": { "P": 46.31, "E": [1.398], "S": [24] },
+      "audit": { "seeds": 3, "runs": 54561, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 263,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 4, "script_bytes": 7756, "min_expected_solutions": 1.4 },
+        "cost_split": { "fee_sats": 15985, "gpu_sats": 2267, "fee_share": 0.876 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5464,
+          "5_sat_per_vB": 18252,
+          "20_sat_per_vB": 66207,
+          "50_sat_per_vB": 162117
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_88b_18",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T092133Z_front_88b_18_deep.json",
+      "at": "2026-09-26T09:21:33Z",
+      "mode": "deep",
+      "seconds": 200.6,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 56,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 8,
+        "sign_j": true,
+        "sign_lvl": true,
+        "rounds": [{ "t": 12, "b": 0, "k": 8, "chain": 4 }]
+      },
+      "designSha256": "46837c170f39de779da73c5f38b62ae519d740d42d5c0800476860738c30194a",
+      "score": {
+        "sats": 19033,
+        "preimage_bits": 88.15,
+        "quantum_bits": 38.28,
+        "collision_bits": 65.39,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.149,
+        "stage_rates": [10.101, 7.114],
+        "script_bytes": 2454,
+        "scriptsig_bytes": 858,
+        "total_vbytes": 3372
+      },
+      "static": { "ops": 192, "bytes": 2454, "test_bytes": 2706, "max_stack": 182 },
+      "security": { "P": 45.367, "E": [2.363], "S": [6] },
+      "audit": { "seeds": 3, "runs": 54492, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 9, "script_bytes": 7546, "min_expected_solutions": 2.36 },
+        "cost_split": { "fee_sats": 16860, "gpu_sats": 2173, "fee_share": 0.886 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5545,
+          "5_sat_per_vB": 19033,
+          "20_sat_per_vB": 69613,
+          "50_sat_per_vB": 170773
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_90b_19",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T092150Z_front_90b_19_deep.json",
+      "at": "2026-09-26T09:21:50Z",
+      "mode": "deep",
+      "seconds": 199.2,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 56,
+        "k": 8,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 8,
+        "sign_j": true,
+        "sign_lvl": true,
+        "rounds": [{ "t": 12, "b": 0, "k": 8, "chain": 4 }]
+      },
+      "designSha256": "ec5841ffd72aa371819768d5a1e9d02bf153dea34e299848904c7d1bd9af4374",
+      "score": {
+        "sats": 19198,
+        "preimage_bits": 90.04,
+        "quantum_bits": 39.23,
+        "collision_bits": 66.68,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.388,
+        "stage_rates": [21.663, 13.413],
+        "script_bytes": 2454,
+        "scriptsig_bytes": 858,
+        "total_vbytes": 3372
+      },
+      "static": { "ops": 192, "bytes": 2454, "test_bytes": 2706, "max_stack": 182 },
+      "security": { "P": 46.31, "E": [1.229], "S": [6] },
+      "audit": { "seeds": 3, "runs": 54492, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 9, "script_bytes": 7546, "min_expected_solutions": 1.23 },
+        "cost_split": { "fee_sats": 16860, "gpu_sats": 2338, "fee_share": 0.878 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5710,
+          "5_sat_per_vB": 19198,
+          "20_sat_per_vB": 69778,
+          "50_sat_per_vB": 170938
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_91b_20",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T092207Z_front_91b_20_deep.json",
+      "at": "2026-09-26T09:22:07Z",
+      "mode": "deep",
+      "seconds": 196.5,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 56,
+        "k": 16,
+        "pool_deep": true,
+        "force_comp": true,
+        "chain_pin": 4,
+        "sign_j": true,
+        "sign_lvl": true,
+        "rounds": [{ "t": 12, "b": 0, "k": 16, "chain": 8 }]
+      },
+      "designSha256": "e6156053f0a39ac3ea207e874cfea834e3345b6eb3acf77ae92be88224d32503",
+      "score": {
+        "sats": 20520,
+        "preimage_bits": 91.62,
+        "quantum_bits": 40.02,
+        "collision_bits": 66.51,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 3.05,
+        "stage_rates": [18.992, 16.518],
+        "script_bytes": 2800,
+        "scriptsig_bytes": 823,
+        "total_vbytes": 3683
+      },
+      "static": { "ops": 196, "bytes": 2800, "test_bytes": 3052, "max_stack": 198 },
+      "security": { "P": 46.31, "E": [1.639], "S": [2] },
+      "audit": { "seeds": 3, "runs": 55260, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 264,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 5, "script_bytes": 7200, "min_expected_solutions": 1.64 },
+        "cost_split": { "fee_sats": 18415, "gpu_sats": 2104, "fee_share": 0.897 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5788,
+          "5_sat_per_vB": 20520,
+          "20_sat_per_vB": 75764,
+          "50_sat_per_vB": 186254
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "L_lean",
+      "kind": "baseline",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T093137Z_L_lean_deep.json",
+      "at": "2026-09-26T09:31:37Z",
+      "mode": "deep",
+      "seconds": 176.7,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 64,
+        "k": 16,
+        "pool_deep": true,
+        "force_comp": true,
+        "chain_pin": 8,
+        "sign_j": true,
+        "sign_lvl": true,
+        "rounds": [{ "t": 11, "b": 0, "k": 16, "chain": 8 }]
+      },
+      "designSha256": "fe0bb8b6c9878c83317a44b091680c19f146989e93e885ba00bce54c5b3798c0",
+      "score": {
+        "sats": 21014,
+        "preimage_bits": 89.73,
+        "quantum_bits": 38.57,
+        "collision_bits": 65.39,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 2.455,
+        "stage_rates": [11.288, 9.538],
+        "script_bytes": 3034,
+        "scriptsig_bytes": 770,
+        "total_vbytes": 3864
+      },
+      "static": { "ops": 193, "bytes": 3034, "test_bytes": 3370, "max_stack": 215 },
+      "security": { "P": 45.367, "E": [4.195], "S": [2] },
+      "audit": { "seeds": 3, "runs": 55398, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 264,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 8, "script_bytes": 6966, "min_expected_solutions": 4.2 },
+        "cost_split": { "fee_sats": 19320, "gpu_sats": 1694, "fee_share": 0.919 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 5558,
+          "5_sat_per_vB": 21014,
+          "20_sat_per_vB": 78974,
+          "50_sat_per_vB": 194894
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "A1_TS4_SHA1",
+      "kind": "baseline",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T094033Z_A1_TS4_SHA1_deep.json",
+      "at": "2026-09-26T09:40:33Z",
+      "mode": "deep",
+      "seconds": 190.9,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha1",
+        "n": 120,
+        "k": 300,
+        "pool_deep": true,
+        "force_comp": true,
+        "chain_pin": 16,
+        "sign_j": true,
+        "sign_lvl": true,
+        "rounds": [{ "t": 8, "b": 0, "k": 64, "chain": 16 }]
+      },
+      "designSha256": "598fa648fee5b34c02e15980e9751550cef93eb75085913af1c5c24538f5e14e",
+      "score": {
+        "sats": 50633,
+        "preimage_bits": 91.62,
+        "quantum_bits": 36.9,
+        "collision_bits": 66.19,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 1.75,
+        "stage_rates": [28.392, 27.029],
+        "script_bytes": 9219,
+        "scriptsig_bytes": 606,
+        "total_vbytes": 9885
+      },
+      "static": { "ops": 196, "bytes": 9219, "test_bytes": 9891, "max_stack": 666 },
+      "security": { "P": 46.31, "E": [19.727], "S": [2] },
+      "audit": { "seeds": 3, "runs": 69600, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 266,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 5, "script_bytes": 781, "min_expected_solutions": 19.73 },
+        "cost_split": { "fee_sats": 49425, "gpu_sats": 1208, "fee_share": 0.976 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 11092,
+          "5_sat_per_vB": 50632,
+          "20_sat_per_vB": 198908,
+          "50_sat_per_vB": 495458
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "TS2",
+      "kind": "baseline",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T092554Z_TS2_deep.json",
+      "at": "2026-09-26T09:25:54Z",
+      "mode": "deep",
+      "seconds": 342.2,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 150,
+        "k": 300,
+        "pool_deep": true,
+        "force_comp": true,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [{ "t": 16, "b": 0, "k": 64, "chain": 1 }]
+      },
+      "designSha256": "9ffa0648ab19dfac066038c5fa088cead66fa1efc531707adc356ddc73ce743e",
+      "score": {
+        "sats": 51239,
+        "preimage_bits": 83.73,
+        "quantum_bits": 34.96,
+        "collision_bits": 65.05,
+        "bits_confidence": "proven"
+      },
+      "proof": {
+        "label": "proven",
+        "theorem": "QSB.TS2.ts2_family_sound",
+        "note": "family theorem; the instance side condition SideTS2 is checked by native_decide"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 4.426,
+        "stage_rates": [6.511, 5.061],
+        "script_bytes": 8574,
+        "scriptsig_bytes": 1003,
+        "total_vbytes": 9637
+      },
+      "static": { "ops": 198, "bytes": 8574, "test_bytes": 8616, "max_stack": 653 },
+      "security": { "P": 45.367, "E": [3865145507.617], "S": [128] },
+      "audit": { "seeds": 3, "runs": 81084, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 3, "script_bytes": 1426, "min_expected_solutions": 3865145507.62 },
+        "cost_split": { "fee_sats": 48185, "gpu_sats": 3054, "fee_share": 0.94 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 12691,
+          "5_sat_per_vB": 51239,
+          "20_sat_per_vB": 195794,
+          "50_sat_per_vB": 484904
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_115b_21",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T085555Z_front_115b_21_deep.json",
+      "at": "2026-09-26T08:55:55Z",
+      "mode": "deep",
+      "seconds": 392.8,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 116,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 2 },
+          { "t": 7, "b": 0, "k": 96, "chain": 3 }
+        ]
+      },
+      "designSha256": "010d277eb4f9f6f3e2e276236854feef53ca3f6c3419a39242db11bd9134910d",
+      "score": {
+        "sats": 53563,
+        "preimage_bits": 115.18,
+        "quantum_bits": 51.5,
+        "collision_bits": 81.84,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 7.084,
+        "stage_rates": [6.081, 8.017, 7.904],
+        "script_bytes": 8668,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 9735
+      },
+      "static": { "ops": 200, "bytes": 8668, "test_bytes": 8794, "max_stack": 611 },
+      "security": { "P": 45.367, "E": [1.184, 1.776], "S": [1152, 1728] },
+      "audit": { "seeds": 3, "runs": 80706, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 1, "script_bytes": 1332, "min_expected_solutions": 1.18 },
+        "cost_split": { "fee_sats": 48675, "gpu_sats": 4888, "fee_share": 0.909 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 14623,
+          "5_sat_per_vB": 53563,
+          "20_sat_per_vB": 199588,
+          "50_sat_per_vB": 491638
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_115b_22",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T085555Z_front_115b_22_deep.json",
+      "at": "2026-09-26T08:55:55Z",
+      "mode": "deep",
+      "seconds": 386.0,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 116,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 2 },
+          { "t": 7, "b": 0, "k": 96, "chain": 2 }
+        ]
+      },
+      "designSha256": "b2e321483f120a72c138cf08a9516778a70725d8db061457327c4abbec7212ea",
+      "score": {
+        "sats": 54305,
+        "preimage_bits": 115.76,
+        "quantum_bits": 51.8,
+        "collision_bits": 82.16,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 8.181,
+        "stage_rates": [6.081, 8.017, 7.829],
+        "script_bytes": 8665,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 9732
+      },
+      "static": { "ops": 197, "bytes": 8665, "test_bytes": 8770, "max_stack": 611 },
+      "security": { "P": 45.367, "E": [1.184, 1.184], "S": [1152, 1152] },
+      "audit": { "seeds": 3, "runs": 80706, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 4, "script_bytes": 1335, "min_expected_solutions": 1.18 },
+        "cost_split": { "fee_sats": 48660, "gpu_sats": 5645, "fee_share": 0.896 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 15377,
+          "5_sat_per_vB": 54305,
+          "20_sat_per_vB": 200285,
+          "50_sat_per_vB": 492245
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_116b_23",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T085555Z_front_116b_23_deep.json",
+      "at": "2026-09-26T08:55:55Z",
+      "mode": "deep",
+      "seconds": 397.7,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 120,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 48, "chain": 3 },
+          { "t": 7, "b": 0, "k": 96, "chain": 2 }
+        ]
+      },
+      "designSha256": "5fa2d7bdc0c87ff470648a0d5f4f52cbd7d2be8f587ec02230299d7e6f4d0ca3",
+      "score": {
+        "sats": 55264,
+        "preimage_bits": 116.18,
+        "quantum_bits": 52.0,
+        "collision_bits": 82.33,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 7.753,
+        "stage_rates": [6.081, 7.297, 7.822],
+        "script_bytes": 8916,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 9983
+      },
+      "static": { "ops": 200, "bytes": 8916, "test_bytes": 9042, "max_stack": 627 },
+      "security": { "P": 45.367, "E": [1.133, 1.51], "S": [864, 1152] },
+      "audit": { "seeds": 3, "runs": 81618, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 1, "script_bytes": 1084, "min_expected_solutions": 1.13 },
+        "cost_split": { "fee_sats": 49915, "gpu_sats": 5350, "fee_share": 0.903 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 15333,
+          "5_sat_per_vB": 55265,
+          "20_sat_per_vB": 205010,
+          "50_sat_per_vB": 504500
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_116b_24",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T085555Z_front_116b_24_deep.json",
+      "at": "2026-09-26T08:55:55Z",
+      "mode": "deep",
+      "seconds": 400.3,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 120,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 64, "chain": 2 },
+          { "t": 7, "b": 0, "k": 96, "chain": 2 }
+        ]
+      },
+      "designSha256": "ffe7e763b671338424e373bb42423e97797459117fc188e44b87dbd5b41996ca",
+      "score": {
+        "sats": 55335,
+        "preimage_bits": 116.35,
+        "quantum_bits": 52.09,
+        "collision_bits": 82.37,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 7.877,
+        "stage_rates": [6.081, 7.798, 7.822],
+        "script_bytes": 8913,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 9980
+      },
+      "static": { "ops": 197, "bytes": 8913, "test_bytes": 9018, "max_stack": 627 },
+      "security": { "P": 45.367, "E": [1.007, 1.51], "S": [768, 1152] },
+      "audit": { "seeds": 3, "runs": 81618, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 4, "script_bytes": 1087, "min_expected_solutions": 1.01 },
+        "cost_split": { "fee_sats": 49900, "gpu_sats": 5435, "fee_share": 0.902 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 15415,
+          "5_sat_per_vB": 55335,
+          "20_sat_per_vB": 205035,
+          "50_sat_per_vB": 504435
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_117b_25",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T085555Z_front_117b_25_deep.json",
+      "at": "2026-09-26T08:55:55Z",
+      "mode": "deep",
+      "seconds": 398.7,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 130,
+        "k": 48,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 48, "chain": 2 },
+          { "t": 7, "b": 0, "k": 48, "chain": 3 }
+        ]
+      },
+      "designSha256": "0a0ffc29a32cd71324f1554bcd32e2f6634aba915d3fed50579ea4a3b8870332",
+      "score": {
+        "sats": 55521,
+        "preimage_bits": 117.18,
+        "quantum_bits": 53.0,
+        "collision_bits": 82.89,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 7.35,
+        "stage_rates": [5.535, 7.263, 7.058],
+        "script_bytes": 9023,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 10090
+      },
+      "static": { "ops": 200, "bytes": 9023, "test_bytes": 9149, "max_stack": 619 },
+      "security": { "P": 45.367, "E": [1.341, 2.011], "S": [576, 864] },
+      "audit": { "seeds": 3, "runs": 81162, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 1, "script_bytes": 977, "min_expected_solutions": 1.34 },
+        "cost_split": { "fee_sats": 50450, "gpu_sats": 5072, "fee_share": 0.909 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 15162,
+          "5_sat_per_vB": 55522,
+          "20_sat_per_vB": 206872,
+          "50_sat_per_vB": 509572
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_117b_26",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T085555Z_front_117b_26_deep.json",
+      "at": "2026-09-26T08:55:55Z",
+      "mode": "deep",
+      "seconds": 389.8,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 130,
+        "k": 48,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 48, "chain": 2 },
+          { "t": 7, "b": 0, "k": 48, "chain": 2 }
+        ]
+      },
+      "designSha256": "70f645a05f917f8d9a29011ad6dce43c3fc3713cda576aa45ab53c1e2482c000",
+      "score": {
+        "sats": 56195,
+        "preimage_bits": 117.76,
+        "quantum_bits": 53.3,
+        "collision_bits": 83.19,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 8.347,
+        "stage_rates": [5.535, 7.263, 6.924],
+        "script_bytes": 9020,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 10087
+      },
+      "static": { "ops": 197, "bytes": 9020, "test_bytes": 9125, "max_stack": 619 },
+      "security": { "P": 45.367, "E": [1.341, 1.341], "S": [576, 576] },
+      "audit": { "seeds": 3, "runs": 81162, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 4, "script_bytes": 980, "min_expected_solutions": 1.34 },
+        "cost_split": { "fee_sats": 50435, "gpu_sats": 5759, "fee_share": 0.898 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 15846,
+          "5_sat_per_vB": 56194,
+          "20_sat_per_vB": 207499,
+          "50_sat_per_vB": 510109
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_118b_27",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T085555Z_front_118b_27_deep.json",
+      "at": "2026-09-26T08:55:55Z",
+      "mode": "deep",
+      "seconds": 390.8,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 136,
+        "k": 32,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 32, "chain": 2 },
+          { "t": 7, "b": 0, "k": 32, "chain": 3 }
+        ]
+      },
+      "designSha256": "b18b69decbfbf78548669ba747c764b8cc4d6c3ebaadde99b3b9004f4f7380eb",
+      "score": {
+        "sats": 56777,
+        "preimage_bits": 118.35,
+        "quantum_bits": 53.88,
+        "collision_bits": 83.44,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 7.706,
+        "stage_rates": [5.535, 7.215, 6.904],
+        "script_bytes": 9225,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 10292
+      },
+      "static": { "ops": 200, "bytes": 9225, "test_bytes": 9351, "max_stack": 627 },
+      "security": { "P": 45.367, "E": [1.235, 1.853], "S": [384, 576] },
+      "audit": { "seeds": 3, "runs": 81618, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 1, "script_bytes": 775, "min_expected_solutions": 1.24 },
+        "cost_split": { "fee_sats": 51460, "gpu_sats": 5317, "fee_share": 0.906 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 15609,
+          "5_sat_per_vB": 56777,
+          "20_sat_per_vB": 211157,
+          "50_sat_per_vB": 519917
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "E_116",
+      "kind": "baseline",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T093434Z_E_116_deep.json",
+      "at": "2026-09-26T09:34:34Z",
+      "mode": "deep",
+      "seconds": 358.8,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 130,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 48, "chain": 3 },
+          { "t": 7, "b": 0, "k": 96, "chain": 2 }
+        ]
+      },
+      "designSha256": "04956f0c6c9e18d36a03aac4cf3fd72402951d9b69b0469095f52c52a8f0c955",
+      "score": {
+        "sats": 57258,
+        "preimage_bits": 116.18,
+        "quantum_bits": 52.0,
+        "collision_bits": 82.63,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 6.041,
+        "stage_rates": [6.081, 7.289, 7.8],
+        "script_bytes": 9551,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 10618
+      },
+      "static": { "ops": 200, "bytes": 9551, "test_bytes": 9677, "max_stack": 667 },
+      "security": { "P": 45.367, "E": [2.011, 2.682], "S": [864, 1152] },
+      "audit": { "seeds": 3, "runs": 83898, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 264,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 1, "script_bytes": 449, "min_expected_solutions": 2.01 },
+        "cost_split": { "fee_sats": 53090, "gpu_sats": 4168, "fee_share": 0.927 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 14786,
+          "5_sat_per_vB": 57258,
+          "20_sat_per_vB": 216528,
+          "50_sat_per_vB": 535068
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_118b_28",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090222Z_front_118b_28_deep.json",
+      "at": "2026-09-26T09:02:22Z",
+      "mode": "deep",
+      "seconds": 390.7,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 136,
+        "k": 32,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 32, "chain": 2 },
+          { "t": 7, "b": 0, "k": 24, "chain": 3 }
+        ]
+      },
+      "designSha256": "1ed27e36057484120cf0ab72b322292dbff9704a9bdac6b238a5d48501555a24",
+      "score": {
+        "sats": 57432,
+        "preimage_bits": 118.76,
+        "quantum_bits": 54.09,
+        "collision_bits": 83.66,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 8.655,
+        "stage_rates": [5.535, 7.215, 6.145],
+        "script_bytes": 9225,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 10292
+      },
+      "static": { "ops": 200, "bytes": 9225, "test_bytes": 9351, "max_stack": 627 },
+      "security": { "P": 45.367, "E": [1.235, 1.389], "S": [384, 432] },
+      "audit": { "seeds": 3, "runs": 81618, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 1, "script_bytes": 775, "min_expected_solutions": 1.24 },
+        "cost_split": { "fee_sats": 51460, "gpu_sats": 5972, "fee_share": 0.896 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 16264,
+          "5_sat_per_vB": 57432,
+          "20_sat_per_vB": 211812,
+          "50_sat_per_vB": 520572
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_118b_29",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090225Z_front_118b_29_deep.json",
+      "at": "2026-09-26T09:02:25Z",
+      "mode": "deep",
+      "seconds": 394.6,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 136,
+        "k": 32,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 32, "chain": 2 },
+          { "t": 7, "b": 0, "k": 32, "chain": 2 }
+        ]
+      },
+      "designSha256": "6bd709896a5b594796e1b1c4cd63e8d94df8fa74dc28251e656cc1980b0ab3e8",
+      "score": {
+        "sats": 57566,
+        "preimage_bits": 118.93,
+        "quantum_bits": 54.17,
+        "collision_bits": 83.76,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 8.872,
+        "stage_rates": [5.535, 7.215, 6.704],
+        "script_bytes": 9222,
+        "scriptsig_bytes": 1007,
+        "total_vbytes": 10289
+      },
+      "static": { "ops": 197, "bytes": 9222, "test_bytes": 9327, "max_stack": 627 },
+      "security": { "P": 45.367, "E": [1.235, 1.235], "S": [384, 384] },
+      "audit": { "seeds": 3, "runs": 81618, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 4, "script_bytes": 778, "min_expected_solutions": 1.24 },
+        "cost_split": { "fee_sats": 51445, "gpu_sats": 6122, "fee_share": 0.894 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 16411,
+          "5_sat_per_vB": 57567,
+          "20_sat_per_vB": 211902,
+          "50_sat_per_vB": 520572
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_119b_30",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090226Z_front_119b_30_deep.json",
+      "at": "2026-09-26T09:02:26Z",
+      "mode": "deep",
+      "seconds": 419.2,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 130,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 2,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 1 },
+          { "t": 8, "b": 0, "k": 32, "chain": 1 }
+        ]
+      },
+      "designSha256": "1e1cd3b112b26e38bd9d00a2771a865097a4c7cf4a3fe15a83a4b0c709b4bb71",
+      "score": {
+        "sats": 58256,
+        "preimage_bits": 119.23,
+        "quantum_bits": 53.03,
+        "collision_bits": 84.29,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 7.002,
+        "stage_rates": [8.302, 5.742, 4.59],
+        "script_bytes": 9561,
+        "scriptsig_bytes": 1064,
+        "total_vbytes": 10685
+      },
+      "static": { "ops": 201, "bytes": 9561, "test_bytes": 9645, "max_stack": 669 },
+      "security": { "P": 45.367, "E": [1.341, 6.872], "S": [588, 204] },
+      "audit": { "seeds": 3, "runs": 84012, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 259,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 0, "script_bytes": 439, "min_expected_solutions": 1.34 },
+        "cost_split": { "fee_sats": 53425, "gpu_sats": 4831, "fee_share": 0.917 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 15516,
+          "5_sat_per_vB": 58256,
+          "20_sat_per_vB": 218531,
+          "50_sat_per_vB": 539081
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_119b_31",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090228Z_front_119b_31_deep.json",
+      "at": "2026-09-26T09:02:28Z",
+      "mode": "deep",
+      "seconds": 415.4,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 130,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 2,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 1 },
+          { "t": 8, "b": 0, "k": 24, "chain": 1 }
+        ]
+      },
+      "designSha256": "d51c0e7d553d822b82e69a8335a791d0f29ae67d619b2efaa6710838f09abfc9",
+      "score": {
+        "sats": 58595,
+        "preimage_bits": 119.62,
+        "quantum_bits": 53.22,
+        "collision_bits": 84.38,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 7.493,
+        "stage_rates": [8.302, 5.742, 3.918],
+        "script_bytes": 9561,
+        "scriptsig_bytes": 1064,
+        "total_vbytes": 10685
+      },
+      "static": { "ops": 201, "bytes": 9561, "test_bytes": 9645, "max_stack": 669 },
+      "security": { "P": 45.367, "E": [1.341, 5.154], "S": [588, 156] },
+      "audit": { "seeds": 3, "runs": 84012, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 259,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 0, "script_bytes": 439, "min_expected_solutions": 1.34 },
+        "cost_split": { "fee_sats": 53425, "gpu_sats": 5170, "fee_share": 0.912 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 15855,
+          "5_sat_per_vB": 58595,
+          "20_sat_per_vB": 218870,
+          "50_sat_per_vB": 539420
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_120b_32",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090233Z_front_120b_32_deep.json",
+      "at": "2026-09-26T09:02:33Z",
+      "mode": "deep",
+      "seconds": 417.4,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 130,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 2,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 1 },
+          { "t": 8, "b": 0, "k": 16, "chain": 1 }
+        ]
+      },
+      "designSha256": "4c82e72aaa89c999faf3751561583522c7b31a5c36fc568648d25c023bf3fa97",
+      "score": {
+        "sats": 58819,
+        "preimage_bits": 120.15,
+        "quantum_bits": 53.49,
+        "collision_bits": 84.55,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 7.817,
+        "stage_rates": [8.302, 5.742, 3.681],
+        "script_bytes": 9561,
+        "scriptsig_bytes": 1064,
+        "total_vbytes": 10685
+      },
+      "static": { "ops": 201, "bytes": 9561, "test_bytes": 9645, "max_stack": 669 },
+      "security": { "P": 45.367, "E": [1.341, 3.436], "S": [588, 108] },
+      "audit": { "seeds": 3, "runs": 84012, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 259,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 0, "script_bytes": 439, "min_expected_solutions": 1.34 },
+        "cost_split": { "fee_sats": 53425, "gpu_sats": 5394, "fee_share": 0.908 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 16079,
+          "5_sat_per_vB": 58819,
+          "20_sat_per_vB": 219094,
+          "50_sat_per_vB": 539644
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_120b_33",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090234Z_front_120b_33_deep.json",
+      "at": "2026-09-26T09:02:34Z",
+      "mode": "deep",
+      "seconds": 434.3,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 130,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 1 },
+          { "t": 8, "b": 0, "k": 16, "chain": 1 }
+        ]
+      },
+      "designSha256": "35f47907ddc3333fd2a9912b0a0f03dada3dbdeba501e610e96744409243f44a",
+      "score": {
+        "sats": 59304,
+        "preimage_bits": 120.35,
+        "quantum_bits": 54.09,
+        "collision_bits": 84.55,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 8.593,
+        "stage_rates": [6.081, 5.742, 3.681],
+        "script_bytes": 9552,
+        "scriptsig_bytes": 1063,
+        "total_vbytes": 10675
+      },
+      "static": { "ops": 196, "bytes": 9552, "test_bytes": 9615, "max_stack": 668 },
+      "security": { "P": 45.367, "E": [1.341, 3.436], "S": [576, 96] },
+      "audit": { "seeds": 3, "runs": 81918, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 5, "script_bytes": 448, "min_expected_solutions": 1.34 },
+        "cost_split": { "fee_sats": 53375, "gpu_sats": 5929, "fee_share": 0.9 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 16604,
+          "5_sat_per_vB": 59304,
+          "20_sat_per_vB": 219429,
+          "50_sat_per_vB": 539679
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_120b_34",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090236Z_front_120b_34_deep.json",
+      "at": "2026-09-26T09:02:36Z",
+      "mode": "deep",
+      "seconds": 418.5,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 130,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 2,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 1 },
+          { "t": 8, "b": 0, "k": 12, "chain": 1 }
+        ]
+      },
+      "designSha256": "654697bca4370044cd508cfbd125cb836313161c4b58e2956eaed5f706f8e6a6",
+      "score": {
+        "sats": 59670,
+        "preimage_bits": 120.51,
+        "quantum_bits": 53.67,
+        "collision_bits": 84.7,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 9.051,
+        "stage_rates": [8.302, 5.742, 2.832],
+        "script_bytes": 9561,
+        "scriptsig_bytes": 1064,
+        "total_vbytes": 10685
+      },
+      "static": { "ops": 201, "bytes": 9561, "test_bytes": 9645, "max_stack": 669 },
+      "security": { "P": 45.367, "E": [1.341, 2.577], "S": [588, 84] },
+      "audit": { "seeds": 3, "runs": 84012, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 259,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 0, "script_bytes": 439, "min_expected_solutions": 1.34 },
+        "cost_split": { "fee_sats": 53425, "gpu_sats": 6245, "fee_share": 0.895 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 16930,
+          "5_sat_per_vB": 59670,
+          "20_sat_per_vB": 219945,
+          "50_sat_per_vB": 540495
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_120b_35",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090853Z_front_120b_35_deep.json",
+      "at": "2026-09-26T09:08:53Z",
+      "mode": "deep",
+      "seconds": 430.4,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 130,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 1 },
+          { "t": 8, "b": 0, "k": 12, "chain": 1 }
+        ]
+      },
+      "designSha256": "40638ece2cbdda9d50cf491b96791a41f7107294c6567c2b38a3496096b5536a",
+      "score": {
+        "sats": 60181,
+        "preimage_bits": 120.76,
+        "quantum_bits": 54.3,
+        "collision_bits": 84.7,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 9.864,
+        "stage_rates": [6.081, 5.742, 2.832],
+        "script_bytes": 9552,
+        "scriptsig_bytes": 1063,
+        "total_vbytes": 10675
+      },
+      "static": { "ops": 196, "bytes": 9552, "test_bytes": 9615, "max_stack": 668 },
+      "security": { "P": 45.367, "E": [1.341, 2.577], "S": [576, 72] },
+      "audit": { "seeds": 3, "runs": 81918, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 5, "script_bytes": 448, "min_expected_solutions": 1.34 },
+        "cost_split": { "fee_sats": 53375, "gpu_sats": 6806, "fee_share": 0.887 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 17481,
+          "5_sat_per_vB": 60181,
+          "20_sat_per_vB": 220306,
+          "50_sat_per_vB": 540556
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_120b_36",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090901Z_front_120b_36_deep.json",
+      "at": "2026-09-26T09:09:01Z",
+      "mode": "deep",
+      "seconds": 415.0,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 130,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 2,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 1 },
+          { "t": 8, "b": 0, "k": 8, "chain": 1 }
+        ]
+      },
+      "designSha256": "9d36af917de899df291cc24ec494828f8c2dcaf9ebf55c17f1dc628d04fc8a78",
+      "score": {
+        "sats": 60356,
+        "preimage_bits": 120.99,
+        "quantum_bits": 53.91,
+        "collision_bits": 84.97,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 10.046,
+        "stage_rates": [8.302, 5.742, 2.591],
+        "script_bytes": 9561,
+        "scriptsig_bytes": 1064,
+        "total_vbytes": 10685
+      },
+      "static": { "ops": 201, "bytes": 9561, "test_bytes": 9645, "max_stack": 669 },
+      "security": { "P": 45.367, "E": [1.341, 1.718], "S": [588, 60] },
+      "audit": { "seeds": 3, "runs": 84012, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 259,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 0, "script_bytes": 439, "min_expected_solutions": 1.34 },
+        "cost_split": { "fee_sats": 53425, "gpu_sats": 6932, "fee_share": 0.885 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 17617,
+          "5_sat_per_vB": 60357,
+          "20_sat_per_vB": 220632,
+          "50_sat_per_vB": 541182
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    },
+    {
+      "id": "front_121b_37",
+      "kind": "submission",
+      "judge": "qsb-judge-2",
+      "current": false,
+      "file": "20260926T090924Z_front_121b_37_deep.json",
+      "at": "2026-09-26T09:09:24Z",
+      "mode": "deep",
+      "seconds": 425.5,
+      "design": {
+        "schema": "qsb-design-v2",
+        "hash": "sha256",
+        "n": 130,
+        "k": 96,
+        "pool_deep": true,
+        "force_comp": false,
+        "chain_pin": 1,
+        "sign_j": false,
+        "sign_lvl": false,
+        "rounds": [
+          { "t": 7, "b": 0, "k": 96, "chain": 1 },
+          { "t": 8, "b": 0, "k": 8, "chain": 1 }
+        ]
+      },
+      "designSha256": "57cf2cd465098977570a5b5ce059b9379efa600d09e32e99819be1695bdda548",
+      "score": {
+        "sats": 60938,
+        "preimage_bits": 121.35,
+        "quantum_bits": 54.59,
+        "collision_bits": 84.97,
+        "bits_confidence": "audited"
+      },
+      "proof": {
+        "label": "audited",
+        "theorem": null,
+        "note": "no Lean soundness theorem covers this family yet (M4/M5)"
+      },
+      "cost": {
+        "ok": true,
+        "gpu_hours_rtx4090": 10.96,
+        "stage_rates": [6.081, 5.742, 2.591],
+        "script_bytes": 9552,
+        "scriptsig_bytes": 1063,
+        "total_vbytes": 10675
+      },
+      "static": { "ops": 196, "bytes": 9552, "test_bytes": 9615, "max_stack": 668 },
+      "security": { "P": 45.367, "E": [1.341, 1.718], "S": [576, 48] },
+      "audit": { "seeds": 3, "runs": 81918, "honestSamples": 1000 },
+      "consensus": {
+        "vectors": 262,
+        "core": "unexpected results: 0",
+        "leanBuilder": "Lean builder rebuilt identical bytes"
+      },
+      "diagnostics": {
+        "headroom": { "ops": 5, "script_bytes": 448, "min_expected_solutions": 1.34 },
+        "cost_split": { "fee_sats": 53375, "gpu_sats": 7562, "fee_share": 0.876 },
+        "sats_at_other_fee_rates": {
+          "1_sat_per_vB": 18237,
+          "5_sat_per_vB": 60937,
+          "20_sat_per_vB": 221062,
+          "50_sat_per_vB": 541312
+        }
+      },
+      "frontier": false,
+      "dominatedBy": null
+    }
+  ]
+}

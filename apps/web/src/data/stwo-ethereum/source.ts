@@ -238,11 +238,6 @@ export function roundsOn(challenge: StwoEthereumChallenge, hardware = LEAD_HARDW
   return challenge.rounds.filter((r) => r.hardware === hardware)
 }
 
-/** Blocks timed more than once on one build: the only run-to-run noise there is to show. */
-export function repeated(round: Round): (BlockRun & { total: number })[] {
-  return accepted(round).filter((b) => b.trials.length > 1)
-}
-
 /** A round that scores: every block accepted, timed from ticket to root. */
 export function isScored(round: Round): boolean {
   return round.boundary === "ticket" && accepted(round).length === BASKET_SIZE
@@ -251,24 +246,6 @@ export function isScored(round: Round): boolean {
 /** The challenge metric: arithmetic mean of the 15 ticket-to-root times. */
 export function score(round: Round): number | null {
   return isScored(round) ? avg(accepted(round).map((b) => b.total)) : null
-}
-
-export function meanVerify(round: Round): number | null {
-  const values = accepted(round).flatMap((b) => (b.verify == null ? [] : [b.verify]))
-  return values.length === accepted(round).length ? avg(values) : null
-}
-
-/** Mean of each stage across the round's blocks, when every block carries the split. */
-export function stageMeans(round: Round): Stages | null {
-  const blocks = accepted(round)
-  if (blocks.length === 0 || blocks.some((b) => b.stages === undefined)) return null
-  const pick = (key: keyof Stages) => avg(blocks.map((b) => b.stages?.[key] ?? 0)) ?? 0
-  return {
-    execution: pick("execution"),
-    admission: pick("admission"),
-    proving: pick("proving"),
-    publication: pick("publication"),
-  }
 }
 
 /** Only merged work counts. Anything else is the submitter's own measurement. */
@@ -281,35 +258,6 @@ export function leaderboard(challenge: StwoEthereumChallenge, hardware = LEAD_HA
     .filter((r) => verified.has(r.submission) && isScored(r))
     .toSorted((a, b) => a.mean - b.mean)
 }
-
-export const STAGES: { key: keyof Stages; label: string; color: string; hint: string }[] = [
-  {
-    key: "execution",
-    label: "Execution",
-    color: "var(--ar-series-1)",
-    hint: "Guest execution on the CPU and handoff of compact records to CUDA",
-  },
-  {
-    key: "admission",
-    label: "Admission",
-    color: "var(--ar-series-2)",
-    hint: "Planning, setup and installation for this ticket, from zero preinstalled blocks",
-  },
-  {
-    key: "proving",
-    label: "Proving",
-    color: "var(--ar-series-3)",
-    hint: "GPU proving: native proofs, service shards, recursive leaves, folds and the root",
-  },
-  {
-    key: "publication",
-    label: "Publication",
-    color: "var(--ar-series-4)",
-    hint: "Root publication and timing residuals",
-  },
-]
-
-export const formatBlock = (block: number) => block.toLocaleString("en-US")
 
 export interface SubmissionResult {
   submission: Submission

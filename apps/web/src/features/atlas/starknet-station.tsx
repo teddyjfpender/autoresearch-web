@@ -7,25 +7,15 @@ import { AgentPanel, Rounds, StationFrame, WaysIn } from "@/features/console/sta
 import { History } from "@/features/live/history"
 import { RunNote, RunsChart, RunsTable } from "@/features/live/runs"
 import { useRuns } from "@/features/live/use-runs"
-import { OPEN_STATION } from "@/data/stack"
 import type { StationProgress } from "@/lib/stack-manifest"
 import { station, waysIn } from "@/lib/station"
 import { STARKNET_MAP } from "./starknet-map"
 import { starknetPrompt } from "./starknet-prompt"
 
-/** The first is the one to take. A mission that is open already has a place for better versions. */
+/** The first is the one to take. */
 function waysToStart(id: string) {
   const { guide } = station(id)
   const ways = waysIn(id)
-  if (id === OPEN_STATION)
-    return [
-      {
-        id: "mission",
-        label: "Enter the open mission",
-        href: "https://autoresearch.fun/missions/stwo-ethereum",
-      },
-      ...ways.slice(1),
-    ]
   return guide === undefined ? ways : [{ id: "guide", ...guide }, ...ways]
 }
 

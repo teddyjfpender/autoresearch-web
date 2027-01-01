@@ -5,6 +5,7 @@ import { useCallback, useSyncExternalStore } from "react"
 export type Theme = "dark" | "light"
 
 const STORAGE_KEY = "ar-theme"
+const COOKIE = ";path=/;max-age=31536000;samesite=lax;domain="
 const listeners = new Set<() => void>()
 
 function readTheme(): Theme {
@@ -28,6 +29,8 @@ export function useTheme(): { theme: Theme; setTheme: (theme: Theme) => void; to
       document.documentElement.dataset["theme"] = next
       try {
         localStorage.setItem(STORAGE_KEY, next)
+        // Subdomains do not share storage, but they do share this cookie.
+        document.cookie = `${STORAGE_KEY}=${next}${COOKIE}${window.location.hostname.split(".").slice(-2).join(".")}`
       } catch {
         // Storage can be unavailable (private mode); the theme still applies for this visit.
       }
@@ -45,4 +48,4 @@ export function useTheme(): { theme: Theme; setTheme: (theme: Theme) => void; to
 }
 
 /** Inline in `<head>` so the stored theme applies before first paint. */
-export const themeInitScript = `try{var t=localStorage.getItem("${STORAGE_KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`
+export const themeInitScript = `try{var k="${STORAGE_KEY}",m=document.cookie.match(/(?:^|; )ar-theme=(light|dark)/),t=m?m[1]:localStorage.getItem(k);if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;if(!m)document.cookie=k+"="+t+"${COOKIE}"+location.hostname.split(".").slice(-2).join(".")}}catch(e){}`

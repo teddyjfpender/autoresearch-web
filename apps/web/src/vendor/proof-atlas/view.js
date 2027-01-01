@@ -9,18 +9,41 @@ var arity = {
   ne: 2,
   implies: 2,
   exists: 1,
-  forall: 1
-};
+  forall: 1,
+}
 function validLogic(x, depth = 0) {
-  if (!x || depth > 10 || typeof x.text !== "string" || typeof x.op !== "string" || !Object.hasOwn(arity, x.op))
-    return false;
-  if (x.op === "atom") return x.parts === void 0;
-  return Array.isArray(x.parts) && x.parts.length === arity[x.op] && x.parts.every((c) => validLogic(c, depth + 1));
+  if (
+    !x ||
+    depth > 10 ||
+    typeof x.text !== "string" ||
+    typeof x.op !== "string" ||
+    !Object.hasOwn(arity, x.op)
+  )
+    return false
+  if (x.op === "atom") return x.parts === void 0
+  return (
+    Array.isArray(x.parts) &&
+    x.parts.length === arity[x.op] &&
+    x.parts.every((c) => validLogic(c, depth + 1))
+  )
 }
 function validMention(n, m, text) {
-  if (!Array.isArray(m) || m.length !== 4 || !text) return false;
-  const [target, line, start, end] = m;
-  return (n.body.includes(target) && !n.via["body:" + target] || n.type.includes(target) && !n.via["type:" + target]) && Number.isInteger(line) && line >= n.start && line <= n.end && Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end > start && end <= text.length && !/[\uDC00-\uDFFF]/.test(text.charAt(start) + text.charAt(end)) && !!text.slice(start, end).trim();
+  if (!Array.isArray(m) || m.length !== 4 || !text) return false
+  const [target, line, start, end] = m
+  return (
+    ((n.body.includes(target) && !n.via["body:" + target]) ||
+      (n.type.includes(target) && !n.via["type:" + target])) &&
+    Number.isInteger(line) &&
+    line >= n.start &&
+    line <= n.end &&
+    Number.isInteger(start) &&
+    Number.isInteger(end) &&
+    start >= 0 &&
+    end > start &&
+    end <= text.length &&
+    !/[\uDC00-\uDFFF]/.test(text.charAt(start) + text.charAt(end)) &&
+    !!text.slice(start, end).trim()
+  )
 }
 var palette = [
   "#e73832",
@@ -30,212 +53,358 @@ var palette = [
   "#8051c8",
   "#d33285",
   "#1789a7",
-  "#8f6030"
-];
+  "#8f6030",
+]
 function humanize(s) {
-  const x = s.split(".").pop().replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").trim();
-  return x.charAt(0).toUpperCase() + x.slice(1);
+  const x = s
+    .split(".")
+    .pop()
+    .replace(/_/g, " ")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .trim()
+  return x.charAt(0).toUpperCase() + x.slice(1)
 }
 function strings(x) {
-  return Array.isArray(x) && x.every((y) => typeof y === "string");
+  return Array.isArray(x) && x.every((y) => typeof y === "string")
 }
 function validTrace(trace) {
-  const natural = (x) => Number.isSafeInteger(x) && x >= 0;
-  return typeof trace.actor === "string" && natural(trace.ordinal) && natural(trace.step) && Array.isArray(trace.spans) && trace.spans.every((span) => typeof span.label === "string" && natural(span.count)) && trace.spans.reduce((sum, span) => sum + span.count, 0) === trace.ordinal;
+  const natural = (x) => Number.isSafeInteger(x) && x >= 0
+  return (
+    typeof trace.actor === "string" &&
+    natural(trace.ordinal) &&
+    natural(trace.step) &&
+    Array.isArray(trace.spans) &&
+    trace.spans.every((span) => typeof span.label === "string" && natural(span.count)) &&
+    trace.spans.reduce((sum, span) => sum + span.count, 0) === trace.ordinal
+  )
 }
 function validate(a) {
-  if (a?.version !== 1 || !Array.isArray(a.projects) || !Array.isArray(a.nodes) || !a.nodes.length || !Array.isArray(a.lines))
-    throw Error("Expected a Proof Atlas v1 file");
-  const ids = new Set(a.nodes.map((n) => n.id)), projects = new Set(a.projects.map((p) => p.id));
+  if (
+    a?.version !== 1 ||
+    !Array.isArray(a.projects) ||
+    !Array.isArray(a.nodes) ||
+    !a.nodes.length ||
+    !Array.isArray(a.lines)
+  )
+    throw Error("Expected a Proof Atlas v1 file")
+  const ids = new Set(a.nodes.map((n) => n.id)),
+    projects = new Set(a.projects.map((p) => p.id))
   if (ids.size !== a.nodes.length || projects.size !== a.projects.length)
-    throw Error("Duplicate identity");
+    throw Error("Duplicate identity")
   for (const p of a.projects)
-    if (!/^[\w-]+$/.test(p.id) || !strings([p.id, p.title, p.lean]) || p.revision != null && typeof p.revision !== "string" || !strings(p.modules))
-      throw Error("Invalid project");
-  if (a.title != null && typeof a.title !== "string") throw Error("Invalid title");
+    if (
+      !/^[\w-]+$/.test(p.id) ||
+      !strings([p.id, p.title, p.lean]) ||
+      (p.revision != null && typeof p.revision !== "string") ||
+      !strings(p.modules)
+    )
+      throw Error("Invalid project")
+  if (a.title != null && typeof a.title !== "string") throw Error("Invalid title")
   for (const c of a.comparisons ?? [])
-    if (!strings([c.title, c.text]) || !strings(c.ids) || c.ids.length !== 2 || c.ids[0] === c.ids[1] || !c.ids.every((id) => ids.has(id)))
-      throw Error("Invalid comparison");
+    if (
+      !strings([c.title, c.text]) ||
+      !strings(c.ids) ||
+      c.ids.length !== 2 ||
+      c.ids[0] === c.ids[1] ||
+      !c.ids.every((id) => ids.has(id))
+    )
+      throw Error("Invalid comparison")
   for (const n of a.nodes) {
-    if (!strings([n.id, n.name, n.kind, n.module, n.signature, n.doc]) || !/^[\w-]+\/.+$/u.test(n.id) || !["theorem", "definition", "inductive", "opaque", "axiom"].includes(n.kind) || n.claim != null && typeof n.claim !== "string" || n.logic != null && !validLogic(n.logic) || !projects.has(n.id.split("/")[0]) || !strings(n.axioms) || !strings(n.external) || !strings(n.type) || !strings(n.body) || !n.via || typeof n.via !== "object" || Array.isArray(n.via) || !Object.values(n.via).every(strings) || !Number.isInteger(n.start) || !Number.isInteger(n.end) || n.start < 1 || n.end < n.start || n.source != null && typeof n.source !== "string")
-      throw Error("Invalid declaration");
-    if (n.binders && (!Array.isArray(n.binders) || !n.binders.every((b) => strings([b.label, b.type]) && typeof b.hypothesis === "boolean")))
-      throw Error("Invalid binder");
+    if (
+      !strings([n.id, n.name, n.kind, n.module, n.signature, n.doc]) ||
+      !/^[\w-]+\/.+$/u.test(n.id) ||
+      !["theorem", "definition", "inductive", "opaque", "axiom"].includes(n.kind) ||
+      (n.claim != null && typeof n.claim !== "string") ||
+      (n.logic != null && !validLogic(n.logic)) ||
+      !projects.has(n.id.split("/")[0]) ||
+      !strings(n.axioms) ||
+      !strings(n.external) ||
+      !strings(n.type) ||
+      !strings(n.body) ||
+      !n.via ||
+      typeof n.via !== "object" ||
+      Array.isArray(n.via) ||
+      !Object.values(n.via).every(strings) ||
+      !Number.isInteger(n.start) ||
+      !Number.isInteger(n.end) ||
+      n.start < 1 ||
+      n.end < n.start ||
+      (n.source != null && typeof n.source !== "string")
+    )
+      throw Error("Invalid declaration")
+    if (
+      n.binders &&
+      (!Array.isArray(n.binders) ||
+        !n.binders.every((b) => strings([b.label, b.type]) && typeof b.hypothesis === "boolean"))
+    )
+      throw Error("Invalid binder")
     for (const [key, hops2] of Object.entries(n.via)) {
-      if (!hops2.length || hops2.some((h) => !h) || !(key.startsWith("type:") ? n.type.includes(key.slice(5)) : key.startsWith("body:") && n.body.includes(key.slice(5))))
-        throw Error("Helper path must explain an indexed reference");
+      if (
+        !hops2.length ||
+        hops2.some((h) => !h) ||
+        !(key.startsWith("type:")
+          ? n.type.includes(key.slice(5))
+          : key.startsWith("body:") && n.body.includes(key.slice(5)))
+      )
+        throw Error("Helper path must explain an indexed reference")
     }
     if (n.mentions != null) {
-      const text = n.source?.split("\n");
-      if (!text || !Array.isArray(n.mentions) || n.mentions.some((m) => !Array.isArray(m) || !validMention(n, m, text[m[1] - n.start])))
-        throw Error("A source mention needs a direct reference and a valid range");
+      const text = n.source?.split("\n")
+      if (
+        !text ||
+        !Array.isArray(n.mentions) ||
+        n.mentions.some((m) => !Array.isArray(m) || !validMention(n, m, text[m[1] - n.start]))
+      )
+        throw Error("A source mention needs a direct reference and a valid range")
     }
     if (n.clauses != null) {
-      const { binders, conclusions } = n.clauses;
-      const paired = n.logic?.op === "and" || n.logic?.op === "iff";
-      if (!n.logic || !Array.isArray(binders) || binders.length !== n.binders?.length || !Array.isArray(conclusions) || conclusions.length !== (paired ? 2 : 1) || [...binders, ...conclusions].some(
-        (xs) => !strings(xs) || xs.some((k) => !n.type.includes(k) || n.via["type:" + k])
-      ))
-        throw Error("Clause references must be direct indexed statement names");
+      const { binders, conclusions } = n.clauses
+      const paired = n.logic?.op === "and" || n.logic?.op === "iff"
+      if (
+        !n.logic ||
+        !Array.isArray(binders) ||
+        binders.length !== n.binders?.length ||
+        !Array.isArray(conclusions) ||
+        conclusions.length !== (paired ? 2 : 1) ||
+        [...binders, ...conclusions].some(
+          (xs) => !strings(xs) || xs.some((k) => !n.type.includes(k) || n.via["type:" + k]),
+        )
+      )
+        throw Error("Clause references must be direct indexed statement names")
     }
     if (n.url && (!/^https:\/\//.test(n.url) || typeof n.url !== "string"))
-      throw Error("Source links must use HTTPS");
+      throw Error("Source links must use HTTPS")
     for (const x of [...n.type, ...n.body])
       if (!ids.has(x) || x.split("/")[0] !== n.id.split("/")[0])
-        throw Error("Unknown dependency or project mismatch " + x);
+        throw Error("Unknown dependency or project mismatch " + x)
   }
-  const stationIds = a.lines.flatMap((l) => l.stops.map((s) => s.id));
+  const stationIds = a.lines.flatMap((l) => l.stops.map((s) => s.id))
   if (new Set(stationIds).size !== stationIds.length)
-    throw Error("Each station needs a unique declaration");
-  const byId = new Map(a.nodes.map((x) => [x.id, x]));
+    throw Error("Each station needs a unique declaration")
+  const byId = new Map(a.nodes.map((x) => [x.id, x]))
   function checkReading(s) {
     if (s.reading != null) {
-      const n = byId.get(s.id);
-      const reading = s.reading;
-      const paired = n?.logic?.op === "and" || n?.logic?.op === "iff";
-      if (!n?.logic || !strings([reading.question]) || !strings(reading.parts) || !reading.question.trim() || reading.parts.some((p) => !p.trim()) || reading.parts.length !== (paired ? 2 : 1) || reading.given != null && typeof reading.given !== "string" || !!reading.given !== !!n.binders?.some((b) => b.hypothesis))
-        throw Error("Reading does not match the exported claim at " + s.id);
+      const n = byId.get(s.id)
+      const reading = s.reading
+      const paired = n?.logic?.op === "and" || n?.logic?.op === "iff"
+      if (
+        !n?.logic ||
+        !strings([reading.question]) ||
+        !strings(reading.parts) ||
+        !reading.question.trim() ||
+        reading.parts.some((p) => !p.trim()) ||
+        reading.parts.length !== (paired ? 2 : 1) ||
+        (reading.given != null && typeof reading.given !== "string") ||
+        !!reading.given !== !!n.binders?.some((b) => b.hypothesis)
+      )
+        throw Error("Reading does not match the exported claim at " + s.id)
     }
   }
   for (const s of a.notes ?? []) {
-    if (!ids.has(s.id) || !strings([s.label, s.text])) throw Error("Invalid reading note");
-    checkReading(s);
+    if (!ids.has(s.id) || !strings([s.label, s.text])) throw Error("Invalid reading note")
+    checkReading(s)
   }
   for (const tour of a.tours ?? []) {
-    const q = tour.checkpoint;
-    if (q != null && (!strings([q.question, q.explanation]) || !strings(q.options) || q.options.length < 2 || !q.question.trim() || !q.explanation.trim() || q.options.some((o) => !o.trim()) || new Set(q.options).size !== q.options.length || !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length))
-      throw Error("Invalid checkpoint");
+    const q = tour.checkpoint
+    if (
+      q != null &&
+      (!strings([q.question, q.explanation]) ||
+        !strings(q.options) ||
+        q.options.length < 2 ||
+        !q.question.trim() ||
+        !q.explanation.trim() ||
+        q.options.some((o) => !o.trim()) ||
+        new Set(q.options).size !== q.options.length ||
+        !Number.isInteger(q.answer) ||
+        q.answer < 0 ||
+        q.answer >= q.options.length)
+    )
+      throw Error("Invalid checkpoint")
     if (!strings([tour.title, tour.intro]) || !Array.isArray(tour.steps) || !tour.steps.length)
-      throw Error("Invalid tour");
+      throw Error("Invalid tour")
     for (const [i, s] of tour.steps.entries()) {
-      const n = byId.get(s.id);
-      if (!a.lines.some((l) => l.stops.some((stop) => stop.id === s.id)) || !n || n.kind !== "theorem" || typeof s.why !== "string" || i > 0 && !byId.get(tour.steps[i - 1].id).body.includes(s.id))
-        throw Error("Missing proof link in " + tour.title + " at " + s.id);
+      const n = byId.get(s.id)
+      if (
+        !a.lines.some((l) => l.stops.some((stop) => stop.id === s.id)) ||
+        !n ||
+        n.kind !== "theorem" ||
+        typeof s.why !== "string" ||
+        (i > 0 && !byId.get(tour.steps[i - 1].id).body.includes(s.id))
+      )
+        throw Error("Missing proof link in " + tour.title + " at " + s.id)
     }
   }
   if (new Set(a.lines.map((x) => x.code)).size !== a.lines.length)
-    throw Error("Each line needs a unique code");
+    throw Error("Each line needs a unique code")
   for (const l of a.lines) {
-    if (!l.code || !strings([l.title, l.code, l.color]) || !/^#[0-9a-f]{6}$/i.test(l.color) || !Array.isArray(l.stops) || !l.stops.length)
-      throw Error("Invalid line");
-    if (l.proof != null && typeof l.proof !== "boolean") throw Error("Invalid line kind");
+    if (
+      !l.code ||
+      !strings([l.title, l.code, l.color]) ||
+      !/^#[0-9a-f]{6}$/i.test(l.color) ||
+      !Array.isArray(l.stops) ||
+      !l.stops.length
+    )
+      throw Error("Invalid line")
+    if (l.proof != null && typeof l.proof !== "boolean") throw Error("Invalid line kind")
     if (l.proof)
       for (const [i, s] of l.stops.entries()) {
-        if (byId.get(s.id)?.kind !== "theorem" || i > 0 && !byId.get(l.stops[i - 1].id).body.includes(s.id))
-          throw Error("Invalid proof route " + l.title);
+        if (
+          byId.get(s.id)?.kind !== "theorem" ||
+          (i > 0 && !byId.get(l.stops[i - 1].id).body.includes(s.id))
+        )
+          throw Error("Invalid proof route " + l.title)
       }
     for (const s of l.stops) {
-      checkReading(s);
+      checkReading(s)
       if (s.exercise) {
-        const { title, rows } = s.exercise;
-        if (typeof title !== "string" || s.exercise.source != null && typeof s.exercise.source !== "string" || s.exercise.context != null && typeof s.exercise.context !== "string" || !Array.isArray(rows) || !rows.length || rows.some(
-          (r) => !strings([r.result, r.choice, r.explanation]) || typeof r.success !== "boolean" || r.trace != null && !validTrace(r.trace) || r.application != null && typeof r.application !== "string" || r.connection != null && typeof r.connection !== "string" || !strings(r.before ?? []) || !strings(r.after ?? [])
-        ))
-          throw Error("Invalid exercise");
+        const { title, rows } = s.exercise
+        if (
+          typeof title !== "string" ||
+          (s.exercise.source != null && typeof s.exercise.source !== "string") ||
+          (s.exercise.context != null && typeof s.exercise.context !== "string") ||
+          !Array.isArray(rows) ||
+          !rows.length ||
+          rows.some(
+            (r) =>
+              !strings([r.result, r.choice, r.explanation]) ||
+              typeof r.success !== "boolean" ||
+              (r.trace != null && !validTrace(r.trace)) ||
+              (r.application != null && typeof r.application !== "string") ||
+              (r.connection != null && typeof r.connection !== "string") ||
+              !strings(r.before ?? []) ||
+              !strings(r.after ?? []),
+          )
+        )
+          throw Error("Invalid exercise")
       }
-      if (!ids.has(s.id) || !strings([s.label, s.text]) || s.note != null && typeof s.note !== "string")
-        throw Error("Unknown stop or invalid guide " + s.id);
+      if (
+        !ids.has(s.id) ||
+        !strings([s.label, s.text]) ||
+        (s.note != null && typeof s.note !== "string")
+      )
+        throw Error("Unknown stop or invalid guide " + s.id)
     }
   }
 }
 var Graph = class {
   constructor(data) {
-    this.data = data;
-    validate(data);
-    this.byId = new Map(data.nodes.map((n) => [n.id, n]));
-    for (const n of data.notes ?? []) this.notes.set(n.id, n);
-    for (const l of data.lines) for (const s of l.stops) this.stops.set(s.id, { stop: s, line: l });
+    this.data = data
+    validate(data)
+    this.byId = new Map(data.nodes.map((n) => [n.id, n]))
+    for (const n of data.notes ?? []) this.notes.set(n.id, n)
+    for (const l of data.lines) for (const s of l.stops) this.stops.set(s.id, { stop: s, line: l })
     for (const n of data.nodes)
       for (const id of /* @__PURE__ */ new Set([...n.body, ...n.type])) {
-        if (!this.incoming.has(id)) this.incoming.set(id, []);
-        this.incoming.get(id).push(n.id);
+        if (!this.incoming.has(id)) this.incoming.set(id, [])
+        this.incoming.get(id).push(n.id)
       }
   }
-  byId;
-  notes = /* @__PURE__ */ new Map();
-  stops = /* @__PURE__ */ new Map();
-  incoming = /* @__PURE__ */ new Map();
+  byId
+  notes = /* @__PURE__ */ new Map()
+  stops = /* @__PURE__ */ new Map()
+  incoming = /* @__PURE__ */ new Map()
   get(id) {
-    const d = this.byId.get(id);
-    if (!d) throw Error("Unknown declaration " + id);
-    return d;
+    const d = this.byId.get(id)
+    if (!d) throw Error("Unknown declaration " + id)
+    return d
   }
   reading(id) {
-    return this.stops.get(id)?.stop.reading ?? this.notes.get(id)?.reading;
+    return this.stops.get(id)?.stop.reading ?? this.notes.get(id)?.reading
   }
   label(id) {
-    return this.stops.get(id)?.stop.label ?? this.notes.get(id)?.label ?? humanize(this.get(id).name);
+    return (
+      this.stops.get(id)?.stop.label ?? this.notes.get(id)?.label ?? humanize(this.get(id).name)
+    )
   }
   neighbors(id, mode = "proof") {
-    const n = this.get(id);
-    if (mode === "usedBy") return this.incoming.get(id) ?? [];
-    if (mode === "type") return n.type;
-    if (mode === "all") return [.../* @__PURE__ */ new Set([...this.neighbors(id), ...n.body, ...n.type])];
-    return n.body.filter((k) => ["theorem", "axiom"].includes(this.get(k).kind));
+    const n = this.get(id)
+    if (mode === "usedBy") return this.incoming.get(id) ?? []
+    if (mode === "type") return n.type
+    if (mode === "all")
+      return [.../* @__PURE__ */ new Set([...this.neighbors(id), ...n.body, ...n.type])]
+    return n.body.filter((k) => ["theorem", "axiom"].includes(this.get(k).kind))
   }
   /** Distances in displayed edges. A compressed helper chain counts as one. */
   distances(from, mode = "proof") {
-    this.get(from);
-    const q = [from], dist = /* @__PURE__ */ new Map([[from, 0]]);
+    this.get(from)
+    const q = [from],
+      dist = /* @__PURE__ */ new Map([[from, 0]])
     for (let i = 0; i < q.length; i++)
       for (const n of this.neighbors(q[i], mode)) {
-        if (dist.has(n)) continue;
-        dist.set(n, dist.get(q[i]) + 1);
-        q.push(n);
+        if (dist.has(n)) continue
+        dist.set(n, dist.get(q[i]) + 1)
+        q.push(n)
       }
-    return dist;
+    return dist
   }
   /** Shortest path. Missing connections stay missing, including between projects. */
   path(from, to, mode = "proof") {
-    const q = [from], prev = /* @__PURE__ */ new Map([[from, ""]]);
+    const q = [from],
+      prev = /* @__PURE__ */ new Map([[from, ""]])
     for (let i = 0; i < q.length; i++) {
-      const x = q[i];
+      const x = q[i]
       if (x === to) {
-        const path2 = [];
-        for (let k = x; k; k = prev.get(k)) path2.push(k);
-        return path2.reverse();
+        const path2 = []
+        for (let k = x; k; k = prev.get(k)) path2.push(k)
+        return path2.reverse()
       }
       for (const k of this.neighbors(x, mode))
         if (!prev.has(k)) {
-          prev.set(k, x);
-          q.push(k);
+          prev.set(k, x)
+          q.push(k)
         }
     }
-    return [];
+    return []
   }
   search(q) {
-    const terms = q.toLowerCase().trim().split(/\s+/);
-    return this.data.nodes.map((n) => {
-      const title = (this.label(n.id) + " " + n.name).toLowerCase();
-      const all = title + " " + (n.module + " " + n.doc + " " + (this.stops.get(n.id)?.stop.text ?? this.notes.get(n.id)?.text ?? "")).toLowerCase();
-      const score = terms.reduce(
-        (s, t) => s + (title.includes(t) ? 10 : all.includes(t) ? 1 : -Infinity),
-        0
-      ) + (this.stops.has(n.id) ? 3 : n.kind === "theorem" ? 1 : 0);
-      return { n, score };
-    }).filter((x) => x.score > -Infinity).sort((a, b) => b.score - a.score).map((x) => x.n);
+    const terms = q.toLowerCase().trim().split(/\s+/)
+    return this.data.nodes
+      .map((n) => {
+        const title = (this.label(n.id) + " " + n.name).toLowerCase()
+        const all =
+          title +
+          " " +
+          (
+            n.module +
+            " " +
+            n.doc +
+            " " +
+            (this.stops.get(n.id)?.stop.text ?? this.notes.get(n.id)?.text ?? "")
+          ).toLowerCase()
+        const score =
+          terms.reduce(
+            (s, t) => s + (title.includes(t) ? 10 : all.includes(t) ? 1 : -Infinity),
+            0,
+          ) + (this.stops.has(n.id) ? 3 : n.kind === "theorem" ? 1 : 0)
+        return { n, score }
+      })
+      .filter((x) => x.score > -Infinity)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.n)
   }
-};
+}
 function trie(g, root, mode = "proof", levels = 3, width = 7, limit = 45) {
-  const first = { id: root, depth: 0, children: [], more: 0, repeated: false };
-  const queue = [first], seen = /* @__PURE__ */ new Set([root]);
+  const first = { id: root, depth: 0, children: [], more: 0, repeated: false }
+  const queue = [first],
+    seen = /* @__PURE__ */ new Set([root])
   for (let i = 0; i < queue.length; i++) {
-    const b = queue[i], kids = g.neighbors(b.id, mode);
+    const b = queue[i],
+      kids = g.neighbors(b.id, mode)
     if (!b.repeated && b.depth < levels)
       for (const id of kids.slice(0, width)) {
-        if (queue.length >= limit) break;
-        const next = { id, depth: b.depth + 1, children: [], more: 0, repeated: seen.has(id) };
-        seen.add(id);
-        b.children.push(next);
-        queue.push(next);
+        if (queue.length >= limit) break
+        const next = { id, depth: b.depth + 1, children: [], more: 0, repeated: seen.has(id) }
+        seen.add(id)
+        b.children.push(next)
+        queue.push(next)
       }
-    b.more = kids.length - b.children.length;
+    b.more = kids.length - b.children.length
   }
-  return first;
+  return first
 }
 
 // src/theme.ts
-var storageKey = "proof-atlas.theme";
+var storageKey = "proof-atlas.theme"
 var light = {
   page: "#ebebeb",
   paper: "#ffffff",
@@ -259,8 +428,8 @@ var light = {
   violet: "#71489e",
   focus: "#155cba",
   scrim: "rgb(0 0 0 / 35%)",
-  shadow: "0 1px 2px rgb(0 0 0 / 16%), 0 6px 18px rgb(0 0 0 / 10%)"
-};
+  shadow: "0 1px 2px rgb(0 0 0 / 16%), 0 6px 18px rgb(0 0 0 / 10%)",
+}
 var dark = {
   page: "#000000",
   paper: "#0a0a0a",
@@ -284,8 +453,8 @@ var dark = {
   violet: "#c4afff",
   focus: "#ffd300",
   scrim: "rgb(0 0 0 / 70%)",
-  shadow: "0 1px 2px rgb(0 0 0 / 60%), 0 6px 18px rgb(0 0 0 / 50%)"
-};
+  shadow: "0 1px 2px rgb(0 0 0 / 60%), 0 6px 18px rgb(0 0 0 / 50%)",
+}
 var schematic = {
   "#e4332a": "#ff5a50",
   "#1463cc": "#6f9bff",
@@ -294,77 +463,96 @@ var schematic = {
   "#8250c7": "#b192f3",
   "#ce327f": "#ed72b2",
   "#008eab": "#36c4df",
-  "#354878": "#eeeeee"
-};
-var swatches = Object.values(schematic);
-for (const [i, c] of palette.entries()) schematic[c] = swatches[i];
+  "#354878": "#eeeeee",
+}
+var swatches = Object.values(schematic)
+for (const [i, c] of palette.entries()) schematic[c] = swatches[i]
 function rgb(hex) {
-  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 }
 function luminance(hex) {
   return rgb(hex).reduce((sum, v, i) => {
-    const n = v / 255;
-    return sum + [0.2126, 0.7152, 0.0722][i] * (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4);
-  }, 0);
+    const n = v / 255
+    return (
+      sum + [0.2126, 0.7152, 0.0722][i] * (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)
+    )
+  }, 0)
 }
 function blend(hex, dest, amount) {
-  return "#" + rgb(hex).map(
-    (v) => Math.round(v + (dest - v) * amount).toString(16).padStart(2, "0")
-  ).join("");
+  return (
+    "#" +
+    rgb(hex)
+      .map((v) =>
+        Math.round(v + (dest - v) * amount)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  )
 }
 function swatch(input, theme) {
-  const darkMap = theme === "dark";
-  const original = darkMap ? schematic[input.toLowerCase()] ?? input : input;
-  let fill = original;
+  const darkMap = theme === "dark"
+  const original = darkMap ? (schematic[input.toLowerCase()] ?? input) : input
+  let fill = original
   for (let i = 1; i <= 20 && (darkMap ? luminance(fill) < 0.135 : luminance(fill) > 0.295); i++) {
-    fill = blend(original, darkMap ? 255 : 0, i / 20);
+    fill = blend(original, darkMap ? 255 : 0, i / 20)
   }
-  return { fill, text: luminance(fill) > 0.179 ? "#000000" : "#ffffff" };
+  return { fill, text: luminance(fill) > 0.179 ? "#000000" : "#ffffff" }
 }
 function route(color) {
-  return "var(--r" + color.slice(1) + ", " + color + ")";
+  return "var(--r" + color.slice(1) + ", " + color + ")"
 }
 function onRoute(color) {
-  return "var(--t" + color.slice(1) + ", #ffffff)";
+  return "var(--t" + color.slice(1) + ", #ffffff)"
 }
 function tokens(theme, lines) {
-  const vars = { ...theme === "dark" ? dark : light };
-  for (const c of /* @__PURE__ */ new Set([...lines.map((l) => l.color), ...palette, "#192c4c", "#778699"])) {
-    const s = swatch(c, theme);
-    vars["r" + c.slice(1)] = s.fill;
-    vars["t" + c.slice(1)] = s.text;
+  const vars = { ...(theme === "dark" ? dark : light) }
+  for (const c of /* @__PURE__ */ new Set([
+    ...lines.map((l) => l.color),
+    ...palette,
+    "#192c4c",
+    "#778699",
+  ])) {
+    const s = swatch(c, theme)
+    vars["r" + c.slice(1)] = s.fill
+    vars["t" + c.slice(1)] = s.text
   }
-  return "color-scheme:" + theme + ";" + Object.entries(vars).map(([k, v]) => "--" + k + ":" + v + ";").join("");
+  return (
+    "color-scheme:" +
+    theme +
+    ";" +
+    Object.entries(vars)
+      .map(([k, v]) => "--" + k + ":" + v + ";")
+      .join("")
+  )
 }
 function appearance(signal, change, initial) {
-  const scheme = matchMedia("(prefers-color-scheme: dark)");
-  let pref = initial ?? "system";
+  const scheme = matchMedia("(prefers-color-scheme: dark)")
+  let pref = initial ?? "system"
   try {
-    const saved = localStorage.getItem(storageKey);
-    if (!initial && (saved === "light" || saved === "dark")) pref = saved;
-  } catch {
-  }
-  const current = () => pref === "system" ? scheme.matches ? "dark" : "light" : pref;
-  const refresh = () => change(current(), pref);
+    const saved = localStorage.getItem(storageKey)
+    if (!initial && (saved === "light" || saved === "dark")) pref = saved
+  } catch {}
+  const current = () => (pref === "system" ? (scheme.matches ? "dark" : "light") : pref)
+  const refresh = () => change(current(), pref)
   scheme.addEventListener(
     "change",
     () => {
-      if (pref === "system") refresh();
+      if (pref === "system") refresh()
     },
-    { signal }
-  );
+    { signal },
+  )
   function set(next) {
-    pref = next;
+    pref = next
     try {
       if (!initial) {
-        if (pref === "system") localStorage.removeItem(storageKey);
-        else localStorage.setItem(storageKey, pref);
+        if (pref === "system") localStorage.removeItem(storageKey)
+        else localStorage.setItem(storageKey, pref)
       }
-    } catch {
-    }
-    refresh();
+    } catch {}
+    refresh()
   }
-  return { current, refresh, set, toggle: () => set(current() === "dark" ? "light" : "dark") };
+  return { current, refresh, set, toggle: () => set(current() === "dark" ? "light" : "dark") }
 }
 
 // src/reader-style.ts
@@ -1924,10 +2112,11 @@ details .row:last-child {
     font-size: 16px;
   }
 }
-`;
+`
 
 // src/style.ts
-var font = '"Johnston100","New Johnston","Gill Sans Nova","Gill Sans",Cabin,"Trebuchet MS",Arial,sans-serif';
+var font =
+  '"Johnston100","New Johnston","Gill Sans Nova","Gill Sans",Cabin,"Trebuchet MS",Arial,sans-serif'
 var mapStyle = `
 .diagram {
   display: block;
@@ -2021,8 +2210,11 @@ var mapStyle = `
 .more {
   font: 700 12px Arial;
 }
-`;
-var css = mapStyle + reader + `
+`
+var css =
+  mapStyle +
+  reader +
+  `
 :host {
   container-type: size;
   display: block;
@@ -3065,57 +3257,78 @@ select {
     height: 87%;
   }
 }
-`;
+`
 
 // src/labels.ts
-var context;
+var context
 function canvas() {
-  return context ??= document.createElement("canvas").getContext("2d");
+  return (context ??= document.createElement("canvas").getContext("2d"))
 }
-var segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : void 0;
+var segmenter =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter(void 0, { granularity: "grapheme" })
+    : void 0
 function fitText(text, width, face, keepEnd = false) {
-  const ctx = canvas();
-  ctx.font = face;
-  if (ctx.measureText(text).width <= width) return text;
-  const chars = segmenter ? Array.from(segmenter.segment(text), (s) => s.segment) : Array.from(text);
+  const ctx = canvas()
+  ctx.font = face
+  if (ctx.measureText(text).width <= width) return text
+  const chars = segmenter ? Array.from(segmenter.segment(text), (s) => s.segment) : Array.from(text)
   function shorten2(n) {
-    const tail = keepEnd ? Math.floor(n * 0.6) : 0;
-    return chars.slice(0, n - tail).join("").trimEnd() + "…" + (tail ? chars.slice(-tail).join("") : "");
+    const tail = keepEnd ? Math.floor(n * 0.6) : 0
+    return (
+      chars
+        .slice(0, n - tail)
+        .join("")
+        .trimEnd() +
+      "…" +
+      (tail ? chars.slice(-tail).join("") : "")
+    )
   }
-  let lo = 0, hi = chars.length;
+  let lo = 0,
+    hi = chars.length
   while (hi - lo > 1) {
-    const mid = Math.floor((hi + lo) / 2);
-    if (ctx.measureText(shorten2(mid)).width <= width) lo = mid;
-    else hi = mid;
+    const mid = Math.floor((hi + lo) / 2)
+    if (ctx.measureText(shorten2(mid)).width <= width) lo = mid
+    else hi = mid
   }
-  return shorten2(lo);
+  return shorten2(lo)
 }
 function coreLabel(text) {
-  const face = "700 16px " + font;
-  const ctx = canvas();
-  ctx.font = face;
-  const width = (s) => ctx.measureText(s).width;
-  if (width(text) <= 128) return [text, ""];
-  let best = Infinity, split2 = 0;
+  const face = "700 16px " + font
+  const ctx = canvas()
+  ctx.font = face
+  const width = (s) => ctx.measureText(s).width
+  if (width(text) <= 128) return [text, ""]
+  let best = Infinity,
+    split2 = 0
   for (let i = 1; i < text.length; i++) {
-    if (text[i] !== " ") continue;
-    const w = Math.max(width(text.slice(0, i)), width(text.slice(i + 1)));
+    if (text[i] !== " ") continue
+    const w = Math.max(width(text.slice(0, i)), width(text.slice(i + 1)))
     if (w < best) {
-      best = w;
-      split2 = i;
+      best = w
+      split2 = i
     }
   }
-  return split2 ? [fitText(text.slice(0, split2), 128, face), fitText(text.slice(split2 + 1), 118, face)] : [fitText(text, 128, face, true), ""];
+  return split2
+    ? [fitText(text.slice(0, split2), 128, face), fitText(text.slice(split2 + 1), 118, face)]
+    : [fitText(text, 128, face, true), ""]
 }
-var hit = (a, b, margin = 0) => a.left < b.right + margin && a.right + margin > b.left && a.top < b.bottom + margin && a.bottom + margin > b.top;
+var hit = (a, b, margin = 0) =>
+  a.left < b.right + margin &&
+  a.right + margin > b.left &&
+  a.top < b.bottom + margin &&
+  a.bottom + margin > b.top
 var rect = (p, dx, dy = dx) => ({
   left: p.x - dx,
   right: p.x + dx,
   top: p.y - dy,
-  bottom: p.y + dy
-});
+  bottom: p.y + dy,
+})
 function overlap(a, b) {
-  return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  return (
+    Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+    Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+  )
 }
 var candidates = [
   [1, 0],
@@ -3125,90 +3338,109 @@ var candidates = [
   [1, -1],
   [1, 1],
   [-1, 1],
-  [-1, -1]
-];
+  [-1, -1],
+]
 function split(label) {
-  const words = label.split(" ");
-  const variants = [[label]];
+  const words = label.split(" ")
+  const variants = [[label]]
   if (label.length > 8 && words.length > 1) {
-    const k = words.length === 2 ? 1 : words[0].length < words.at(-1).length ? 2 : 1;
-    variants.push([words.slice(0, k).join(" "), words.slice(k).join(" ")]);
+    const k = words.length === 2 ? 1 : words[0].length < words.at(-1).length ? 2 : 1
+    variants.push([words.slice(0, k).join(" "), words.slice(k).join(" ")])
   }
-  return variants;
+  return variants
 }
 function captions(d, size = 16.4, reserved = []) {
-  const context3 = canvas();
-  context3.font = "600 " + size + "px " + font;
-  const blocks = d.stations.map((s) => rect(s, s.focus ? 78 : s.code ? 19 : 13));
-  for (const point of reserved) blocks.push(rect(point, 13));
-  if (d.dial) blocks.push(rect({ x: 510, y: 380 }, 72, 70));
-  const tracks = [];
+  const context3 = canvas()
+  context3.font = "600 " + size + "px " + font
+  const blocks = d.stations.map((s) => rect(s, s.focus ? 78 : s.code ? 19 : 13))
+  for (const point of reserved) blocks.push(rect(point, 13))
+  if (d.dial) blocks.push(rect({ x: 510, y: 380 }, 72, 70))
+  const tracks = []
   for (const t of d.tracks) {
     for (let i = 1; i < t.points.length; i++) {
-      const a = t.points[i - 1], b = t.points[i], steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8);
+      const a = t.points[i - 1],
+        b = t.points[i],
+        steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8)
       for (let j = 0; j < steps; j++)
         tracks.push(
-          rect({ x: a.x + (b.x - a.x) * j / steps, y: a.y + (b.y - a.y) * j / steps }, 6)
-        );
+          rect({ x: a.x + ((b.x - a.x) * j) / steps, y: a.y + ((b.y - a.y) * j) / steps }, 6),
+        )
     }
   }
   const all = d.stations.map((s, i) => {
-    const opts = [];
-    const p = { x: Math.sign(s.dx ?? 0), y: Math.sign(s.dy ?? 0) };
-    const proximity = (b) => hit(rect(s, 240, 100), b);
-    const near = tracks.filter(proximity);
-    const caption = fitText(s.label, size * 11.5, context3.font);
+    const opts = []
+    const p = { x: Math.sign(s.dx ?? 0), y: Math.sign(s.dy ?? 0) }
+    const proximity = (b) => hit(rect(s, 240, 100), b)
+    const near = tracks.filter(proximity)
+    const caption = fitText(s.label, size * 11.5, context3.font)
     for (const parts of split(caption + (s.repeat ? " R" : s.more ? " +" + s.more : ""))) {
-      const width = Math.max(...parts.map((t) => context3.measureText(t).width)) + 3, height = (size + 0.6) * parts.length;
+      const width = Math.max(...parts.map((t) => context3.measureText(t).width)) + 3,
+        height = (size + 0.6) * parts.length
       for (const [u, v] of candidates) {
-        const axis = u * v === 0;
+        const axis = u * v === 0
         for (const extra of size <= 20 && axis ? [0, 9, 16] : [0])
           for (const shift of axis ? [0, -0.22, 0.22, -0.38, 0.38] : [0]) {
-            const dx = u * (size > 20 ? 26 : axis ? 17 + extra : 12) + (s.code ? 6 * u : 0) + (u ? 0 : width * shift), dy = v * ((size > 20 ? 24 : axis ? 15 + extra : 10) + height / 2 + (s.code ? 6 : 0)) + (v ? 0 : height * shift);
+            const dx =
+                u * (size > 20 ? 26 : axis ? 17 + extra : 12) +
+                (s.code ? 6 * u : 0) +
+                (u ? 0 : width * shift),
+              dy =
+                v * ((size > 20 ? 24 : axis ? 15 + extra : 10) + height / 2 + (s.code ? 6 : 0)) +
+                (v ? 0 : height * shift)
             const bounds = rect(
-              { x: s.x + dx + u * width / 2, y: s.y + dy },
+              { x: s.x + dx + (u * width) / 2, y: s.y + dy },
               width / 2,
-              height / 2
-            );
-            let penalty = extra * 2.2 + Math.abs(shift) * 27 + (axis ? 0 : 4) + (p.x === u && p.y === v ? 0 : 6) + (parts.length - 1) * 11;
-            if (bounds.left < 9 || bounds.right > d.width - 9 || bounds.top < 6 || bounds.bottom > d.height - 6)
-              penalty += 1e4;
+              height / 2,
+            )
+            let penalty =
+              extra * 2.2 +
+              Math.abs(shift) * 27 +
+              (axis ? 0 : 4) +
+              (p.x === u && p.y === v ? 0 : 6) +
+              (parts.length - 1) * 11
+            if (
+              bounds.left < 9 ||
+              bounds.right > d.width - 9 ||
+              bounds.top < 6 ||
+              bounds.bottom > d.height - 6
+            )
+              penalty += 1e4
             for (const [k, block] of blocks.entries())
               if (i !== k && hit(bounds, block, 2)) {
-                penalty += 3e3 + overlap(bounds, block);
-                if (size > 20 && hit(bounds, block, -8)) penalty += 6500;
+                penalty += 3e3 + overlap(bounds, block)
+                if (size > 20 && hit(bounds, block, -8)) penalty += 6500
               }
-            for (const track of near) penalty += overlap(track, bounds) * 0.44;
+            for (const track of near) penalty += overlap(track, bounds) * 0.44
             opts.push({
               dx,
               dy,
               anchor: u < 0 ? "end" : u > 0 ? "start" : "middle",
               parts,
               bounds,
-              penalty
-            });
+              penalty,
+            })
           }
       }
     }
-    return opts.sort((a, b) => a.penalty - b.penalty);
-  });
-  const chosen = all.map((opts) => opts[0]);
+    return opts.sort((a, b) => a.penalty - b.penalty)
+  })
+  const chosen = all.map((opts) => opts[0])
   for (let round = 0; round < 5; round++) {
     for (const [i, opts] of all.entries()) {
-      let best = Infinity;
+      let best = Infinity
       for (const c of opts) {
-        if (c.penalty >= best) break;
-        let score = c.penalty;
+        if (c.penalty >= best) break
+        let score = c.penalty
         for (const [j, x] of chosen.entries())
-          if (i !== j && hit(x.bounds, c.bounds, 6)) score += 6500 + overlap(x.bounds, c.bounds) * 4;
+          if (i !== j && hit(x.bounds, c.bounds, 6)) score += 6500 + overlap(x.bounds, c.bounds) * 4
         if (score < best) {
-          best = score;
-          chosen[i] = c;
+          best = score
+          chosen[i] = c
         }
       }
     }
   }
-  return chosen;
+  return chosen
 }
 
 // src/evidence.ts
@@ -3216,92 +3448,100 @@ var relations = {
   proof: {
     label: "Proof references",
     help: "Follow theorem and axiom references in the body.",
-    empty: "No indexed theorem or axiom appears in this body."
+    empty: "No indexed theorem or axiom appears in this body.",
   },
   type: {
     label: "Statement",
     help: "Follow names used in the type, including its hypotheses.",
-    empty: "This type mentions no other indexed declaration."
+    empty: "This type mentions no other indexed declaration.",
   },
   all: {
     label: "All references",
     help: "Follow references from the body, the statement or both.",
-    empty: "No other indexed declaration appears here."
+    empty: "No other indexed declaration appears here.",
   },
   usedBy: {
     label: "Used by",
     help: "Follow links in reverse to declarations that cite this one.",
-    empty: "No indexed declaration cites this one."
-  }
-};
-var branchColor = (index) => palette[(index + 1) % palette.length];
+    empty: "No indexed declaration cites this one.",
+  },
+}
+var branchColor = (index) => palette[(index + 1) % palette.length]
 function edge(g, from, to, mode) {
-  const [owner, target] = mode === "usedBy" ? [to, from] : [from, to];
-  const n = g.get(owner);
-  const refs = [];
-  if (mode !== "type" && n.body.includes(target) && (mode !== "proof" || ["theorem", "axiom"].includes(g.get(target).kind)))
-    refs.push({ part: "body", via: n.via["body:" + target] ?? [] });
+  const [owner, target] = mode === "usedBy" ? [to, from] : [from, to]
+  const n = g.get(owner)
+  const refs = []
+  if (
+    mode !== "type" &&
+    n.body.includes(target) &&
+    (mode !== "proof" || ["theorem", "axiom"].includes(g.get(target).kind))
+  )
+    refs.push({ part: "body", via: n.via["body:" + target] ?? [] })
   if (mode !== "proof" && n.type.includes(target))
-    refs.push({ part: "statement", via: n.via["type:" + target] ?? [] });
-  if (!refs.length) throw Error("No " + mode + " reference from " + from + " to " + to);
-  const hidden = refs.every((r) => r.via.length > 0);
-  return { owner, target, refs, hidden, description: refs.map((r) => r.part).join(" + ") };
+    refs.push({ part: "statement", via: n.via["type:" + target] ?? [] })
+  if (!refs.length) throw Error("No " + mode + " reference from " + from + " to " + to)
+  const hidden = refs.every((r) => r.via.length > 0)
+  return { owner, target, refs, hidden, description: refs.map((r) => r.part).join(" + ") }
 }
 function ancestry(d, at) {
-  const chain = [];
-  let i = at;
+  const chain = []
+  let i = at
   while (i != null && d.stations[i]) {
-    chain.unshift(i);
-    i = d.stations[i].parent;
+    chain.unshift(i)
+    i = d.stations[i].parent
   }
-  return chain;
+  return chain
 }
 function assumptions(n) {
-  const common = ["propext", "Classical.choice", "Quot.sound"];
-  const incomplete = n.axioms.includes("sorryAx");
-  const other = n.axioms.filter((a) => a !== "sorryAx" && !common.includes(a));
-  return { incomplete, other, hypotheses: n.binders?.filter((b) => b.hypothesis).length };
+  const common = ["propext", "Classical.choice", "Quot.sound"]
+  const incomplete = n.axioms.includes("sorryAx")
+  const other = n.axioms.filter((a) => a !== "sorryAx" && !common.includes(a))
+  return { incomplete, other, hypotheses: n.binders?.filter((b) => b.hypothesis).length }
 }
 function count(n, label, plural = label + "s") {
-  return n.toLocaleString("en") + " " + (n === 1 ? label : plural);
+  return n.toLocaleString("en") + " " + (n === 1 ? label : plural)
 }
 
 // src/layout.ts
-var rad = Math.PI / 180;
+var rad = Math.PI / 180
 function polar(r, a, x = 510, y = 380) {
-  return { x: x + r * Math.sin(a * rad), y: y - r * Math.cos(a * rad) };
+  return { x: x + r * Math.sin(a * rad), y: y - r * Math.cos(a * rad) }
 }
 function distance(a, b) {
-  return Math.hypot(a.x - b.x, a.y - b.y);
+  return Math.hypot(a.x - b.x, a.y - b.y)
 }
 function along(a, b, d) {
-  const t = d / (distance(a, b) || 1);
-  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+  const t = d / (distance(a, b) || 1)
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
 }
-var xy = ({ x, y }) => x.toFixed(2) + " " + y.toFixed(2);
+var xy = ({ x, y }) => x.toFixed(2) + " " + y.toFixed(2)
 function path(p, radius = 17) {
-  if (p.length < 2) return "";
-  let s = "M" + xy(p[0]);
+  if (p.length < 2) return ""
+  let s = "M" + xy(p[0])
   for (let i = 1; i < p.length - 1; i++) {
-    const a = p[i - 1], b = p[i], c = p[i + 1];
-    const r = Math.min(distance(a, b) / 2, distance(c, b) / 2, radius);
-    s += " L" + xy(along(b, a, r)) + " Q" + xy(b) + " " + xy(along(b, c, r));
+    const a = p[i - 1],
+      b = p[i],
+      c = p[i + 1]
+    const r = Math.min(distance(a, b) / 2, distance(c, b) / 2, radius)
+    s += " L" + xy(along(b, a, r)) + " Q" + xy(b) + " " + xy(along(b, c, r))
   }
-  return s + " L" + xy(p[p.length - 1]);
+  return s + " L" + xy(p[p.length - 1])
 }
 function arcChain(points, cx = 510, cy = 380) {
-  let result = [];
+  let result = []
   for (let i = 0; i < points.length; i++) {
-    const [r, a] = points[i], prev = points[i - 1];
+    const [r, a] = points[i],
+      prev = points[i - 1]
     if (prev && r === prev[0]) {
-      const span = a - prev[1], pitch = Math.sign(span);
-      const margin = Math.min(7, Math.abs(span) / 3);
+      const span = a - prev[1],
+        pitch = Math.sign(span)
+      const margin = Math.min(7, Math.abs(span) / 3)
       for (let d = margin; d < Math.abs(span) - margin + 0.1; d += 3)
-        result.push(polar(r, prev[1] + pitch * d, cx, cy));
+        result.push(polar(r, prev[1] + pitch * d, cx, cy))
     }
-    result.push(polar(r, a, cx, cy));
+    result.push(polar(r, a, cx, cy))
   }
-  return result;
+  return result
 }
 var orbital = [
   [
@@ -3312,7 +3552,7 @@ var orbital = [
     [189, 325, "w"],
     [189, 353, "w"],
     [189, 396],
-    [320, 396, "e"]
+    [320, 396, "e"],
   ],
   [
     [383, 244, "s"],
@@ -3323,7 +3563,7 @@ var orbital = [
     [292, 330, "w"],
     [292, 342],
     [326, 342],
-    [326, 367, "e"]
+    [326, 367, "e"],
   ],
   [
     [394, 69, "n"],
@@ -3334,7 +3574,7 @@ var orbital = [
     [259, 7],
     [121, 7],
     [121, -7, "w"],
-    [121, -53, "w"]
+    [121, -53, "w"],
   ],
   [
     [397, 93, "s"],
@@ -3344,7 +3584,7 @@ var orbital = [
     [194, 50, "e"],
     [120, 50],
     [120, 71, "w"],
-    [120, 111, "s"]
+    [120, 111, "s"],
   ],
   [
     [388, 114, "s"],
@@ -3354,7 +3594,7 @@ var orbital = [
     [294, 181, "s"],
     [294, 207, "w"],
     [294, 224],
-    [363, 224, "w"]
+    [363, 224, "w"],
   ],
   [
     [206, 244, "w"],
@@ -3364,7 +3604,7 @@ var orbital = [
     [206, 132],
     [120, 132],
     [120, 182, "s"],
-    [120, 230, "w"]
+    [120, 230, "w"],
   ],
   [
     [441, 293, "w"],
@@ -3376,7 +3616,7 @@ var orbital = [
     [236, 351, "w"],
     [236, 378, "n"],
     [236, 409],
-    [339, 409, "e"]
+    [339, 409, "e"],
   ],
   [
     [417, 126, "e"],
@@ -3389,9 +3629,9 @@ var orbital = [
     [249, 236],
     [152, 236],
     [152, 265, "e"],
-    [152, 298, "e"]
-  ]
-];
+    [152, 298, "e"],
+  ],
+]
 var linear = [
   [
     [84, 325, "n"],
@@ -3403,7 +3643,7 @@ var linear = [
     [660, 206, "n"],
     [725, 206],
     [837, 94],
-    [925, 94, "s"]
+    [925, 94, "s"],
   ],
   [
     [85, 236, "s"],
@@ -3414,7 +3654,7 @@ var linear = [
     [519, 124, "e"],
     [712, 317],
     [786, 317, "s"],
-    [926, 317, "s"]
+    [926, 317, "s"],
   ],
   [
     [107, 462, "w"],
@@ -3425,7 +3665,7 @@ var linear = [
     [600, 263, "s"],
     [730, 263],
     [819, 174, "e"],
-    [916, 174, "s"]
+    [916, 174, "s"],
   ],
   [
     [95, 592, "w"],
@@ -3436,7 +3676,7 @@ var linear = [
     [602, 402, "n"],
     [715, 402, "n"],
     [802, 402],
-    [901, 501, "e"]
+    [901, 501, "e"],
   ],
   [
     [180, 690, "s"],
@@ -3446,7 +3686,7 @@ var linear = [
     [610, 507, "n"],
     [710, 507, "n"],
     [810, 607, "e"],
-    [902, 699, "w"]
+    [902, 699, "w"],
   ],
   [
     [163, 393, "n"],
@@ -3457,7 +3697,7 @@ var linear = [
     [656, 616, "s"],
     [733, 616],
     [809, 540, "e"],
-    [937, 412, "n"]
+    [937, 412, "n"],
   ],
   [
     [95, 40, "e"],
@@ -3469,7 +3709,7 @@ var linear = [
     [700, 145],
     [794, 239],
     [870, 239, "n"],
-    [944, 239, "s"]
+    [944, 239, "s"],
   ],
   [
     [57, 687, "e"],
@@ -3482,56 +3722,64 @@ var linear = [
     [580, 440, "n"],
     [758, 440, "s"],
     [848, 373],
-    [938, 373, "n"]
-  ]
-];
+    [938, 373, "n"],
+  ],
+]
 function normal(at) {
-  return { x: at === "e" ? 1 : at === "w" ? -1 : 0, y: at === "s" ? 1 : at === "n" ? -1 : 0 };
+  return { x: at === "e" ? 1 : at === "w" ? -1 : 0, y: at === "s" ? 1 : at === "n" ? -1 : 0 }
 }
 function network(lines, layout) {
-  const circ = layout === "circle";
+  const circ = layout === "circle"
   const d = {
     width: 1020,
     height: 760,
     tracks: [],
     stations: [],
     dial: circ,
-    overview: true
-  };
-  const plan2 = circ ? orbital : linear;
+    overview: true,
+  }
+  const plan2 = circ ? orbital : linear
   if (lines.length >= 3 && lines.length <= 8 && lines.every((l) => l.stops.length === 6)) {
     lines.forEach((l, i) => {
-      const order = { 3: [0, 3, 4], 4: [0, 2, 4, 5], 5: [0, 1, 2, 3, 4] };
-      const row2 = plan2[order[lines.length]?.[i] ?? i], pairs = row2.map(([x, y]) => [x, y]);
+      const order = { 3: [0, 3, 4], 4: [0, 2, 4, 5], 5: [0, 1, 2, 3, 4] }
+      const row2 = plan2[order[lines.length]?.[i] ?? i],
+        pairs = row2.map(([x, y]) => [x, y])
       d.tracks.push({
         color: l.color,
-        points: circ ? arcChain(pairs) : pairs.map(([x, y]) => ({ x, y }))
-      });
-      row2.filter((a) => a[2]).forEach(([a, b, dir], k) => {
-        const { x, y } = circ ? polar(a, b) : { x: a, y: b }, v = normal(dir);
-        const code = k === 0 ? l.code : void 0;
-        d.stations.push({
-          ...l.stops[k],
-          x,
-          y,
-          code,
-          dx: v.x * (code ? 20 : 14),
-          dy: v.y * (code ? 24 : 19),
-          color: l.color
-        });
-      });
-    });
+        points: circ ? arcChain(pairs) : pairs.map(([x, y]) => ({ x, y })),
+      })
+      row2
+        .filter((a) => a[2])
+        .forEach(([a, b, dir], k) => {
+          const { x, y } = circ ? polar(a, b) : { x: a, y: b },
+            v = normal(dir)
+          const code = k === 0 ? l.code : void 0
+          d.stations.push({
+            ...l.stops[k],
+            x,
+            y,
+            code,
+            dx: v.x * (code ? 20 : 14),
+            dy: v.y * (code ? 24 : 19),
+            color: l.color,
+          })
+        })
+    })
   } else {
-    d.dial = false;
-    const max = Math.max(...lines.map((l) => l.stops.length));
-    const gap = circ ? 112 : 130, w = Math.max(900, circ ? lines.length * gap * 2 + 540 : max * 185 + 110), h = circ ? w : Math.max(460, gap * lines.length + 120);
-    d.width = w;
-    d.height = h;
+    d.dial = false
+    const max = Math.max(...lines.map((l) => l.stops.length))
+    const gap = circ ? 112 : 130,
+      w = Math.max(900, circ ? lines.length * gap * 2 + 540 : max * 185 + 110),
+      h = circ ? w : Math.max(460, gap * lines.length + 120)
+    d.width = w
+    d.height = h
     lines.forEach((l, i) => {
-      const r = 210 + gap * i;
+      const r = 210 + gap * i
       const row2 = l.stops.map((s, j) => {
-        const t = j / Math.max(l.stops.length - 1, 1);
-        const p = circ ? polar(r, 25 + t * 310, w / 2, h / 2) : { x: 135 + t * (w - 270), y: h / 2 + gap * (i - (lines.length - 1) / 2) };
+        const t = j / Math.max(l.stops.length - 1, 1)
+        const p = circ
+          ? polar(r, 25 + t * 310, w / 2, h / 2)
+          : { x: 135 + t * (w - 270), y: h / 2 + gap * (i - (lines.length - 1) / 2) }
         d.stations.push({
           ...p,
           id: s.id,
@@ -3539,100 +3787,115 @@ function network(lines, layout) {
           color: l.color,
           code: j ? void 0 : l.code,
           dx: 0,
-          dy: -25
-        });
-        return p;
-      });
+          dy: -25,
+        })
+        return p
+      })
       d.tracks.push({
         color: l.color,
-        points: circ && row2.length > 1 ? arcChain(
-          [
-            [r, 25],
-            [r, 335]
-          ],
-          w / 2,
-          h / 2
-        ) : row2
-      });
-    });
+        points:
+          circ && row2.length > 1
+            ? arcChain(
+                [
+                  [r, 25],
+                  [r, 335],
+                ],
+                w / 2,
+                h / 2,
+              )
+            : row2,
+      })
+    })
   }
-  return d;
+  return d
 }
 function dependencies(g, id, layout, opts = {}) {
-  const mode = opts.relation ?? "proof", circ = layout === "circle";
+  const mode = opts.relation ?? "proof",
+    circ = layout === "circle"
   const root = trie(
     g,
     id,
     mode,
     opts.levels ?? (circ ? 2 : 3),
     opts.breadth ?? 6,
-    opts.limit ?? (circ ? 21 : 42)
-  );
-  const indices = /* @__PURE__ */ new Map();
-  const pos = /* @__PURE__ */ new Map(), leaf = /* @__PURE__ */ new Map();
-  let cursor = 0, max = 0;
+    opts.limit ?? (circ ? 21 : 42),
+  )
+  const indices = /* @__PURE__ */ new Map()
+  const pos = /* @__PURE__ */ new Map(),
+    leaf = /* @__PURE__ */ new Map()
+  let cursor = 0,
+    max = 0
   function assign(b) {
-    max = Math.max(max, b.depth);
-    const kids = b.children.map(assign);
-    const slot = kids.length ? (kids[0] + kids[kids.length - 1]) / 2 : cursor++;
-    leaf.set(b, slot);
-    return slot;
+    max = Math.max(max, b.depth)
+    const kids = b.children.map(assign)
+    const slot = kids.length ? (kids[0] + kids[kids.length - 1]) / 2 : cursor++
+    leaf.set(b, slot)
+    return slot
   }
-  assign(root);
+  assign(root)
   const ring = Math.max(
-    140,
-    Math.min(480, root.children.length * 24, cursor * 24) + Math.max(0, cursor - 12) * 6
-  ), pad = 148, margin = 55, delta = layout === "tree" ? 249 : 270;
-  const w = circ ? ring * max * 2 + 310 : pad * 2 + max * delta, h = circ ? ring * max * 2 + 178 : margin * 2 + Math.max(0, cursor - 1) * 70;
+      140,
+      Math.min(480, root.children.length * 24, cursor * 24) + Math.max(0, cursor - 12) * 6,
+    ),
+    pad = 148,
+    margin = 55,
+    delta = layout === "tree" ? 249 : 270
+  const w = circ ? ring * max * 2 + 310 : pad * 2 + max * delta,
+    h = circ ? ring * max * 2 + 178 : margin * 2 + Math.max(0, cursor - 1) * 70
   const d = {
     width: w,
     height: h,
     stations: [],
     tracks: [],
-    orbit: circ ? ring : void 0
-  };
+    orbit: circ ? ring : void 0,
+  }
   function plot(b, color, parent) {
-    const level = b.depth, slot = leaf.get(b);
-    const a = cursor <= 1 ? 90 : slot * 360 / cursor + 35;
-    const p = circ ? polar(ring * level, a, w / 2, h / 2) : { x: pad + level * delta, y: margin + slot * 70 };
-    pos.set(b, p);
-    indices.set(b, d.stations.length);
-    const via = parent && edge(g, parent.id, b.id, mode).hidden;
+    const level = b.depth,
+      slot = leaf.get(b)
+    const a = cursor <= 1 ? 90 : (slot * 360) / cursor + 35
+    const p = circ
+      ? polar(ring * level, a, w / 2, h / 2)
+      : { x: pad + level * delta, y: margin + slot * 70 }
+    pos.set(b, p)
+    indices.set(b, d.stations.length)
+    const via = parent && edge(g, parent.id, b.id, mode).hidden
     if (parent) {
-      const par = pos.get(parent);
-      let points;
+      const par = pos.get(parent)
+      let points
       if (circ)
-        points = parent.depth ? [
-          par,
-          ...arcChain(
-            [
-              [
-                ring * (level - 0.57),
-                cursor <= 1 ? 90 : leaf.get(parent) * 360 / cursor + 35
-              ],
-              [ring * (level - 0.57), a]
-            ],
-            w / 2,
-            h / 2
-          ),
-          p
-        ] : [par, p];
+        points = parent.depth
+          ? [
+              par,
+              ...arcChain(
+                [
+                  [
+                    ring * (level - 0.57),
+                    cursor <= 1 ? 90 : (leaf.get(parent) * 360) / cursor + 35,
+                  ],
+                  [ring * (level - 0.57), a],
+                ],
+                w / 2,
+                h / 2,
+              ),
+              p,
+            ]
+          : [par, p]
       else if (layout === "tree") {
-        const x = par.x + delta * 0.52;
-        points = [par, { x, y: par.y }, { x, y: p.y }, p];
+        const x = par.x + delta * 0.52
+        points = [par, { x, y: par.y }, { x, y: p.y }, p]
       } else {
-        const dy = Math.min(Math.abs(p.y - par.y) / 2, 30) * Math.sign(p.y - par.y);
-        const x = (par.x + p.x) / 2;
+        const dy = Math.min(Math.abs(p.y - par.y) / 2, 30) * Math.sign(p.y - par.y)
+        const x = (par.x + p.x) / 2
         points = [
           par,
           { x: x - Math.abs(dy), y: par.y },
           { x, y: par.y + dy },
           { x, y: p.y - dy },
           { x: x + Math.abs(dy), y: p.y },
-          p
-        ];
+          p,
+        ]
       }
-      d.tracks.push({ color, points, branch: true, hidden: !!via });
+      d.tracks.push({ color, points, branch: true, hidden: !!via })
     }
     d.stations.push({
       ...p,
@@ -3645,20 +3908,20 @@ function dependencies(g, id, layout, opts = {}) {
       more: b.more,
       repeat: b.repeated,
       focus: !parent,
-      via: !!via
-    });
-    b.children.forEach((c, i) => plot(c, level === 0 ? branchColor(i) : color, b));
+      via: !!via,
+    })
+    b.children.forEach((c, i) => plot(c, level === 0 ? branchColor(i) : color, b))
   }
-  plot(root, g.stops.get(id)?.line.color ?? "#192c4c");
-  return d;
+  plot(root, g.stops.get(id)?.line.color ?? "#192c4c")
+  return d
 }
 
 // src/draw.ts
 function esc(t) {
   return String(t ?? "").replace(
     /[&<>"']/g,
-    (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[x]
-  );
+    (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[x],
+  )
 }
 var symbols = {
   back: "M15 6l-6 6 6 6",
@@ -3672,7 +3935,8 @@ var symbols = {
   stack: "m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5",
   eye: "M2 12Q12-3 22 12 12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 7v.4m0 3v6",
-  target: "M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v4m0 14v4M1 12h4m14 0h4M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  target:
+    "M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v4m0 14v4M1 12h4m14 0h4M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
   copy: "M9 8h11v13H9zM15 5V3H4v13h2",
   x: "M6 6l12 12M6 18 18 6",
   circle: "M22 12a10 10 0 1 1-10-10m6 10a6 6 0 1 1-6-6h5V2M12 10v4",
@@ -3693,76 +3957,266 @@ var symbols = {
   pin: "M12 21q-8-7-8-12a8 8 0 1 1 16 0q0 5-8 12M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
   open: "M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6",
   check: "M4 12l5 5L20 6",
-  expand: "M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"
-};
-function icon(name, size = 18) {
-  return '<svg aria-hidden="true" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="' + (name === "play" ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="' + symbols[name] + '"/></svg>';
+  expand: "M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4",
 }
-var logo = '<svg aria-hidden="true" viewBox="0 0 40 40" width="36" height="36" fill="none" stroke-width="5.5"><circle cx="20" cy="20" r="14" stroke="#ff614f" stroke-dasharray="64 24" transform="rotate(13 20 20)"/><path d="M2 22h12q3 0 5-3l7-10q2-3 5-3h7" stroke="#64c9ff"/><path d="M20 38V26q0-4 4-4h14" stroke="#ffd04a"/><circle cx="19" cy="19" r="4.7" fill="white" stroke="#15213d" stroke-width="2.5"/></svg>';
+function icon(name, size = 18) {
+  return (
+    '<svg aria-hidden="true" width="' +
+    size +
+    '" height="' +
+    size +
+    '" viewBox="0 0 24 24" fill="' +
+    (name === "play" ? "currentColor" : "none") +
+    '" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+    symbols[name] +
+    '"/></svg>'
+  )
+}
+var logo =
+  '<svg aria-hidden="true" viewBox="0 0 40 40" width="36" height="36" fill="none" stroke-width="5.5"><circle cx="20" cy="20" r="14" stroke="#ff614f" stroke-dasharray="64 24" transform="rotate(13 20 20)"/><path d="M2 22h12q3 0 5-3l7-10q2-3 5-3h7" stroke="#64c9ff"/><path d="M20 38V26q0-4 4-4h14" stroke="#ffd04a"/><circle cx="19" cy="19" r="4.7" fill="white" stroke="#15213d" stroke-width="2.5"/></svg>'
 function dial() {
-  let ticks = "";
+  let ticks = ""
   for (let i = 0; i < 60; i++)
-    ticks += '<path transform="rotate(' + i * 6 + ')" d="M0 -76v' + (i % 5 ? 3 : 6) + '" stroke="var(--secondary)" stroke-width="' + (i % 5 ? 1 : 1.6) + '"/>';
-  return '<g transform="translate(510 380)" class="dial" text-anchor="middle">' + ticks + '<circle r="61" stroke="var(--rule)" stroke-width="1.25" fill="none"/><text y="-1" class="dialTitle">Lean 4</text><text y="20" class="dialSub">ATLAS</text></g>';
+    ticks +=
+      '<path transform="rotate(' +
+      i * 6 +
+      ')" d="M0 -76v' +
+      (i % 5 ? 3 : 6) +
+      '" stroke="var(--secondary)" stroke-width="' +
+      (i % 5 ? 1 : 1.6) +
+      '"/>'
+  return (
+    '<g transform="translate(510 380)" class="dial" text-anchor="middle">' +
+    ticks +
+    '<circle r="61" stroke="var(--rule)" stroke-width="1.25" fill="none"/><text y="-1" class="dialTitle">Lean 4</text><text y="20" class="dialSub">ATLAS</text></g>'
+  )
 }
 function station(s, active, overview, g, index, cap2, short) {
-  const c = route(s.color), dx = cap2?.dx ?? 0, dy = cap2?.dy ?? 0, anchor = cap2?.anchor ?? "middle";
-  const name = g.get(s.id).name;
-  let marker = s.code ? '<circle r="14" fill="' + c + '" stroke="var(--paper)" stroke-width="2.5"/><text y="5" text-anchor="middle" fill="' + onRoute(s.color) + '" class="key">' + esc(s.code) + "</text>" : '<circle r="' + (s.focus ? 11 : 7.1) + '" fill="var(--paper)" stroke="' + (active || s.focus ? "var(--ink)" : c) + '" stroke-width="3.8"/>';
+  const c = route(s.color),
+    dx = cap2?.dx ?? 0,
+    dy = cap2?.dy ?? 0,
+    anchor = cap2?.anchor ?? "middle"
+  const name = g.get(s.id).name
+  let marker = s.code
+    ? '<circle r="14" fill="' +
+      c +
+      '" stroke="var(--paper)" stroke-width="2.5"/><text y="5" text-anchor="middle" fill="' +
+      onRoute(s.color) +
+      '" class="key">' +
+      esc(s.code) +
+      "</text>"
+    : '<circle r="' +
+      (s.focus ? 11 : 7.1) +
+      '" fill="var(--paper)" stroke="' +
+      (active || s.focus ? "var(--ink)" : c) +
+      '" stroke-width="3.8"/>'
   if (active || s.focus)
-    marker = '<circle r="23" fill="' + c + '" opacity=".13"/><circle r="17" stroke="' + c + '" stroke-width="2" fill="var(--paper)"/>' + marker + (s.code ? "" : '<circle r="4" fill="' + c + '"/>');
-  const [top, bottom] = s.focus && overview ? coreLabel(s.label) : ["", ""];
-  const root = '<circle fill="var(--accent)" stroke="var(--paper)" stroke-width="7" r="74"/><circle fill="none" stroke="' + c + '" stroke-width="3" r="80"/><g text-anchor="middle" fill="var(--inverse)"><text y="-21" class="core">' + (g.get(s.id).kind === "theorem" ? "THEOREM" : "FOCUS") + '</text><text y="5" font-size="16" font-weight="bold">' + esc(top) + '</text><text y="26" font-size="16" font-weight="bold">' + esc(bottom) + "</text></g>";
-  const mobile = short ? '<text x="' + short.dx + '" y="' + (short.dy + 9) + '" class="label shortLabel" text-anchor="' + short.anchor + '">' + short.parts.map(
-    (t, i, a) => '<tspan x="' + short.dx + '" dy="' + (i ? 30 : a.length > 1 ? -15 : 0) + '">' + esc(t) + "</tspan>"
-  ).join("") + "</text>" : "";
-  const text = overview ? '<text x="' + dx + '" y="' + (dy + 5.2) + '" class="label" text-anchor="' + anchor + '">' + (cap2?.parts ?? [s.label]).map(
-    (t, i, a) => '<tspan x="' + dx + '" dy="' + (i ? 17 : a.length > 1 ? -8.5 : 0) + '">' + esc(t) + "</tspan>"
-  ).join("") + "</text>" : '<g class="paper"><rect x="-96" y="-25" width="192" height="50" rx="6" fill="' + (s.focus ? "var(--accent)" : "var(--panel)") + '" stroke="' + (s.focus ? "var(--accent)" : c) + '" stroke-width="2.6"/><text class="branchLabel" text-anchor="middle" y="-3" fill="' + (s.focus ? "var(--inverse)" : "var(--ink)") + '">' + esc(fitText(s.label, s.more || s.repeat ? 146 : 174, "700 15px " + font)) + '</text><text class="smallLabel" text-anchor="middle" y="14" fill="' + (s.focus ? "var(--inverse)" : "var(--secondary)") + '">' + esc(fitText(name.split(".").slice(-2).join("."), 174, "10.8px monospace", true)) + "</text>" + (s.more || s.repeat ? '<g transform="translate(92 -21)"><rect fill="' + c + '" rx="10" width="34" height="21" x="-17" y="-10.5"/><text text-anchor="middle" class="more" fill="' + onRoute(s.color) + '" y="4">' + (s.repeat ? "R" : "+" + s.more) + "</text></g>" : "") + "</g>";
-  return '<g class="station' + (active ? " active" : "") + '" role="button" aria-pressed="' + active + '" tabindex="0" aria-label="' + esc(
-    s.label + " · " + name + (s.repeat ? " · repeated" : s.more ? " · " + s.more + " more" : "") + (s.via ? " · via helper" : "")
-  ) + '" data-index="' + index + '" data-id="' + esc(s.id) + '" transform="translate(' + s.x + " " + s.y + ')"><title>' + esc(name + " · " + (g.stops.get(s.id)?.stop.text ?? g.get(s.id).doc)) + '</title><circle r="19" fill="transparent"/>' + (s.focus && overview ? root : (overview ? marker : "") + text + mobile) + "</g>";
+    marker =
+      '<circle r="23" fill="' +
+      c +
+      '" opacity=".13"/><circle r="17" stroke="' +
+      c +
+      '" stroke-width="2" fill="var(--paper)"/>' +
+      marker +
+      (s.code ? "" : '<circle r="4" fill="' + c + '"/>')
+  const [top, bottom] = s.focus && overview ? coreLabel(s.label) : ["", ""]
+  const root =
+    '<circle fill="var(--accent)" stroke="var(--paper)" stroke-width="7" r="74"/><circle fill="none" stroke="' +
+    c +
+    '" stroke-width="3" r="80"/><g text-anchor="middle" fill="var(--inverse)"><text y="-21" class="core">' +
+    (g.get(s.id).kind === "theorem" ? "THEOREM" : "FOCUS") +
+    '</text><text y="5" font-size="16" font-weight="bold">' +
+    esc(top) +
+    '</text><text y="26" font-size="16" font-weight="bold">' +
+    esc(bottom) +
+    "</text></g>"
+  const mobile = short
+    ? '<text x="' +
+      short.dx +
+      '" y="' +
+      (short.dy + 9) +
+      '" class="label shortLabel" text-anchor="' +
+      short.anchor +
+      '">' +
+      short.parts
+        .map(
+          (t, i, a) =>
+            '<tspan x="' +
+            short.dx +
+            '" dy="' +
+            (i ? 30 : a.length > 1 ? -15 : 0) +
+            '">' +
+            esc(t) +
+            "</tspan>",
+        )
+        .join("") +
+      "</text>"
+    : ""
+  const text = overview
+    ? '<text x="' +
+      dx +
+      '" y="' +
+      (dy + 5.2) +
+      '" class="label" text-anchor="' +
+      anchor +
+      '">' +
+      (cap2?.parts ?? [s.label])
+        .map(
+          (t, i, a) =>
+            '<tspan x="' +
+            dx +
+            '" dy="' +
+            (i ? 17 : a.length > 1 ? -8.5 : 0) +
+            '">' +
+            esc(t) +
+            "</tspan>",
+        )
+        .join("") +
+      "</text>"
+    : '<g class="paper"><rect x="-96" y="-25" width="192" height="50" rx="6" fill="' +
+      (s.focus ? "var(--accent)" : "var(--panel)") +
+      '" stroke="' +
+      (s.focus ? "var(--accent)" : c) +
+      '" stroke-width="2.6"/><text class="branchLabel" text-anchor="middle" y="-3" fill="' +
+      (s.focus ? "var(--inverse)" : "var(--ink)") +
+      '">' +
+      esc(fitText(s.label, s.more || s.repeat ? 146 : 174, "700 15px " + font)) +
+      '</text><text class="smallLabel" text-anchor="middle" y="14" fill="' +
+      (s.focus ? "var(--inverse)" : "var(--secondary)") +
+      '">' +
+      esc(fitText(name.split(".").slice(-2).join("."), 174, "10.8px monospace", true)) +
+      "</text>" +
+      (s.more || s.repeat
+        ? '<g transform="translate(92 -21)"><rect fill="' +
+          c +
+          '" rx="10" width="34" height="21" x="-17" y="-10.5"/><text text-anchor="middle" class="more" fill="' +
+          onRoute(s.color) +
+          '" y="4">' +
+          (s.repeat ? "R" : "+" + s.more) +
+          "</text></g>"
+        : "") +
+      "</g>"
+  return (
+    '<g class="station' +
+    (active ? " active" : "") +
+    '" role="button" aria-pressed="' +
+    active +
+    '" tabindex="0" aria-label="' +
+    esc(
+      s.label +
+        " · " +
+        name +
+        (s.repeat ? " · repeated" : s.more ? " · " + s.more + " more" : "") +
+        (s.via ? " · via helper" : ""),
+    ) +
+    '" data-index="' +
+    index +
+    '" data-id="' +
+    esc(s.id) +
+    '" transform="translate(' +
+    s.x +
+    " " +
+    s.y +
+    ')"><title>' +
+    esc(name + " · " + (g.stops.get(s.id)?.stop.text ?? g.get(s.id).doc)) +
+    '</title><circle r="19" fill="transparent"/>' +
+    (s.focus && overview ? root : (overview ? marker : "") + text + mobile) +
+    "</g>"
+  )
 }
-var measured = /* @__PURE__ */ new WeakMap();
+var measured = /* @__PURE__ */ new WeakMap()
 function labelsFor(d, highlight2) {
-  if (!d.overview) return { labels: d.orbit ? captions(d) : [], short: /* @__PURE__ */ new Map() };
+  if (!d.overview) return { labels: d.orbit ? captions(d) : [], short: /* @__PURE__ */ new Map() }
   const cached = measured.get(d) ?? {
     labels: captions(d),
-    compact: /* @__PURE__ */ new Map()
-  };
-  if (document.fonts?.status !== "loading") measured.set(d, cached);
-  const subset = d.stations.filter((s) => highlight2?.has(s.id));
-  const key = JSON.stringify(subset.map((s) => s.id));
-  let short = cached.compact.get(key);
+    compact: /* @__PURE__ */ new Map(),
+  }
+  if (document.fonts?.status !== "loading") measured.set(d, cached)
+  const subset = d.stations.filter((s) => highlight2?.has(s.id))
+  const key = JSON.stringify(subset.map((s) => s.id))
+  let short = cached.compact.get(key)
   if (!short) {
     short = new Map(
       captions(
         { ...d, stations: subset, tracks: [] },
         29,
-        d.stations.filter((s) => !highlight2?.has(s.id))
-      ).map((c, i) => [subset[i].id, c])
-    );
-    if (cached.compact.size >= 32) cached.compact.clear();
-    cached.compact.set(key, short);
+        d.stations.filter((s) => !highlight2?.has(s.id)),
+      ).map((c, i) => [subset[i].id, c]),
+    )
+    if (cached.compact.size >= 32) cached.compact.clear()
+    cached.compact.set(key, short)
   }
-  return { labels: cached.labels, short };
+  return { labels: cached.labels, short }
 }
 function drawing(d, g, id, filter, highlight2) {
-  const tracks = d.tracks.map((t, i) => {
-    const mute = filter && d.overview && g.data.lines[i].code !== filter;
-    const a = path(t.points), w = t.branch ? 5 : 9;
-    return '<g class="track" opacity="' + (mute ? 0.12 : 1) + '"><path d="' + a + '" stroke="var(--paper)" stroke-width="' + (w + 4) + '"/><path class="rail" d="' + a + '" stroke="' + route(t.color) + '" stroke-width="' + w + '" ' + (t.hidden ? 'stroke-dasharray="7 6"' : "") + "/></g>";
-  }).join("");
-  const rings = d.orbit ? Array.from(
-    { length: Math.round((d.width - 310) / 2 / d.orbit) },
-    (_, i) => '<circle cx="' + d.width / 2 + '" cy="' + d.height / 2 + '" r="' + (i + 1) * d.orbit + '" fill="none" stroke="var(--rule)" stroke-width="1.5"/>'
-  ).join("") : "";
-  const circles = d.dial ? '<g transform="translate(510 380)" fill="none" stroke="var(--grid)"><circle r="85"/><circle r="155"/><circle r="228"/><circle r="277"/><circle r="345"/><circle r="383" stroke-dasharray="2 6"/></g>' + dial() : "";
-  const { labels, short } = labelsFor(d, highlight2);
-  const stations = d.stations.map(
-    (s, i) => '<g opacity="' + (filter && d.overview && g.stops.get(s.id)?.line.code !== filter ? 0.19 : 1) + '">' + station(s, s.id === id, !!(d.overview || d.orbit), g, i, labels[i], short.get(s.id)) + "</g>"
-  ).join("");
-  return '<svg class="diagram" role="group" aria-label="' + (d.overview ? "Route map" : "Dependencies") + '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + d.width + " " + d.height + '">' + rings + circles + '<g class="tracks" fill="none" stroke-linecap="round" stroke-linejoin="round">' + tracks + "</g>" + stations + "</svg>";
+  const tracks = d.tracks
+    .map((t, i) => {
+      const mute = filter && d.overview && g.data.lines[i].code !== filter
+      const a = path(t.points),
+        w = t.branch ? 5 : 9
+      return (
+        '<g class="track" opacity="' +
+        (mute ? 0.12 : 1) +
+        '"><path d="' +
+        a +
+        '" stroke="var(--paper)" stroke-width="' +
+        (w + 4) +
+        '"/><path class="rail" d="' +
+        a +
+        '" stroke="' +
+        route(t.color) +
+        '" stroke-width="' +
+        w +
+        '" ' +
+        (t.hidden ? 'stroke-dasharray="7 6"' : "") +
+        "/></g>"
+      )
+    })
+    .join("")
+  const rings = d.orbit
+    ? Array.from(
+        { length: Math.round((d.width - 310) / 2 / d.orbit) },
+        (_, i) =>
+          '<circle cx="' +
+          d.width / 2 +
+          '" cy="' +
+          d.height / 2 +
+          '" r="' +
+          (i + 1) * d.orbit +
+          '" fill="none" stroke="var(--rule)" stroke-width="1.5"/>',
+      ).join("")
+    : ""
+  const circles = d.dial
+    ? '<g transform="translate(510 380)" fill="none" stroke="var(--grid)"><circle r="85"/><circle r="155"/><circle r="228"/><circle r="277"/><circle r="345"/><circle r="383" stroke-dasharray="2 6"/></g>' +
+      dial()
+    : ""
+  const { labels, short } = labelsFor(d, highlight2)
+  const stations = d.stations
+    .map(
+      (s, i) =>
+        '<g opacity="' +
+        (filter && d.overview && g.stops.get(s.id)?.line.code !== filter ? 0.19 : 1) +
+        '">' +
+        station(s, s.id === id, !!(d.overview || d.orbit), g, i, labels[i], short.get(s.id)) +
+        "</g>",
+    )
+    .join("")
+  return (
+    '<svg class="diagram" role="group" aria-label="' +
+    (d.overview ? "Route map" : "Dependencies") +
+    '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
+    d.width +
+    " " +
+    d.height +
+    '">' +
+    rings +
+    circles +
+    '<g class="tracks" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+    tracks +
+    "</g>" +
+    stations +
+    "</svg>"
+  )
 }
 
 // src/logic.ts
@@ -3776,30 +4230,32 @@ var phrases = {
   ne: "These differ",
   implies: "If the first holds, so does the second",
   forall: "For every",
-  exists: "There exists"
-};
+  exists: "There exists",
+}
 function conclusion(logic, depth = 0) {
-  if (logic.op === "atom") return '<code class="literal">' + esc(logic.text) + "</code>";
+  if (logic.op === "atom") return '<code class="literal">' + esc(logic.text) + "</code>"
   const connector = {
     eq: "=",
     ne: "≠",
     iff: "↔",
     implies: "↓",
     and: "and",
-    or: "or"
-  };
-  const children = logic.parts.map((c) => conclusion(c, depth + 1));
-  return `<div class="logic lvl${depth % 3}"><strong>${phrases[logic.op]}</strong>${logic.text ? '<code class="witness">' + esc(logic.text) + "</code>" : ""}<div class="logicBody">${children.join('<small class="junction">' + (connector[logic.op] ?? "") + "</small>")}</div></div>`;
+    or: "or",
+  }
+  const children = logic.parts.map((c) => conclusion(c, depth + 1))
+  return `<div class="logic lvl${depth % 3}"><strong>${phrases[logic.op]}</strong>${logic.text ? '<code class="witness">' + esc(logic.text) + "</code>" : ""}<div class="logicBody">${children.join('<small class="junction">' + (connector[logic.op] ?? "") + "</small>")}</div></div>`
 }
 function summary(n) {
-  if (!n.logic) return "Defined in " + n.module + ".";
-  const quant = n.binders?.filter((b) => !b.hypothesis).length ?? 0;
-  const hypotheses = n.binders?.filter((b) => b.hypothesis).length ?? 0;
-  const count2 = (k, noun, plural = noun + "s") => k + " " + (k === 1 ? noun : plural);
+  if (!n.logic) return "Defined in " + n.module + "."
+  const quant = n.binders?.filter((b) => !b.hypothesis).length ?? 0
+  const hypotheses = n.binders?.filter((b) => b.hypothesis).length ?? 0
+  const count2 = (k, noun, plural = noun + "s") => k + " " + (k === 1 ? noun : plural)
   const scope2 = [
     quant ? count2(quant, "parameter") : "",
-    hypotheses ? count2(hypotheses, "hypothesis", "hypotheses") : ""
-  ].filter(Boolean).join(" · ");
+    hypotheses ? count2(hypotheses, "hypothesis", "hypotheses") : "",
+  ]
+    .filter(Boolean)
+    .join(" · ")
   const description = {
     atom: "A single conclusion",
     and: "A pair of conclusions",
@@ -3810,108 +4266,133 @@ function summary(n) {
     not: "A negation",
     exists: "An existence claim",
     forall: "A universal claim",
-    implies: "An implication"
-  };
-  return [description[n.logic.op], scope2].filter(Boolean).join(" · ");
+    implies: "An implication",
+  }
+  return [description[n.logic.op], scope2].filter(Boolean).join(" · ")
 }
 
 // src/inspector.ts
-var cap = (v) => v.toString().padStart(2, "0");
-var button = (action, title, body, cls = "") => `<button type="button" class="${cls}" data-act="${esc(action)}" aria-label="${esc(title)}" title="${esc(title)}">${body}</button>`;
-var tool = (action, title, glyph, cls = "round") => button(action, title, icon(glyph), cls);
+var cap = (v) => v.toString().padStart(2, "0")
+var button = (action, title, body, cls = "") =>
+  `<button type="button" class="${cls}" data-act="${esc(action)}" aria-label="${esc(title)}" title="${esc(title)}">${body}</button>`
+var tool = (action, title, glyph, cls = "round") => button(action, title, icon(glyph), cls)
 function badge(l) {
-  return `<span class="badge" style="--active:${route(l.color)};--on-active:${onRoute(l.color)}">${esc(l.code)}</span>`;
+  return `<span class="badge" style="--active:${route(l.color)};--on-active:${onRoute(l.color)}">${esc(l.code)}</span>`
 }
 function row(g, id, link) {
-  const n = g.get(id), s = g.stops.get(id);
-  const ref = link && edge(g, link.from, id, link.mode);
-  const detail = s ? n.name.split(".").slice(-2).join(".") : n.name;
-  const info = ref?.refs.map((r) => r.part + (r.via.length ? " via " + r.via.join(" → ") : "")).join(" · ");
-  const subtitle = ref ? detail : n.kind + " · " + n.name;
-  const tag = ref && (link?.mode === "all" || link?.mode === "usedBy") ? ref.description : "";
+  const n = g.get(id),
+    s = g.stops.get(id)
+  const ref = link && edge(g, link.from, id, link.mode)
+  const detail = s ? n.name.split(".").slice(-2).join(".") : n.name
+  const info = ref?.refs
+    .map((r) => r.part + (r.via.length ? " via " + r.via.join(" → ") : ""))
+    .join(" · ")
+  const subtitle = ref ? detail : n.kind + " · " + n.name
+  const tag = ref && (link?.mode === "all" || link?.mode === "usedBy") ? ref.description : ""
   return `<button class="row${ref?.hidden ? " more" : ""}" data-id="${esc(id)}" ${link ? 'data-reference="' + link.mode + '"' : ""} title="${esc([n.name, info].filter(Boolean).join(" · "))}" style="--active:${route(link?.color ?? s?.line.color ?? "#778699")}">
-  <span class="dot"></span><div>${esc(g.label(id))}${tag ? '<span class="edgeKind">' + esc(tag) + "</span>" : ""}<small>${esc(subtitle)}${ref?.hidden ? " · via helper" : ""}</small></div>${icon("next", 16)}</button>`;
+  <span class="dot"></span><div>${esc(g.label(id))}${tag ? '<span class="edgeKind">' + esc(tag) + "</span>" : ""}<small>${esc(subtitle)}${ref?.hidden ? " · via helper" : ""}</small></div>${icon("next", 16)}</button>`
 }
 function timeline(t) {
-  const labels = Array.from(new Set(t.spans.map((r) => r.label)));
+  const labels = Array.from(new Set(t.spans.map((r) => r.label)))
   return `<div class="callTrace"><div class="space"><span>Steps before refusal</span><strong>${t.ordinal}</strong></div>
  <div class="spans">${t.spans.map((r) => `<span style="flex-grow:${r.count};--track:${route(branchColor(labels.indexOf(r.label)))}">${esc(r.label)} · ${r.count}</span>`).join("")}</div>
- <div class="stopMark">${icon("x", 15)} ${esc(t.actor)} · local step ${t.step}</div></div>`;
+ <div class="stopMark">${icon("x", 15)} ${esc(t.actor)} · local step ${t.step}</div></div>`
 }
 function recordedExample(ex, opt) {
-  const current = ex.rows[opt] ?? ex.rows[0];
+  const current = ex.rows[opt] ?? ex.rows[0]
   return `<h2>${esc(ex.title)}</h2><p>Selected input · <strong>${esc(current.choice)}</strong></p>
  <p>${esc(current.explanation)}</p><h3>Example source</h3><p>This code ran when the atlas was built. Choosing an input displays the recorded result.</p>
- <pre>${esc(ex.source)}</pre>`;
+ <pre>${esc(ex.source)}</pre>`
 }
 function sample(ex, opt) {
-  const current = ex.rows[opt] ?? ex.rows[0];
-  const cell = (a, cls = "") => `<span class="cell ${a === "·" ? "blank" : cls}"${a === "·" ? ' aria-label="Empty"' : ""}>${esc(a)}</span>`;
-  const result = current.trace ? timeline(current.trace) : current.before ? `<div class="cells"><div class="bank"><small>Before</small><div>${current.before.map((v) => cell(v)).join("")}</div></div>${icon("arrow", 18)}
-     <div class="bank"><small>${current.after ? "After" : "Result"}</small><div>${current.after?.map((v, i) => cell(v, v !== current.before?.[i] ? "new" : "")).join("") ?? '<span class="cell conflict">' + esc(current.result) + "</span>"}</div></div></div>` : `<div class="calc ${current.success ? "ok" : "warn"}">${esc(current.result)}</div>`;
+  const current = ex.rows[opt] ?? ex.rows[0]
+  const cell = (a, cls = "") =>
+    `<span class="cell ${a === "·" ? "blank" : cls}"${a === "·" ? ' aria-label="Empty"' : ""}>${esc(a)}</span>`
+  const result = current.trace
+    ? timeline(current.trace)
+    : current.before
+      ? `<div class="cells"><div class="bank"><small>Before</small><div>${current.before.map((v) => cell(v)).join("")}</div></div>${icon("arrow", 18)}
+     <div class="bank"><small>${current.after ? "After" : "Result"}</small><div>${current.after?.map((v, i) => cell(v, v !== current.before?.[i] ? "new" : "")).join("") ?? '<span class="cell conflict">' + esc(current.result) + "</span>"}</div></div></div>`
+      : `<div class="calc ${current.success ? "ok" : "warn"}">${esc(current.result)}</div>`
   return `<section class="illustration" aria-label="Recorded Lean example">
     <div class="space"><span class="caps">${esc(ex.title)}</span>${ex.source ? button("readExample", "Inspect recorded Lean example", icon("code", 14) + " Recorded in Lean", "tiny exerciseSource") : "<small>Recorded in Lean</small>"}</div>
     ${ex.context ? `<p>${esc(ex.context)}</p>` : ""}
     <div class="options" role="group" aria-label="Example inputs">${ex.rows.map((r, i) => `<button aria-pressed="${i === opt}" data-choice="${i}">${esc(r.choice)}</button>`).join("")}</div>
     <div class="outcome">${result}<p>${esc(current.explanation)}</p>${current.connection ? `<button class="connect" data-act="connection"><span>${esc(current.connection)}</span>${icon("arrow", 16)}</button>` : ""}</div>
-    </section>`;
+    </section>`
 }
 function clauseLinks(g, refs = []) {
-  if (!g || !refs.length) return "";
-  return `<div class="clauseLinks"><small>Indexed names</small>${[...new Set(refs)].map((id) => {
-    const n = g.get(id);
-    return `<button data-id="${esc(id)}" data-reference="type" data-clause title="${esc(n.name)}" aria-label="Open ${esc(n.kind)} ${esc(n.name)}"><code>${esc(n.name.split(".").slice(-2).join("."))}</code>${icon("arrow", 13)}</button>`;
-  }).join("")}</div>`;
+  if (!g || !refs.length) return ""
+  return `<div class="clauseLinks"><small>Indexed names</small>${[...new Set(refs)]
+    .map((id) => {
+      const n = g.get(id)
+      return `<button data-id="${esc(id)}" data-reference="type" data-clause title="${esc(n.name)}" aria-label="Open ${esc(n.kind)} ${esc(n.name)}"><code>${esc(n.name.split(".").slice(-2).join("."))}</code>${icon("arrow", 13)}</button>`
+    })
+    .join("")}</div>`
 }
 function binding(n, b, g) {
-  const i = n.binders.indexOf(b);
-  return `<div class="binding"><b>${esc(b.label)}</b><code>${esc(b.type)}</code></div>${clauseLinks(g, n.clauses?.binders[i])}`;
+  const i = n.binders.indexOf(b)
+  return `<div class="binding"><b>${esc(b.label)}</b><code>${esc(b.type)}</code></div>${clauseLinks(g, n.clauses?.binders[i])}`
 }
 function readingGuide(n, reading, wide, g) {
-  const logic = n.logic;
-  const rows = [];
-  const hypotheses = n.binders?.filter((b) => b.hypothesis) ?? [];
-  const params = n.binders?.filter((b) => !b.hypothesis) ?? [];
+  const logic = n.logic
+  const rows = []
+  const hypotheses = n.binders?.filter((b) => b.hypothesis) ?? []
+  const params = n.binders?.filter((b) => !b.hypothesis) ?? []
   if (reading.given)
     rows.push({
       title: "Given",
       text: reading.given,
-      lean: hypotheses.map((b) => binding(n, b, g)).join("")
-    });
+      lean: hypotheses.map((b) => binding(n, b, g)).join(""),
+    })
   const headings = {
     iff: ["Equivalent conditions · A", "Equivalent conditions · B"],
     and: ["First conclusion", "Second conclusion"],
     exists: ["There exists"],
     not: ["Ruled out"],
-    eq: ["Equality"]
-  };
+    eq: ["Equality"],
+  }
   reading.parts.forEach((part, i) => {
-    const expr = logic.op === "and" || logic.op === "iff" ? logic.parts[i] : logic;
+    const expr = logic.op === "and" || logic.op === "iff" ? logic.parts[i] : logic
     rows.push({
       title: headings[logic.op]?.[i] ?? "Conclusion",
       text: part,
-      lean: conclusion(expr) + clauseLinks(g, n.clauses?.conclusions[i])
-    });
-  });
-  const paired = logic.op === "and" || logic.op === "iff";
+      lean: conclusion(expr) + clauseLinks(g, n.clauses?.conclusions[i]),
+    })
+  })
+  const paired = logic.op === "and" || logic.op === "iff"
   return `<div class="reading">
   <h2>${esc(reading.question)}</h2>
   <p class="note">${wide ? "Read the explanation alongside its Lean expressions." : "Open a clause to see its Lean expressions."}${n.clauses ? " Indexed names can include implicit arguments." : ""}</p>
-  ${rows.map((r, i) => {
-    const join = i === 0 ? "" : paired && i === rows.length - 1 ? logic.op === "iff" ? "if and only if" : "and" : "then";
-    return (join ? `<div class="bridge">${join}</div>` : "") + `<details class="clause" ${wide ? "open" : ""}><summary><span class="caps">${esc(r.title)}</span><span>${esc(r.text)}</span></summary><div class="exact">${r.lean}</div></details>`;
-  }).join("")}
+  ${rows
+    .map((r, i) => {
+      const join =
+        i === 0
+          ? ""
+          : paired && i === rows.length - 1
+            ? logic.op === "iff"
+              ? "if and only if"
+              : "and"
+            : "then"
+      return (
+        (join ? `<div class="bridge">${join}</div>` : "") +
+        `<details class="clause" ${wide ? "open" : ""}><summary><span class="caps">${esc(r.title)}</span><span>${esc(r.text)}</span></summary><div class="exact">${r.lean}</div></details>`
+      )
+    })
+    .join("")}
   ${params.length ? `<details><summary>Parameters · ${params.length}</summary>${params.map((b) => binding(n, b, g)).join("")}</details>` : ""}
   <details><summary>Complete Lean statement</summary><pre>${esc(n.signature)}</pre></details>
-  </div>`;
+  </div>`
 }
 function statement(n, wide = false, reading, g) {
-  const slots = n.binders ?? [], params = slots.filter((b) => !b.hypothesis), given = slots.filter((b) => b.hypothesis);
-  const rows = (bs) => bs.map((b) => binding(n, b, g)).join("");
+  const slots = n.binders ?? [],
+    params = slots.filter((b) => !b.hypothesis),
+    given = slots.filter((b) => b.hypothesis)
+  const rows = (bs) => bs.map((b) => binding(n, b, g)).join("")
   const title = `<div class="space"><code class="declarationName">${esc(n.kind)} ${esc(n.name)}</code>${wide ? "" : tool("readClaim", "Open statement diagram", "expand")}</div>
-  ${!wide && g && g.data.nodes.length > 1 ? `<button class="inlineLink compareLink" data-pair="${esc(n.id)}">${icon("link", 15)} Compare with another declaration</button>` : ""}`;
+  ${!wide && g && g.data.nodes.length > 1 ? `<button class="inlineLink compareLink" data-pair="${esc(n.id)}">${icon("link", 15)} Compare with another declaration</button>` : ""}`
   if (reading)
-    return `<section class="source claim">${title}${readingGuide(n, reading, wide, g)}</section>`;
+    return `<section class="source claim">${title}${readingGuide(n, reading, wide, g)}</section>`
   return `<section class="source claim">${title}
   ${params.length ? "<details" + (wide ? " open" : "") + "><summary>Parameters · " + params.length + "</summary>" + rows(params) + "</details>" : ""}
   ${given.length ? '<h3 style="margin-top:16px">Given</h3>' + rows(given) : ""}
@@ -3919,243 +4400,325 @@ function statement(n, wide = false, reading, g) {
   ${n.logic ? conclusion(n.logic) : "<pre>" + esc(n.claim || n.signature) + "</pre>"}
   ${clauseLinks(g, n.clauses?.conclusions.flat())}
   ${n.logic && n.logic.op !== "atom" ? "<details><summary>Original conclusion</summary><pre>" + esc(n.claim) + "</pre></details>" : ""}
-  <p class="note">${given.length ? "These hypotheses belong to this statement. " : ""}See Lean for the original type and its axioms.</p></section>`;
+  <p class="note">${given.length ? "These hypotheses belong to this statement. " : ""}See Lean for the original type and its axioms.</p></section>`
 }
 var axiomNames = {
   propext: "Equivalent propositions are equal.",
   "Classical.choice": "Choose an element of a nonempty type.",
   "Quot.sound": "Related elements have equal images in the quotient.",
-  sorryAx: "Lean’s placeholder for a missing proof."
-};
+  sorryAx: "Lean’s placeholder for a missing proof.",
+}
 function axioms(n) {
-  return `<p class="note">These are the axioms Lean collected across dependencies. The claim lists the input hypotheses separately.</p>${n.axioms.length ? n.axioms.map((a) => `<p class="axiom"><code>${esc(a)}</code>${esc(Object.hasOwn(axiomNames, a) ? axiomNames[a] : "Additional axiom. Check its statement before relying on this result.")}</p>`).join("") : "<p>No axioms listed.</p>"}`;
+  return `<p class="note">These are the axioms Lean collected across dependencies. The claim lists the input hypotheses separately.</p>${n.axioms.length ? n.axioms.map((a) => `<p class="axiom"><code>${esc(a)}</code>${esc(Object.hasOwn(axiomNames, a) ? axiomNames[a] : "Additional axiom. Check its statement before relying on this result.")}</p>`).join("") : "<p>No axioms listed.</p>"}`
 }
 function sourceLink(n) {
-  return n.url ? `<a target="_blank" rel="noopener noreferrer" href="${esc(n.url)}">Open source ${icon("external", 14)}</a>` : "";
+  return n.url
+    ? `<a target="_blank" rel="noopener noreferrer" href="${esc(n.url)}">Open source ${icon("external", 14)}</a>`
+    : ""
 }
 function source(n) {
   return `<section class="source">
   <div class="space"><h3>${esc(n.kind)} · Statement</h3>${button("expand", "Open full source", icon("expand", 15) + " Expand", "tiny")}</div>
   <p class="note"><code>${esc(n.name)}</code></p><pre>${esc(n.signature)}</pre>
   <details open><summary>Transitive axioms · ${n.axioms.length}</summary>${axioms(n)}</details>
-  ${n.source ? `<h3 style="margin-top:16px">Source · lines ${n.start}–${n.end}</h3><pre>${esc(n.source)}</pre>` : '<p class="note">Source text was omitted from this export.</p>'}${sourceLink(n)}</section>`;
+  ${n.source ? `<h3 style="margin-top:16px">Source · lines ${n.start}–${n.end}</h3><pre>${esc(n.source)}</pre>` : '<p class="note">Source text was omitted from this export.</p>'}${sourceLink(n)}</section>`
 }
 function inSource(n, target) {
-  const found = n.mentions?.filter(([k]) => k === target);
+  const found = n.mentions?.filter(([k]) => k === target)
   if (!found?.length)
-    return n.mentions?.length ? '<p class="note">No source location is recorded for this reference. Lean may supply a name implicitly.</p>' : "";
-  const detail = found.length === 1 ? "line " + found[0][1] : count(found.length, "mention");
-  return `<button class="showMention" data-owner="${esc(n.id)}" data-target="${esc(target)}">${icon("code", 15)} Show in Lean · ${detail} ${icon("expand", 14)}</button>`;
+    return n.mentions?.length
+      ? '<p class="note">No source location is recorded for this reference. Lean may supply a name implicitly.</p>'
+      : ""
+  const detail = found.length === 1 ? "line " + found[0][1] : count(found.length, "mention")
+  return `<button class="showMention" data-owner="${esc(n.id)}" data-target="${esc(target)}">${icon("code", 15)} Show in Lean · ${detail} ${icon("expand", 14)}</button>`
 }
 function fullSource(n, target) {
-  const refs = (n.mentions ?? []).filter(([k]) => k === target?.id);
-  const byLine = /* @__PURE__ */ new Map();
+  const refs = (n.mentions ?? []).filter(([k]) => k === target?.id)
+  const byLine = /* @__PURE__ */ new Map()
   for (const match of refs) {
-    if (!byLine.has(match[1])) byLine.set(match[1], []);
-    byLine.get(match[1]).push(match);
+    if (!byLine.has(match[1])) byLine.set(match[1], [])
+    byLine.get(match[1]).push(match)
   }
   const render = (text, line) => {
-    let at = 0, html = "";
+    let at = 0,
+      html = ""
     for (const [, , start, end] of (byLine.get(line) ?? []).sort((a, b) => a[2] - b[2])) {
-      if (start < at) continue;
-      html += esc(text.slice(at, start)) + "<mark>" + esc(text.slice(start, end)) + "</mark>";
-      at = end;
+      if (start < at) continue
+      html += esc(text.slice(at, start)) + "<mark>" + esc(text.slice(start, end)) + "</mark>"
+      at = end
     }
-    return `<span class="codeLine" data-no="${line}">${html}${esc(text.slice(at))}</span>`;
-  };
-  const lines = n.source?.split("\n").map((line, i) => render(line, n.start + i)).join("\n");
-  const statement2 = `<h3>Statement</h3><pre>${esc(n.signature)}</pre>`;
-  const focus = target && refs.length ? `<div class="mentionHead">
+    return `<span class="codeLine" data-no="${line}">${html}${esc(text.slice(at))}</span>`
+  }
+  const lines = n.source
+    ?.split("\n")
+    .map((line, i) => render(line, n.start + i))
+    .join("\n")
+  const statement2 = `<h3>Statement</h3><pre>${esc(n.signature)}</pre>`
+  const focus =
+    target && refs.length
+      ? `<div class="mentionHead">
   <div><small>Mentions of</small><code>${esc(target.name)}</code></div>
   <div class="space">${refs.length > 1 ? tool("priorMention", "Previous mention", "back") : ""}
   <small role="status"></small>
   ${refs.length > 1 ? tool("nextMention", "Next mention", "next") : ""}</div></div>
-  <p class="note">Lean’s editor index locates the written name. The dependency comes from the compiled term. Implicit uses may have no source position.</p>` : "";
-  const name = (text) => esc(text).replaceAll(".", ".<wbr>");
-  const offset = Math.max(5, String(n.end).length + 2);
+  <p class="note">Lean’s editor index locates the written name. The dependency comes from the compiled term. Implicit uses may have no source position.</p>`
+      : ""
+  const name = (text) => esc(text).replaceAll(".", ".<wbr>")
+  const offset = Math.max(5, String(n.end).length + 2)
   return `<h2 class="sourceTitle">${name(n.name)}</h2><div class="space sourceLocation"><code>${name(n.module)} · L${n.start}–${n.end}</code> ${sourceLink(n)}</div>
  ${focus || statement2}${lines ? (focus ? "" : "<h3>Lean source</h3>") + '<pre tabindex="0" role="region" aria-label="Lean source" style="--line-offset:' + offset + 'ch" class="fullSource' + (focus ? " withMarks" : "") + '">' + lines + "</pre>" : "<p>Source text was omitted from this export.</p>"}
  ${focus ? "<details><summary>Complete Lean statement</summary><pre>" + esc(n.signature) + "</pre></details>" : ""}
- <details><summary>Transitive axioms · ${n.axioms.length}</summary>${axioms(n)}</details>`;
+ <details><summary>Transitive axioms · ${n.axioms.length}</summary>${axioms(n)}</details>`
 }
 function list(g, id, ids, mode, match = false) {
-  const item = (k, i) => row(g, k, { from: id, mode, color: match ? branchColor(i) : void 0 });
-  return ids.slice(0, 30).map(item).join("") + (ids.length > 30 ? `<details><summary>${ids.length - 30} more</summary>${ids.slice(30).map((x, i) => item(x, i + 30)).join("")}</details>` : "");
+  const item = (k, i) => row(g, k, { from: id, mode, color: match ? branchColor(i) : void 0 })
+  return (
+    ids.slice(0, 30).map(item).join("") +
+    (ids.length > 30
+      ? `<details><summary>${ids.length - 30} more</summary>${ids
+          .slice(30)
+          .map((x, i) => item(x, i + 30))
+          .join("")}</details>`
+      : "")
+  )
 }
 function navigation(line, index, project) {
   return `<div class="space"><button class="route" data-act="stops" title="Browse map stops">${badge(line)}<span>${esc(line.title)}<small class="kicker">${esc(project)}</small></span>${icon("list", 15)}</button>
- <div class="space">${tool("prev", "Previous stop", "back")}<span class="counter">${cap(index + 1)} / ${cap(line.stops.length)}</span>${tool("next", "Next stop", "next")}</div></div>`;
+ <div class="space">${tool("prev", "Previous stop", "back")}<span class="counter">${cap(index + 1)} / ${cap(line.stops.length)}</span>${tool("next", "Next stop", "next")}</div></div>`
 }
 function reference(g, { path: path2, mode }) {
-  const links = path2.slice(1).map((to, i) => edge(g, path2[i], to, mode));
-  const description = (r) => esc(g.label(r.owner)) + " cites " + esc(g.label(r.target)) + (r.hidden ? " via a helper" : "");
-  const first = links[0];
-  const summary2 = links.length === 1 ? description(first) : count(links.length, "link") + " from " + esc(g.label(path2[0])) + " · " + relations[mode].label;
+  const links = path2.slice(1).map((to, i) => edge(g, path2[i], to, mode))
+  const description = (r) =>
+    esc(g.label(r.owner)) + " cites " + esc(g.label(r.target)) + (r.hidden ? " via a helper" : "")
+  const first = links[0]
+  const summary2 =
+    links.length === 1
+      ? description(first)
+      : count(links.length, "link") +
+        " from " +
+        esc(g.label(path2[0])) +
+        " · " +
+        relations[mode].label
   return `<details class="reference"><summary>${summary2}</summary>
-  ${links.map(
-    (r, i) => `<section>${links.length === 1 ? "" : `<b>${i + 1}. ${description(r)}</b>`}
-    ${r.refs.map(
-      (ref) => `<div class="groupTitle">${ref.part === "body" ? "Body" : "Statement"} · ${ref.via.length ? count(ref.via.length, "hidden declaration") : "direct reference"}</div>
-    <ol>${[g.get(r.owner).name, ...ref.via, g.get(r.target).name].map((s) => `<li><code>${esc(s)}</code></li>`).join("")}</ol>`
-    ).join("")}${r.hidden ? "" : inSource(g.get(r.owner), r.target)}</section>`
-  ).join("")}
-  </details>`;
+  ${links
+    .map(
+      (r, i) => `<section>${links.length === 1 ? "" : `<b>${i + 1}. ${description(r)}</b>`}
+    ${r.refs
+      .map(
+        (
+          ref,
+        ) => `<div class="groupTitle">${ref.part === "body" ? "Body" : "Statement"} · ${ref.via.length ? count(ref.via.length, "hidden declaration") : "direct reference"}</div>
+    <ol>${[g.get(r.owner).name, ...ref.via, g.get(r.target).name].map((s) => `<li><code>${esc(s)}</code></li>`).join("")}</ol>`,
+      )
+      .join("")}${r.hidden ? "" : inSource(g.get(r.owner), r.target)}</section>`,
+    )
+    .join("")}
+  </details>`
 }
-function inspector(g, id, overview, tab, opt, guided = false, relation = "proof", passage, outgoing = "proof") {
-  const n = g.get(id), s = g.stops.get(id), p = g.data.projects.find((p2) => id.startsWith(p2.id + "/"));
-  const mode = overview ? "proof" : relation === "usedBy" ? outgoing : relation;
-  const refs = g.neighbors(id, mode), up = g.neighbors(id, "usedBy");
-  const i = s?.line.stops.findIndex((t) => t.id === id) ?? 0;
-  const summary2 = s?.stop.text || g.notes.get(id)?.text || n.doc.trim().replaceAll("**", "").replaceAll(String.fromCharCode(96), "");
-  const display = summary2 || summary(n);
-  const otherBody = n.body.filter((x) => !refs.includes(x));
+function inspector(
+  g,
+  id,
+  overview,
+  tab,
+  opt,
+  guided = false,
+  relation = "proof",
+  passage,
+  outgoing = "proof",
+) {
+  const n = g.get(id),
+    s = g.stops.get(id),
+    p = g.data.projects.find((p2) => id.startsWith(p2.id + "/"))
+  const mode = overview ? "proof" : relation === "usedBy" ? outgoing : relation
+  const refs = g.neighbors(id, mode),
+    up = g.neighbors(id, "usedBy")
+  const i = s?.line.stops.findIndex((t) => t.id === id) ?? 0
+  const summary2 =
+    s?.stop.text ||
+    g.notes.get(id)?.text ||
+    n.doc.trim().replaceAll("**", "").replaceAll(String.fromCharCode(96), "")
+  const display = summary2 || summary(n)
+  const otherBody = n.body.filter((x) => !refs.includes(x))
   const labels = [
     ["uses", mode === "type" ? "Type" : mode === "all" ? "All" : "Uses", refs.length],
     ["claim", "Claim", -1],
     ["incoming", "Used by", up.length],
-    ["lean", "Lean", -1]
-  ];
-  const drill = overview && !guided ? button(
-    "trace",
-    "Explore dependencies",
-    icon("tree") + '<span>Explore dependencies</span><span class="spacer"></span>' + icon("arrow"),
-    "cta"
-  ) : "";
-  const link = g.data.comparisons?.findIndex((c) => c.ids.includes(id)) ?? -1;
-  const actions = guided ? "" : `<div class="related">${button("route", "Plan a route from here", icon("pin", 15) + " Plan a route", "tiny")}${link >= 0 ? '<button class="tiny" data-compare="' + link + '">' + icon("link", 15) + " Compare models</button>" : ""}${button("evidence", "Inspect evidence", icon("stack", 15) + " Evidence", "tiny")}</div>`;
-  const selected = tab === "incoming" ? "usedBy" : mode;
-  const primary = tab === "incoming" ? up : refs;
-  const group = selected === "proof" ? "Theorems and axioms in the body" : selected === "type" ? "Names in the statement" : selected === "all" ? "Body and statement references" : "Declarations that cite this one";
-  const chosen = s?.stop.exercise?.rows[opt];
-  const application = chosen?.application ? `<div class="application"><div class="space"><b>${esc(chosen.choice)} · Recorded example</b>${button("example", "Change example", "Change", "tiny")}</div>${esc(chosen.application)}</div>` : "";
-  const tabBody = tab === "claim" ? application + statement(n, false, g.reading(id), g) : tab === "lean" ? source(n) : `${primary.length ? '<div class="groupTitle">' + group + "</div>" + list(g, id, primary, selected, !overview && relation === selected) : `<p class="note">${relations[selected].empty}${selected !== "usedBy" ? " External constants and axioms can still matter." : ""}</p>`}
+    ["lean", "Lean", -1],
+  ]
+  const drill =
+    overview && !guided
+      ? button(
+          "trace",
+          "Explore dependencies",
+          icon("tree") +
+            '<span>Explore dependencies</span><span class="spacer"></span>' +
+            icon("arrow"),
+          "cta",
+        )
+      : ""
+  const link = g.data.comparisons?.findIndex((c) => c.ids.includes(id)) ?? -1
+  const actions = guided
+    ? ""
+    : `<div class="related">${button("route", "Plan a route from here", icon("pin", 15) + " Plan a route", "tiny")}${link >= 0 ? '<button class="tiny" data-compare="' + link + '">' + icon("link", 15) + " Compare models</button>" : ""}${button("evidence", "Inspect evidence", icon("stack", 15) + " Evidence", "tiny")}</div>`
+  const selected = tab === "incoming" ? "usedBy" : mode
+  const primary = tab === "incoming" ? up : refs
+  const group =
+    selected === "proof"
+      ? "Theorems and axioms in the body"
+      : selected === "type"
+        ? "Names in the statement"
+        : selected === "all"
+          ? "Body and statement references"
+          : "Declarations that cite this one"
+  const chosen = s?.stop.exercise?.rows[opt]
+  const application = chosen?.application
+    ? `<div class="application"><div class="space"><b>${esc(chosen.choice)} · Recorded example</b>${button("example", "Change example", "Change", "tiny")}</div>${esc(chosen.application)}</div>`
+    : ""
+  const tabBody =
+    tab === "claim"
+      ? application + statement(n, false, g.reading(id), g)
+      : tab === "lean"
+        ? source(n)
+        : `${primary.length ? '<div class="groupTitle">' + group + "</div>" + list(g, id, primary, selected, !overview && relation === selected) : `<p class="note">${relations[selected].empty}${selected !== "usedBy" ? " External constants and axioms can still matter." : ""}</p>`}
    ${selected === "proof" && n.type.length ? `<details><summary>Statement references · ${n.type.length}</summary>${list(g, id, n.type, "type")}</details>` : ""}
    ${selected !== "usedBy" && otherBody.length ? `<details><summary>Other body references · ${otherBody.length}</summary>${list(g, id, otherBody, "all")}</details>` : ""}
    ${selected !== "usedBy" && n.external.length ? `<details><summary>External constants · ${n.external.length}</summary><p>These names fall outside the selected modules. They can include Lean’s standard library.</p><pre>${esc(n.external.join("\n"))}</pre></details>` : ""}
-   ${selected !== "usedBy" ? `<details><summary>Transitive axioms · ${n.axioms.length}</summary>${axioms(n)}</details>` : ""}`;
-  const risk = assumptions(n);
-  const heading = s && overview && !guided ? navigation(s.line, i, p.title) : `<div class="route">${s ? badge(s.line) : icon("book")} ${esc(p.title)} · ${esc(n.kind)}</div>`;
+   ${selected !== "usedBy" ? `<details><summary>Transitive axioms · ${n.axioms.length}</summary>${axioms(n)}</details>` : ""}`
+  const risk = assumptions(n)
+  const heading =
+    s && overview && !guided
+      ? navigation(s.line, i, p.title)
+      : `<div class="route">${s ? badge(s.line) : icon("book")} ${esc(p.title)} · ${esc(n.kind)}</div>`
   return `<div class="panel">
   ${heading}
   <h1 tabindex="-1">${esc(g.label(id))}</h1>
   ${passage ? reference(g, passage) : ""}
   ${risk.incomplete ? '<p class="warning">Incomplete proof. This declaration depends on sorryAx.</p>' : ""}
   ${risk.other.length ? '<p class="warning">Additional axioms · ' + esc(risk.other.join(", ")) + "</p>" : ""}
-  ${guided || tab === "claim" && g.reading(id) ? "" : '<p class="summary">' + esc(display) + "</p>"}
+  ${guided || (tab === "claim" && g.reading(id)) ? "" : '<p class="summary">' + esc(display) + "</p>"}
   ${s?.stop.note && tab === "uses" && !guided ? `<p class="boundary">${esc(s.stop.note)}</p>` : ""}
   ${s?.stop.exercise && tab === "uses" ? sample(s.stop.exercise, opt) : ""}
-  ${(!s || s.line.proof) && !n.doc && tab === "uses" ? n.logic ? '<div class="previewLogic">' + conclusion(n.logic) + "</div>" : `<pre>${esc(n.signature)}</pre>` : ""}
+  ${(!s || s.line.proof) && !n.doc && tab === "uses" ? (n.logic ? '<div class="previewLogic">' + conclusion(n.logic) + "</div>" : `<pre>${esc(n.signature)}</pre>`) : ""}
   ${drill}${actions}
   <div class="tabs" role="group" aria-label="Declaration details">${labels.map(([key, label, num]) => `<button data-tab="${key}" aria-pressed="${tab === key}">${key === "lean" ? icon("code", 15) : ""}${label}${num >= 0 ? `<span class="count">${num}</span>` : ""}</button>`).join("")}</div>
   <div class="tabBody">${tabBody}</div>
-  <div class="meta">${button("scope", "View indexed builds", esc(p.title) + " · Lean " + esc(p.lean) + (p.revision ? " · " + esc(p.revision.slice(0, 8)) : ""), "tiny")}<br>${esc(n.module)} · L${n.start}</div></div>`;
+  <div class="meta">${button("scope", "View indexed builds", esc(p.title) + " · Lean " + esc(p.lean) + (p.revision ? " · " + esc(p.revision.slice(0, 8)) : ""), "tiny")}<br>${esc(n.module)} · L${n.start}</div></div>`
 }
 
 // src/directory.ts
 function directory(g, id) {
-  const questions = [...g.stops.values()].some((s) => s.stop.reading);
+  const questions = [...g.stops.values()].some((s) => s.stop.reading)
   return `<h2>${questions ? "Browse by question" : "Browse map stops"}</h2>
   <p>Choose any of the ${count(g.stops.size, "labelled stop")}. ${g.data.lines.every((l) => l.proof) ? "Each line follows proof references." : "Each line groups a topic. Open Dependencies for the actual references."}</p>
   <div class="query">${icon("search", 18)}<input type="search" aria-label="Filter map stops" placeholder="${questions ? "Filter questions, titles or lines" : "Filter titles or lines"}"></div>
   <p class="dirStatus note" role="status"></p>
-  <div class="directory">${g.data.lines.map((l) => {
-    const p = g.data.projects.find((p2) => l.stops[0].id.startsWith(p2.id + "/"));
-    const shared = p && l.stops.every((s) => s.id.startsWith(p.id + "/"));
-    const project = shared ? p.title : "";
-    return `<details ${g.stops.get(id)?.line === l ? "open" : ""}>
+  <div class="directory">${g.data.lines
+    .map((l) => {
+      const p = g.data.projects.find((p2) => l.stops[0].id.startsWith(p2.id + "/"))
+      const shared = p && l.stops.every((s) => s.id.startsWith(p.id + "/"))
+      const project = shared ? p.title : ""
+      return `<details ${g.stops.get(id)?.line === l ? "open" : ""}>
      <summary>${badge(l)} ${esc(l.title)} <small>${esc(project)} · ${l.stops.length}</small></summary>
-     ${l.stops.map(
-      (s, i) => `<button data-stop="${esc(s.id)}" ${s.id === id ? 'aria-current="location"' : ""}>
-     <span>${esc(l.code)}${i + 1}</span><span>${esc(s.reading?.question ?? s.label)}<small>${esc(s.reading ? s.label : g.get(s.id).name)}</small></span>${icon(s.id === id ? "check" : "arrow", 16)}</button>`
-    ).join("")}
-    </details>`;
-  }).join("")}</div>
-  <p class="note">Looking for something else? <button class="inlineLink" data-act="search">Search all ${count(g.data.nodes.length, "declaration")} ${icon("arrow", 15)}</button></p>`;
+     ${l.stops
+       .map(
+         (
+           s,
+           i,
+         ) => `<button data-stop="${esc(s.id)}" ${s.id === id ? 'aria-current="location"' : ""}>
+     <span>${esc(l.code)}${i + 1}</span><span>${esc(s.reading?.question ?? s.label)}<small>${esc(s.reading ? s.label : g.get(s.id).name)}</small></span>${icon(s.id === id ? "check" : "arrow", 16)}</button>`,
+       )
+       .join("")}
+    </details>`
+    })
+    .join("")}</div>
+  <p class="note">Looking for something else? <button class="inlineLink" data-act="search">Search all ${count(g.data.nodes.length, "declaration")} ${icon("arrow", 15)}</button></p>`
 }
 function bindDirectory(shell2) {
-  const input = shell2.querySelector(".query input");
-  const groups = Array.from(shell2.querySelectorAll(".directory details"));
-  const original = groups.map((x) => x.open);
-  const status = shell2.querySelector(".dirStatus");
+  const input = shell2.querySelector(".query input")
+  const groups = Array.from(shell2.querySelectorAll(".directory details"))
+  const original = groups.map((x) => x.open)
+  const status = shell2.querySelector(".dirStatus")
   input.oninput = () => {
-    const tokens2 = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    let total = 0;
+    const tokens2 = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean)
+    let total = 0
     groups.forEach((group, index) => {
-      const title = group.querySelector("summary").textContent;
-      let matches = 0;
+      const title = group.querySelector("summary").textContent
+      let matches = 0
       for (const item of group.querySelectorAll("button")) {
-        const text = [title, item.textContent, item.dataset.stop].join(" ").toLowerCase();
-        item.hidden = !tokens2.every((q) => text.includes(q));
-        if (!item.hidden) matches++;
+        const text = [title, item.textContent, item.dataset.stop].join(" ").toLowerCase()
+        item.hidden = !tokens2.every((q) => text.includes(q))
+        if (!item.hidden) matches++
       }
-      group.hidden = !matches;
-      group.open = tokens2.length ? matches > 0 : original[index];
-      total += matches;
-    });
-    status.textContent = tokens2.length ? count(total, "matching stop") : "";
-  };
+      group.hidden = !matches
+      group.open = tokens2.length ? matches > 0 : original[index]
+      total += matches
+    })
+    status.textContent = tokens2.length ? count(total, "matching stop") : ""
+  }
   input.onkeydown = (ev) => {
-    if (ev.isComposing || !["ArrowDown", "Enter"].includes(ev.key)) return;
-    const first = shell2.querySelector(
-      ".directory details[open] button:not([hidden])"
-    );
-    if (!first) return;
-    ev.preventDefault();
-    if (ev.key === "Enter") first.click();
-    else first.focus();
-  };
-  input.focus();
+    if (ev.isComposing || !["ArrowDown", "Enter"].includes(ev.key)) return
+    const first = shell2.querySelector(".directory details[open] button:not([hidden])")
+    if (!first) return
+    ev.preventDefault()
+    if (ev.key === "Enter") first.click()
+    else first.focus()
+  }
+  input.focus()
 }
 
 // src/camera.ts
-var naturalScale = (d, box) => Math.min(box.width / d.width, box.height / d.height);
-var clamp = (x, l, h) => Math.min(h, Math.max(l, x));
+var naturalScale = (d, box) => Math.min(box.width / d.width, box.height / d.height)
+var clamp = (x, l, h) => Math.min(h, Math.max(l, x))
 function centre(d, box, zoom, point) {
-  const scale = zoom * naturalScale(d, box);
+  const scale = zoom * naturalScale(d, box)
   return {
     zoom,
-    tx: (1 - zoom) * box.width / 2 + (d.width / 2 - point.x) * scale,
-    ty: (1 - zoom) * box.height / 2 + (d.height / 2 - point.y) * scale
-  };
+    tx: ((1 - zoom) * box.width) / 2 + (d.width / 2 - point.x) * scale,
+    ty: ((1 - zoom) * box.height) / 2 + (d.height / 2 - point.y) * scale,
+  }
 }
 function framed(d, box, strip) {
-  const scale = naturalScale(d, box);
-  const mid = { x: d.width / 2, y: d.height / 2 };
-  if (!(scale > 0)) return { zoom: 1, tx: 0, ty: 0 };
-  if (strip) return centre(d, box, Math.min(1, 1.24 / scale), mid);
-  if (d.overview) return { zoom: 1, tx: 0, ty: 0 };
-  if (scale >= 0.78) return centre(d, box, Math.min(1, 1.28 / scale), mid);
-  const root = d.stations[0];
-  const readable = Math.max(scale, Math.min(0.86, Math.max(0.68, box.width / 485)));
-  const zoom = readable / scale;
-  const halfWidth = box.width / (2 * readable), halfHeight = box.height / (2 * readable);
-  const margin = Math.min(halfWidth, d.orbit ? 95 : 121);
-  const top = Math.min(halfHeight, d.orbit ? 94 : 42);
-  const first = d.stations.filter((s) => s.focus || s.parent === 0);
-  const minY = Math.min(...first.map((s) => s.y)), maxY = Math.max(...first.map((s) => s.y));
-  const centreY = d.orbit ? mid.y : maxY - minY + 70 <= 2 * halfHeight ? (minY + maxY) / 2 : root.y;
+  const scale = naturalScale(d, box)
+  const mid = { x: d.width / 2, y: d.height / 2 }
+  if (!(scale > 0)) return { zoom: 1, tx: 0, ty: 0 }
+  if (strip) return centre(d, box, Math.min(1, 1.24 / scale), mid)
+  if (d.overview) return { zoom: 1, tx: 0, ty: 0 }
+  if (scale >= 0.78) return centre(d, box, Math.min(1, 1.28 / scale), mid)
+  const root = d.stations[0]
+  const readable = Math.max(scale, Math.min(0.86, Math.max(0.68, box.width / 485)))
+  const zoom = readable / scale
+  const halfWidth = box.width / (2 * readable),
+    halfHeight = box.height / (2 * readable)
+  const margin = Math.min(halfWidth, d.orbit ? 95 : 121)
+  const top = Math.min(halfHeight, d.orbit ? 94 : 42)
+  const first = d.stations.filter((s) => s.focus || s.parent === 0)
+  const minY = Math.min(...first.map((s) => s.y)),
+    maxY = Math.max(...first.map((s) => s.y))
+  const centreY = d.orbit ? mid.y : maxY - minY + 70 <= 2 * halfHeight ? (minY + maxY) / 2 : root.y
   const point = {
     x: clamp(mid.x, root.x - halfWidth + margin, root.x + halfWidth - margin),
-    y: clamp(centreY, root.y - halfHeight + top, root.y + halfHeight - top)
-  };
-  return centre(d, box, zoom, point);
+    y: clamp(centreY, root.y - halfHeight + top, root.y + halfHeight - top),
+  }
+  return centre(d, box, zoom, point)
 }
 function viewport(d, box, c) {
-  const { tx, ty, zoom } = c;
-  const scale = naturalScale(d, box) * zoom;
-  if (!(scale > 0)) return;
-  const width = box.width / scale, height = box.height / scale;
-  const x = d.width / 2 - (tx + zoom * box.width / 2) / scale;
-  const y = d.height / 2 - (ty + zoom * box.height / 2) / scale;
+  const { tx, ty, zoom } = c
+  const scale = naturalScale(d, box) * zoom
+  if (!(scale > 0)) return
+  const width = box.width / scale,
+    height = box.height / scale
+  const x = d.width / 2 - (tx + (zoom * box.width) / 2) / scale
+  const y = d.height / 2 - (ty + (zoom * box.height) / 2) / scale
   const hidden = d.stations.filter(
-    (p) => p.x < x || p.x > x + width || p.y < y || p.y > y + height
-  ).length;
-  return { x, y, width, height, scale, hidden };
+    (p) => p.x < x || p.x > x + width || p.y < y || p.y > y + height,
+  ).length
+  return { x, y, width, height, scale, hidden }
 }
 function finder(d) {
-  const k = Math.min(160 / d.width, 96 / d.height);
-  const w = d.width * k, h = d.height * k;
-  const dot = Math.min(3, Math.max(1.3, 12 * k));
+  const k = Math.min(160 / d.width, 96 / d.height)
+  const w = d.width * k,
+    h = d.height * k
+  const dot = Math.min(3, Math.max(1.3, 12 * k))
   return `<button type="button" data-act="fit" class="icon" aria-label="Fit map" title="Fit map">${icon("fit")}<span class="offscreen" hidden></span></button>
  <div class="finder" hidden aria-hidden="true">
  <svg width="${Math.max(60, w + 12)}" height="${Math.max(40, h + 12)}" viewBox="-6 -6 ${w + 12} ${h + 12}">
@@ -4163,107 +4726,119 @@ function finder(d) {
  ${d.stations.map((s) => `<circle cx="${s.x * k}" cy="${s.y * k}" r="${s.focus ? dot + 1 : dot}" fill="${route(s.color)}"/>`).join("")}
  <rect class="window" data-scale="${k}" stroke-width="1.5" rx="1.5" stroke="var(--link)" fill="var(--link)" fill-opacity="0.14"/>
  </svg>
- <span></span></div>`;
+ <span></span></div>`
 }
 function updateFinder(root, d, view) {
-  const tool2 = root.querySelector("[data-act=fit]");
-  const badge2 = tool2.querySelector(".offscreen");
-  const mini = root.querySelector(".finder");
-  const { hidden, x, y, width, height } = view;
-  const text = hidden + " off screen";
+  const tool2 = root.querySelector("[data-act=fit]")
+  const badge2 = tool2.querySelector(".offscreen")
+  const mini = root.querySelector(".finder")
+  const { hidden, x, y, width, height } = view
+  const text = hidden + " off screen"
   if (badge2.textContent !== String(hidden)) {
-    badge2.hidden = mini.hidden = !hidden;
-    badge2.textContent = String(hidden);
-    tool2.title = hidden ? "Fit map · " + text : "Fit map";
-    tool2.setAttribute("aria-label", tool2.title);
-    mini.querySelector("span").textContent = text + " · Fit map";
+    badge2.hidden = mini.hidden = !hidden
+    badge2.textContent = String(hidden)
+    tool2.title = hidden ? "Fit map · " + text : "Fit map"
+    tool2.setAttribute("aria-label", tool2.title)
+    mini.querySelector("span").textContent = text + " · Fit map"
   }
-  if (!hidden) return;
-  const frame = mini.querySelector(".window");
-  const k = Number(frame.dataset.scale);
-  const left = clamp(x, 0, d.width), top = clamp(y, 0, d.height);
-  frame.setAttribute("x", String(k * left));
-  frame.setAttribute("y", String(k * top));
-  frame.setAttribute("width", String(k * (clamp(x + width, 0, d.width) - left)));
-  frame.setAttribute("height", String(k * (clamp(y + height, 0, d.height) - top)));
+  if (!hidden) return
+  const frame = mini.querySelector(".window")
+  const k = Number(frame.dataset.scale)
+  const left = clamp(x, 0, d.width),
+    top = clamp(y, 0, d.height)
+  frame.setAttribute("x", String(k * left))
+  frame.setAttribute("y", String(k * top))
+  frame.setAttribute("width", String(k * (clamp(x + width, 0, d.width) - left)))
+  frame.setAttribute("height", String(k * (clamp(y + height, 0, d.height) - top)))
 }
 
 // src/walk.ts
 function plan(g, trip) {
-  const { from, to, mode } = trip;
-  if (!g.byId.has(from) || !g.byId.has(to) || from === to) return;
-  const ids = g.path(from, to, mode);
-  if (!ids.length) return;
+  const { from, to, mode } = trip
+  if (!g.byId.has(from) || !g.byId.has(to) || from === to) return
+  const ids = g.path(from, to, mode)
+  if (!ids.length) return
   return {
     title: g.label(from) + " → " + g.label(to),
     intro: relations[mode].help,
     steps: ids.map((id, i) => {
-      const next = ids[i + 1];
+      const next = ids[i + 1]
       if (!next)
         return {
           id,
-          why: "Destination reached in " + count(i, "link") + ". Open the dependency view to see the other branches."
-        };
-      const r = edge(g, id, next, mode);
-      const part = r.refs.length === 2 ? "both its body and its statement" : "its " + r.refs[0].part;
+          why:
+            "Destination reached in " +
+            count(i, "link") +
+            ". Open the dependency view to see the other branches.",
+        }
+      const r = edge(g, id, next, mode)
+      const part = r.refs.length === 2 ? "both its body and its statement" : "its " + r.refs[0].part
       return {
         id,
-        why: g.label(r.owner) + " cites " + g.label(r.target) + " in " + part + "." + (r.hidden ? " The reference passes through a hidden declaration." : "")
-      };
-    })
-  };
+        why:
+          g.label(r.owner) +
+          " cites " +
+          g.label(r.target) +
+          " in " +
+          part +
+          "." +
+          (r.hidden ? " The reference passes through a hidden declaration." : ""),
+      }
+    }),
+  }
 }
 function routeWindow(width, height) {
-  const compact = width < 560 || height < 360;
-  const gap = compact ? 83 : 111;
-  const minScale = compact ? 0.79 : 0.69;
-  const count2 = Math.max(2, Math.min(6, Math.floor((height / minScale - 20) / gap)));
-  return { compact, count: count2 };
+  const compact = width < 560 || height < 360
+  const gap = compact ? 83 : 111
+  const minScale = compact ? 0.79 : 0.69
+  const count2 = Math.max(2, Math.min(6, Math.floor((height / minScale - 20) / gap)))
+  return { compact, count: count2 }
 }
 function itinerary(g, t, at, mode, compact, capacity = 6) {
-  const width = compact ? 378 : 748;
-  const gap = compact ? 83 : 111;
-  const left = compact ? 33 : 74;
+  const width = compact ? 378 : 748
+  const gap = compact ? 83 : 111
+  const left = compact ? 33 : 74
   const start = Math.max(
     0,
-    Math.min(t.steps.length - capacity, at - Math.floor((capacity - 1) / 2))
-  );
-  const rows = t.steps.slice(start, start + capacity);
-  const height = rows.length * gap + 20;
-  const d = { width, height, stations: [], tracks: [] };
-  const rails = [], stops = [];
+    Math.min(t.steps.length - capacity, at - Math.floor((capacity - 1) / 2)),
+  )
+  const rows = t.steps.slice(start, start + capacity)
+  const height = rows.length * gap + 20
+  const d = { width, height, stations: [], tracks: [] }
+  const rails = [],
+    stops = []
   rows.forEach(({ id }, i) => {
-    const step = start + i;
-    const n = g.get(id);
-    const line = g.stops.get(id)?.line;
-    const color = line?.color ?? "#192c4c";
-    const y = 10 + (i + 0.5) * gap;
-    const focused = step === at;
-    const name = g.label(id);
-    const x = left + (compact ? 40 : 58);
-    const size = compact ? 19 : 23;
-    const mark = route(color);
-    const station2 = { id, label: name, x: left, y, color, focus: focused };
-    d.stations.push(station2);
+    const step = start + i
+    const n = g.get(id)
+    const line = g.stops.get(id)?.line
+    const color = line?.color ?? "#192c4c"
+    const y = 10 + (i + 0.5) * gap
+    const focused = step === at
+    const name = g.label(id)
+    const x = left + (compact ? 40 : 58)
+    const size = compact ? 19 : 23
+    const mark = route(color)
+    const station2 = { id, label: name, x: left, y, color, focus: focused }
+    d.stations.push(station2)
     if (i) {
-      const prev = d.stations[i - 1];
-      const r = edge(g, prev.id, id, mode);
-      const ink = step <= at ? route(prev.color) : "var(--secondary)";
-      d.tracks.push({ points: [prev, station2], color: prev.color, hidden: r.hidden });
-      const end = mode === "usedBy" ? -1 : 1;
+      const prev = d.stations[i - 1]
+      const r = edge(g, prev.id, id, mode)
+      const ink = step <= at ? route(prev.color) : "var(--secondary)"
+      d.tracks.push({ points: [prev, station2], color: prev.color, hidden: r.hidden })
+      const end = mode === "usedBy" ? -1 : 1
       rails.push(`<g class="track">
        <path class="journeyLink" d="M${left} ${prev.y} V${y}" fill="none" stroke="${ink}" stroke-width="${compact ? 5 : 6}" ${r.hidden ? 'stroke-dasharray="8 5"' : ""}/>
        <path d="M-6 -3L0 3L6 -3" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round" transform="translate(${left} ${y - gap / 2}) scale(1 ${end})"/>
        ${compact ? "" : `<text x="${x + 13}" y="${y - gap / 2 + 4}" font-size="13" fill="var(--secondary)">${mode === "usedBy" ? "Cited by" : "Cites"} · ${r.description}${r.hidden ? " via helper" : ""}</text>`}
-     </g>`);
+     </g>`)
     }
-    const detail = n.name.split(".").slice(-2).join(".");
-    const b = compact ? 31 : 38;
-    const right = width - (compact ? 10 : 28);
-    const available = right - x - (compact ? 28 : 176);
-    const label = fitText(name, available, "700 " + (compact ? 18 : 21) + "px " + font);
-    const sub = fitText(detail, available, (compact ? 12 : 13) + "px monospace", true);
-    const links = g.neighbors(id, mode).length;
+    const detail = n.name.split(".").slice(-2).join(".")
+    const b = compact ? 31 : 38
+    const right = width - (compact ? 10 : 28)
+    const available = right - x - (compact ? 28 : 176)
+    const label = fitText(name, available, "700 " + (compact ? 18 : 21) + "px " + font)
+    const sub = fitText(detail, available, (compact ? 12 : 13) + "px monospace", true)
+    const links = g.neighbors(id, mode).length
     stops.push(`<g class="station waypoint ${focused ? "active activeStep" : ""}" role="button" aria-pressed="${focused}" tabindex="0" data-step="${step}" data-id="${esc(id)}" transform="translate(0 ${y})" aria-label="Step ${step + 1}, ${esc(name)}">
     <title>${esc(n.name)}</title>
     <rect x="${left - size - 10}" y="-${b}" height="${2 * b}" width="${right - left + size + 10}" fill="transparent"/>
@@ -4274,21 +4849,25 @@ function itinerary(g, t, at, mode, compact, capacity = 6) {
     <rect class="routeCard" x="${x}" y="-${b}" rx="7" width="${right - x}" height="${2 * b}" stroke="${focused ? mark : "var(--rule)"}" stroke-width="${focused ? 2.5 : 1.5}" fill="${focused ? "var(--soft)" : "var(--panel)"}"/>
     <text x="${x + 14}" y="-3" fill="var(--ink)" font-weight="bold" font-size="${compact ? 18 : 21}">${esc(label)}</text>
     <text x="${x + 14}" y="19" fill="var(--secondary)" font-family="monospace" font-size="${compact ? 12 : 13}">${esc(sub)}</text>
-    ${compact ? "" : `<text x="${right - 14}" y="-5" text-anchor="end" font-size="15" font-weight="bold" fill="var(--ink)">${esc(fitText(line?.title ?? n.kind, 132, "700 15px " + font))}</text>
-    <text x="${right - 14}" y="18" text-anchor="end" fill="var(--secondary)" font-size="13">${count(links, "link")}</text>`}
-   </g>`);
-  });
+    ${
+      compact
+        ? ""
+        : `<text x="${right - 14}" y="-5" text-anchor="end" font-size="15" font-weight="bold" fill="var(--ink)">${esc(fitText(line?.title ?? n.kind, 132, "700 15px " + font))}</text>
+    <text x="${right - 14}" y="18" text-anchor="end" fill="var(--secondary)" font-size="13">${count(links, "link")}</text>`
+    }
+   </g>`)
+  })
   return {
     d,
     svg: `<svg class="diagram itinerary" role="group" aria-label="${esc(t.title)}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><g class="tracks">${rails.join("")}</g>${stops.join("")}</svg>`,
-    start
-  };
+    start,
+  }
 }
 
 // src/chrome.ts
 function shell(g) {
-  const data = g.data;
-  const title = data.title ?? data.projects.map((p) => p.title).join(" & ");
+  const data = g.data
+  const title = data.title ?? data.projects.map((p) => p.title).join(" & ")
   return `<header>
  <button class="brand" data-act="home" title="Return to the atlas">${logo}Proof Atlas</button>
  <button class="project" data-act="scope" aria-label="What’s in this atlas?" title="View indexed builds and modules">${icon("stack", 16)}<span>${esc(title)}</span><small>${count(data.nodes.length, "declaration")}</small></button>
@@ -4301,76 +4880,112 @@ function shell(g) {
  <div class="context"></div>
  <div class="stage" tabindex="0" role="region" aria-label="Proof map. Use arrow keys to pan and plus or minus to zoom."><div class="layer"></div></div>
  <div class="foot"></div><div class="legend" role="group" aria-label="Map key"></div></div>
- <aside aria-label="Selected declaration" tabindex="-1"></aside></main><span class="live" role="status"></span>`;
+ <aside aria-label="Selected declaration" tabindex="-1"></aside></main><span class="live" role="status"></span>`
 }
-var select = (key, label, value, choices) => `<select aria-label="${label}" data-select="${key}">${choices.map(([v, s]) => `<option value="${v}" ${v === value ? "selected" : ""}>${s}</option>`).join("")}</select>`;
+var select = (key, label, value, choices) =>
+  `<select aria-label="${label}" data-select="${key}">${choices.map(([v, s]) => `<option value="${v}" ${v === value ? "selected" : ""}>${s}</option>`).join("")}</select>`
 function settings(relation, levels, breadth) {
-  return select(
-    "relation",
-    "Relationship",
-    relation,
-    Object.entries(relations).map(([k, v]) => [k, v.label])
-  ) + select(
-    "levels",
-    "Depth",
-    String(levels),
-    [1, 2, 3, 4, 5].map((i) => [String(i), count(i, "level")])
-  ) + select(
-    "breadth",
-    "Branch size",
-    String(breadth),
-    [3, 6, 10, 20].map((i) => [String(i), i + " per node"])
-  );
+  return (
+    select(
+      "relation",
+      "Relationship",
+      relation,
+      Object.entries(relations).map(([k, v]) => [k, v.label]),
+    ) +
+    select(
+      "levels",
+      "Depth",
+      String(levels),
+      [1, 2, 3, 4, 5].map((i) => [String(i), count(i, "level")]),
+    ) +
+    select(
+      "breadth",
+      "Branch size",
+      String(breadth),
+      [3, 6, 10, 20].map((i) => [String(i), i + " per node"]),
+    )
+  )
 }
 function modes(g, layout, overview, guided, strip, planned = false) {
-  const reading = g.data.lines.every((l) => l.proof) ? "Proof map" : "Reading map";
+  const reading = g.data.lines.every((l) => l.proof) ? "Proof map" : "Reading map"
   const layouts = [
     ["circle", "Circular"],
     ["tube", "Tube"],
-    ["tree", "Tree"]
-  ];
+    ["tree", "Tree"],
+  ]
   return `<div class="modes" role="group" aria-label="Map view">${guided ? button("exitTour", "End tour", icon("left", 15) + (planned ? " Back" : " Map")) + (planned ? "<b>Planned route</b>" : "<b>Guided tour</b>") : g.data.lines.length ? `<button data-act="network" aria-pressed="${overview}">${icon("tube", 17)}${reading}</button><button data-act="trace" aria-pressed="${!overview}">${icon("tree", 17)}Dependencies</button>` : "<b>Dependencies</b>"}</div>
- <div class="toggle" role="group" aria-label="Layout" ${planned ? "hidden" : ""}>${guided ? `<button data-act="strip" aria-pressed="${strip}">${icon("list", 16)}Route</button>` : ""}${layouts.filter(([k]) => k !== "tree" || !overview).map(
-    ([k, name]) => `<button data-layout="${k}" aria-label="${name}" aria-pressed="${layout === k && !(guided && strip)}" title="${name} layout">${icon(k, 16)}<span>${name}</span></button>`
-  ).join("")}</div>`;
+ <div class="toggle" role="group" aria-label="Layout" ${planned ? "hidden" : ""}>${guided ? `<button data-act="strip" aria-pressed="${strip}">${icon("list", 16)}Route</button>` : ""}${layouts
+   .filter(([k]) => k !== "tree" || !overview)
+   .map(
+     ([k, name]) =>
+       `<button data-layout="${k}" aria-label="${name}" aria-pressed="${layout === k && !(guided && strip)}" title="${name} layout">${icon(k, 16)}<span>${name}</span></button>`,
+   )
+   .join("")}</div>`
 }
 function context2(g, id, d, filter, relation, guided) {
-  const s = g.stops.get(id);
-  if (guided) return `${icon("book", 15)}<span>Each numbered step follows a proof reference.</span>`;
+  const s = g.stops.get(id)
+  if (guided) return `${icon("book", 15)}<span>Each numbered step follows a proof reference.</span>`
   if (d.overview && s) {
     if (filter)
-      return `<span class="blurb"><strong>${esc(s.line.title)}</strong> · ${s.line.proof ? "Proof references" : "Reading order"} · ${count(s.line.stops.length, "stop")}</span>${button("clearLine", "Show all lines", "Show all " + icon("x", 13))}`;
-    const allProof = g.data.lines.every((l) => l.proof);
-    return `${icon("info", 15)}<span>${allProof ? "Follow each line from its number through proof references." : s.line.proof ? "This line follows theorem references." : "Lines group topics. Open Dependencies to see what Lean uses."}</span>`;
+      return `<span class="blurb"><strong>${esc(s.line.title)}</strong> · ${s.line.proof ? "Proof references" : "Reading order"} · ${count(s.line.stops.length, "stop")}</span>${button("clearLine", "Show all lines", "Show all " + icon("x", 13))}`
+    const allProof = g.data.lines.every((l) => l.proof)
+    return `${icon("info", 15)}<span>${allProof ? "Follow each line from its number through proof references." : s.line.proof ? "This line follows theorem references." : "Lines group topics. Open Dependencies to see what Lean uses."}</span>`
   }
-  const n = g.neighbors(id, relation).length;
-  const hidden = d.stations[0].more ?? 0;
-  return `<span>${n ? esc(relations[relation].help) : esc(relations[relation].empty)}${hidden ? " <strong>" + hidden + " more at root.</strong>" : ""}</span>`;
+  const n = g.neighbors(id, relation).length
+  const hidden = d.stations[0].more ?? 0
+  return `<span>${n ? esc(relations[relation].help) : esc(relations[relation].empty)}${hidden ? " <strong>" + hidden + " more at root.</strong>" : ""}</span>`
 }
 function mapKey(g, filter) {
-  return button("stops", "Browse map stops", icon("list", 16) + " All stops", "allStops") + g.data.lines.map(
-    (l) => `<button class="${filter && filter !== l.code ? "muted" : ""}" aria-pressed="${filter === l.code}" data-line="${esc(l.code)}" title="${esc(filter === l.code ? "Show all lines" : "Focus on " + l.title)}">${badge(l)}${esc(l.title)}</button>`
-  ).join("");
+  return (
+    button("stops", "Browse map stops", icon("list", 16) + " All stops", "allStops") +
+    g.data.lines
+      .map(
+        (l) =>
+          `<button class="${filter && filter !== l.code ? "muted" : ""}" aria-pressed="${filter === l.code}" data-line="${esc(l.code)}" title="${esc(filter === l.code ? "Show all lines" : "Focus on " + l.title)}">${badge(l)}${esc(l.title)}</button>`,
+      )
+      .join("")
+  )
 }
 function dependencyKey(d) {
-  const shared = d.stations.some((s) => s.repeat), more = d.stations.some((s) => s.more && !s.repeat), via = d.tracks.some((t) => t.hidden);
+  const shared = d.stations.some((s) => s.repeat),
+    more = d.stations.some((s) => s.more && !s.repeat),
+    via = d.tracks.some((t) => t.hidden)
   if (!d.tracks.length)
-    return '<div class="keynote">A leaf can still rely on external constants or axioms.</div>';
+    return '<div class="keynote">A leaf can still rely on external constants or axioms.</div>'
   return `<div class="keynote">
    <span><i></i>Direct</span>${via ? '<span><i class="dashed"></i>Via helper</span>' : ""}
    ${shared ? "<span><b>R</b> Repeated</span>" : ""}
    ${more ? "<span><b>+n</b> More links</span>" : ""}
    <button data-act="evidence" class="inlineLink">${icon("stack", 14)} Evidence</button>
- </div>`;
+ </div>`
 }
 function foot(d, playing, guided, zoom, proofRoute) {
-  const playLabel = playing ? "Pause" : d.stations.length === 1 ? "Read Lean" : guided ? "Play tour" : d.overview ? proofRoute ? "Follow line" : "Ride the line" : "Follow branch";
-  const unique = new Set(d.stations.map((s) => s.id)).size;
-  const hint = guided ? "Step through one branch" : d.overview ? count(d.stations.length, "stop") + " · Select a stop to inspect it" : d.stations.length === 1 ? "No links in this view" : count(unique, "declaration") + " · " + count(d.tracks.length, "link");
-  return button("play", playLabel, icon(playing ? "pause" : "play", 15) + playLabel, "play") + `<span class="tiny mapHint">${hint}</span><div class="controls" role="group" aria-label="Map controls">${tool("minus", "Zoom out", "minus", "icon")}<output aria-label="Zoom">${Math.round(zoom * 100)}%</output>${tool("plus", "Zoom in", "plus", "icon")}<i></i>${finder(d)}${tool("locate", "Centre selected declaration", "target", "icon")}${tool("save", "Save diagram as SVG", "down", "icon")}</div>`;
+  const playLabel = playing
+    ? "Pause"
+    : d.stations.length === 1
+      ? "Read Lean"
+      : guided
+        ? "Play tour"
+        : d.overview
+          ? proofRoute
+            ? "Follow line"
+            : "Ride the line"
+          : "Follow branch"
+  const unique = new Set(d.stations.map((s) => s.id)).size
+  const hint = guided
+    ? "Step through one branch"
+    : d.overview
+      ? count(d.stations.length, "stop") + " · Select a stop to inspect it"
+      : d.stations.length === 1
+        ? "No links in this view"
+        : count(unique, "declaration") + " · " + count(d.tracks.length, "link")
+  return (
+    button("play", playLabel, icon(playing ? "pause" : "play", 15) + playLabel, "play") +
+    `<span class="tiny mapHint">${hint}</span><div class="controls" role="group" aria-label="Map controls">${tool("minus", "Zoom out", "minus", "icon")}<output aria-label="Zoom">${Math.round(zoom * 100)}%</output>${tool("plus", "Zoom in", "plus", "icon")}<i></i>${finder(d)}${tool("locate", "Centre selected declaration", "target", "icon")}${tool("save", "Save diagram as SVG", "down", "icon")}</div>`
+  )
 }
 function preferences(pref) {
-  return `<div class="options" role="group" aria-label="Map theme">${["system", "light", "dark"].map((v) => `<button data-theme-choice="${v}" aria-pressed="${v === pref}">${v[0].toUpperCase() + v.slice(1)}</button>`).join("")}</div>`;
+  return `<div class="options" role="group" aria-label="Map theme">${["system", "light", "dark"].map((v) => `<button data-theme-choice="${v}" aria-pressed="${v === pref}">${v[0].toUpperCase() + v.slice(1)}</button>`).join("")}</div>`
 }
 function helpText(pref) {
   return `<h2>How to read Proof Atlas</h2>
@@ -4387,26 +5002,27 @@ function helpText(pref) {
  <h3>Navigation</h3>
  <p>Drag to pan or pinch to zoom. Focus the map to pan with arrow keys. Use + and − to zoom, 0 to fit, / to search, and Escape to close. Use ← and → to move along a reading line or tour. Choose All stops to browse by question, or expand Details on a phone.</p>
  <div class="jsonIO">${button("load", "Open local atlas JSON", icon("open") + " Open atlas JSON", "back")}${button("json", "Download the indexed declarations", icon("down") + " Save atlas JSON", "back")}<input type="file" accept=".json" hidden></div>
- <p class="note">Exports can include private source and documentation.</p>`;
+ <p class="note">Exports can include private source and documentation.</p>`
 }
 
 // src/reach.ts
 function reach(g, id, mode, drawn) {
-  const ranks = g.distances(id, mode);
-  ranks.delete(id);
-  const layers = [];
-  const modules = /* @__PURE__ */ new Map();
-  let omitted = 0;
+  const ranks = g.distances(id, mode)
+  ranks.delete(id)
+  const layers = []
+  const modules = /* @__PURE__ */ new Map()
+  let omitted = 0
   for (const [key, depth] of ranks) {
-    const mod = g.get(key).module;
-    modules.set(mod, (modules.get(mod) ?? 0) + 1);
-    (layers[depth - 1] ??= []).push(key);
-    if (drawn && !drawn.has(key)) omitted++;
+    const mod = g.get(key).module
+    modules.set(mod, (modules.get(mod) ?? 0) + 1)
+    ;(layers[depth - 1] ??= []).push(key)
+    if (drawn && !drawn.has(key)) omitted++
   }
-  return { ranks, layers, modules, omitted };
+  return { ranks, layers, modules, omitted }
 }
 function evidence(g, id, relation) {
-  const n = g.get(id), a = assumptions(n);
+  const n = g.get(id),
+    a = assumptions(n)
   return `<h2>Evidence for ${esc(g.label(id))}</h2>
  <code>${esc(n.name)}</code>
  <div class="evidenceScope">
@@ -4418,164 +5034,192 @@ function evidence(g, id, relation) {
  <p>These names in the type or body are outside the selected modules. Their own references are outside this diagram.</p><pre>${esc(n.external.join("\n") || "None listed.")}</pre></details>
  </div>
  <div class="space reachHeading"><h3>Across the index</h3><select aria-label="Follow references">${Object.entries(
-    relations
-  ).map(
-    ([key, r]) => `<option value="${key}" ${relation === key ? "selected" : ""}>${r.label}</option>`
-  ).join("")}</select></div>
+   relations,
+ )
+   .map(
+     ([key, r]) =>
+       `<option value="${key}" ${relation === key ? "selected" : ""}>${r.label}</option>`,
+   )
+   .join("")}</select></div>
  <div class="reach"></div>
- ${button("scope", "View indexed builds", icon("stack", 15) + " View indexed builds", "back")}`;
+ ${button("scope", "View indexed builds", icon("stack", 15) + " View indexed builds", "back")}`
 }
 function bindEvidence(shell2, g, id, mode, drawn) {
-  const target = shell2.querySelector(".reach");
-  const selector = shell2.querySelector(".reachHeading select");
+  const target = shell2.querySelector(".reach")
+  const selector = shell2.querySelector(".reachHeading select")
   const refresh = () => {
-    const selected = selector.value;
-    const visible = mode === selected ? drawn : void 0;
-    const { ranks, layers, modules, omitted } = reach(g, id, selected, visible);
+    const selected = selector.value
+    const visible = mode === selected ? drawn : void 0
+    const { ranks, layers, modules, omitted } = reach(g, id, selected, visible)
     if (!ranks.size) {
-      target.innerHTML = `<p>${relations[selected].empty} Other kinds of references can still matter.</p>`;
-      return;
+      target.innerHTML = `<p>${relations[selected].empty} Other kinds of references can still matter.</p>`
+      return
     }
-    const linked = layers[0];
-    const peak = layers.reduce((n, row2) => Math.max(n, row2.length), 1);
-    const helperCount = linked.filter((k) => edge(g, id, k, selected).hidden).length;
-    const citations = selected === "usedBy" ? "Find declarations that cite this one, then follow further citations in reverse." : relations[selected].help;
+    const linked = layers[0]
+    const peak = layers.reduce((n, row2) => Math.max(n, row2.length), 1)
+    const helperCount = linked.filter((k) => edge(g, id, k, selected).hidden).length
+    const citations =
+      selected === "usedBy"
+        ? "Find declarations that cite this one, then follow further citations in reverse."
+        : relations[selected].help
     target.innerHTML = `<div class="reachChart"><p>${citations} Each declaration counts once, at its shortest distance. Select a bar to filter the list.</p>
    <div class="reachSummary"><b>${count(ranks.size, "declaration")}</b> in ${count(modules.size, "module")}${visible ? ` · <b>${omitted}</b> outside the diagram` : ""}</div>
    <div class="hops" role="group" aria-label="Choose a distance">
-   ${layers.map((row2, i) => {
-      const on = visible ? row2.filter((k) => visible.has(k)).length : row2.length;
-      const label = count(i + 1, "link");
-      return `<button data-rank="${i + 1}" aria-pressed="false" aria-label="${label}, ${count(row2.length, "declaration")}${visible ? ", " + on + " in the diagram" : ""}">
-        <span>${label}</span><span class="ruler"><i style="width:${100 * row2.length / peak}%"><i style="width:${100 * on / row2.length}%"></i></i></span>
-        <b>${row2.length}</b></button>`;
-    }).join("")}
+   ${layers
+     .map((row2, i) => {
+       const on = visible ? row2.filter((k) => visible.has(k)).length : row2.length
+       const label = count(i + 1, "link")
+       return `<button data-rank="${i + 1}" aria-pressed="false" aria-label="${label}, ${count(row2.length, "declaration")}${visible ? ", " + on + " in the diagram" : ""}">
+        <span>${label}</span><span class="ruler"><i style="width:${(100 * row2.length) / peak}%"><i style="width:${(100 * on) / row2.length}%"></i></i></span>
+        <b>${row2.length}</b></button>`
+     })
+     .join("")}
    </div>
    <div class="reachKey">${visible ? "<span>In diagram</span><span>Outside diagram</span>" : "Count by shortest distance"}</div>
    <details class="firstLinks"><summary>Inspect ${count(linked.length, "first-step reference")}</summary></details>
    </div><div class="reachList"><div class="reachFilters"><select aria-label="Filter reachable modules"><option value="">All modules</option>${[
-      ...modules.entries()
-    ].sort(([a], [b]) => a.localeCompare(b, "en")).map(([m, n]) => `<option value="${esc(m)}">${esc(m)} · ${n}</option>`).join("")}</select>
+     ...modules.entries(),
+   ]
+     .sort(([a], [b]) => a.localeCompare(b, "en"))
+     .map(([m, n]) => `<option value="${esc(m)}">${esc(m)} · ${n}</option>`)
+     .join("")}</select>
     ${omitted ? '<button class="tiny" data-omitted aria-pressed="false">Outside diagram</button>' : ""}
    </div>
    <div class="reachFound space"><span role="status"></span><button class="inlineLink" data-reset hidden>Show all</button></div>
    <div class="destinations"></div>
-   <p class="note">Choose a destination to follow a shortest path. A link through hidden helpers counts as one step. ${helperCount ? count(helperCount, "first link") + (helperCount === 1 ? " passes" : " pass") + " through hidden helpers. " : ""}</p></div>`;
-    const links = target.querySelector(".firstLinks");
+   <p class="note">Choose a destination to follow a shortest path. A link through hidden helpers counts as one step. ${helperCount ? count(helperCount, "first link") + (helperCount === 1 ? " passes" : " pass") + " through hidden helpers. " : ""}</p></div>`
+    const links = target.querySelector(".firstLinks")
     links.ontoggle = () => {
       if (links.open && !links.querySelector(".reference"))
         links.insertAdjacentHTML(
           "beforeend",
-          linked.map((k) => reference(g, { path: [id, k], mode: selected })).join("")
-        );
-    };
-    const all = [...ranks.keys()];
-    const list2 = target.querySelector(".destinations");
-    const module = target.querySelector(".reachFilters select");
-    const reset = target.querySelector("[data-reset]");
-    const outside = target.querySelector("[data-omitted]");
-    const buttons = Array.from(target.querySelectorAll("[data-rank]"));
-    let depth = 0, onlyOutside = false;
+          linked.map((k) => reference(g, { path: [id, k], mode: selected })).join(""),
+        )
+    }
+    const all = [...ranks.keys()]
+    const list2 = target.querySelector(".destinations")
+    const module = target.querySelector(".reachFilters select")
+    const reset = target.querySelector("[data-reset]")
+    const outside = target.querySelector("[data-omitted]")
+    const buttons = Array.from(target.querySelectorAll("[data-rank]"))
+    let depth = 0,
+      onlyOutside = false
     function show() {
       const keys = all.filter(
-        (k) => (!depth || ranks.get(k) === depth) && (!onlyOutside || !visible?.has(k)) && (!module.value || g.get(k).module === module.value)
-      );
-      target.querySelector(".reachFound span").textContent = count(keys.length, "destination") + (depth ? " at " + count(depth, "link") : "");
-      reset.hidden = !(depth || onlyOutside || module.value);
-      outside?.setAttribute("aria-pressed", String(onlyOutside));
-      buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(depth === i + 1)));
-      list2.innerHTML = keys.length ? "" : "<p>No matches. Select another distance or show all destinations.</p>";
-      list2.scrollTop = 0;
-      let at = 0;
+        (k) =>
+          (!depth || ranks.get(k) === depth) &&
+          (!onlyOutside || !visible?.has(k)) &&
+          (!module.value || g.get(k).module === module.value),
+      )
+      target.querySelector(".reachFound span").textContent =
+        count(keys.length, "destination") + (depth ? " at " + count(depth, "link") : "")
+      reset.hidden = !(depth || onlyOutside || module.value)
+      outside?.setAttribute("aria-pressed", String(onlyOutside))
+      buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(depth === i + 1)))
+      list2.innerHTML = keys.length
+        ? ""
+        : "<p>No matches. Select another distance or show all destinations.</p>"
+      list2.scrollTop = 0
+      let at = 0
       function more() {
-        const batch = keys.slice(at, at + 30);
-        list2.querySelector(".loadMore")?.remove();
+        const batch = keys.slice(at, at + 30)
+        list2.querySelector(".loadMore")?.remove()
         list2.insertAdjacentHTML(
           "beforeend",
-          batch.map((k) => {
-            const hops2 = ranks.get(k), n = g.get(k);
-            const direct = hops2 === 1 ? edge(g, id, k, selected) : void 0;
-            const info = [
-              count(hops2, "link"),
-              direct?.description,
-              direct?.hidden ? "via helper" : "",
-              visible && !visible.has(k) ? "outside diagram" : ""
-            ].filter(Boolean);
-            return `<button class="row destination" data-walk="${esc(k)}" data-mode="${selected}"><div>${esc(g.label(k))}<small>${esc(n.name)}</small><small>${esc(info.join(" · "))}</small></div>${icon("arrow", 16)}</button>`;
-          }).join("")
-        );
-        at += batch.length;
+          batch
+            .map((k) => {
+              const hops2 = ranks.get(k),
+                n = g.get(k)
+              const direct = hops2 === 1 ? edge(g, id, k, selected) : void 0
+              const info = [
+                count(hops2, "link"),
+                direct?.description,
+                direct?.hidden ? "via helper" : "",
+                visible && !visible.has(k) ? "outside diagram" : "",
+              ].filter(Boolean)
+              return `<button class="row destination" data-walk="${esc(k)}" data-mode="${selected}"><div>${esc(g.label(k))}<small>${esc(n.name)}</small><small>${esc(info.join(" · "))}</small></div>${icon("arrow", 16)}</button>`
+            })
+            .join(""),
+        )
+        at += batch.length
         if (at < keys.length) {
-          const button2 = document.createElement("button");
-          button2.className = "back loadMore";
-          button2.textContent = "Show " + Math.min(keys.length - at, 30) + " more";
+          const button2 = document.createElement("button")
+          button2.className = "back loadMore"
+          button2.textContent = "Show " + Math.min(keys.length - at, 30) + " more"
           button2.onclick = () => {
-            const before = at;
-            more();
-            list2.querySelectorAll(".destination")[before]?.focus();
-          };
-          list2.append(button2);
+            const before = at
+            more()
+            list2.querySelectorAll(".destination")[before]?.focus()
+          }
+          list2.append(button2)
         }
       }
-      more();
+      more()
     }
     buttons.forEach(
-      (b, i) => b.onclick = () => {
-        depth = depth === i + 1 ? 0 : i + 1;
-        show();
-      }
-    );
+      (b, i) =>
+        (b.onclick = () => {
+          depth = depth === i + 1 ? 0 : i + 1
+          show()
+        }),
+    )
     if (outside)
       outside.onclick = () => {
-        onlyOutside = !onlyOutside;
-        show();
-      };
-    module.onchange = show;
+        onlyOutside = !onlyOutside
+        show()
+      }
+    module.onchange = show
     reset.onclick = () => {
-      depth = 0;
-      module.value = "";
-      onlyOutside = false;
-      show();
-      module.focus();
-    };
-    show();
-  };
-  selector.onchange = refresh;
-  refresh();
+      depth = 0
+      module.value = ""
+      onlyOutside = false
+      show()
+      module.focus()
+    }
+    show()
+  }
+  selector.onchange = refresh
+  refresh()
 }
 
 // src/scope.ts
 function indexScope(g) {
   const projects = g.data.projects.map((p) => {
-    const modules = new Map(p.modules.map((m) => [m, []]));
-    const nodes = g.data.nodes.filter((n) => n.id.startsWith(p.id + "/"));
-    let theorems = 0, incomplete = 0, additional = 0;
+    const modules = new Map(p.modules.map((m) => [m, []]))
+    const nodes = g.data.nodes.filter((n) => n.id.startsWith(p.id + "/"))
+    let theorems = 0,
+      incomplete = 0,
+      additional = 0
     for (const n of nodes) {
-      if (!modules.has(n.module)) modules.set(n.module, []);
-      modules.get(n.module).push(n);
-      if (n.kind !== "theorem") continue;
-      theorems++;
-      const a = assumptions(n);
-      if (a.incomplete) incomplete++;
-      if (a.other.length) additional++;
+      if (!modules.has(n.module)) modules.set(n.module, [])
+      modules.get(n.module).push(n)
+      if (n.kind !== "theorem") continue
+      theorems++
+      const a = assumptions(n)
+      if (a.incomplete) incomplete++
+      if (a.other.length) additional++
     }
-    const rows = [...modules].map(([name, ds]) => ({
-      name,
-      total: ds.length,
-      theorems: ds.filter((n) => n.kind === "theorem").length
-    })).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "en"));
-    return { p, total: nodes.length, theorems, incomplete, additional, rows };
-  });
-  return projects;
+    const rows = [...modules]
+      .map(([name, ds]) => ({
+        name,
+        total: ds.length,
+        theorems: ds.filter((n) => n.kind === "theorem").length,
+      }))
+      .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "en"))
+    return { p, total: nodes.length, theorems, incomplete, additional, rows }
+  })
+  return projects
 }
 function scope(g) {
-  const index = indexScope(g);
+  const index = indexScope(g)
   return `<h2>What’s in this atlas?</h2>
  <p>${count(g.stops.size, "map stop")} out of <strong>${count(g.data.nodes.length, "indexed declaration")}</strong>. ${index.length > 1 ? "Each project was built separately. " : ""}Counts cover the selected modules and their indexed imports. They measure the size of this snapshot.</p>
- ${index.map(({ p, total, theorems, incomplete, additional, rows }) => {
-    const max = Math.max(1, rows[0]?.total ?? 0);
-    const explore = (name, kind = "", audit = "") => `<button class="inlineLink" data-project="${esc(p.id)}" data-kind="${kind}" data-audit="${audit}">${name} ${icon("arrow", 14)}</button>`;
-    return `<section class="build">
+ ${index
+   .map(({ p, total, theorems, incomplete, additional, rows }) => {
+     const max = Math.max(1, rows[0]?.total ?? 0)
+     const explore = (name, kind = "", audit = "") =>
+       `<button class="inlineLink" data-project="${esc(p.id)}" data-kind="${kind}" data-audit="${audit}">${name} ${icon("arrow", 14)}</button>`
+     return `<section class="build">
  <div class="space"><h2>${esc(p.title)}</h2><span class="tiny">Lean ${esc(p.lean)}</span></div>
  <div class="revision"><span>Revision</span> <code>${esc(p.revision ?? "Not recorded")}</code></div>
  <div class="metrics">${explore(count(total, "declaration"))}${explore(count(theorems, "theorem"), "theorem")}</div>
@@ -4583,12 +5227,13 @@ function scope(g) {
  ${additional ? explore(count(additional, "theorem") + " with additional axioms", "theorem", "other") : ""}
  <details><summary>Browse ${count(rows.length, "module")}</summary>
  <div class="moduleHeader">Module <span>Theorems / total</span></div>
- ${rows.map((r) => `<button class="moduleEntry" data-project="${esc(p.id)}" data-module="${esc(r.name)}" ${r.total ? "" : "disabled"}><span>${esc(r.name)}</span><span>${r.theorems} / ${r.total}</span><i style="width:${r.total / max * 100}%"><i style="width:${r.theorems / Math.max(1, r.total) * 100}%"></i></i></button>`).join("")}
- </details></section>`;
-  }).join("")}
+ ${rows.map((r) => `<button class="moduleEntry" data-project="${esc(p.id)}" data-module="${esc(r.name)}" ${r.total ? "" : "disabled"}><span>${esc(r.name)}</span><span>${r.theorems} / ${r.total}</span><i style="width:${(r.total / max) * 100}%"><i style="width:${(r.theorems / Math.max(1, r.total)) * 100}%"></i></i></button>`).join("")}
+ </details></section>`
+   })
+   .join("")}
  <h3>How to interpret these counts</h3>
  <p>A theorem may have hypotheses or depend on axioms. Open <b>Claim</b> to see its conditions and <b>Lean</b> for the transitive axiom list. A reference outside this index can still matter to the proof.</p>
- <p>Scope comes from the loaded file. The viewer does not run the Lean kernel, check unindexed modules or establish correspondence with deployed code.</p>`;
+ <p>Scope comes from the loaded file. The viewer does not run the Lean kernel, check unindexed modules or establish correspondence with deployed code.</p>`
 }
 
 // src/location.ts
@@ -4597,56 +5242,65 @@ function fragment(p) {
     id: p.id,
     layout: p.layout,
     view: p.overview ? "network" : "proof",
-    relation: p.relation
-  });
+    relation: p.relation,
+  })
   if (p.trip) {
-    h.set("from", p.trip.from);
-    h.set("to", p.trip.to);
-    h.set("relation", p.trip.mode);
+    h.set("from", p.trip.from)
+    h.set("to", p.trip.to)
+    h.set("relation", p.trip.mode)
   } else if (p.tourIndex >= 0) {
-    if (!p.strip) h.set("tourView", "map");
-    h.set("tour", String(p.tourIndex));
-    h.set("step", String(p.stepIndex));
+    if (!p.strip) h.set("tourView", "map")
+    h.set("tour", String(p.tourIndex))
+    h.set("step", String(p.stepIndex))
   }
   if (!p.overview && p.passage) {
-    for (const prev of p.passage.path.slice(0, -1)) h.append("via", prev);
-    h.set("by", p.passage.mode);
+    for (const prev of p.passage.path.slice(0, -1)) h.append("via", prev)
+    h.set("by", p.passage.mode)
   }
-  if (p.relation === "usedBy" && p.outgoing && p.outgoing !== "proof") h.set("out", p.outgoing);
-  if (p.tab !== "uses") h.set("tab", p.tab);
-  if (p.levels !== 2) h.set("depth", String(p.levels));
-  if (p.breadth !== 6) h.set("breadth", String(p.breadth));
-  if (p.filter) h.set("line", p.filter);
-  if (p.opt) h.set("example", String(p.opt));
-  return "#" + h.toString();
+  if (p.relation === "usedBy" && p.outgoing && p.outgoing !== "proof") h.set("out", p.outgoing)
+  if (p.tab !== "uses") h.set("tab", p.tab)
+  if (p.levels !== 2) h.set("depth", String(p.levels))
+  if (p.breadth !== 6) h.set("breadth", String(p.breadth))
+  if (p.filter) h.set("line", p.filter)
+  if (p.opt) h.set("example", String(p.opt))
+  return "#" + h.toString()
 }
 function readFragment(g, hash) {
-  const h = new URLSearchParams(hash.replace(/^#/, ""));
-  const id = h.get("id");
-  if (!id || !g.byId.has(id)) return;
-  const stop = g.stops.get(id);
-  const lay = h.get("layout");
-  const layout = lay === "tree" || lay === "tube" ? lay : "circle";
-  let overview = h.get("view") === "network" && !!stop && layout !== "tree";
-  const rel = h.get("relation");
-  const mode = rel === "all" || rel === "type" || rel === "usedBy" ? rel : "proof";
-  const trip = { from: h.get("from") ?? "", to: h.get("to") ?? "", mode };
-  const index = plan(g, trip)?.steps.findIndex((s) => s.id === id) ?? -1;
-  const walking = index >= 0;
-  overview = overview || walking;
-  const relation = overview ? "proof" : mode;
-  const parents = h.getAll("via");
-  const by = h.get("by");
-  const path2 = [...parents, id];
-  const out = h.get("out");
-  let passage;
-  if (!overview && parents.length > 0 && parents.length <= 5 && (by === "type" || by === "all" || by === "proof" || by === "usedBy") && parents.every((p, j2) => g.byId.has(p) && g.neighbors(p, by).includes(path2[j2 + 1])))
-    passage = { path: path2, mode: by };
-  const tab = h.get("tab");
-  const i = Number(h.get("tour")), j = Number(h.get("step"));
-  const onTour = overview && !walking && h.has("tour") && h.has("step") && g.data.tours?.[i]?.steps[j]?.id === id;
-  const opt = Number(h.get("example"));
-  const levels = Number(h.get("depth")), breadth = Number(h.get("breadth"));
+  const h = new URLSearchParams(hash.replace(/^#/, ""))
+  const id = h.get("id")
+  if (!id || !g.byId.has(id)) return
+  const stop = g.stops.get(id)
+  const lay = h.get("layout")
+  const layout = lay === "tree" || lay === "tube" ? lay : "circle"
+  let overview = h.get("view") === "network" && !!stop && layout !== "tree"
+  const rel = h.get("relation")
+  const mode = rel === "all" || rel === "type" || rel === "usedBy" ? rel : "proof"
+  const trip = { from: h.get("from") ?? "", to: h.get("to") ?? "", mode }
+  const index = plan(g, trip)?.steps.findIndex((s) => s.id === id) ?? -1
+  const walking = index >= 0
+  overview = overview || walking
+  const relation = overview ? "proof" : mode
+  const parents = h.getAll("via")
+  const by = h.get("by")
+  const path2 = [...parents, id]
+  const out = h.get("out")
+  let passage
+  if (
+    !overview &&
+    parents.length > 0 &&
+    parents.length <= 5 &&
+    (by === "type" || by === "all" || by === "proof" || by === "usedBy") &&
+    parents.every((p, j2) => g.byId.has(p) && g.neighbors(p, by).includes(path2[j2 + 1]))
+  )
+    passage = { path: path2, mode: by }
+  const tab = h.get("tab")
+  const i = Number(h.get("tour")),
+    j = Number(h.get("step"))
+  const onTour =
+    overview && !walking && h.has("tour") && h.has("step") && g.data.tours?.[i]?.steps[j]?.id === id
+  const opt = Number(h.get("example"))
+  const levels = Number(h.get("depth")),
+    breadth = Number(h.get("breadth"))
   return {
     id,
     layout,
@@ -4654,47 +5308,59 @@ function readFragment(g, hash) {
     relation,
     passage,
     outgoing: relation !== "usedBy" ? relation : out === "all" || out === "type" ? out : "proof",
-    tab: tab === "lean" || tab === "claim" || tab === "incoming" ? tab : relation === "usedBy" ? "incoming" : "uses",
+    tab:
+      tab === "lean" || tab === "claim" || tab === "incoming"
+        ? tab
+        : relation === "usedBy"
+          ? "incoming"
+          : "uses",
     levels: [1, 2, 3, 4, 5].includes(levels) ? levels : 2,
     breadth: [3, 6, 10, 20].includes(breadth) ? breadth : 6,
-    filter: !walking && !onTour && overview && h.get("line") === stop?.line.code ? stop.line.code : "",
+    filter:
+      !walking && !onTour && overview && h.get("line") === stop?.line.code ? stop.line.code : "",
     tourIndex: onTour ? i : -1,
     stepIndex: walking ? index : onTour ? j : 0,
     trip: walking ? trip : void 0,
     strip: walking || h.get("tourView") !== "map",
-    opt: stop?.stop.exercise?.rows[opt] ? opt : 0
-  };
+    opt: stop?.stop.exercise?.rows[opt] ? opt : 0,
+  }
 }
 
 // src/poster.ts
-var ns = "http://www.w3.org/2000/svg";
-var shorten = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+var ns = "http://www.w3.org/2000/svg"
+var shorten = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s)
 function poster(g, layout = "circle", theme = "light") {
-  const { lines, projects } = g.data;
-  if (!lines.length) throw Error("Add reading lines or call autoMap before exporting a poster");
-  const plan2 = network(lines, layout);
-  const paper = document.createElementNS(ns, "svg");
-  const width = Math.max(1380, plan2.width + 360), height = Math.max(970, plan2.height + 210, lines.length * 79 + 345);
-  const keyX = width - 282, foot2 = height - 80;
-  const title = g.data.title ?? projects.map((p) => p.title).join(" & ");
-  const allProof = lines.every((l) => l.proof);
-  const revision = projects.map((p) => p.title + "  " + (p.revision?.slice(0, 8) ?? "Lean " + p.lean)).join("     /     ");
-  paper.setAttribute("width", String(width));
-  paper.setAttribute("height", String(height));
-  paper.setAttribute("viewBox", "0 0 " + width + " " + height);
-  paper.setAttribute("role", "img");
-  const key = lines.map((l, i) => {
-    const names = [
-      ...new Set(l.stops.map((s) => projects.find((p) => s.id.startsWith(p.id + "/")).title))
-    ];
-    return `<g transform="translate(0 ${i * 79})">
+  const { lines, projects } = g.data
+  if (!lines.length) throw Error("Add reading lines or call autoMap before exporting a poster")
+  const plan2 = network(lines, layout)
+  const paper = document.createElementNS(ns, "svg")
+  const width = Math.max(1380, plan2.width + 360),
+    height = Math.max(970, plan2.height + 210, lines.length * 79 + 345)
+  const keyX = width - 282,
+    foot2 = height - 80
+  const title = g.data.title ?? projects.map((p) => p.title).join(" & ")
+  const allProof = lines.every((l) => l.proof)
+  const revision = projects
+    .map((p) => p.title + "  " + (p.revision?.slice(0, 8) ?? "Lean " + p.lean))
+    .join("     /     ")
+  paper.setAttribute("width", String(width))
+  paper.setAttribute("height", String(height))
+  paper.setAttribute("viewBox", "0 0 " + width + " " + height)
+  paper.setAttribute("role", "img")
+  const key = lines
+    .map((l, i) => {
+      const names = [
+        ...new Set(l.stops.map((s) => projects.find((p) => s.id.startsWith(p.id + "/")).title)),
+      ]
+      return `<g transform="translate(0 ${i * 79})">
   <path d="M0 14h52" stroke="${route(l.color)}" stroke-width="7" stroke-linecap="round"/>
   <circle cx="17" cy="14" r="17" fill="${route(l.color)}"/><text x="17" y="20" text-anchor="middle" fill="${onRoute(l.color)}" font-size="17" font-weight="bold">${esc(shorten(l.code, 2))}</text>
   <circle cx="52" cy="14" r="6.5" fill="var(--paper)" stroke="${route(l.color)}" stroke-width="3"/>
   <text x="74" y="13" font-size="20" font-weight="bold">${esc(shorten(l.title, 17))}</text>
-  <text x="74" y="36" font-size="15" fill="var(--secondary)">${esc(shorten(names.join(" / "), 17))} · ${l.stops.length} stops</text></g>`;
-  }).join("");
-  const diagram = drawing(plan2, g, "", "");
+  <text x="74" y="36" font-size="15" fill="var(--secondary)">${esc(shorten(names.join(" / "), 17))} · ${l.stops.length} stops</text></g>`
+    })
+    .join("")
+  const diagram = drawing(plan2, g, "", "")
   paper.innerHTML = `<title>Proof Atlas · ${esc(title)}</title>
  <rect width="100%" height="100%" fill="var(--paper)"/>
  <rect width="100%" height="94" fill="#000"/>
@@ -4712,29 +5378,29 @@ function poster(g, layout = "circle", theme = "light") {
  <path d="M35 ${foot2}H${width - 35}" stroke="var(--rule)"/>
  <text x="36" y="${foot2 + 34}" font-size="16" font-weight="bold">${allProof ? "Each line follows theorem references, starting at its number." : "Follow each colour to learn a topic. Use the interactive tree to check what each proof relies on."}</text>
  <text x="36" y="${foot2 + 58}" font-size="15" fill="var(--secondary)">${esc(shorten(revision, 96))}</text>
- <text x="${width - 38}" y="${foot2 + 47}" text-anchor="end" font-size="15" fill="var(--secondary)">${g.data.nodes.length.toLocaleString("en")} indexed declarations</text>`;
-  paper.setAttribute("fill", "var(--ink)");
-  paper.setAttribute("style", tokens(theme, lines));
-  paper.style.fontFamily = font;
-  const svg = paper.querySelector(".diagram");
-  svg.style.width = plan2.width + "px";
-  svg.style.height = plan2.height + "px";
-  svg.setAttribute("width", String(plan2.width));
-  svg.setAttribute("height", String(plan2.height));
+ <text x="${width - 38}" y="${foot2 + 47}" text-anchor="end" font-size="15" fill="var(--secondary)">${g.data.nodes.length.toLocaleString("en")} indexed declarations</text>`
+  paper.setAttribute("fill", "var(--ink)")
+  paper.setAttribute("style", tokens(theme, lines))
+  paper.style.fontFamily = font
+  const svg = paper.querySelector(".diagram")
+  svg.style.width = plan2.width + "px"
+  svg.style.height = plan2.height + "px"
+  svg.setAttribute("width", String(plan2.width))
+  svg.setAttribute("height", String(plan2.height))
   svg.querySelectorAll(".station").forEach((el) => {
-    const url = g.get(el.dataset.id).url;
-    if (!url) return;
-    const link = document.createElementNS(ns, "a");
-    link.setAttribute("href", url);
-    link.setAttribute("rel", "noopener noreferrer");
-    link.setAttribute("target", "_blank");
-    el.replaceWith(link);
-    link.append(el);
-  });
-  const style = document.createElementNS(ns, "style");
-  style.textContent = mapStyle;
-  paper.prepend(style);
-  return new XMLSerializer().serializeToString(paper);
+    const url = g.get(el.dataset.id).url
+    if (!url) return
+    const link = document.createElementNS(ns, "a")
+    link.setAttribute("href", url)
+    link.setAttribute("rel", "noopener noreferrer")
+    link.setAttribute("target", "_blank")
+    el.replaceWith(link)
+    link.append(el)
+  })
+  const style = document.createElementNS(ns, "style")
+  style.textContent = mapStyle
+  paper.prepend(style)
+  return new XMLSerializer().serializeToString(paper)
 }
 
 // src/search.ts
@@ -4746,237 +5412,309 @@ var searchBox = `<h2>Find a declaration</h2><div class="query">${icon("search", 
 <select aria-label="Axioms"><option value="">All axioms</option><option value="incomplete">Uses sorryAx</option><option value="other">Additional axioms</option><option value="none">No axioms listed</option></select>
 </div>
 <div class="space tiny"><span class="total" role="status"></span><button class="inlineLink" type="button" data-act="clearSearch">Clear filters</button></div>
-<div class="results" id="matches"></div>`;
+<div class="results" id="matches"></div>`
 function bindSearch(shell2, g, initial = {}, exclude) {
-  const input = shell2.querySelector("input");
-  const results = shell2.querySelector(".results");
-  const [project, module, kind, audit] = Array.from(shell2.querySelectorAll("select"));
-  const option = (value, label = value) => `<option value="${esc(value)}">${esc(label)}</option>`;
-  project.innerHTML = option("", "All projects") + g.data.projects.map((p) => option(p.id, p.title)).join("");
-  project.hidden = g.data.projects.length === 1;
-  kind.innerHTML = option("", "All kinds") + [...new Set(g.data.nodes.map((n) => n.kind))].sort().map((k) => option(k, k[0].toUpperCase() + k.slice(1))).join("");
-  const total = shell2.querySelector(".total");
-  const clear = shell2.querySelector("[data-act=clearSearch]");
-  const batch = 35;
+  const input = shell2.querySelector("input")
+  const results = shell2.querySelector(".results")
+  const [project, module, kind, audit] = Array.from(shell2.querySelectorAll("select"))
+  const option = (value, label = value) => `<option value="${esc(value)}">${esc(label)}</option>`
+  project.innerHTML =
+    option("", "All projects") + g.data.projects.map((p) => option(p.id, p.title)).join("")
+  project.hidden = g.data.projects.length === 1
+  kind.innerHTML =
+    option("", "All kinds") +
+    [...new Set(g.data.nodes.map((n) => n.kind))]
+      .sort()
+      .map((k) => option(k, k[0].toUpperCase() + k.slice(1)))
+      .join("")
+  const total = shell2.querySelector(".total")
+  const clear = shell2.querySelector("[data-act=clearSearch]")
+  const batch = 35
   const passed = (n) => {
-    if (audit.value === "none") return n.axioms.length === 0;
-    if (audit.value === "incomplete") return assumptions(n).incomplete;
-    if (audit.value === "other") return assumptions(n).other.length > 0;
-    return true;
-  };
+    if (audit.value === "none") return n.axioms.length === 0
+    if (audit.value === "incomplete") return assumptions(n).incomplete
+    if (audit.value === "other") return assumptions(n).other.length > 0
+    return true
+  }
   function update() {
-    const matches = g.search(input.value).filter(
-      (n) => n.id !== exclude && (!project.value || n.id.startsWith(project.value + "/")) && (!kind.value || kind.value === n.kind) && (!module.value || module.value === n.module) && passed(n)
-    );
-    total.textContent = matches.length.toLocaleString("en") + (matches.length === 1 ? " declaration" : " declarations");
-    clear.hidden = !(input.value || project.value || module.value || kind.value || audit.value);
-    results.replaceChildren();
-    input.removeAttribute("aria-activedescendant");
+    const matches = g
+      .search(input.value)
+      .filter(
+        (n) =>
+          n.id !== exclude &&
+          (!project.value || n.id.startsWith(project.value + "/")) &&
+          (!kind.value || kind.value === n.kind) &&
+          (!module.value || module.value === n.module) &&
+          passed(n),
+      )
+    total.textContent =
+      matches.length.toLocaleString("en") +
+      (matches.length === 1 ? " declaration" : " declarations")
+    clear.hidden = !(input.value || project.value || module.value || kind.value || audit.value)
+    results.replaceChildren()
+    input.removeAttribute("aria-activedescendant")
     if (!matches.length) {
-      results.insertAdjacentHTML("beforeend", "<p>Try a shorter name or widen the filters.</p>");
-      return;
+      results.insertAdjacentHTML("beforeend", "<p>Try a shorter name or widen the filters.</p>")
+      return
     }
-    let at = 0;
+    let at = 0
     function more() {
-      const part = matches.slice(at, at + batch);
-      results.querySelector(".loadMore")?.remove();
+      const part = matches.slice(at, at + batch)
+      results.querySelector(".loadMore")?.remove()
       results.insertAdjacentHTML(
         "beforeend",
-        part.map((n, i) => row(g, n.id).replace("<button ", '<button id="match-' + (at + i) + '" ')).join("")
-      );
-      at += part.length;
+        part
+          .map((n, i) => row(g, n.id).replace("<button ", '<button id="match-' + (at + i) + '" '))
+          .join(""),
+      )
+      at += part.length
       if (at < matches.length) {
-        const next = document.createElement("button");
-        next.className = "loadMore back";
-        next.textContent = "Show " + Math.min(batch, matches.length - at) + " more";
-        next.onclick = more;
-        results.append(next);
+        const next = document.createElement("button")
+        next.className = "loadMore back"
+        next.textContent = "Show " + Math.min(batch, matches.length - at) + " more"
+        next.onclick = more
+        results.append(next)
       }
     }
-    more();
-    results.querySelector(".row")?.classList.add("selected");
-    input.setAttribute("aria-activedescendant", "match-0");
+    more()
+    results.querySelector(".row")?.classList.add("selected")
+    input.setAttribute("aria-activedescendant", "match-0")
   }
   function selectProject() {
     const names = new Set(
-      g.data.nodes.filter((n) => !project.value || n.id.startsWith(project.value + "/")).map((n) => n.module)
-    );
-    module.innerHTML = option("", "All modules (" + names.size + ")") + [...names].sort().map((n) => option(n)).join("");
-    update();
+      g.data.nodes
+        .filter((n) => !project.value || n.id.startsWith(project.value + "/"))
+        .map((n) => n.module),
+    )
+    module.innerHTML =
+      option("", "All modules (" + names.size + ")") +
+      [...names]
+        .sort()
+        .map((n) => option(n))
+        .join("")
+    update()
   }
-  project.onchange = selectProject;
-  audit.onchange = kind.onchange = module.onchange = input.oninput = update;
+  project.onchange = selectProject
+  audit.onchange = kind.onchange = module.onchange = input.oninput = update
   input.onkeydown = (ev) => {
-    const old = results.querySelector(".selected");
-    if (!old) return;
-    if (ev.isComposing) return;
+    const old = results.querySelector(".selected")
+    if (!old) return
+    if (ev.isComposing) return
     if (ev.key === "Enter") {
-      ev.preventDefault();
-      old.click();
+      ev.preventDefault()
+      old.click()
     }
     if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
-      ev.preventDefault();
-      const down = ev.key === "ArrowDown";
+      ev.preventDefault()
+      const down = ev.key === "ArrowDown"
       if (down && old.nextElementSibling?.matches(".loadMore"))
-        results.querySelector(".loadMore")?.click();
-      const next = down ? old.nextElementSibling : old.previousElementSibling;
+        results.querySelector(".loadMore")?.click()
+      const next = down ? old.nextElementSibling : old.previousElementSibling
       if (next?.matches(".row")) {
-        old.classList.remove("selected");
-        next.classList.add("selected");
-        input.setAttribute("aria-activedescendant", next.id);
-        next.scrollIntoView({ block: "nearest" });
+        old.classList.remove("selected")
+        next.classList.add("selected")
+        input.setAttribute("aria-activedescendant", next.id)
+        next.scrollIntoView({ block: "nearest" })
       }
     }
-  };
-  clear.onclick = () => {
-    project.value = kind.value = audit.value = input.value = "";
-    selectProject();
-    input.focus();
-  };
-  project.value = initial.project ?? "";
-  input.value = initial.query ?? "";
-  kind.value = initial.kind ?? "";
-  audit.value = initial.audit ?? "";
-  selectProject();
-  if (initial.module) {
-    module.value = initial.module;
-    update();
   }
-  input.focus();
+  clear.onclick = () => {
+    project.value = kind.value = audit.value = input.value = ""
+    selectProject()
+    input.focus()
+  }
+  project.value = initial.project ?? ""
+  input.value = initial.query ?? ""
+  kind.value = initial.kind ?? ""
+  audit.value = initial.audit ?? ""
+  selectProject()
+  if (initial.module) {
+    module.value = initial.module
+    update()
+  }
+  input.focus()
   return () => ({
     project: project.value,
     kind: kind.value,
     module: module.value,
     audit: audit.value,
-    query: input.value
-  });
+    query: input.value,
+  })
 }
 
 // src/highlight.ts
 function highlight(root, draw, g, node, mode = "proof") {
-  const stations = Array.from(root.querySelectorAll(".station"));
-  const tracks = Array.from(root.querySelectorAll(".track"));
-  const rows = Array.from(root.querySelectorAll("aside .row"));
-  const item = node?.closest(".station,aside .row,[data-line]");
-  const id = item?.dataset.id, code = item?.dataset.line ?? (id ? g.stops.get(id)?.line.code : void 0);
-  const active = stations.findIndex((s) => s === item);
-  const selected = active >= 0 ? active : draw.stations.findIndex(
-    (s) => s.id === id && (draw.overview || s.parent === 0 && item?.dataset.reference === mode)
-  );
-  const hint = root.querySelector(".mapHint");
-  if (!hint.dataset.hint) hint.dataset.hint = hint.textContent ?? "";
-  let preview = hint.dataset.hint;
-  const keep = /* @__PURE__ */ new Set(), paths = /* @__PURE__ */ new Set();
+  const stations = Array.from(root.querySelectorAll(".station"))
+  const tracks = Array.from(root.querySelectorAll(".track"))
+  const rows = Array.from(root.querySelectorAll("aside .row"))
+  const item = node?.closest(".station,aside .row,[data-line]")
+  const id = item?.dataset.id,
+    code = item?.dataset.line ?? (id ? g.stops.get(id)?.line.code : void 0)
+  const active = stations.findIndex((s) => s === item)
+  const selected =
+    active >= 0
+      ? active
+      : draw.stations.findIndex(
+          (s) =>
+            s.id === id && (draw.overview || (s.parent === 0 && item?.dataset.reference === mode)),
+        )
+  const hint = root.querySelector(".mapHint")
+  if (!hint.dataset.hint) hint.dataset.hint = hint.textContent ?? ""
+  let preview = hint.dataset.hint
+  const keep = /* @__PURE__ */ new Set(),
+    paths = /* @__PURE__ */ new Set()
   if (draw.overview && code) {
-    const line = g.data.lines.findIndex((l) => l.code === code);
-    paths.add(line);
+    const line = g.data.lines.findIndex((l) => l.code === code)
+    paths.add(line)
     draw.stations.forEach((s, i) => {
-      if (g.stops.get(s.id)?.line.code === code) keep.add(i);
-    });
+      if (g.stops.get(s.id)?.line.code === code) keep.add(i)
+    })
   } else if (!draw.overview && selected > 0) {
-    const indices = ancestry(draw, selected);
+    const indices = ancestry(draw, selected)
     for (const i of indices) {
-      keep.add(i);
-      if (i > 0) paths.add(i - 1);
+      keep.add(i)
+      if (i > 0) paths.add(i - 1)
     }
-    const parent = draw.stations[indices.at(-2)];
-    const r = edge(g, parent.id, draw.stations[selected].id, mode);
-    preview = g.label(r.owner) + " cites " + g.label(r.target) + " · " + r.description + (r.hidden ? " via helper" : "");
+    const parent = draw.stations[indices.at(-2)]
+    const r = edge(g, parent.id, draw.stations[selected].id, mode)
+    preview =
+      g.label(r.owner) +
+      " cites " +
+      g.label(r.target) +
+      " · " +
+      r.description +
+      (r.hidden ? " via helper" : "")
   }
   if (hint.textContent !== preview) {
-    hint.textContent = preview;
-    hint.title = preview;
-    hint.classList.toggle("inspecting", selected > 0 && !draw.overview);
+    hint.textContent = preview
+    hint.title = preview
+    hint.classList.toggle("inspecting", selected > 0 && !draw.overview)
   }
-  const branch = draw.stations[selected >= 0 ? ancestry(draw, selected)[1] : -1];
+  const branch = draw.stations[selected >= 0 ? ancestry(draw, selected)[1] : -1]
   stations.forEach((s, i) => {
-    s.classList.toggle("quiet", keep.size > 0 && !keep.has(i));
-    s.classList.toggle("linked", selected === i);
-  });
-  tracks.forEach((s, i) => s.classList.toggle("quiet", paths.size > 0 && !paths.has(i)));
-  rows.forEach(
-    (el) => el.classList.toggle(
+    s.classList.toggle("quiet", keep.size > 0 && !keep.has(i))
+    s.classList.toggle("linked", selected === i)
+  })
+  tracks.forEach((s, i) => s.classList.toggle("quiet", paths.size > 0 && !paths.has(i)))
+  rows.forEach((el) =>
+    el.classList.toggle(
       "linked",
-      draw.overview ? el.dataset.id === id : el.dataset.id === branch?.id && el.dataset.reference === mode
-    )
-  );
+      draw.overview
+        ? el.dataset.id === id
+        : el.dataset.id === branch?.id && el.dataset.reference === mode,
+    ),
+  )
 }
 
 // src/planner.ts
 function hops(g, steps, mode) {
-  return steps.map((id, i) => {
-    const n = g.get(id), s = g.stops.get(id);
-    const via = i ? edge(g, steps[i - 1], id, mode) : void 0;
-    const note = s?.stop.text ?? g.notes.get(id)?.text ?? n.doc;
-    const label = via ? (mode === "usedBy" ? "Cited by" : "Cites") + " · " + via.description + (via.hidden ? " · via helper" : "") : "Start";
-    return `<button class="hop" data-id="${esc(id)}" style="--line:${route(s?.line.color ?? "#192c4c")}"><span class="barline"></span><div>${esc(g.label(id))} <small>${esc(label)}</small><p>${esc(note || n.claim || n.signature)}</p><small>${esc(n.name)}</small></div>${icon("arrow", 16)}</button>`;
-  }).join("");
+  return steps
+    .map((id, i) => {
+      const n = g.get(id),
+        s = g.stops.get(id)
+      const via = i ? edge(g, steps[i - 1], id, mode) : void 0
+      const note = s?.stop.text ?? g.notes.get(id)?.text ?? n.doc
+      const label = via
+        ? (mode === "usedBy" ? "Cited by" : "Cites") +
+          " · " +
+          via.description +
+          (via.hidden ? " · via helper" : "")
+        : "Start"
+      return `<button class="hop" data-id="${esc(id)}" style="--line:${route(s?.line.color ?? "#192c4c")}"><span class="barline"></span><div>${esc(g.label(id))} <small>${esc(label)}</small><p>${esc(note || n.claim || n.signature)}</p><small>${esc(n.name)}</small></div>${icon("arrow", 16)}</button>`
+    })
+    .join("")
 }
 function planner(shell2, g, id, initial) {
   shell2.insertAdjacentHTML(
     "beforeend",
     `<h2>Plan a route</h2><p>Find the shortest chain from <strong>${esc(g.label(id))}</strong> through the indexed declarations. Each compressed helper chain counts as one link.</p>
  <div class="plan"><label>Travel along</label><select aria-label="Route direction">${Object.entries(
-      relations
-    ).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}</select></div>
+   relations,
+ )
+   .map(([k, v]) => `<option value="${k}">${v.label}</option>`)
+   .join("")}</select></div>
  <div class="query">${icon("search", 18)}<input type="search" placeholder="Choose a destination" aria-label="Destination"></div>
- <div class="optionsList"></div><div class="planline"></div>`
-  );
-  const input = shell2.querySelector("input"), selector = shell2.querySelector("select");
-  const out = shell2.querySelector(".optionsList"), route2 = shell2.querySelector(".planline");
-  selector.value = initial;
-  let dist;
-  const mode = () => selector.value;
+ <div class="optionsList"></div><div class="planline"></div>`,
+  )
+  const input = shell2.querySelector("input"),
+    selector = shell2.querySelector("select")
+  const out = shell2.querySelector(".optionsList"),
+    route2 = shell2.querySelector(".planline")
+  selector.value = initial
+  let dist
+  const mode = () => selector.value
   function refresh() {
-    const matches = (input.value.trim() ? g.search(input.value).map((n) => n.id) : [...dist.keys()].sort((a, b) => dist.get(b) - dist.get(a))).filter((x) => x !== id && dist.has(x));
-    route2.innerHTML = "";
-    out.innerHTML = `<p class="note">${matches.length} reachable ${matches.length === 1 ? "destination" : "destinations"}${matches.length > 12 ? " · showing 12" : ""}${!matches.length ? " · Try a different direction or a shorter name." : ""}</p><div class="pathOptions">${matches.slice(0, 12).map(
-      (x) => `<button data-destination="${esc(x)}" title="${esc(g.get(x).name)}">${esc(g.label(x))} · ${dist.get(x)}</button>`
-    ).join("")}</div>`;
+    const matches = (
+      input.value.trim()
+        ? g.search(input.value).map((n) => n.id)
+        : [...dist.keys()].sort((a, b) => dist.get(b) - dist.get(a))
+    ).filter((x) => x !== id && dist.has(x))
+    route2.innerHTML = ""
+    out.innerHTML = `<p class="note">${matches.length} reachable ${matches.length === 1 ? "destination" : "destinations"}${matches.length > 12 ? " · showing 12" : ""}${!matches.length ? " · Try a different direction or a shorter name." : ""}</p><div class="pathOptions">${matches
+      .slice(0, 12)
+      .map(
+        (x) =>
+          `<button data-destination="${esc(x)}" title="${esc(g.get(x).name)}">${esc(g.label(x))} · ${dist.get(x)}</button>`,
+      )
+      .join("")}</div>`
   }
   function reset() {
-    dist = g.distances(id, mode());
-    refresh();
+    dist = g.distances(id, mode())
+    refresh()
   }
-  input.oninput = refresh;
+  input.oninput = refresh
   input.onkeydown = (ev) => {
     if (ev.key === "Enter" && !ev.isComposing) {
-      ev.preventDefault();
-      out.querySelector("button")?.click();
+      ev.preventDefault()
+      out.querySelector("button")?.click()
     }
-  };
-  selector.onchange = reset;
+  }
+  selector.onchange = reset
   out.onclick = (ev) => {
-    const key = ev.target.closest("button")?.dataset.destination;
-    if (!key) return;
-    input.value = g.label(key);
-    out.innerHTML = "";
-    const steps = g.path(id, key, mode());
-    route2.innerHTML = `<div class="space"><p class="note">${count(steps.length, "stop")} · ${count(steps.length - 1, "link")}</p><button class="nextStep" data-walk="${esc(key)}" data-mode="${mode()}">Walk this route ${icon("arrow", 16)}</button></div><div>` + hops(g, steps, mode()) + "</div>";
-    route2.querySelector("[data-walk]")?.focus();
-  };
-  reset();
-  input.focus();
+    const key = ev.target.closest("button")?.dataset.destination
+    if (!key) return
+    input.value = g.label(key)
+    out.innerHTML = ""
+    const steps = g.path(id, key, mode())
+    route2.innerHTML =
+      `<div class="space"><p class="note">${count(steps.length, "stop")} · ${count(steps.length - 1, "link")}</p><button class="nextStep" data-walk="${esc(key)}" data-mode="${mode()}">Walk this route ${icon("arrow", 16)}</button></div><div>` +
+      hops(g, steps, mode()) +
+      "</div>"
+    route2.querySelector("[data-walk]")?.focus()
+  }
+  reset()
+  input.focus()
 }
 
 // src/compare.ts
-var aspects = ["Result", "Inputs", "Axioms", "Full type"];
+var aspects = ["Result", "Inputs", "Axioms", "Full type"]
 function inputs(n) {
-  const group = (xs) => xs.map((b) => `<div class="binding"><b>${esc(b.label)}</b><code>${esc(b.type)}</code></div>`).join("");
-  if (!n.logic) return "<p>See Full type for this declaration’s inputs.</p>";
-  const hypotheses = n.binders?.filter((b) => b.hypothesis) ?? [];
-  const params = n.binders?.filter((b) => !b.hypothesis) ?? [];
-  return (hypotheses.length ? group(hypotheses) : "<p>No separate hypotheses in this statement.</p>") + (params.length ? `<details><summary>${count(params.length, "parameter")}</summary>${group(params)}</details>` : "");
+  const group = (xs) =>
+    xs
+      .map((b) => `<div class="binding"><b>${esc(b.label)}</b><code>${esc(b.type)}</code></div>`)
+      .join("")
+  if (!n.logic) return "<p>See Full type for this declaration’s inputs.</p>"
+  const hypotheses = n.binders?.filter((b) => b.hypothesis) ?? []
+  const params = n.binders?.filter((b) => !b.hypothesis) ?? []
+  return (
+    (hypotheses.length ? group(hypotheses) : "<p>No separate hypotheses in this statement.</p>") +
+    (params.length
+      ? `<details><summary>${count(params.length, "parameter")}</summary>${group(params)}</details>`
+      : "")
+  )
 }
 function endpoint(g, id) {
-  const n = g.get(id);
-  const project = g.data.projects.find((p) => id.startsWith(p.id + "/"));
-  const stop = g.stops.get(id)?.stop;
-  const prose = stop?.text || g.notes.get(id)?.text || n.doc.trim().replaceAll("**", "").replaceAll(String.fromCharCode(96), "");
-  const given = g.reading(id)?.given;
-  const what = n.logic ? conclusion(n.logic) : `<pre>${esc(n.claim || n.signature)}</pre>`;
-  const hs = n.binders?.filter((b) => b.hypothesis).length;
-  const flags = n.axioms.includes("sorryAx") ? '<b class="missingProof">Uses sorryAx</b>' : "";
+  const n = g.get(id)
+  const project = g.data.projects.find((p) => id.startsWith(p.id + "/"))
+  const stop = g.stops.get(id)?.stop
+  const prose =
+    stop?.text ||
+    g.notes.get(id)?.text ||
+    n.doc.trim().replaceAll("**", "").replaceAll(String.fromCharCode(96), "")
+  const given = g.reading(id)?.given
+  const what = n.logic ? conclusion(n.logic) : `<pre>${esc(n.claim || n.signature)}</pre>`
+  const hs = n.binders?.filter((b) => b.hypothesis).length
+  const flags = n.axioms.includes("sorryAx") ? '<b class="missingProof">Uses sorryAx</b>' : ""
   return `<article>
     <h3>${esc(project.title)} <small>Lean ${esc(project.lean)}</small></h3>
     ${row(g, id)}
@@ -4985,11 +5723,13 @@ function endpoint(g, id) {
     <div data-aspect="1" hidden>${given ? "<p>" + esc(given) + "</p>" : ""}${inputs(n)}</div>
     <div data-aspect="2" hidden>${axioms(n)}</div>
     <div data-aspect="3" hidden><pre>${esc(n.signature)}</pre></div>
-  </article>`;
+  </article>`
 }
 function comparison(g, { title, text, ids }) {
-  const same = ids[0].split("/")[0] === ids[1].split("/")[0];
-  const boundary = same ? "Each statement has its own assumptions." : "These claims come from separate builds.";
+  const same = ids[0].split("/")[0] === ids[1].split("/")[0]
+  const boundary = same
+    ? "Each statement has its own assumptions."
+    : "These claims come from separate builds."
   return `<h2>${esc(title)}</h2>
   ${text ? "<p>" + esc(text) + "</p>" : ""}
   <p class="note">${boundary} This comparison supplies no equivalence theorem.</p>
@@ -5000,119 +5740,181 @@ function comparison(g, { title, text, ids }) {
    <button class="inlineLink" data-pair="${esc(ids[0])}">Change second declaration ${icon("search", 15)}</button>
   </div>
   <div class="endpoints">${ids.map((id) => endpoint(g, id)).join("")}</div>
-  <p class="note">Select a declaration above to inspect it in the explorer.</p>`;
+  <p class="note">Select a declaration above to inspect it in the explorer.</p>`
 }
 function chooseAspect(shell2, index) {
   for (const btn of shell2.querySelectorAll("[data-compare-by]"))
-    btn.setAttribute("aria-pressed", String(btn.dataset.compareBy === index));
+    btn.setAttribute("aria-pressed", String(btn.dataset.compareBy === index))
   for (const box of shell2.querySelectorAll("[data-aspect]"))
-    box.hidden = box.dataset.aspect !== index;
+    box.hidden = box.dataset.aspect !== index
 }
 
 // src/tours.ts
 function catalogue(g) {
-  return `<h2>Guided tours</h2><p>Start with a question. Follow one chain of lemmas through the compiled proof. The other branches remain available under Uses.</p>` + (g.data.tours ?? []).map((t, i) => {
-    const codes = [...new Set(t.steps.map((x) => g.stops.get(x.id)?.line).filter(Boolean))];
-    return `<button class="tourOption" data-tour="${i}"><div><span class="caps">${codes.map((l) => `<i class="swatch" style="background:${route(l.color)}"></i>`).join(" ")} ${t.steps.length} stops</span><b>${esc(t.title)}</b><small>${esc(t.intro)}</small></div>${icon("arrow")}</button>`;
-  }).join("") + (g.data.comparisons?.length ? `<h3>Compare models</h3><p>Two related claims, proved independently.</p>` + g.data.comparisons.map(
-    (c, i) => `<button class="tourOption" data-compare="${i}"><b>${esc(c.title)}</b>${icon("link")}</button>`
-  ).join("") : "");
+  return (
+    `<h2>Guided tours</h2><p>Start with a question. Follow one chain of lemmas through the compiled proof. The other branches remain available under Uses.</p>` +
+    (g.data.tours ?? [])
+      .map((t, i) => {
+        const codes = [...new Set(t.steps.map((x) => g.stops.get(x.id)?.line).filter(Boolean))]
+        return `<button class="tourOption" data-tour="${i}"><div><span class="caps">${codes.map((l) => `<i class="swatch" style="background:${route(l.color)}"></i>`).join(" ")} ${t.steps.length} stops</span><b>${esc(t.title)}</b><small>${esc(t.intro)}</small></div>${icon("arrow")}</button>`
+      })
+      .join("") +
+    (g.data.comparisons?.length
+      ? `<h3>Compare models</h3><p>Two related claims, proved independently.</p>` +
+        g.data.comparisons
+          .map(
+            (c, i) =>
+              `<button class="tourOption" data-compare="${i}"><b>${esc(c.title)}</b>${icon("link")}</button>`,
+          )
+          .join("")
+      : "")
+  )
 }
 function quiz(tour, chosen) {
-  const q = tour.checkpoint;
-  if (!q) return "";
-  const answered = chosen != null, correct = chosen === q.answer;
+  const q = tour.checkpoint
+  if (!q) return ""
+  const answered = chosen != null,
+    correct = chosen === q.answer
   return `<section class="quiz">
  <h3>Check your understanding</h3>
  <p>${esc(q.question)}</p>
  <div class="answers" role="group" aria-label="Possible answers">
- ${q.options.map((answer, i) => `<button data-answer="${i}" aria-pressed="${i === chosen}" class="${i === chosen ? correct ? "right" : "wrong" : ""}"><b>${i === chosen ? icon(correct ? "check" : "x", 15) : String.fromCharCode(65 + i)}</b> ${esc(answer)}</button>`).join("")}
+ ${q.options.map((answer, i) => `<button data-answer="${i}" aria-pressed="${i === chosen}" class="${i === chosen ? (correct ? "right" : "wrong") : ""}"><b>${i === chosen ? icon(correct ? "check" : "x", 15) : String.fromCharCode(65 + i)}</b> ${esc(answer)}</button>`).join("")}
  </div>
  <div role="status">${answered ? `<p class="feedback"><b>${correct ? "Correct." : "Try again."}</b> ${esc(q.explanation)}</p>` : ""}</div>
- </section>`;
+ </section>`
 }
 function guideBox(tour, index, planned = false, chosen) {
-  const last = index === tour.steps.length - 1;
+  const last = index === tour.steps.length - 1
   return `<div class="story">
  <div class="space"><span class="caps">${planned ? "Planned route" : "Guided tour"} · ${cap(index + 1)} of ${cap(tour.steps.length)}</span>${tool("exitTour", "End tour", "x")}</div>
  <h2>${esc(tour.title)}</h2>
  <div class="steps">${tour.steps.map((_, i) => `<button aria-label="Step ${i + 1}" ${i === index ? 'aria-current="step"' : ""} data-step="${i}" class="${i <= index ? "lit" : ""}"></button>`).join("")}</div>
  <p>${esc(tour.steps[index].why)}</p>
  <div class="space">${index ? button("tourPrev", "Previous step", icon("left", 15) + " Back", "tiny") : planned ? button("exitTour", "End route", icon("left", 15) + " Back", "tiny") : button("tours", "All tours", icon("list", 15) + " All tours", "tiny")}
- ${button(last ? "finishTour" : "tourNext", last ? "Finish tour" : "Next step", last ? (planned ? "Explore destination " : "Explore proof ") + icon("tree", 15) : "Next step " + icon("arrow", 15), "nextStep")}</div>${last ? quiz(tour, chosen) : ""}</div>`;
+ ${button(last ? "finishTour" : "tourNext", last ? "Finish tour" : "Next step", last ? (planned ? "Explore destination " : "Explore proof ") + icon("tree", 15) : "Next step " + icon("arrow", 15), "nextStep")}</div>${last ? quiz(tour, chosen) : ""}</div>`
 }
 function journey(d, g, t, at) {
-  const stops = t.steps.map((step) => d.stations.find((n) => n.id === step.id));
-  const segments = stops.slice(1).map((b, i) => {
-    const a = stops[i], dx = b.x - a.x, dy = b.y - a.y;
-    const k = Math.abs(dx) > Math.abs(dy);
-    const mid = { x: k ? a.x + dx * 0.55 : a.x, y: k ? a.y : a.y + dy * 0.55 };
-    const c = path([a, mid, b], 18);
-    return `<path fill="none" stroke="var(--paper)" stroke-width="14" d="${c}"/><path class="journeyLink" fill="none" stroke="${i < at ? "var(--ink)" : "var(--secondary)"}" stroke-width="6" stroke-dasharray="${i < at ? "none" : "8 6"}" d="${c}"/>`;
-  }).join("");
-  const markers = stops.map(
-    (s, i) => `<g class="waypoint ${i === at ? "activeStep" : ""}" data-step="${i}" tabindex="0" role="button" aria-label="${esc(g.label(s.id))}" transform="translate(${s.x} ${s.y})"><circle r="${i === at ? 19 : 14}" fill="${i === at ? route(s.color) : "var(--ink)"}" stroke="var(--paper)" stroke-width="3"/><text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="${i === at ? onRoute(s.color) : "var(--inverse)"}">${i + 1}</text></g>`
-  ).join("");
-  return { segments, markers };
+  const stops = t.steps.map((step) => d.stations.find((n) => n.id === step.id))
+  const segments = stops
+    .slice(1)
+    .map((b, i) => {
+      const a = stops[i],
+        dx = b.x - a.x,
+        dy = b.y - a.y
+      const k = Math.abs(dx) > Math.abs(dy)
+      const mid = { x: k ? a.x + dx * 0.55 : a.x, y: k ? a.y : a.y + dy * 0.55 }
+      const c = path([a, mid, b], 18)
+      return `<path fill="none" stroke="var(--paper)" stroke-width="14" d="${c}"/><path class="journeyLink" fill="none" stroke="${i < at ? "var(--ink)" : "var(--secondary)"}" stroke-width="6" stroke-dasharray="${i < at ? "none" : "8 6"}" d="${c}"/>`
+    })
+    .join("")
+  const markers = stops
+    .map(
+      (s, i) =>
+        `<g class="waypoint ${i === at ? "activeStep" : ""}" data-step="${i}" tabindex="0" role="button" aria-label="${esc(g.label(s.id))}" transform="translate(${s.x} ${s.y})"><circle r="${i === at ? 19 : 14}" fill="${i === at ? route(s.color) : "var(--ink)"}" stroke="var(--paper)" stroke-width="3"/><text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="${i === at ? onRoute(s.color) : "var(--inverse)"}">${i + 1}</text></g>`,
+    )
+    .join("")
+  return { segments, markers }
 }
 
 // src/view.ts
 function mount(host, data, options = {}) {
-  const dom = host.shadowRoot ?? host.attachShadow({ mode: "open" });
-  let g = new Graph(data), lines = data.lines;
-  const $ = (q) => dom.querySelector(q);
-  const first = () => lines[0]?.stops[lines[0].proof ? 0 : Math.min(4, lines[0].stops.length - 1)].id ?? data.nodes.find((n) => n.kind === "theorem" && g.neighbors(n.id).length > 0)?.id ?? data.nodes[0].id;
-  let id = options.start ?? first(), layout = options.layout ?? "circle";
-  let overview = !!lines.length && g.stops.has(id) && layout !== "tree" && !(lines.length === 1 && lines[0].proof && !options.layout), tab = "uses", relation = "proof";
-  let tourIndex = -1, stepIndex = 0;
-  let trip, planned, strip = true, offset = 0, windowSize = routeWindow(0, 0);
-  const tour = () => planned ?? data.tours?.[tourIndex];
-  const answers = /* @__PURE__ */ new Map();
+  const dom = host.shadowRoot ?? host.attachShadow({ mode: "open" })
+  let g = new Graph(data),
+    lines = data.lines
+  const $ = (q) => dom.querySelector(q)
+  const first = () =>
+    lines[0]?.stops[lines[0].proof ? 0 : Math.min(4, lines[0].stops.length - 1)].id ??
+    data.nodes.find((n) => n.kind === "theorem" && g.neighbors(n.id).length > 0)?.id ??
+    data.nodes[0].id
+  let id = options.start ?? first(),
+    layout = options.layout ?? "circle"
+  let overview =
+      !!lines.length &&
+      g.stops.has(id) &&
+      layout !== "tree" &&
+      !(lines.length === 1 && lines[0].proof && !options.layout),
+    tab = "uses",
+    relation = "proof"
+  let tourIndex = -1,
+    stepIndex = 0
+  let trip,
+    planned,
+    strip = true,
+    offset = 0,
+    windowSize = routeWindow(0, 0)
+  const tour = () => planned ?? data.tours?.[tourIndex]
+  const answers = /* @__PURE__ */ new Map()
   function endWalk() {
-    tourIndex = -1;
-    planned = trip = void 0;
-    strip = true;
-    offset = 0;
+    tourIndex = -1
+    planned = trip = void 0
+    strip = true
+    offset = 0
   }
-  let filter = "", opt = 0, levels = 2, breadth = 6, d, trail = [], passage, outgoing = "proof", mapLayout = layout === "tree" ? "circle" : layout, proofLayout = layout === "tree" || overview ? "tree" : layout, mapStop, mapFilter = "", preference = "system", searchState, previousSearch, returnFocus, sourceReturn, playing = false, session = 0;
-  let zoom = 1, tx = 0, ty = 0, down = false, origin = { x: 0, y: 0 }, drag = false;
-  const reduce = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const events = new AbortController(), signal = events.signal;
-  const on = (target, event, listener) => target.addEventListener(event, listener, { signal, passive: false });
-  const project = () => data.projects.find((p) => id.startsWith(p.id + "/"));
+  let filter = "",
+    opt = 0,
+    levels = 2,
+    breadth = 6,
+    d,
+    trail = [],
+    passage,
+    outgoing = "proof",
+    mapLayout = layout === "tree" ? "circle" : layout,
+    proofLayout = layout === "tree" || overview ? "tree" : layout,
+    mapStop,
+    mapFilter = "",
+    preference = "system",
+    searchState,
+    previousSearch,
+    returnFocus,
+    sourceReturn,
+    playing = false,
+    session = 0
+  let zoom = 1,
+    tx = 0,
+    ty = 0,
+    down = false,
+    origin = { x: 0, y: 0 },
+    drag = false
+  const reduce = () => matchMedia("(prefers-reduced-motion:reduce)").matches
+  const events = new AbortController(),
+    signal = events.signal
+  const on = (target, event, listener) =>
+    target.addEventListener(event, listener, { signal, passive: false })
+  const project = () => data.projects.find((p) => id.startsWith(p.id + "/"))
   const theme = appearance(
     signal,
     (color, pref) => {
-      preference = pref;
-      const app = $(".app");
-      app.dataset.theme = color;
-      app.style.cssText = tokens(color, lines);
-      const control = $('[data-act="theme"]');
-      const label = color === "dark" ? "Light map" : "Dark map";
-      control.setAttribute("aria-label", label);
-      control.title = label;
-      control.innerHTML = icon(color === "dark" ? "sun" : "moon", 17) + "<span>" + label + "</span>";
-      if ($(".preferences")) $(".preferences").innerHTML = preferences(pref);
-      if (d) accent();
+      preference = pref
+      const app = $(".app")
+      app.dataset.theme = color
+      app.style.cssText = tokens(color, lines)
+      const control = $('[data-act="theme"]')
+      const label = color === "dark" ? "Light map" : "Dark map"
+      control.setAttribute("aria-label", label)
+      control.title = label
+      control.innerHTML = icon(color === "dark" ? "sun" : "moon", 17) + "<span>" + label + "</span>"
+      if ($(".preferences")) $(".preferences").innerHTML = preferences(pref)
+      if (d) accent()
     },
-    options.theme
-  );
+    options.theme,
+  )
   function accent() {
-    $(".app").style.setProperty("--active", route(g.stops.get(id)?.line.color ?? "#192c4c"));
+    $(".app").style.setProperty("--active", route(g.stops.get(id)?.line.color ?? "#192c4c"))
   }
-  const networks = /* @__PURE__ */ new Map();
+  const networks = /* @__PURE__ */ new Map()
   function readingMap() {
-    const key = layout === "tube" ? "tube" : "circle";
-    if (!networks.has(key)) networks.set(key, network(lines, key));
-    return networks.get(key);
+    const key = layout === "tube" ? "tube" : "circle"
+    if (!networks.has(key)) networks.set(key, network(lines, key))
+    return networks.get(key)
   }
   function init() {
-    networks.clear();
-    dom.innerHTML = `<style>${css}</style><div class="app">${shell(g)}</div>`;
-    theme.refresh();
+    networks.clear()
+    dom.innerHTML = `<style>${css}</style><div class="app">${shell(g)}</div>`
+    theme.refresh()
     on($("aside"), "scroll", () => {
-      $("aside").classList.toggle("scrolled", $("aside").scrollTop > 96);
-    });
+      $("aside").classList.toggle("scrolled", $("aside").scrollTop > 96)
+    })
   }
   function position() {
     return {
@@ -5130,22 +5932,20 @@ function mount(host, data, options = {}) {
       tourIndex,
       stepIndex,
       trip,
-      strip
-    };
-  }
-  function hash(push = false) {
-    if (!options.syncHash) return;
-    const h = fragment(position());
-    if (location.hash === h) return;
-    try {
-      if (push && !playing) history.pushState(history.state, "", h);
-      else history.replaceState(history.state, "", h);
-    } catch {
+      strip,
     }
   }
+  function hash(push = false) {
+    if (!options.syncHash) return
+    const h = fragment(position())
+    if (location.hash === h) return
+    try {
+      if (push && !playing) history.pushState(history.state, "", h)
+      else history.replaceState(history.state, "", h)
+    } catch {}
+  }
   function restore(p) {
-    ;
-    ({
+    ;({
       id,
       layout,
       overview,
@@ -5160,182 +5960,217 @@ function mount(host, data, options = {}) {
       tourIndex,
       stepIndex,
       trip,
-      strip
-    } = p);
-    planned = trip ? plan(g, trip) : void 0;
+      strip,
+    } = p)
+    planned = trip ? plan(g, trip) : void 0
     if (trip && planned && stepIndex > 0)
-      passage = { mode: trip.mode, path: [planned.steps[stepIndex - 1].id, id] };
-    if (overview && layout !== "tree") mapLayout = layout;
-    else proofLayout = layout;
+      passage = { mode: trip.mode, path: [planned.steps[stepIndex - 1].id, id] }
+    if (overview && layout !== "tree") mapLayout = layout
+    else proofLayout = layout
   }
   function deepLink() {
-    if (!options.syncHash) return false;
-    const view = readFragment(g, location.hash);
-    if (!view) return false;
-    restore(view);
-    return true;
+    if (!options.syncHash) return false
+    const view = readFragment(g, location.hash)
+    if (!view) return false
+    restore(view)
+    return true
   }
   function apply() {
-    const svg = $(".diagram");
-    if (!svg) return;
-    const stage = $(".stage");
-    const box = { width: stage.clientWidth, height: stage.clientHeight };
-    const view = viewport(d, box, { tx, ty, zoom });
-    if (!view) return;
-    const { x, y, width, height, scale: scale2 } = view;
-    if (d.overview) svg.classList.toggle("compact", scale2 < 0.56);
-    const amount = Math.round(zoom * 100) + "%";
-    if ($(".controls output").textContent !== amount) $(".controls output").textContent = amount;
-    svg.setAttribute("viewBox", [x, y, width, height].join(" "));
-    updateFinder(dom, d, view);
+    const svg = $(".diagram")
+    if (!svg) return
+    const stage = $(".stage")
+    const box = { width: stage.clientWidth, height: stage.clientHeight }
+    const view = viewport(d, box, { tx, ty, zoom })
+    if (!view) return
+    const { x, y, width, height, scale: scale2 } = view
+    if (d.overview) svg.classList.toggle("compact", scale2 < 0.56)
+    const amount = Math.round(zoom * 100) + "%"
+    if ($(".controls output").textContent !== amount) $(".controls output").textContent = amount
+    svg.setAttribute("viewBox", [x, y, width, height].join(" "))
+    updateFinder(dom, d, view)
   }
   function fit() {
-    ;
-    ({ zoom, tx, ty } = framed(d, $(".stage").getBoundingClientRect(), !!tour() && strip));
-    apply();
+    ;({ zoom, tx, ty } = framed(d, $(".stage").getBoundingClientRect(), !!tour() && strip))
+    apply()
   }
   function scale(by, x, y) {
-    const box = $(".stage").getBoundingClientRect(), cx = x ?? box.width / 2, cy = y ?? box.height / 2;
-    const nominal = naturalScale(d, box);
-    if (!nominal) return;
-    const next = Math.min(Math.max(12, 3 / nominal), Math.max(0.25, zoom * by));
-    tx = cx - (cx - tx) * next / zoom;
-    ty = cy - (cy - ty) * next / zoom;
-    zoom = next;
-    apply();
+    const box = $(".stage").getBoundingClientRect(),
+      cx = x ?? box.width / 2,
+      cy = y ?? box.height / 2
+    const nominal = naturalScale(d, box)
+    if (!nominal) return
+    const next = Math.min(Math.max(12, 3 / nominal), Math.max(0.25, zoom * by))
+    tx = cx - ((cx - tx) * next) / zoom
+    ty = cy - ((cy - ty) * next) / zoom
+    zoom = next
+    apply()
   }
   function locate(point = d.stations.find((x) => x.id === id) ?? d.stations[0]) {
-    const box = $(".stage").getBoundingClientRect();
-    const s = naturalScale(d, box);
-    if (!s) return;
-    ({ zoom, tx, ty } = centre(d, box, Math.max(zoom, 1 / s), point));
-    apply();
+    const box = $(".stage").getBoundingClientRect()
+    const s = naturalScale(d, box)
+    if (!s) return
+    ;({ zoom, tx, ty } = centre(d, box, Math.max(zoom, 1 / s), point))
+    apply()
   }
   function header() {
-    const guided = !!tour();
-    $(".bar").innerHTML = modes(g, layout, overview, guided, strip, !!trip);
-    const path2 = trail.length ? `<div class="path">${trail.slice(-3).map(
-      ({ where }, i) => `<button data-back="${Math.max(0, trail.length - 3) + i}">${esc(g.label(where.id))}</button> › `
-    ).join("")}<b>${esc(g.label(id))}</b></div>` : "";
-    $("nav").hidden = overview;
-    $("nav").innerHTML = overview ? "" : settings(relation, levels, breadth);
-    $(".context").innerHTML = trip ? relations[trip.mode].help : !overview && trail.length ? button("back", "Return to previous node", icon("left", 15) + " Back") + path2 : context2(g, id, d, filter, relation, guided);
-    $(".foot").innerHTML = foot(d, playing, guided, zoom, !!g.stops.get(id)?.line.proof);
-    $(".legend").innerHTML = guided ? tour().steps.map(
-      (s, i) => `<button class="wayItem" aria-pressed="${i === stepIndex}" data-step="${i}">${i + 1}. ${esc(g.label(s.id))}</button>`
-    ).join("") : overview ? mapKey(g, filter) : dependencyKey(d);
-    const selected = $(".legend [aria-pressed=true]");
+    const guided = !!tour()
+    $(".bar").innerHTML = modes(g, layout, overview, guided, strip, !!trip)
+    const path2 = trail.length
+      ? `<div class="path">${trail
+          .slice(-3)
+          .map(
+            ({ where }, i) =>
+              `<button data-back="${Math.max(0, trail.length - 3) + i}">${esc(g.label(where.id))}</button> › `,
+          )
+          .join("")}<b>${esc(g.label(id))}</b></div>`
+      : ""
+    $("nav").hidden = overview
+    $("nav").innerHTML = overview ? "" : settings(relation, levels, breadth)
+    $(".context").innerHTML = trip
+      ? relations[trip.mode].help
+      : !overview && trail.length
+        ? button("back", "Return to previous node", icon("left", 15) + " Back") + path2
+        : context2(g, id, d, filter, relation, guided)
+    $(".foot").innerHTML = foot(d, playing, guided, zoom, !!g.stops.get(id)?.line.proof)
+    $(".legend").innerHTML = guided
+      ? tour()
+          .steps.map(
+            (s, i) =>
+              `<button class="wayItem" aria-pressed="${i === stepIndex}" data-step="${i}">${i + 1}. ${esc(g.label(s.id))}</button>`,
+          )
+          .join("")
+      : overview
+        ? mapKey(g, filter)
+        : dependencyKey(d)
+    const selected = $(".legend [aria-pressed=true]")
     if (selected) {
-      const key = $(".legend");
+      const key = $(".legend")
       if (key.scrollWidth > key.clientWidth)
-        key.scrollLeft += selected.getBoundingClientRect().left - key.getBoundingClientRect().left - 12;
+        key.scrollLeft +=
+          selected.getBoundingClientRect().left - key.getBoundingClientRect().left - 12
     }
   }
   function side() {
-    accent();
-    $("aside").innerHTML = '<div class="space mobile">' + button("sheet", "Resize details", icon("up", 16) + " Details", "tiny") + '<b class="sheetTitle">' + esc(g.label(id)) + "</b>" + (trail.length && !tour() ? button(
-      "sheetBack",
-      "Return to previous node",
-      icon("left", 15) + " Back",
-      "tiny sheetBack"
-    ) : "") + "</div>" + (tour() ? guideBox(tour(), stepIndex, !!trip, answers.get(tourIndex)) : "") + inspector(g, id, overview, tab, opt, !!tour(), relation, passage, outgoing);
+    accent()
+    $("aside").innerHTML =
+      '<div class="space mobile">' +
+      button("sheet", "Resize details", icon("up", 16) + " Details", "tiny") +
+      '<b class="sheetTitle">' +
+      esc(g.label(id)) +
+      "</b>" +
+      (trail.length && !tour()
+        ? button(
+            "sheetBack",
+            "Return to previous node",
+            icon("left", 15) + " Back",
+            "tiny sheetBack",
+          )
+        : "") +
+      "</div>" +
+      (tour() ? guideBox(tour(), stepIndex, !!trip, answers.get(tourIndex)) : "") +
+      inspector(g, id, overview, tab, opt, !!tour(), relation, passage, outgoing)
     $("[data-act=sheet]").setAttribute(
       "aria-expanded",
-      String($("main").classList.contains("full"))
-    );
-    $(".live").textContent = g.label(id) + " · " + project().title;
+      String($("main").classList.contains("full")),
+    )
+    $(".live").textContent = g.label(id) + " · " + project().title
   }
   function show(reset = true, anim = false, push = false) {
-    const prev = d;
+    const prev = d
     if (overview && !tour() && g.stops.has(id)) {
-      mapStop = id;
-      mapFilter = filter;
+      mapStop = id
+      mapFilter = filter
     }
-    const t = tour();
+    const t = tour()
     if (t && strip) {
-      windowSize = routeWindow($(".stage").clientWidth, $(".stage").clientHeight);
+      windowSize = routeWindow($(".stage").clientWidth, $(".stage").clientHeight)
       const sheet = itinerary(
         g,
         t,
         stepIndex,
         trip?.mode ?? "proof",
         windowSize.compact,
-        windowSize.count
-      );
-      offset = sheet.start;
-      d = sheet.d;
-      header();
-      $(".layer").innerHTML = sheet.svg;
-      if (reset) fit();
-      else apply();
-      side();
-      hash(push);
-      return;
+        windowSize.count,
+      )
+      offset = sheet.start
+      d = sheet.d
+      header()
+      $(".layer").innerHTML = sheet.svg
+      if (reset) fit()
+      else apply()
+      side()
+      hash(push)
+      return
     }
-    offset = 0;
-    d = overview ? readingMap() : dependencies(g, id, layout, {
-      relation,
-      levels,
-      breadth,
-      limit: layout === "circle" ? 30 : 64
-    });
-    header();
+    offset = 0
+    d = overview
+      ? readingMap()
+      : dependencies(g, id, layout, {
+          relation,
+          levels,
+          breadth,
+          limit: layout === "circle" ? 30 : 64,
+        })
+    header()
     $(".layer").innerHTML = drawing(
       d,
       g,
       id,
       filter,
-      overview ? new Set((tour()?.steps ?? g.stops.get(id)?.line.stops ?? []).map((s) => s.id)) : void 0
-    );
+      overview
+        ? new Set((tour()?.steps ?? g.stops.get(id)?.line.stops ?? []).map((s) => s.id))
+        : void 0,
+    )
     if (tour()) {
-      const { segments, markers } = journey(d, g, tour(), stepIndex);
-      $(".diagram").classList.add("tourMap");
-      $(".diagram .tracks").insertAdjacentHTML("afterend", segments);
-      $(".diagram").insertAdjacentHTML("beforeend", markers);
+      const { segments, markers } = journey(d, g, tour(), stepIndex)
+      $(".diagram").classList.add("tourMap")
+      $(".diagram .tracks").insertAdjacentHTML("afterend", segments)
+      $(".diagram").insertAdjacentHTML("beforeend", markers)
       dom.querySelectorAll(".station").forEach((x) => {
-        const i = tour().steps.findIndex((z) => z.id === x.dataset.id);
+        const i = tour().steps.findIndex((z) => z.id === x.dataset.id)
         if (i >= 0) {
-          x.classList.add("onRoute");
-          x.dataset.step = String(i);
+          x.classList.add("onRoute")
+          x.dataset.step = String(i)
         } else {
-          x.setAttribute("tabindex", "-1");
+          x.setAttribute("tabindex", "-1")
         }
-      });
+      })
     }
-    if (reset) fit();
-    else apply();
-    side();
+    if (reset) fit()
+    else apply()
+    side()
     if (anim && !reduce()) {
-      const dots = Array.from(dom.querySelectorAll(".station"));
+      const dots = Array.from(dom.querySelectorAll(".station"))
       for (const [i, el] of dots.entries()) {
-        const a = d.stations[i], b = prev?.stations.find((n) => n.id === a.id);
+        const a = d.stations[i],
+          b = prev?.stations.find((n) => n.id === a.id)
         if (prev?.overview && overview && b) {
           el.animate(
             [
               { transform: `translate(${b.x}px,${b.y}px)` },
-              { transform: `translate(${a.x}px,${a.y}px)` }
+              { transform: `translate(${a.x}px,${a.y}px)` },
             ],
-            { duration: 490, easing: "cubic-bezier(.22,.8,.2,1)" }
-          );
+            { duration: 490, easing: "cubic-bezier(.22,.8,.2,1)" },
+          )
         } else
           el.animate([{ opacity: 0 }, { opacity: 1 }], {
             duration: 280,
             delay: Math.min(350, i * 16),
-            fill: "backwards"
-          });
+            fill: "backwards",
+          })
       }
       dom.querySelectorAll(".rail").forEach((el) => {
-        const len = el.getTotalLength();
+        const len = el.getTotalLength()
         el.animate(
           [
             { strokeDasharray: len + " " + len, strokeDashoffset: len, opacity: 0 },
-            { strokeDasharray: len + " " + len, strokeDashoffset: 0, opacity: 1 }
+            { strokeDasharray: len + " " + len, strokeDashoffset: 0, opacity: 1 },
           ],
-          { duration: 600, easing: "ease-out" }
-        );
-      });
+          { duration: 600, easing: "ease-out" },
+        )
+      })
     }
-    hash(push);
+    hash(push)
   }
   function remember() {
     trail.push({
@@ -5344,903 +6179,943 @@ function mount(host, data, options = {}) {
       tx,
       ty,
       scroll: $("aside").scrollTop,
-      opened: Array.from(
-        dom.querySelectorAll("aside details"),
-        (el) => el.open
-      )
-    });
-    if (trail.length > 60) trail.shift();
+      opened: Array.from(dom.querySelectorAll("aside details"), (el) => el.open),
+    })
+    if (trail.length > 60) trail.shift()
   }
   function go(next, map = false, push = true, via, path2 = [id, next], inspectSource = false) {
-    g.get(next);
-    const same = overview && map && g.stops.has(next) && !tour();
-    const changing = id !== next;
-    if (!map && push && changing) remember();
-    if (!map && tour()) endWalk();
-    if (map && !trip) trail = [];
-    passage = via && changing ? { mode: via, path: path2 } : void 0;
+    g.get(next)
+    const same = overview && map && g.stops.has(next) && !tour()
+    const changing = id !== next
+    if (!map && push && changing) remember()
+    if (!map && tour()) endWalk()
+    if (map && !trip) trail = []
+    passage = via && changing ? { mode: via, path: path2 } : void 0
     if (via && !map) {
-      if (via === "usedBy" && relation !== "usedBy") outgoing = relation;
-      relation = via;
+      if (via === "usedBy" && relation !== "usedBy") outgoing = relation
+      relation = via
     }
-    id = next;
-    overview = map && (!!trip || g.stops.has(id));
+    id = next
+    overview = map && (!!trip || g.stops.has(id))
     if (!overview) {
-      filter = "";
-      layout = proofLayout;
+      filter = ""
+      layout = proofLayout
     } else {
-      layout = mapLayout;
-      relation = "proof";
-      if (filter) filter = g.stops.get(id).line.code;
+      layout = mapLayout
+      relation = "proof"
+      if (filter) filter = g.stops.get(id).line.code
     }
     if (trip && stepIndex > 0)
-      passage = { mode: trip.mode, path: [planned.steps[stepIndex - 1].id, id] };
+      passage = { mode: trip.mode, path: [planned.steps[stepIndex - 1].id, id] }
     if (changing) {
-      tab = relation === "usedBy" ? "incoming" : "uses";
-      opt = 0;
+      tab = relation === "usedBy" ? "incoming" : "uses"
+      opt = 0
     }
-    if (inspectSource) tab = "lean";
-    show(!same, !same && !tour(), push);
-    $("aside").scrollTop = 0;
+    if (inspectSource) tab = "lean"
+    show(!same, !same && !tour(), push)
+    $("aside").scrollTop = 0
     if (!reduce())
-      $(".station.active")?.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 320 });
-    options.onSelect?.(id);
+      $(".station.active")?.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 320 })
+    options.onSelect?.(id)
   }
   function visit(i) {
-    const t = tour();
-    if (!t?.steps[i]) return;
-    const from = stepIndex;
-    stepIndex = i;
-    filter = "";
-    tab = "uses";
-    go(t.steps[i].id, true);
+    const t = tour()
+    if (!t?.steps[i]) return
+    const from = stepIndex
+    stepIndex = i
+    filter = ""
+    tab = "uses"
+    go(t.steps[i].id, true)
     if (!reduce() && !playing && i === from + 1) {
-      const path2 = dom.querySelectorAll(".journeyLink")[from - offset];
+      const path2 = dom.querySelectorAll(".journeyLink")[from - offset]
       if (path2) {
-        const n = path2.getTotalLength();
+        const n = path2.getTotalLength()
         path2.animate(
           [
             { strokeDasharray: n + " " + n, strokeDashoffset: n },
-            { strokeDasharray: n + " " + n, strokeDashoffset: 0 }
+            { strokeDasharray: n + " " + n, strokeDashoffset: 0 },
           ],
-          { duration: 680, easing: "ease-out" }
-        );
+          { duration: 680, easing: "ease-out" },
+        )
       }
     }
     if (!reduce())
       $('.waypoint[data-step="' + i + '"]')?.animate([{ opacity: 0.35 }, { opacity: 1 }], {
-        duration: 700
-      });
+        duration: 700,
+      })
   }
   function jump(n) {
     if (tour()) {
-      visit(stepIndex + n);
-      return;
+      visit(stepIndex + n)
+      return
     }
-    if (!overview) return;
-    const stop2 = g.stops.get(id);
-    if (!stop2) return;
-    const a = stop2.line.stops, i = a.findIndex((x) => x.id === id);
-    go(a[(i + n + a.length) % a.length].id, overview);
+    if (!overview) return
+    const stop2 = g.stops.get(id)
+    if (!stop2) return
+    const a = stop2.line.stops,
+      i = a.findIndex((x) => x.id === id)
+    go(a[(i + n + a.length) % a.length].id, overview)
   }
   function stop() {
-    session++;
-    playing = false;
+    session++
+    playing = false
   }
   async function travel() {
     if (playing) {
-      stop();
-      header();
-      return;
+      stop()
+      header()
+      return
     }
-    const ticket = ++session;
-    const l = g.stops.get(id)?.line;
-    let steps = [];
+    const ticket = ++session
+    const l = g.stops.get(id)?.line
+    let steps = []
     if (tour()) {
-      if (stepIndex === tour().steps.length - 1) visit(0);
-      steps = tour().steps.slice(stepIndex + 1).map((s) => s.id);
+      if (stepIndex === tour().steps.length - 1) visit(0)
+      steps = tour()
+        .steps.slice(stepIndex + 1)
+        .map((s) => s.id)
     } else if (overview && l) {
-      const i = l.stops.findIndex((s) => s.id === id);
-      if (i === l.stops.length - 1) go(l.stops[0].id, true);
-      steps = l.stops.slice(i === l.stops.length - 1 ? 1 : i + 1).map((s) => s.id);
+      const i = l.stops.findIndex((s) => s.id === id)
+      if (i === l.stops.length - 1) go(l.stops[0].id, true)
+      steps = l.stops.slice(i === l.stops.length - 1 ? 1 : i + 1).map((s) => s.id)
     } else {
-      let target = id;
-      const visited = /* @__PURE__ */ new Set([id]);
+      let target = id
+      const visited = /* @__PURE__ */ new Set([id])
       for (let i = 0; i < 8; i++) {
-        const next = g.neighbors(target, relation).slice(0, breadth).filter((k) => !visited.has(k)).sort((a, b) => g.neighbors(b, relation).length - g.neighbors(a, relation).length)[0];
-        if (!next) break;
-        visited.add(next);
-        steps.push(next);
-        target = next;
+        const next = g
+          .neighbors(target, relation)
+          .slice(0, breadth)
+          .filter((k) => !visited.has(k))
+          .sort((a, b) => g.neighbors(b, relation).length - g.neighbors(a, relation).length)[0]
+        if (!next) break
+        visited.add(next)
+        steps.push(next)
+        target = next
       }
     }
     if (!steps.length) {
-      tab = "lean";
-      side();
-      $(".tabs").scrollIntoView({ block: "nearest" });
-      return;
+      tab = "lean"
+      side()
+      $(".tabs").scrollIntoView({ block: "nearest" })
+      return
     }
-    highlight(dom, d, g, null);
-    playing = true;
-    header();
+    highlight(dom, d, g, null)
+    playing = true
+    header()
     for (const next of steps) {
-      if (session !== ticket) return;
-      const active = $(".station.active");
-      const targets = Array.from(dom.querySelectorAll(".station"));
+      if (session !== ticket) return
+      const active = $(".station.active")
+      const targets = Array.from(dom.querySelectorAll(".station"))
       const end = targets.find(
-        (x, i) => x.dataset.id === next && (overview || d.stations[i].parent === 0)
-      );
+        (x, i) => x.dataset.id === next && (overview || d.stations[i].parent === 0),
+      )
       if (active && end && !reduce()) {
-        const lineIdx = overview ? lines.findIndex((x) => x === l) : targets.indexOf(end) - 1;
-        const track = tour() ? dom.querySelectorAll(".journeyLink")[stepIndex - offset] : dom.querySelectorAll(".rail")[lineIdx];
+        const lineIdx = overview ? lines.findIndex((x) => x === l) : targets.indexOf(end) - 1
+        const track = tour()
+          ? dom.querySelectorAll(".journeyLink")[stepIndex - offset]
+          : dom.querySelectorAll(".rail")[lineIdx]
         if (track) {
-          let nearest2 = function(s) {
-            let best = Infinity, result = 0;
+          let nearest2 = function (s) {
+            let best = Infinity,
+              result = 0
             for (let i = 0; i <= 300; i++) {
-              const v = len * i / 300, p = track.getPointAtLength(v), dist = Math.hypot(p.x - s.x, p.y - s.y);
+              const v = (len * i) / 300,
+                p = track.getPointAtLength(v),
+                dist = Math.hypot(p.x - s.x, p.y - s.y)
               if (dist < best) {
-                best = dist;
-                result = v;
+                best = dist
+                result = v
               }
             }
-            return result;
-          };
-          var nearest = nearest2;
-          const train = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-          train.setAttribute("r", "8");
-          train.setAttribute("class", "train");
-          train.setAttribute("fill", "var(--accent)");
-          train.setAttribute("stroke", "var(--paper)");
-          train.setAttribute("stroke-width", "3");
-          $(".diagram").append(train);
-          const len = track.getTotalLength();
-          const a = nearest2(d.stations[targets.indexOf(active)]), b = nearest2(d.stations[targets.indexOf(end)]);
-          const start = performance.now();
+            return result
+          }
+          var nearest = nearest2
+          const train = document.createElementNS("http://www.w3.org/2000/svg", "circle")
+          train.setAttribute("r", "8")
+          train.setAttribute("class", "train")
+          train.setAttribute("fill", "var(--accent)")
+          train.setAttribute("stroke", "var(--paper)")
+          train.setAttribute("stroke-width", "3")
+          $(".diagram").append(train)
+          const len = track.getTotalLength()
+          const a = nearest2(d.stations[targets.indexOf(active)]),
+            b = nearest2(d.stations[targets.indexOf(end)])
+          const start = performance.now()
           await new Promise((resolve) => {
             function tick(now) {
               if (session !== ticket) {
-                resolve();
-                return;
+                resolve()
+                return
               }
-              const t = Math.min(1, (now - start) / 920), p = track.getPointAtLength(a + (b - a) * (0.5 - 0.5 * Math.cos(t * Math.PI)));
-              train.setAttribute("cx", String(p.x));
-              train.setAttribute("cy", String(p.y));
-              if (t < 1) requestAnimationFrame(tick);
-              else resolve();
+              const t = Math.min(1, (now - start) / 920),
+                p = track.getPointAtLength(a + (b - a) * (0.5 - 0.5 * Math.cos(t * Math.PI)))
+              train.setAttribute("cx", String(p.x))
+              train.setAttribute("cy", String(p.y))
+              if (t < 1) requestAnimationFrame(tick)
+              else resolve()
             }
-            requestAnimationFrame(tick);
-          });
-          train.remove();
+            requestAnimationFrame(tick)
+          })
+          train.remove()
         }
       }
-      if (session !== ticket) return;
-      if (tour()) visit(stepIndex + 1);
-      else go(next, overview, true, overview ? void 0 : relation);
-      await new Promise((r) => setTimeout(r, tour() ? 5800 : 3400));
+      if (session !== ticket) return
+      if (tour()) visit(stepIndex + 1)
+      else go(next, overview, true, overview ? void 0 : relation)
+      await new Promise((r) => setTimeout(r, tour() ? 5800 : 3400))
     }
     if (session === ticket) {
-      stop();
-      header();
+      stop()
+      header()
     }
   }
   function modal(content, wide = false) {
-    if (!$(".dialog")) returnFocus = dom.activeElement;
-    $(".dialog")?.remove();
+    if (!$(".dialog")) returnFocus = dom.activeElement
+    $(".dialog")?.remove()
     $(".app").insertAdjacentHTML(
       "beforeend",
-      `<div class="dialog"><section class="shell" role="dialog" aria-label="Proof Atlas" aria-modal="true" style="${wide ? "width:min(940px,100%)" : ""}"><div class="closer">${tool("close", "Close", "x")}</div>${content}</section></div>`
-    );
-    $("header").inert = true;
-    $("main").inert = true;
-    const heading = $(".shell h2");
+      `<div class="dialog"><section class="shell" role="dialog" aria-label="Proof Atlas" aria-modal="true" style="${wide ? "width:min(940px,100%)" : ""}"><div class="closer">${tool("close", "Close", "x")}</div>${content}</section></div>`,
+    )
+    $("header").inert = true
+    $("main").inert = true
+    const heading = $(".shell h2")
     if (heading) {
-      heading.id = "dialog-title";
-      $(".shell").setAttribute("aria-labelledby", "dialog-title");
+      heading.id = "dialog-title"
+      $(".shell").setAttribute("aria-labelledby", "dialog-title")
     }
-    $(".dialog button")?.focus();
+    $(".dialog button")?.focus()
   }
   function highlightMention(step) {
-    const marks = Array.from(dom.querySelectorAll(".shell .fullSource mark"));
-    if (!marks.length) return;
-    const before = marks.findIndex((x) => x.hasAttribute("aria-current"));
-    const index = before === -1 ? 0 : (before + step + marks.length) % marks.length;
-    const mark = marks[index];
-    marks[before]?.removeAttribute("aria-current");
-    mark.setAttribute("aria-current", "true");
-    $(".mentionHead [role=status]").textContent = (marks.length === 1 ? "" : index + 1 + " / " + marks.length + " · ") + "L" + mark.parentElement.dataset.no;
-    const box = $(".shell .fullSource");
-    const area = box.getBoundingClientRect(), bounds = mark.getBoundingClientRect();
-    box.scrollTop += bounds.top - area.top + (bounds.height - box.clientHeight) / 2;
+    const marks = Array.from(dom.querySelectorAll(".shell .fullSource mark"))
+    if (!marks.length) return
+    const before = marks.findIndex((x) => x.hasAttribute("aria-current"))
+    const index = before === -1 ? 0 : (before + step + marks.length) % marks.length
+    const mark = marks[index]
+    marks[before]?.removeAttribute("aria-current")
+    mark.setAttribute("aria-current", "true")
+    $(".mentionHead [role=status]").textContent =
+      (marks.length === 1 ? "" : index + 1 + " / " + marks.length + " · ") +
+      "L" +
+      mark.parentElement.dataset.no
+    const box = $(".shell .fullSource")
+    const area = box.getBoundingClientRect(),
+      bounds = mark.getBoundingClientRect()
+    box.scrollTop += bounds.top - area.top + (bounds.height - box.clientHeight) / 2
     if (bounds.left < area.left || bounds.right > area.right)
-      box.scrollLeft += bounds.left - area.left - 28;
+      box.scrollLeft += bounds.left - area.left - 28
   }
   function close(refocus = true) {
-    if (!$(".dialog")) return;
+    if (!$(".dialog")) return
     if (searchState) {
-      previousSearch = searchState();
-      searchState = void 0;
+      previousSearch = searchState()
+      searchState = void 0
     }
-    $(".dialog").remove();
-    const saved = sourceReturn;
-    sourceReturn = void 0;
+    $(".dialog").remove()
+    const saved = sourceReturn
+    sourceReturn = void 0
     if (refocus && saved) {
-      $(".app").append(saved.dialog);
-      $(".shell").scrollTop = saved.scroll;
-      saved.button.focus({ preventScroll: true });
-      return;
+      $(".app").append(saved.dialog)
+      $(".shell").scrollTop = saved.scroll
+      saved.button.focus({ preventScroll: true })
+      return
     }
-    $("header").inert = false;
-    $("main").inert = false;
+    $("header").inert = false
+    $("main").inert = false
     if (refocus)
-      (returnFocus?.isConnected ? returnFocus : $("[data-act=help]")).focus({ preventScroll: true });
-    returnFocus = void 0;
+      (returnFocus?.isConnected ? returnFocus : $("[data-act=help]")).focus({ preventScroll: true })
+    returnFocus = void 0
   }
   function search(filters) {
-    modal(searchBox);
-    searchState = bindSearch($(".shell"), g, filters ?? previousSearch);
+    modal(searchBox)
+    searchState = bindSearch($(".shell"), g, filters ?? previousSearch)
   }
   function help() {
-    modal(helpText(preference));
+    modal(helpText(preference))
   }
   function save() {
     if (overview && !tour() && !filter) {
       download(
         new Blob([poster(g, layout === "tube" ? "tube" : "circle", theme.current())], {
-          type: "image/svg+xml"
+          type: "image/svg+xml",
         }),
-        "Proof-Atlas-" + layout + ".svg"
-      );
-      return;
+        "Proof-Atlas-" + layout + ".svg",
+      )
+      return
     }
-    const t = tour();
-    const sheet = t && strip ? itinerary(g, t, stepIndex, trip?.mode ?? "proof", false, t.steps.length) : void 0;
-    const { width, height } = sheet?.d ?? d;
-    const clone = sheet ? new DOMParser().parseFromString(sheet.svg, "image/svg+xml").documentElement : $(".diagram").cloneNode(true);
-    clone.classList.remove("compact");
-    clone.setAttribute("viewBox", "0 0 " + width + " " + height);
-    clone.querySelectorAll(".shortLabel").forEach((label) => label.remove());
-    clone.querySelectorAll(".quiet,.linked").forEach((el) => el.classList.remove("quiet", "linked"));
-    clone.setAttribute("width", String(width));
-    clone.setAttribute("height", String(height));
-    const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
-    style.textContent = mapStyle;
-    clone.prepend(style);
-    const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-    title.textContent = (tour()?.title ?? (overview ? "Reading routes" : g.label(id) + " · " + relation)) + " · " + (data.title ?? project().title);
-    clone.prepend(title);
-    clone.setAttribute("style", tokens(theme.current(), lines));
-    clone.querySelectorAll(".train").forEach((n) => n.remove());
-    const background = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    background.setAttribute("width", "100%");
-    background.setAttribute("height", "100%");
-    background.setAttribute("fill", "var(--paper)");
-    clone.prepend(background);
-    clone.style.width = width + "px";
-    clone.style.height = height + "px";
-    clone.style.background = "var(--paper)";
+    const t = tour()
+    const sheet =
+      t && strip ? itinerary(g, t, stepIndex, trip?.mode ?? "proof", false, t.steps.length) : void 0
+    const { width, height } = sheet?.d ?? d
+    const clone = sheet
+      ? new DOMParser().parseFromString(sheet.svg, "image/svg+xml").documentElement
+      : $(".diagram").cloneNode(true)
+    clone.classList.remove("compact")
+    clone.setAttribute("viewBox", "0 0 " + width + " " + height)
+    clone.querySelectorAll(".shortLabel").forEach((label) => label.remove())
+    clone.querySelectorAll(".quiet,.linked").forEach((el) => el.classList.remove("quiet", "linked"))
+    clone.setAttribute("width", String(width))
+    clone.setAttribute("height", String(height))
+    const style = document.createElementNS("http://www.w3.org/2000/svg", "style")
+    style.textContent = mapStyle
+    clone.prepend(style)
+    const title = document.createElementNS("http://www.w3.org/2000/svg", "title")
+    title.textContent =
+      (tour()?.title ?? (overview ? "Reading routes" : g.label(id) + " · " + relation)) +
+      " · " +
+      (data.title ?? project().title)
+    clone.prepend(title)
+    clone.setAttribute("style", tokens(theme.current(), lines))
+    clone.querySelectorAll(".train").forEach((n) => n.remove())
+    const background = document.createElementNS("http://www.w3.org/2000/svg", "rect")
+    background.setAttribute("width", "100%")
+    background.setAttribute("height", "100%")
+    background.setAttribute("fill", "var(--paper)")
+    clone.prepend(background)
+    clone.style.width = width + "px"
+    clone.style.height = height + "px"
+    clone.style.background = "var(--paper)"
     download(
       new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml" }),
-      "Proof-Atlas-" + layout + ".svg"
-    );
+      "Proof-Atlas-" + layout + ".svg",
+    )
   }
   function download(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2e3);
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = filename
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 2e3)
   }
   function home(resume = false) {
-    endWalk();
-    $("main").classList.remove("full");
-    filter = resume ? mapFilter : "";
-    trail = [];
-    if (!resume || tab === "incoming") tab = "uses";
-    relation = "proof";
-    const next = resume && mapStop && g.stops.has(mapStop) ? mapStop : g.stops.has(id) ? id : first();
-    go(next, true, false);
-    fit();
+    endWalk()
+    $("main").classList.remove("full")
+    filter = resume ? mapFilter : ""
+    trail = []
+    if (!resume || tab === "incoming") tab = "uses"
+    relation = "proof"
+    const next =
+      resume && mapStop && g.stops.has(mapStop) ? mapStop : g.stops.has(id) ? id : first()
+    go(next, true, false)
+    fit()
   }
   function back(i = trail.length - 1) {
-    if (!trail[i]) return;
-    const old = trail[i];
-    trail = trail.slice(0, i);
-    restore(old.where);
-    ({ zoom, tx, ty } = old);
-    show(false, false, true);
+    if (!trail[i]) return
+    const old = trail[i]
+    trail = trail.slice(0, i)
+    restore(old.where)
+    ;({ zoom, tx, ty } = old)
+    show(false, false, true)
     dom.querySelectorAll("aside details").forEach((el, i2) => {
-      if (old.opened[i2] != null) el.open = old.opened[i2];
-    });
-    $("aside").scrollTop = old.scroll;
-    options.onSelect?.(id);
+      if (old.opened[i2] != null) el.open = old.opened[i2]
+    })
+    $("aside").scrollTop = old.scroll
+    options.onSelect?.(id)
   }
   function switchLayout(k) {
-    stop();
+    stop()
     if (trip) {
-      relation = trip.mode;
-      endWalk();
-      proofLayout = k;
-      go(id);
-      return;
+      relation = trip.mode
+      endWalk()
+      proofLayout = k
+      go(id)
+      return
     }
-    strip = false;
+    strip = false
     if (k === "tree" && overview) {
-      proofLayout = k;
-      tourIndex = -1;
-      go(id);
-      return;
+      proofLayout = k
+      tourIndex = -1
+      go(id)
+      return
     }
-    layout = k;
-    if (overview) mapLayout = k;
-    else proofLayout = k;
-    show(true, true);
+    layout = k
+    if (overview) mapLayout = k
+    else proofLayout = k
+    show(true, true)
   }
-  init();
-  deepLink();
-  show(true, true);
+  init()
+  deepLink()
+  show(true, true)
   if (options.syncHash)
     on(window, "popstate", () => {
-      if (!deepLink()) return;
-      close(false);
-      stop();
-      trail = [];
-      $("main").classList.remove("full");
-      show();
-      $("aside").scrollTop = 0;
-      options.onSelect?.(id);
-    });
+      if (!deepLink()) return
+      close(false)
+      stop()
+      trail = []
+      $("main").classList.remove("full")
+      show()
+      $("aside").scrollTop = 0
+      options.onSelect?.(id)
+    })
   function illuminate(el) {
-    if (!d || tour() || playing || down || $(".dialog")) return;
-    highlight(dom, d, g, el, relation);
+    if (!d || tour() || playing || down || $(".dialog")) return
+    highlight(dom, d, g, el, relation)
   }
   on(dom, "pointerover", (ev) => {
-    if (ev.pointerType !== "touch") illuminate(ev.target);
-  });
+    if (ev.pointerType !== "touch") illuminate(ev.target)
+  })
   on(dom, "pointerout", (ev) => {
-    if (!ev.relatedTarget || !dom.contains(ev.relatedTarget)) illuminate(null);
-  });
+    if (!ev.relatedTarget || !dom.contains(ev.relatedTarget)) illuminate(null)
+  })
   on(dom, "focusin", (ev) => {
-    const el = ev.target;
-    illuminate(el);
+    const el = ev.target
+    illuminate(el)
     if (el.matches(".station:focus-visible")) {
-      const i = Array.from(dom.querySelectorAll(".station")).indexOf(el);
-      const box = $(".stage").getBoundingClientRect(), r = el.getBoundingClientRect();
-      if (d.stations[i] && (r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom)) {
-        $(".stage").scrollTop = $(".stage").scrollLeft = 0;
-        locate(d.stations[i]);
+      const i = Array.from(dom.querySelectorAll(".station")).indexOf(el)
+      const box = $(".stage").getBoundingClientRect(),
+        r = el.getBoundingClientRect()
+      if (
+        d.stations[i] &&
+        (r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom)
+      ) {
+        $(".stage").scrollTop = $(".stage").scrollLeft = 0
+        locate(d.stations[i])
       }
     }
-  });
-  on(dom, "focusout", () => illuminate(null));
+  })
+  on(dom, "focusout", () => illuminate(null))
   on(dom, "click", (ev) => {
-    const t = ev.target;
+    const t = ev.target
     if (drag && t.closest(".stage")) {
-      drag = false;
-      return;
+      drag = false
+      return
     }
     if (t.classList.contains("dialog")) {
-      close();
-      return;
+      close()
+      return
     }
-    const el = t.closest("button,[data-id],[data-step]");
-    if (!el) return;
-    const a = el.dataset, k = a.act;
+    const el = t.closest("button,[data-id],[data-step]")
+    if (!el) return
+    const a = el.dataset,
+      k = a.act
     if (k === "play") {
-      void travel();
-      return;
+      void travel()
+      return
     }
     if (playing) {
-      stop();
-      header();
+      stop()
+      header()
     }
     if (a.owner && a.target) {
-      const parent = el.closest(".dialog");
-      if (parent) sourceReturn = { dialog: parent, button: el, scroll: $(".shell").scrollTop };
-      modal(fullSource(g.get(a.owner), g.get(a.target)), true);
-      highlightMention(0);
-      return;
+      const parent = el.closest(".dialog")
+      if (parent) sourceReturn = { dialog: parent, button: el, scroll: $(".shell").scrollTop }
+      modal(fullSource(g.get(a.owner), g.get(a.target)), true)
+      highlightMention(0)
+      return
     }
     if (a.themeChoice) {
-      theme.set(a.themeChoice);
-      $("[data-theme-choice=" + preference + "]").focus();
-      return;
+      theme.set(a.themeChoice)
+      $("[data-theme-choice=" + preference + "]").focus()
+      return
     }
     if (a.project) {
-      search({ project: a.project, module: a.module, kind: a.kind, audit: a.audit });
-      return;
+      search({ project: a.project, module: a.module, kind: a.kind, audit: a.audit })
+      return
     }
     if (a.walk) {
-      const chosen = { from: id, to: a.walk, mode: a.mode };
-      const path2 = plan(g, chosen);
-      if (!path2) return;
-      close();
-      endWalk();
-      remember();
-      trip = chosen;
-      planned = path2;
-      visit(0);
-      return;
+      const chosen = { from: id, to: a.walk, mode: a.mode }
+      const path2 = plan(g, chosen)
+      if (!path2) return
+      close()
+      endWalk()
+      remember()
+      trip = chosen
+      planned = path2
+      visit(0)
+      return
     }
     if (a.pair) {
-      modal(`<div data-pair-root="${esc(a.pair)}">${searchBox}</div>`);
-      $(".shell h2").textContent = "Compare with " + g.label(a.pair);
-      bindSearch($(".shell"), g, {}, a.pair);
-      return;
+      modal(`<div data-pair-root="${esc(a.pair)}">${searchBox}</div>`)
+      $(".shell h2").textContent = "Compare with " + g.label(a.pair)
+      bindSearch($(".shell"), g, {}, a.pair)
+      return
     }
-    const left = el.closest("[data-pair-root]")?.dataset.pairRoot;
+    const left = el.closest("[data-pair-root]")?.dataset.pairRoot
     if (left && a.id) {
-      const pair = data.comparisons?.find((c) => c.ids.includes(left) && c.ids.includes(a.id));
+      const pair = data.comparisons?.find((c) => c.ids.includes(left) && c.ids.includes(a.id))
       modal(
         comparison(g, {
           title: pair?.title ?? "Compare declarations",
           text: pair?.text ?? "",
-          ids: [left, a.id]
+          ids: [left, a.id],
         }),
-        true
-      );
-      return;
+        true,
+      )
+      return
     }
     if (a.compareBy != null) {
-      chooseAspect($(".shell"), a.compareBy);
-      return;
+      chooseAspect($(".shell"), a.compareBy)
+      return
     }
     if (a.compare != null) {
-      modal(comparison(g, data.comparisons[Number(a.compare)]), true);
-      return;
+      modal(comparison(g, data.comparisons[Number(a.compare)]), true)
+      return
     }
     if (a.tour != null) {
-      close();
-      endWalk();
-      stepIndex = 0;
-      relation = "proof";
-      tourIndex = Number(a.tour);
-      visit(0);
-      fit();
-      return;
+      close()
+      endWalk()
+      stepIndex = 0
+      relation = "proof"
+      tourIndex = Number(a.tour)
+      visit(0)
+      fit()
+      return
     }
     if (a.stop) {
-      close(false);
-      $("main").classList.remove("full");
-      endWalk();
-      filter = "";
-      tab = "uses";
-      go(a.stop, true);
-      fit();
-      $("h1").focus({ preventScroll: true });
-      return;
+      close(false)
+      $("main").classList.remove("full")
+      endWalk()
+      filter = ""
+      tab = "uses"
+      go(a.stop, true)
+      fit()
+      $("h1").focus({ preventScroll: true })
+      return
     }
     if (a.step != null) {
-      visit(Number(a.step));
-      return;
+      visit(Number(a.step))
+      return
     }
     if (a.id) {
-      const fromMap = !!el.closest(".stage");
-      const fromDialog = !!el.closest(".dialog");
-      const previous = id;
-      const path2 = fromMap && !overview ? ancestry(d, Number(a.index)).map((i) => d.stations[i].id) : [id, a.id];
-      const mode = fromMap && !overview ? relation : a.reference;
-      const next = a.id;
-      const inNetwork = fromMap && overview;
-      if (!inNetwork && fromMap && previous === next) return;
-      close(false);
-      if (fromMap || fromDialog) $("main").classList.remove("full");
-      go(next, inNetwork, true, mode, path2, a.clause != null);
+      const fromMap = !!el.closest(".stage")
+      const fromDialog = !!el.closest(".dialog")
+      const previous = id
+      const path2 =
+        fromMap && !overview
+          ? ancestry(d, Number(a.index)).map((i) => d.stations[i].id)
+          : [id, a.id]
+      const mode = fromMap && !overview ? relation : a.reference
+      const next = a.id
+      const inNetwork = fromMap && overview
+      if (!inNetwork && fromMap && previous === next) return
+      close(false)
+      if (fromMap || fromDialog) $("main").classList.remove("full")
+      go(next, inNetwork, true, mode, path2, a.clause != null)
       if (ev.detail === 0 || fromDialog) {
-        const selected = fromMap ? $(".station.active") : $("h1");
-        selected?.focus({ preventScroll: true });
+        const selected = fromMap ? $(".station.active") : $("h1")
+        selected?.focus({ preventScroll: true })
       }
-      return;
+      return
     }
     if (a.back) {
-      back(Number(a.back));
-      return;
+      back(Number(a.back))
+      return
     }
     if (a.layout) {
-      switchLayout(a.layout);
-      return;
+      switchLayout(a.layout)
+      return
     }
     if (a.line) {
-      filter = filter === a.line ? "" : a.line;
-      const line = lines.find((x) => x.code === a.line);
-      if (filter && g.stops.get(id)?.line !== line) go(line.stops[0].id, true);
-      else show(false);
-      return;
+      filter = filter === a.line ? "" : a.line
+      const line = lines.find((x) => x.code === a.line)
+      if (filter && g.stops.get(id)?.line !== line) go(line.stops[0].id, true)
+      else show(false)
+      return
     }
     if (a.answer != null && tour()?.checkpoint) {
-      const chosen = Number(a.answer);
-      answers.set(tourIndex, chosen);
-      $(".quiz").outerHTML = quiz(tour(), chosen);
-      $('[data-answer="' + chosen + '"]').focus({ preventScroll: true });
-      $(".feedback").scrollIntoView({ block: "nearest" });
-      $(".live").textContent = $(".feedback").textContent;
-      return;
+      const chosen = Number(a.answer)
+      answers.set(tourIndex, chosen)
+      $(".quiz").outerHTML = quiz(tour(), chosen)
+      $('[data-answer="' + chosen + '"]').focus({ preventScroll: true })
+      $(".feedback").scrollIntoView({ block: "nearest" })
+      $(".live").textContent = $(".feedback").textContent
+      return
     }
     if (a.choice != null) {
-      opt = Number(a.choice);
-      side();
-      $('[data-choice="' + opt + '"]').focus({ preventScroll: true });
-      $(".live").textContent = $(".outcome").textContent;
-      hash();
-      return;
+      opt = Number(a.choice)
+      side()
+      $('[data-choice="' + opt + '"]').focus({ preventScroll: true })
+      $(".live").textContent = $(".outcome").textContent
+      hash()
+      return
     }
     if (a.tab) {
-      tab = a.tab;
+      tab = a.tab
       if (!overview && tab === "incoming" && relation !== "usedBy") {
-        outgoing = relation;
-        relation = "usedBy";
-        show();
+        outgoing = relation
+        relation = "usedBy"
+        show()
       } else if (!overview && tab === "uses" && relation === "usedBy") {
-        relation = outgoing;
-        show();
-      } else side();
-      hash();
-      const control = $('[data-tab="' + tab + '"]');
-      control.focus({ preventScroll: true });
-      const aside = $("aside");
+        relation = outgoing
+        show()
+      } else side()
+      hash()
+      const control = $('[data-tab="' + tab + '"]')
+      control.focus({ preventScroll: true })
+      const aside = $("aside")
       if ($("main").classList.contains("full") || $(".mobile").offsetHeight === 0) {
         if ($(".tabs").offsetTop + 155 > aside.scrollTop + aside.clientHeight)
-          aside.scrollTop = $(".tabs").offsetTop - $(".mobile").offsetHeight;
-      } else aside.scrollTop = $(".tabs").offsetTop - $(".mobile").offsetHeight;
-      return;
+          aside.scrollTop = $(".tabs").offsetTop - $(".mobile").offsetHeight
+      } else aside.scrollTop = $(".tabs").offsetTop - $(".mobile").offsetHeight
+      return
     }
     switch (k) {
       case "stops":
-        modal(directory(g, id));
-        bindDirectory($(".shell"));
-        break;
+        modal(directory(g, id))
+        bindDirectory($(".shell"))
+        break
       case "network":
-        if (!overview) home(true);
-        break;
+        if (!overview) home(true)
+        break
       case "locate":
-        locate();
-        break;
+        locate()
+        break
       case "theme":
-        theme.toggle();
-        break;
+        theme.toggle()
+        break
       case "scope":
-        modal(scope(g));
-        break;
+        modal(scope(g))
+        break
       case "evidence": {
-        const mode = overview && tab === "incoming" ? "usedBy" : relation;
-        modal(evidence(g, id, mode), true);
+        const mode = overview && tab === "incoming" ? "usedBy" : relation
+        modal(evidence(g, id, mode), true)
         bindEvidence(
           $(".shell"),
           g,
           id,
           mode,
-          overview ? void 0 : new Set(d.stations.map((s) => s.id))
-        );
-        break;
+          overview ? void 0 : new Set(d.stations.map((s) => s.id)),
+        )
+        break
       }
       case "clearLine":
-        filter = "";
-        show(false);
-        break;
+        filter = ""
+        show(false)
+        break
       case "strip":
-        strip = true;
-        show();
-        break;
+        strip = true
+        show()
+        break
       case "tours":
-        modal(catalogue(g));
-        break;
+        modal(catalogue(g))
+        break
       case "route":
-        modal("");
-        planner($(".shell"), g, id, overview ? "proof" : relation);
-        break;
+        modal("")
+        planner($(".shell"), g, id, overview ? "proof" : relation)
+        break
       case "exitTour":
         if (trip) {
-          const { from, mode } = trip;
-          endWalk();
-          if (trail.at(-1)?.where.id === from) back();
+          const { from, mode } = trip
+          endWalk()
+          if (trail.at(-1)?.where.id === from) back()
           else {
-            relation = mode;
-            tab = mode === "usedBy" ? "incoming" : "uses";
-            go(from, false, false);
+            relation = mode
+            tab = mode === "usedBy" ? "incoming" : "uses"
+            go(from, false, false)
           }
         } else {
-          endWalk();
-          go(id, true);
-          fit();
+          endWalk()
+          go(id, true)
+          fit()
         }
-        break;
+        break
       case "tourNext":
-        visit(stepIndex + 1);
-        break;
+        visit(stepIndex + 1)
+        break
       case "tourPrev":
-        visit(stepIndex - 1);
-        break;
+        visit(stepIndex - 1)
+        break
       case "finishTour":
-        id = trip ? id : tour().steps[0].id;
-        relation = trip?.mode ?? "proof";
-        endWalk();
-        proofLayout = "tree";
-        tab = relation === "usedBy" ? "incoming" : "uses";
-        opt = 0;
-        trail = [];
-        go(id, false);
-        break;
+        id = trip ? id : tour().steps[0].id
+        relation = trip?.mode ?? "proof"
+        endWalk()
+        proofLayout = "tree"
+        tab = relation === "usedBy" ? "incoming" : "uses"
+        opt = 0
+        trail = []
+        go(id, false)
+        break
       case "prev":
-        jump(-1);
-        break;
+        jump(-1)
+        break
       case "next":
-        jump(1);
-        break;
+        jump(1)
+        break
       case "sheet":
-        el.setAttribute("aria-expanded", String($("main").classList.toggle("full")));
-        $("aside").scrollTop = 0;
-        break;
+        el.setAttribute("aria-expanded", String($("main").classList.toggle("full")))
+        $("aside").scrollTop = 0
+        break
       case "trace":
-        if (!overview) break;
+        if (!overview) break
         if (tab === "incoming") {
-          outgoing = "proof";
-          relation = "usedBy";
+          outgoing = "proof"
+          relation = "usedBy"
         }
-        tourIndex = -1;
-        $("main").classList.remove("full");
-        go(id, false);
-        break;
+        tourIndex = -1
+        $("main").classList.remove("full")
+        go(id, false)
+        break
       case "home":
-        home();
-        break;
+        home()
+        break
       case "sheetBack":
       case "back":
-        back();
+        back()
         if (k === "sheetBack")
-          ($(".mobile .sheetBack") ?? $("[data-act=sheet]")).focus({ preventScroll: true });
-        break;
+          ($(".mobile .sheetBack") ?? $("[data-act=sheet]")).focus({ preventScroll: true })
+        break
       case "search":
-        search();
-        break;
+        search()
+        break
       case "close":
-        close();
-        break;
+        close()
+        break
       case "help":
-        help();
-        break;
+        help()
+        break
       case "readExample": {
-        const ex = g.stops.get(id)?.stop.exercise;
-        if (ex?.source) modal(recordedExample(ex, opt), true);
-        break;
+        const ex = g.stops.get(id)?.stop.exercise
+        if (ex?.source) modal(recordedExample(ex, opt), true)
+        break
       }
       case "example":
-        $("[data-tab=uses]").click();
-        $('[data-choice="' + opt + '"]').focus({ preventScroll: true });
-        $(".illustration").scrollIntoView({ block: "nearest" });
-        break;
+        $("[data-tab=uses]").click()
+        $('[data-choice="' + opt + '"]').focus({ preventScroll: true })
+        $(".illustration").scrollIntoView({ block: "nearest" })
+        break
       case "connection":
-        if ($(".mobile").offsetHeight > 0) $("main").classList.add("full");
-        $("[data-tab=claim]").click();
-        $(".clause")?.setAttribute("open", "");
-        $(".application")?.scrollIntoView({ block: "nearest" });
-        break;
+        if ($(".mobile").offsetHeight > 0) $("main").classList.add("full")
+        $("[data-tab=claim]").click()
+        $(".clause")?.setAttribute("open", "")
+        $(".application")?.scrollIntoView({ block: "nearest" })
+        break
       case "readClaim":
         modal(
           "<h2>" + esc(g.label(id)) + "</h2>" + statement(g.get(id), true, g.reading(id), g),
-          true
-        );
-        break;
+          true,
+        )
+        break
       case "nextMention":
       case "priorMention":
-        highlightMention(k === "nextMention" ? 1 : -1);
-        break;
+        highlightMention(k === "nextMention" ? 1 : -1)
+        break
       case "expand":
-        modal(fullSource(g.get(id)), true);
-        break;
+        modal(fullSource(g.get(id)), true)
+        break
       case "minus":
-        scale(0.8);
-        break;
+        scale(0.8)
+        break
       case "plus":
-        scale(1.25);
-        break;
+        scale(1.25)
+        break
       case "fit":
-        zoom = 1;
-        tx = ty = 0;
-        apply();
-        break;
+        zoom = 1
+        tx = ty = 0
+        apply()
+        break
       case "json":
-        download(new Blob([JSON.stringify(data)], { type: "application/json" }), "Proof-Atlas.json");
-        break;
+        download(new Blob([JSON.stringify(data)], { type: "application/json" }), "Proof-Atlas.json")
+        break
       case "load":
-        $(".shell input[type=file]").click();
-        break;
+        $(".shell input[type=file]").click()
+        break
       case "save":
-        save();
-        break;
+        save()
+        break
     }
-  });
+  })
   on(dom, "change", async (ev) => {
-    const t = ev.target;
+    const t = ev.target
     if (t.type === "file" && t.files?.length) {
       try {
-        const next = new Graph(JSON.parse(await t.files[0].text()));
-        stop();
-        data = next.data;
-        g = next;
-        lines = data.lines;
-        id = first();
-        endWalk();
-        proofLayout = "tree";
-        mapLayout = "circle";
-        mapStop = void 0;
-        mapFilter = "";
-        passage = void 0;
-        outgoing = "proof";
-        opt = 0;
-        tab = "uses";
-        levels = 2;
-        breadth = 6;
-        answers.clear();
-        previousSearch = void 0;
-        searchState = void 0;
-        returnFocus = void 0;
-        sourceReturn = void 0;
-        observer.disconnect();
-        init();
-        observer.observe($(".stage"));
-        home();
+        const next = new Graph(JSON.parse(await t.files[0].text()))
+        stop()
+        data = next.data
+        g = next
+        lines = data.lines
+        id = first()
+        endWalk()
+        proofLayout = "tree"
+        mapLayout = "circle"
+        mapStop = void 0
+        mapFilter = ""
+        passage = void 0
+        outgoing = "proof"
+        opt = 0
+        tab = "uses"
+        levels = 2
+        breadth = 6
+        answers.clear()
+        previousSearch = void 0
+        searchState = void 0
+        returnFocus = void 0
+        sourceReturn = void 0
+        observer.disconnect()
+        init()
+        observer.observe($(".stage"))
+        home()
       } catch (err) {
-        modal("<h2>Could not open atlas</h2><p>" + esc(String(err)) + "</p>");
+        modal("<h2>Could not open atlas</h2><p>" + esc(String(err)) + "</p>")
       }
-      return;
+      return
     }
     if (t.dataset.select === "relation") {
-      if (relation !== "usedBy") outgoing = relation;
-      relation = t.value;
-      tab = relation === "usedBy" ? "incoming" : "uses";
-    } else if (t.dataset.select === "levels") levels = Number(t.value);
-    else if (t.dataset.select === "breadth") breadth = Number(t.value);
-    else return;
-    stop();
-    show(true, true);
-    $('[data-select="' + t.dataset.select + '"]').focus({ preventScroll: true });
-  });
+      if (relation !== "usedBy") outgoing = relation
+      relation = t.value
+      tab = relation === "usedBy" ? "incoming" : "uses"
+    } else if (t.dataset.select === "levels") levels = Number(t.value)
+    else if (t.dataset.select === "breadth") breadth = Number(t.value)
+    else return
+    stop()
+    show(true, true)
+    $('[data-select="' + t.dataset.select + '"]').focus({ preventScroll: true })
+  })
   function keyboard(ev) {
     if (ev.key === "Escape") {
-      if ($(".dialog")) close();
+      if ($(".dialog")) close()
       else if (playing) {
-        stop();
-        header();
-      } else if ($("main").classList.contains("full")) $("[data-act=sheet]").click();
+        stop()
+        header()
+      } else if ($("main").classList.contains("full")) $("[data-act=sheet]").click()
       else if (filter) {
-        filter = "";
-        show(false);
-      } else if (tour()) $("[data-act=exitTour]").click();
-      else if (trail.length) back();
-      else if (!overview && lines.length) home(true);
-      return;
+        filter = ""
+        show(false)
+      } else if (tour()) $("[data-act=exitTour]").click()
+      else if (trail.length) back()
+      else if (!overview && lines.length) home(true)
+      return
     }
     if ($(".dialog") && ev.key === "Tab") {
       const buttons = Array.from(
         dom.querySelectorAll(
-          '.shell :is(button:not([disabled]),a[href],input,select,summary,[tabindex="0"])'
-        )
-      ).filter((x) => x.getClientRects().length > 0);
-      const next = ev.shiftKey ? buttons.at(-1) : buttons[0];
-      if (next && (dom.activeElement === (ev.shiftKey ? buttons[0] : buttons.at(-1)) || !dom.activeElement)) {
-        ev.preventDefault();
-        next.focus();
+          '.shell :is(button:not([disabled]),a[href],input,select,summary,[tabindex="0"])',
+        ),
+      ).filter((x) => x.getClientRects().length > 0)
+      const next = ev.shiftKey ? buttons.at(-1) : buttons[0]
+      if (
+        next &&
+        (dom.activeElement === (ev.shiftKey ? buttons[0] : buttons.at(-1)) || !dom.activeElement)
+      ) {
+        ev.preventDefault()
+        next.focus()
       }
-      return;
+      return
     }
-    if ($(".dialog") || ev.altKey || ev.ctrlKey || ev.metaKey || dom.activeElement?.matches("select,input"))
-      return;
+    if (
+      $(".dialog") ||
+      ev.altKey ||
+      ev.ctrlKey ||
+      ev.metaKey ||
+      dom.activeElement?.matches("select,input")
+    )
+      return
     if (ev.key === "/") {
-      ev.preventDefault();
-      stop();
-      header();
-      search();
-      return;
+      ev.preventDefault()
+      stop()
+      header()
+      search()
+      return
     }
-    if (ev.key === "+" || ev.key === "=") scale(1.25);
-    if (ev.key === "-") scale(0.8);
+    if (ev.key === "+" || ev.key === "=") scale(1.25)
+    if (ev.key === "-") scale(0.8)
     if (ev.key === "0") {
-      zoom = 1;
-      tx = 0;
-      ty = 0;
-      apply();
+      zoom = 1
+      tx = 0
+      ty = 0
+      apply()
     }
     if (ev.key === "Enter" || ev.key === " ") {
-      const el = dom.activeElement;
+      const el = dom.activeElement
       if (el?.matches(".station,.waypoint")) {
-        ev.preventDefault();
-        el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        ev.preventDefault()
+        el.dispatchEvent(new MouseEvent("click", { bubbles: true }))
       }
     }
     if (ev.key.startsWith("Arrow")) {
-      if (dom.activeElement !== $(".stage") && (ev.key === "ArrowUp" || ev.key === "ArrowDown" || !overview))
-        return;
-      ev.preventDefault();
+      if (
+        dom.activeElement !== $(".stage") &&
+        (ev.key === "ArrowUp" || ev.key === "ArrowDown" || !overview)
+      )
+        return
+      ev.preventDefault()
       if (dom.activeElement === $(".stage")) {
-        tx += ev.key === "ArrowLeft" ? 40 : ev.key === "ArrowRight" ? -40 : 0;
-        ty += ev.key === "ArrowUp" ? 40 : ev.key === "ArrowDown" ? -40 : 0;
-        apply();
+        tx += ev.key === "ArrowLeft" ? 40 : ev.key === "ArrowRight" ? -40 : 0
+        ty += ev.key === "ArrowUp" ? 40 : ev.key === "ArrowDown" ? -40 : 0
+        apply()
       } else if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
-        stop();
-        jump(ev.key === "ArrowLeft" ? -1 : 1);
+        stop()
+        jump(ev.key === "ArrowLeft" ? -1 : 1)
       }
     }
   }
-  on(options.syncHash ? window : dom, "keydown", keyboard);
-  const points = /* @__PURE__ */ new Map();
-  let last = 0;
+  on(options.syncHash ? window : dom, "keydown", keyboard)
+  const points = /* @__PURE__ */ new Map()
+  let last = 0
   on(dom, "wheel", (ev) => {
-    if (!ev.target.closest(".stage")) return;
-    ev.preventDefault();
-    const r = $(".stage").getBoundingClientRect();
+    if (!ev.target.closest(".stage")) return
+    ev.preventDefault()
+    const r = $(".stage").getBoundingClientRect()
     scale(
       Math.exp(-Math.max(-100, Math.min(100, ev.deltaY)) * 3e-3),
       ev.clientX - r.left,
-      ev.clientY - r.top
-    );
-  });
+      ev.clientY - r.top,
+    )
+  })
   on(dom, "pointerdown", (ev) => {
-    if (!ev.target.closest(".stage")) return;
-    if (!tour()) highlight(dom, d, g, null);
-    points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-    last = 0;
-    down = true;
-    drag = false;
-    origin = { x: ev.clientX - tx, y: ev.clientY - ty };
-  });
+    if (!ev.target.closest(".stage")) return
+    if (!tour()) highlight(dom, d, g, null)
+    points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
+    last = 0
+    down = true
+    drag = false
+    origin = { x: ev.clientX - tx, y: ev.clientY - ty }
+  })
   on(window, "pointermove", (ev) => {
-    if (!down || !points.has(ev.pointerId)) return;
-    points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (!down || !points.has(ev.pointerId)) return
+    points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
     if (points.size === 2) {
-      const [a, b] = [...points.values()], dist = Math.hypot(a.x - b.x, a.y - b.y), r = $(".stage").getBoundingClientRect();
-      if (last) scale(dist / last, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
-      last = dist;
-      drag = true;
-      return;
+      const [a, b] = [...points.values()],
+        dist = Math.hypot(a.x - b.x, a.y - b.y),
+        r = $(".stage").getBoundingClientRect()
+      if (last) scale(dist / last, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top)
+      last = dist
+      drag = true
+      return
     }
-    const x = ev.clientX - origin.x, y = ev.clientY - origin.y;
-    if (!drag && Math.hypot(x - tx, y - ty) < 5) return;
-    drag = true;
-    $(".stage").classList.add("drag");
-    tx = x;
-    ty = y;
-    apply();
-  });
+    const x = ev.clientX - origin.x,
+      y = ev.clientY - origin.y
+    if (!drag && Math.hypot(x - tx, y - ty) < 5) return
+    drag = true
+    $(".stage").classList.add("drag")
+    tx = x
+    ty = y
+    apply()
+  })
   function release(ev) {
-    if (!points.delete(ev.pointerId)) return;
+    if (!points.delete(ev.pointerId)) return
     if (points.size) {
-      const a = [...points.values()][0];
-      origin = { x: a.x - tx, y: a.y - ty };
-      return;
+      const a = [...points.values()][0]
+      origin = { x: a.x - tx, y: a.y - ty }
+      return
     }
-    down = false;
-    $(".stage").classList.remove("drag");
+    down = false
+    $(".stage").classList.remove("drag")
   }
-  on(window, "pointerup", release);
-  on(window, "pointercancel", release);
+  on(window, "pointerup", release)
+  on(window, "pointercancel", release)
   const observer = new ResizeObserver(() => {
-    const size = routeWindow($(".stage").clientWidth, $(".stage").clientHeight);
+    const size = routeWindow($(".stage").clientWidth, $(".stage").clientHeight)
     if (tour() && strip && (size.compact !== windowSize.compact || size.count !== windowSize.count))
-      show();
-    else fit();
-  });
-  observer.observe($(".stage"));
+      show()
+    else fit()
+  })
+  observer.observe($(".stage"))
   return {
     select: (k) => {
-      stop();
-      endWalk();
-      go(k);
+      stop()
+      endWalk()
+      go(k)
     },
     layout: switchLayout,
     get selected() {
-      return id;
+      return id
     },
     destroy() {
-      stop();
-      observer.disconnect();
-      events.abort();
-      dom.replaceChildren();
-    }
-  };
+      stop()
+      observer.disconnect()
+      events.abort()
+      dom.replaceChildren()
+    },
+  }
 }
-export {
-  dependencies,
-  mount,
-  network,
-  poster
-};
+export { dependencies, mount, network, poster }

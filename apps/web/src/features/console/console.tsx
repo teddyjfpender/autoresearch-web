@@ -14,9 +14,13 @@ import { lineStyle } from "./line"
 import { stationOf, trackOf, widthOf, type MapSpec } from "./map-spec"
 import { Network } from "./network"
 
-/** A shared address opens with the console already in place. This runs before the first paint. */
 const BACK_BUTTON = ".station:not([inert]) > .station-bar > button"
-const START_AT_CONSOLE = "document.querySelector('.console').scrollIntoView()"
+/**
+ * A shared address opens with the console already in place. This runs before the first paint. From
+ * the home page the station has been uncovered already, chart and all, so nothing draws itself.
+ */
+const START_AT_CONSOLE = `document.querySelector('.console').scrollIntoView();
+if(/^https?:\\/\\/(?!starknet|gaming)[^/]+\\/$/.test(document.referrer))document.documentElement.dataset.still=''`
 
 /** True where Escape already means something else: a dialog, or a field with text in it. */
 const takesEscape = (event: KeyboardEvent) =>
@@ -116,6 +120,7 @@ export function MapConsole({
     if (id === open || rootRef.current === null) return
     if (open === null) scrolledRef.current = window.scrollY
     beforeRef.current = placesOnScreen(rootRef.current)
+    delete document.documentElement.dataset["still"]
     stillRef.current = still
     setOpen(id)
     if (id === null) {

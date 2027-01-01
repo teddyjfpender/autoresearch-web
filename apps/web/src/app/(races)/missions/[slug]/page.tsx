@@ -17,10 +17,6 @@ import { getQsbChallenge, getQsbChallenges } from "@/data/qsb/server"
 import { QsbPage } from "@/features/qsb/qsb-page"
 import { getIbexChallenge, getIbexChallenges } from "@/data/ibex/source"
 import { IbexPage } from "@/features/ibex/ibex-page"
-import { getStwoEthereumChallenge, getStwoEthereumChallenges } from "@/data/stwo-ethereum/source"
-import { StwoEthereumPage } from "@/features/stwo-ethereum/eth-page"
-import { routes } from "@/lib/routes"
-import { stwoEthereumShare } from "@/lib/share"
 import { ChallengeBoard } from "@/features/board/challenge-board"
 import { ChallengeDetails } from "@/features/board/challenge-details"
 import { DiscussionPanel } from "@/features/board/discussion-panel"
@@ -48,23 +44,13 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
   ])
   const qsb = await getQsbChallenges()
   const ibex = await getIbexChallenges()
-  const stwoEthereum = await getStwoEthereumChallenges()
-  return [...challenges, ...circuits, ...qsb, ...turbines, ...ibex, ...stwoEthereum].map(
-    (challenge) => ({
-      slug: challenge.slug,
-    }),
-  )
+  return [...challenges, ...circuits, ...qsb, ...turbines, ...ibex].map((challenge) => ({
+    slug: challenge.slug,
+  }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const ethereum = await getStwoEthereumChallenge(slug)
-  if (ethereum)
-    return {
-      title: ethereum.name,
-      description: ethereum.summary,
-      ...stwoEthereumShare(ethereum, routes.challenge(slug)),
-    }
   const challenge =
     (await getChallenge(slug)) ??
     (await getCircuitChallenge(slug)) ??
@@ -84,8 +70,6 @@ export default async function ChallengePage({ params }: Props) {
   if (qsb) return <QsbPage challenge={qsb} />
   const ibex = await getIbexChallenge(slug)
   if (ibex) return <IbexPage challenge={ibex} />
-  const stwoEthereum = await getStwoEthereumChallenge(slug)
-  if (stwoEthereum) return <StwoEthereumPage challenge={stwoEthereum} />
   const [challenge, scorecards, reviews, measurements, proofProgress] = await Promise.all([
     getChallenge(slug),
     getScorecards(slug),
