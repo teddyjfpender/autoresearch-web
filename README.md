@@ -246,10 +246,37 @@ local metric and experiment. IDs are permalinks. Keep private links and runner
 data out of this file. The proposed handoffs describe a target architecture.
 The signed challenge records remain independent.
 
-The theme adapts the [Bleed landing palette](https://bleed.build/css/landing.css)
-and [control tokens](https://bleed.build/css/tokens.css). Keep the red action
-fill separate from text accents and positive result indicators. The wordmark
-uses a keyboard-accessible range input to move the red print overlay.
+### Interaction and rendering
+
+The site uses Inter and JetBrains Mono on dark navy or light paper. The primary
+map route uses the blue from the earlier Ethereum track. Keyboard shortcuts:
+
+- Control/Command + K opens the route finder. Enter jumps, Escape closes.
+- Arrow keys move among focused stations by screen position. Tab visits each
+  station in document order. The URL fragment identifies the selection.
+- Drag the homepage field or focus the phase control and use arrow keys.
+
+The interactive geometry, spatial navigation score and fuzzy route matcher live
+in `optics/lib.blood`. Blood 0.0.25 compiles them into the checked-in WebAssembly
+module. The Next.js shell serves the document and handles canvas drawing and
+browser events. Blood is unnecessary on the deployment host.
+
+```sh
+cd optics
+blood check
+blood test --engine vm
+blood build optics.strand --release --opt s --emit cdylib --target wasm32-unknown-unknown -o ../apps/web/public/optics.wasm
+cd ..
+node --test scripts/test-optics.mjs scripts/test-atlas.mjs
+```
+
+The module has no host imports. It loads once per document, on demand. On race
+pages the first search triggers loading. If WebAssembly is unavailable, the
+palette still supports substring search and the atlas uses equivalent JS
+distance scoring. The decorative canvas requires WebAssembly. The page title,
+race figures and links render independently. The canvas redraws on size or
+phase changes only. The map animates the selected track and respects reduced
+motion. Scrolling is native.
 
 ### Acceptance for a ranked stack run
 

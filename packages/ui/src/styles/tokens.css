@@ -7,50 +7,50 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --ar-bg: #0c0c0d;
-  --ar-bg-raised: #121213;
-  --ar-surface: #19191a;
-  --ar-surface-strong: #242425;
-  --ar-line: rgb(243 239 230 / 0.1);
-  --ar-line-strong: rgb(243 239 230 / 0.16);
-  --ar-fg: #f3efe6;
-  --ar-fg-muted: rgb(243 239 230 / 0.7);
-  --ar-fg-faint: rgb(243 239 230 / 0.56);
-  --ar-accent: #fb7b78;
-  --ar-accent-strong: #ffa4a2;
+  --ar-bg: #080c13;
+  --ar-bg-raised: #0e1520;
+  --ar-surface: #121d2d;
+  --ar-surface-strong: #20304a;
+  --ar-line: rgb(209 227 255 / 0.1);
+  --ar-line-strong: rgb(209 227 255 / 0.16);
+  --ar-fg: #edf4ff;
+  --ar-fg-muted: rgb(209 227 255 / 0.7);
+  --ar-fg-faint: rgb(209 227 255 / 0.56);
+  --ar-accent: #86c7ff;
+  --ar-accent-strong: #b4ddff;
   --ar-accent-fg: #ffffff;
-  --ar-accent-soft: rgb(225 38 49 / 0.12);
-  --ar-brand: #e12631;
-  --ar-brand-press: #af1822;
-  --ar-good: oklch(0.8 0.2 150);
+  --ar-accent-soft: rgb(72 148 255 / 0.12);
+  --ar-brand: #245fee;
+  --ar-brand-press: #1848bd;
+  --ar-good: var(--ar-accent);
   --ar-heat: var(--ar-accent);
   --ar-heat-soft: var(--ar-accent-soft);
-  --ar-bad: var(--ar-accent);
+  --ar-bad: #e76279;
   --ar-glow: var(--ar-line);
   --ar-grain-opacity: 0;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --ar-bg: #f6f5f2;
+  --ar-bg: #f5f8ff;
   --ar-bg-raised: #fff;
-  --ar-surface: #eeedea;
-  --ar-surface-strong: #e4e3df;
+  --ar-surface: #eaf0fa;
+  --ar-surface-strong: #dbe6f6;
   --ar-line: rgb(18 18 19 / 0.1);
   --ar-line-strong: rgb(18 18 19 / 0.17);
-  --ar-fg: #121213;
+  --ar-fg: #0e1520;
   --ar-fg-muted: rgb(18 18 19 / 0.72);
   --ar-fg-faint: rgb(18 18 19 / 0.6);
-  --ar-accent: #b71824;
-  --ar-accent-strong: #94151f;
+  --ar-accent: #1d53c4;
+  --ar-accent-strong: #123a96;
   --ar-accent-fg: #fff;
-  --ar-accent-soft: rgb(211 27 41 / 0.08);
-  --ar-brand: #d31b29;
-  --ar-brand-press: #a5101d;
-  --ar-good: oklch(0.52 0.135 150);
+  --ar-accent-soft: rgb(32 99 238 / 0.08);
+  --ar-brand: #1c54d5;
+  --ar-brand-press: #123b9c;
+  --ar-good: var(--ar-accent);
   --ar-heat: var(--ar-accent);
   --ar-heat-soft: var(--ar-accent-soft);
-  --ar-bad: var(--ar-accent);
+  --ar-bad: #e76279;
   --ar-glow: var(--ar-line);
   --ar-grain-opacity: 0;
 }

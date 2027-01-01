@@ -12,8 +12,8 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-inter" })
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" })
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0c0c0d" },
-    { media: "(prefers-color-scheme: light)", color: "#f6f5f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#080c13" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f8ff" },
   ],
 }
 

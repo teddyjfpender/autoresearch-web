@@ -371,3 +371,61 @@
 .console aside a[download]:hover {
   background: var(--ar-brand-press);
 }
+.stack .jump-foot span {
+  color: inherit;
+}
+.route a:focus-visible {
+  outline: 2px solid var(--ar-accent);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.route a[aria-current] i {
+  background: var(--ar-accent);
+}
+.route a[aria-current] b {
+  color: var(--ar-fg);
+}
+.console .map .legend a[data-current="true"] {
+  color: var(--ar-accent);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.console aside {
+  border-left: 1px solid var(--ar-line);
+}
+.console .tools small {
+  color: var(--ar-accent);
+}
+.console .tools button:hover {
+  color: var(--ar-accent);
+}
+.console .route a:hover {
+  color: var(--ar-accent);
+}
+.console .rail-muted {
+  opacity: 0.42;
+}
+.console .rail-muted .pulse {
+  display: none;
+}
+.console .drawing g {
+  transition: opacity 0.22s;
+}
+.console .map .legend a {
+  padding-block: 5px;
+}
+@media (max-width: 740px) {
+  .route a {
+    min-height: 42px;
+  }
+  .map p {
+    display: none;
+  }
+  .stack nav {
+    font-size: 12px;
+    gap: 0;
+  }
+  .stack .jump {
+    font-size: 14px;
+  }
+}

@@ -9,15 +9,6 @@
   --ar-font-display: var(--ar-font-sans);
 }
 
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 450ms;
@@ -91,11 +82,11 @@ html.lenis body {
 .race-art {
   background: var(--art) center/contain no-repeat;
   height: 145px;
-  filter: grayscale(1);
+  filter: grayscale(1) sepia(1) saturate(4) hue-rotate(174deg);
   mix-blend-mode: screen;
 }
 [data-theme="light"] .race-art {
-  filter: grayscale(1) invert(1);
+  filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(174deg);
   mix-blend-mode: multiply;
 }
 .race-tile .race-art {
@@ -179,28 +170,6 @@ header [class*="rounded-3xl"] {
 [data-slot="button"].h-14 {
   height: 44px;
   padding-inline: 18px;
-}
-.press-word {
-  position: relative;
-  line-height: 1;
-  margin: 1.2vw 0 2.1vw;
-}
-.press-word svg {
-  display: block;
-  width: 100%;
-  font: 640 199px var(--ar-font-sans);
-  letter-spacing: -0.052em;
-}
-.press-word input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: ew-resize;
-}
-.press-word:focus-within {
-  outline: 1px solid var(--ar-brand);
 }
 .press-lead {
   display: flex;
@@ -287,5 +256,163 @@ header [class*="rounded-3xl"] {
 @media (min-width: 1100px) {
   #overview dl dd.tabular {
     font-size: clamp(20px, 1.75vw, 26px);
+  }
+}
+.signal {
+  container-type: inline-size;
+}
+.signal h1 {
+  font-size: 15.2cqw;
+  font-weight: 635;
+  line-height: 1;
+  letter-spacing: -0.072em;
+}
+.signal h1 span {
+  color: var(--ar-accent);
+}
+.spectrum {
+  position: relative;
+  height: clamp(125px, 15vw, 240px);
+  margin-top: 12px;
+  background:
+    radial-gradient(ellipse, #2876ff0b, transparent 72%),
+    radial-gradient(var(--ar-line-strong) 0.8px, transparent 1px) center/18px 18px;
+}
+.spectrum canvas,
+.spectrum input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.spectrum input {
+  cursor: ew-resize;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.spectrum:focus-within {
+  outline: 2px solid var(--ar-accent);
+}
+.spectrum div {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  font: 11px var(--ar-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ar-fg-muted);
+  pointer-events: none;
+}
+.spectrum:has(input:disabled) div {
+  visibility: hidden;
+}
+.jump-key,
+.jump-search,
+.jump-foot,
+.jump li a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.jump-key {
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  cursor: pointer;
+  color: var(--ar-fg-muted);
+  font: 12px var(--ar-font-mono);
+  padding: 0 6px;
+}
+.jump-key:hover {
+  color: var(--ar-accent);
+}
+.jump {
+  position: fixed;
+  inset: 11vh 0 auto;
+  margin: 0 auto;
+  width: min(540px, 93vw);
+  color: var(--ar-fg);
+  background: var(--ar-bg-raised);
+  border: 1px solid var(--ar-line-strong);
+  border-radius: 12px;
+  box-shadow: 0 24px 90px #0005;
+  font: 480 15px var(--ar-font-sans);
+  padding: 0;
+}
+.jump::backdrop {
+  background: #030812a6;
+}
+.jump-search,
+.jump-foot {
+  padding: 16px 18px;
+}
+.jump-search {
+  border-bottom: 1px solid var(--ar-line);
+}
+.jump-search input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+}
+.jump-search button {
+  cursor: pointer;
+}
+.jump ol {
+  max-height: min(50dvh, 420px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+}
+.jump li a,
+.jump-foot {
+  justify-content: space-between;
+}
+.jump li a {
+  padding: 11px 12px;
+  border-radius: 5px;
+}
+.jump a[data-active="true"],
+.jump a:hover {
+  background: var(--ar-accent-soft);
+  color: var(--ar-accent);
+}
+.jump li small,
+.jump-foot {
+  font: 11px var(--ar-font-mono);
+  color: var(--ar-fg-muted);
+}
+.jump-foot {
+  border-top: 1px solid var(--ar-line);
+}
+.jump[open] {
+  animation: jump-in 0.16s ease-out;
+}
+@keyframes jump-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(-6px);
+  }
+}
+@media (max-width: 740px) {
+  .jump-key kbd {
+    display: none;
+  }
+  .spectrum div {
+    font-size: 9px;
+  }
+  .observatory {
+    padding-top: 6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jump[open],
+  #overview .race-art {
+    animation: none;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0s;
   }
 }

@@ -123,7 +123,7 @@ export function Hero({
             </Button>
           </div>
         </div>
-        <div className="proof-strip mt-16 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <div className="proof-strip mt-10 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-end">
           <div>
             {lead === null ? (
               <div />
@@ -134,7 +134,8 @@ export function Hero({
                     value={lead.value}
                     fractionDigits={lead.digits}
                     suffix={lead.suffix}
-                    delay={0.6}
+                    delay={0.05}
+                    duration={0.6}
                   />
                 </p>
                 <p className="max-w-xs pb-1 leading-relaxed text-fg-muted">{lead.blurb}</p>

@@ -1,8 +1,6 @@
 import { Badge } from "@autoresearch/ui/components/badge"
 import { Container } from "@autoresearch/ui/components/layout"
 import { formatNumber } from "@autoresearch/ui/lib/format"
-import { Reveal } from "@autoresearch/ui/motion/reveal"
-import { SplitText } from "@autoresearch/ui/motion/split-text"
 import { ChevronRight } from "lucide-react"
 
 import type { ReactNode } from "react"
@@ -75,7 +73,7 @@ export function CircuitHero({
       className="relative scroll-mt-24 pt-24 pb-10 sm:pt-28"
     >
       <Container>
-        <Reveal y={8}>
+        <div>
           <nav aria-label="Breadcrumb">
             <ol className="flex items-center gap-1.5 font-mono text-xs text-fg-faint">
               <li>
@@ -94,28 +92,28 @@ export function CircuitHero({
               </li>
             </ol>
           </nav>
-        </Reveal>
+        </div>
 
         <div className="mt-6 grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-end">
           <div className="max-w-2xl">
-            <Reveal y={8} delay={0.05}>
+            <div>
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={challenge.status} />
                 {switcher}
                 <Badge>{track.headline}</Badge>
                 <Badge>{track.spec}</Badge>
               </div>
-            </Reveal>
+            </div>
             <h1 className="mt-5 text-[clamp(2.5rem,5vw,4.5rem)] leading-[0.95] font-normal tracking-[-0.05em]">
-              <SplitText text={challenge.name} />
+              {challenge.name}
             </h1>
-            <Reveal delay={0.2}>
+            <div>
               <p className="mt-4 leading-relaxed text-fg-muted">
                 {challenge.headline} {track.summary}
               </p>
-            </Reveal>
+            </div>
           </div>
-          <Reveal delay={0.3}>
+          <div>
             <div aria-hidden="true" className="race-art" />{" "}
             <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4 lg:grid-cols-2">
               {stats.map((stat) => (
@@ -130,7 +128,7 @@ export function CircuitHero({
                 </div>
               ))}
             </dl>
-          </Reveal>
+          </div>
         </div>
       </Container>
     </section>

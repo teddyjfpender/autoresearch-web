@@ -13,6 +13,7 @@ import { routes } from "@/lib/routes"
 
 import { AgentPromptDialog, type PromptChallenge } from "../participate/agent-prompt-dialog"
 
+import { Jump } from "./jump"
 import { Logo } from "./logo"
 import { navFor, type NavItem } from "./nav"
 import { SectionLink } from "./section-link"
@@ -147,6 +148,7 @@ export function SiteHeader({
         </nav>
 
         <div className="flex items-center gap-1">
+          <Jump />
           <ThemeToggle />
           {current ? <AgentPromptDialog challenge={current} /> : null}
           <Button asChild size="sm" className="hidden h-10 px-4 sm:inline-flex">

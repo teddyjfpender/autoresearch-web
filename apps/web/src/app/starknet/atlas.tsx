@@ -52,14 +52,19 @@ export function Atlas() {
         </div>
         <div className="legend">
           {stack.tracks.map((line) => (
-            <a key={line.name} style={{ color: line.color }} href={"#" + String(line.steps[0])}>
+            <a
+              data-current={line.steps.includes(key)}
+              key={line.name}
+              style={{ color: line.color }}
+              href={"#" + String(line.steps[0])}
+            >
               {line.name}
             </a>
           ))}
         </div>
         <Network active={key} />
         <p>
-          Choose a station to inspect its experiment. Solid lines show proposed routes, dashed lines
+          Choose a station or use the arrow keys. Solid lines show proposed routes, dashed lines
           show related checks. Animation illustrates direction only.
         </p>
       </div>
