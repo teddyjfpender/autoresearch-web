@@ -70,6 +70,17 @@ export function Network({
           </pattern>
         </defs>
         <rect y={view.top} width={width} height={view.height} fill="url(#grid)" />
+        {map.rings?.map((r) => (
+          <circle
+            key={r}
+            cx={width / 2}
+            cy={view.top + view.height / 2}
+            r={r}
+            fill="none"
+            stroke="var(--ar-line-strong)"
+            strokeWidth="1.5"
+          />
+        ))}
         {map.rails.map(({ line, d }) => {
           const track = manifest.tracks.find((item) => item.name === line)
           return (

@@ -17,6 +17,8 @@ export interface MapSpec {
   /** The station the map marks until another is opened. */
   start: string
   view: { top: number; height: number; width?: number }
+  /** Circles about the middle of the view, drawn faintly under the rails that follow them. */
+  rings?: readonly number[]
   positions: Readonly<Record<string, readonly [x: number, y: number]>>
   /** Painted in order, so the last rail sits on top. */
   rails: readonly { line: string; d: string }[]

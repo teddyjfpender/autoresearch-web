@@ -5,7 +5,6 @@ import { gunzip } from "node:zlib"
 
 import type { MapSpec, Place } from "@/features/console/map-spec"
 import type { Atlas } from "@/vendor/proof-atlas/index"
-import { network } from "@/vendor/proof-atlas/view"
 
 import { claimsOf, type Claim, type Tour } from "./claim"
 import { LINES } from "./skin"
@@ -16,30 +15,70 @@ interface Point {
   x: number
   y: number
 }
-/**
- * The part of the viewer's drawing that has anything in it, and how much wider the page draws it. A
- * laptop has the width to spare, and the labels need it. The sides leave room for the outer labels.
- */
-const CROP = { left: 92, top: 24, width: 836, height: 700, wide: 1.62, side: 125 }
+/** The map is rings about one centre. The sides leave room for the labels of the outer one. */
+const MIDDLE = { x: 525, y: 366 }
+const RINGS = { outer: 340, middle: 250, inner: 140 }
+/** Every line runs clockwise round its own eighth of the outer ring, and then turns in. */
+const EIGHTH = 45
+const OUTER_STOPS = [6.5, 21, 35.5]
+/** The ring each line turns in to, and how far round it from there the line's other stops are. */
+const TURNS = [
+  { ring: RINGS.inner, stops: [17, 48, 76] },
+  { ring: RINGS.middle, stops: [23, 55, 77] },
+  { ring: RINGS.inner, stops: [36, 56, 76] },
+  { ring: RINGS.middle, stops: [14, 32, 77] },
+  { ring: RINGS.inner, stops: [25, 44, 62] },
+  { ring: RINGS.middle, stops: [20, 55, 77] },
+  { ring: RINGS.inner, stops: [15, 31, 53] },
+  { ring: RINGS.middle, stops: [13, 67, 77] },
+]
+/** How much of a rail each of its corners takes up. */
+const CORNER = 24
 
-const at = ({ x, y }: Point) => `${x.toFixed(1)} ${y.toFixed(1)}`
-function toward(from: Point, to: Point, distance: number) {
-  const share = distance / Math.max(1e-6, Math.hypot(to.x - from.x, to.y - from.y))
-  return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }
-}
-/** One rail, with each of its corners turned smoothly. */
-function rail(points: readonly Point[], radius = 26) {
-  const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
-  return points
-    .map((point, index) => {
-      const before = points[index - 1]
-      const after = points[index + 1]
-      if (before === undefined) return `M${at(point)}`
-      if (after === undefined) return `L${at(point)}`
-      const turn = Math.min(gap(before, point) / 2, gap(after, point) / 2, radius)
-      return `L${at(toward(point, before, turn))} Q${at(point)} ${at(toward(point, after, turn))}`
-    })
-    .join(" ")
+const radians = (degrees: number) => (degrees * Math.PI) / 180
+/** A point on a ring, by its angle clockwise from the top. */
+const on = (ring: number, angle: number): Point => ({
+  x: MIDDLE.x + ring * Math.sin(radians(angle)),
+  y: MIDDLE.y - ring * Math.cos(radians(angle)),
+})
+const at = ({ x, y }: Point) => `${x.toFixed(2)} ${y.toFixed(2)}`
+
+/** One line: its stops, its rail, and points along the rail for the labels to keep clear of. */
+function route(index: number) {
+  const turn = TURNS[index]
+  if (turn === undefined) throw new Error("The proof map has no place for another line.")
+  const { outer } = RINGS
+  const { ring } = turn
+  const start = index * EIGHTH
+  const spoke = start + EIGHTH
+  const stops = [
+    ...OUTER_STOPS.map((angle) => on(outer, start + angle)),
+    ...turn.stops.map((angle) => on(ring, spoke + angle)),
+  ]
+  const first = start + Math.min(...OUTER_STOPS)
+  const last = spoke + Math.max(...turn.stops)
+  const arc = (radius: number, angle: number) =>
+    `A${String(radius)} ${String(radius)} 0 0 1 ${at(on(radius, angle))}`
+  // A corner is pulled to where the spoke meets the ring's tangent, so it joins both without a kink.
+  const bend = (radius: number) => Math.atan(CORNER / radius)
+  const pull = (radius: number) => at(on(radius / Math.cos(bend(radius)), spoke))
+  const trim = (radius: number) => (bend(radius) * 180) / Math.PI
+  const d = [
+    `M${at(on(outer, first))}`,
+    arc(outer, spoke - trim(outer)),
+    `Q${pull(outer)} ${at(on(outer - CORNER, spoke))}`,
+    `L${at(on(ring + CORNER, spoke))}`,
+    `Q${pull(ring)} ${at(on(ring, spoke + trim(ring)))}`,
+    arc(ring, last),
+  ].join(" ")
+  const along = (from: number, to: number, step: number, point: (value: number) => Point) =>
+    Array.from({ length: Math.ceil((to - from) / step) }, (_, i) => point(from + i * step))
+  const track = [
+    ...along(first, spoke, 1.5, (angle) => on(outer, angle)),
+    ...along(ring, outer, 8, (radius) => on(radius, spoke)),
+    ...along(spoke, last, 3, (angle) => on(ring, angle)),
+  ]
+  return { stops, d, track }
 }
 
 interface Box {
@@ -58,47 +97,44 @@ const shared = (a: Box, b: Box) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
 
-/** Each side of a dot, and how a label is held there. The first four read best. */
+/** Where a label may stand by a dot on the right of the map, best first. The left is its mirror. */
 const SIDES = [
-  [22, 0, "start"],
-  [-22, 0, "end"],
-  [0, 27, "middle"],
-  [0, -27, "middle"],
-  [15, 19, "start"],
-  [15, -19, "start"],
-  [-15, 19, "end"],
-  [-15, -19, "end"],
-  [26, 12, "start"],
-  [26, -12, "start"],
-  [-26, 12, "end"],
-  [-26, -12, "end"],
-  [0, 33, "middle"],
-  [0, -33, "middle"],
+  [21, 0],
+  [20, -9],
+  [20, 9],
+  [-21, 0],
+  [0, -25],
+  [0, 25],
+  [14, -18],
+  [14, 18],
+  [10, -23],
+  [10, 23],
+  [-14, -18],
+  [-14, 18],
+  [-20, -9],
+  [-20, 9],
 ] as const
 /** What a letter and a line of the map's own type take up, in map units. */
-const LETTER = { width: 8.8, height: 20 }
+const LETTER = { width: 8.8, height: 21 }
 
 /** Puts every label where it covers no dot, no other label and as little of the rails as it can. */
 function placeLabels(
   stops: readonly (Point & { id: string; label: string })[],
-  rails: readonly (readonly Point[])[],
+  track: readonly Point[],
 ) {
-  const dots = stops.map((stop) => around(stop, 17))
-  const track = rails.flatMap((points) =>
-    points.flatMap((point, index) => {
-      const before = points[index - 1] ?? point
-      const steps = Math.ceil(Math.hypot(point.x - before.x, point.y - before.y) / 8)
-      return Array.from({ length: steps }, (_, step) => around(toward(before, point, step * 8), 7))
-    }),
-  )
+  const dots = stops.map((stop) => around(stop, 14))
+  const rails = track.map((point) => around(point, 7))
   const options = stops.map((stop, own) => {
     const half = (stop.label.length * LETTER.width) / 2
-    return SIDES.map(([dx, dy, anchor], index) => {
+    return SIDES.map(([out, dy], index) => {
+      const dx = stop.x < MIDDLE.x ? -out : out
       const middle = { x: stop.x + dx + Math.sign(dx) * half, y: stop.y + dy }
-      const box = around(middle, half, LETTER.height / 2)
+      const box = around(middle, half + 2, LETTER.height / 2)
+      const anchor = dx === 0 ? "middle" : dx > 0 ? "start" : "end"
       const overDots = dots.reduce((sum, dot, i) => sum + (i === own ? 0 : shared(box, dot)), 0)
-      const overRails = track.reduce((sum, part) => sum + shared(box, part), 0)
-      return { place: { dx, dy, anchor }, box, cost: index * 20 + overDots * 20 + overRails * 4 }
+      const overRails = rails.reduce((sum, part) => sum + shared(box, part), 0)
+      const place: Place = { dx, dy, anchor }
+      return { place, box, cost: index * 8 + overDots * 20 + overRails * 6 }
     })
   })
   const chosen = options.map((choices) => choices[0])
@@ -135,16 +171,20 @@ export interface ProofMap {
 export async function proofMap(): Promise<ProofMap> {
   const file = await readFile(path.join(process.cwd(), "public/proofs/atlas.json.gz"))
   const atlas = JSON.parse((await unpack(file)).toString()) as Atlas
-  const { stations, tracks } = network(atlas.lines, "circle")
-  const shift = ({ x, y }: Point) => ({
-    x: (x - CROP.left) * CROP.wide + CROP.side,
-    y: y - CROP.top,
+  const routes = atlas.lines.map((line, index) => {
+    const { stops, ...rail } = route(index)
+    if (stops.length !== line.stops.length) throw new Error(`${line.title} does not fit its rail.`)
+    return { line: line.title, ...rail, stops }
   })
-  const stops = stations.map(({ id, label, ...point }) => ({ id, label, ...shift(point) }))
-  const rails = tracks.map(({ points }) => points.map((point) => shift(point)))
+  const stops = atlas.lines.flatMap((line, index) =>
+    line.stops.flatMap(({ id, label }, stop) => {
+      const point = routes[index]?.stops[stop]
+      return point === undefined ? [] : [{ id, label, ...point }]
+    }),
+  )
   const claimOf = claimsOf(atlas)
   const claims = Object.fromEntries(
-    stations.flatMap(({ id }) => {
+    stops.flatMap(({ id }) => {
       const claim = claimOf(id)
       return claim === undefined ? [] : [[id, claim]]
     }),
@@ -168,15 +208,16 @@ export async function proofMap(): Promise<ProofMap> {
       },
       caption: "Open a claim to read it, try its example and trace its proof. Lines group topics.",
       start: atlas.lines[0]?.stops[4]?.id ?? "",
-      view: { top: 0, height: CROP.height, width: CROP.width * CROP.wide + 2 * CROP.side },
+      view: { top: 0, height: MIDDLE.y * 2, width: MIDDLE.x * 2 },
+      rings: Object.values(RINGS),
       positions: Object.fromEntries(stops.map(({ id, x, y }) => [id, [x, y]])),
-      rails: rails.map((points, index) => ({
-        line: atlas.lines[index]?.title ?? "",
-        d: rail(points),
-      })),
+      rails: routes.map(({ line, d }) => ({ line, d })),
       interchanges: [],
       labels: {},
-      places: placeLabels(stops, rails),
+      places: placeLabels(
+        stops,
+        routes.flatMap(({ track }) => track),
+      ),
       notes: [],
     },
     claims,
