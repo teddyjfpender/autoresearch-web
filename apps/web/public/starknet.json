@@ -313,7 +313,8 @@
           ["2026-10-02T23:44:49", 1.408]
         ]
       },
-      "note": "The baseline is 1.450 s. Unranked, on one H200, without aggregation. Each run is timed beside the baseline, and placed by the date of its commit."
+      "note": "The baseline is 1.450 s. Unranked, on one H200, without aggregation. Each run is timed beside the baseline, and placed by the date of its commit.",
+      "runs": "teddyjfpender/stwo-cuda-challenge"
     }
   }
 }

@@ -12,6 +12,7 @@ import { StarknetConsole } from "@/features/atlas/starknet-console"
 import { Jump } from "@/features/console/jump"
 import { TopBar } from "@/features/console/top-bar"
 import { getCrew } from "@/lib/crew"
+import { pageShare } from "@/lib/share"
 import type { StackManifest } from "@/lib/stack-manifest"
 
 import starknet from "../../../../public/starknet.json"
@@ -29,11 +30,14 @@ const openIn = ([id, ...rest]: string[] = []) =>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { station } = await params
-  const node = manifest.nodes[openIn(station) ?? ""]
-  return {
-    title: `${node?.[0] ?? "Starknet"} · autoresearch.fun`,
-    description: node?.[3] ?? manifest.objective,
-  }
+  const id = openIn(station) ?? ""
+  const [name, , , role] = manifest.nodes[id] ?? []
+  return pageShare(
+    name === undefined ? "Starknet · autoresearch.fun" : `${name} · Starknet · autoresearch.fun`,
+    role ??
+      "Open research on the whole Starknet stack, from contracts to proofs. Open a station, see what it needs, then hand it to your agent.",
+    `https://starknet.autoresearch.fun/${id}`,
+  )
 }
 
 export function generateStaticParams() {

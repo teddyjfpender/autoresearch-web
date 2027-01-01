@@ -28,6 +28,8 @@ export interface StationProgress {
     points: readonly (readonly (string | number)[])[]
   }
   note: string
+  /** The public repository that holds the runs, where that is not the station's own source. */
+  runs?: string
 }
 
 /** The stations of one map and the lines that join them, as published at /<map>.json. */

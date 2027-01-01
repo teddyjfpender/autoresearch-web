@@ -22,6 +22,21 @@ export const SHARE_CARD = {
   ],
 } satisfies Metadata["openGraph"]
 
+/**
+ * The preview of one page, for a page that stands outside the site shell or says more in a link than
+ * in its own title. Its picture needs a full address, because those pages have no base to add.
+ */
+export function pageShare(title: string, description: string, url: string): Metadata {
+  return {
+    title,
+    description,
+    metadataBase: new URL("https://autoresearch.fun"),
+    alternates: { canonical: url },
+    openGraph: { ...SHARE_CARD, title, description, url },
+    twitter: { card: "summary_large_image" },
+  }
+}
+
 /** The Ethereum mission's preview text, with the current verified record. */
 export function stwoEthereumShare(challenge: StwoEthereumChallenge, url: string): Metadata {
   const record = leaderboard(challenge)[0]

@@ -16,7 +16,7 @@ export function LatestRuns({ challenge }: { challenge: StwoEthereumChallenge }) 
     .slice(0, 2)
   if (latest.length === 0) return null
   return (
-    <div className="mt-8 lg:hidden xl:block">
+    <div className="mt-5 lg:max-[1439px]:hidden">
       <h3 className="text-sm text-fg-faint">Latest runs</h3>
       <ul className="mt-2 border-b border-line">
         {latest.map(({ submission, head, authors }) => (

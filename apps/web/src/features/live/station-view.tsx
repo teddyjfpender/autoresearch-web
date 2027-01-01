@@ -4,6 +4,7 @@ import { Pause, Play, RotateCcw, ZoomIn, ZoomOut } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 import type { StationSlot } from "@/features/console/console"
+import { EmptyChart } from "@/features/console/empty-chart"
 import { stopOn } from "@/features/console/map-spec"
 import { AgentPanel, Rounds, StationFrame } from "@/features/console/station-frame"
 import type { StationProgress } from "@/lib/stack-manifest"
@@ -49,6 +50,7 @@ export function StationView({
   progress,
 }: StationSlot & { pathOf: (id: string) => string; progress: StationProgress }) {
   const { next, ...stop } = stopOn(GAMES_MAP, id)
+  const { metric, task } = station(id)
   const { rounds = [], chart, levels, history, note } = progress
   const live = progress.live === true
   const rootRef = useRef<HTMLDivElement>(null)
@@ -267,6 +269,11 @@ export function StationView({
                 if (version >= 0) change({ version })
               }}
             />
+          )}
+          {chart !== undefined || history !== undefined ? null : live ? (
+            <p className="note">Nothing measured yet. {metric}</p>
+          ) : (
+            <EmptyChart metric={metric} task={task} />
           )}
           {live ? null : <p className="note">{note}</p>}
         </>

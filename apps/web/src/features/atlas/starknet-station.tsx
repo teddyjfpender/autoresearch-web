@@ -40,14 +40,16 @@ export function StarknetStation({
 }: StationSlot & { pathOf: (id: string) => string; progress: StationProgress | undefined }) {
   const { next, ...stop } = stopOn(STARKNET_MAP, id)
   const { input, output, metric, task, status, repo, implementations } = station(id)
-  const { rounds = [], history, note } = progress ?? {}
+  const { rounds = [], history, note, runs } = progress ?? {}
   const [point, setPoint] = useState(Math.max(0, rounds.length - 1))
   const sources =
     implementations.length > 0
-      ? implementations
+      ? [...implementations]
       : repo === ""
         ? []
         : [{ name: "Source", href: `https://github.com/${repo}` }]
+  if (runs !== undefined)
+    sources.push({ name: `Runs: ${runs}`, href: `https://github.com/${runs}` })
   return (
     <StationFrame
       {...stop}

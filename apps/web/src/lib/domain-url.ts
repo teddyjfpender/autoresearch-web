@@ -15,3 +15,7 @@ export function domainHref(id: DomainId): Route {
   // Typed routes come from `next typegen` / `next build`; without them the cast looks redundant.
   return (ROOT !== "" ? origin(`${id}.${ROOT}`) : `/domains/${id}`) as Route
 }
+
+/** Link to a map: its own subdomain when one is configured. */
+export const mapHref = (site: "starknet" | "gaming"): Route =>
+  (ROOT !== "" ? origin(`${site}.${ROOT}`) : `/${site}`) as Route

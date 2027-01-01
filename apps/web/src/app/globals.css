@@ -142,3 +142,15 @@ html.lenis body {
     block-size: auto;
   }
 }
+
+/* The trains on the home page's two small maps. */
+@keyframes mini-train {
+  to {
+    stroke-dashoffset: -180;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mini-train {
+    animation: mini-train 2.8s linear infinite;
+  }
+}

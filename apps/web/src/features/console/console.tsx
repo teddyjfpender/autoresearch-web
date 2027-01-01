@@ -139,11 +139,11 @@ export function MapConsole({
     const was = wasRef.current
     wasRef.current = open
     if (root === null || was === open) return
-    const name =
+    const stop =
       open === null
-        ? map.title
-        : (map.manifest.nodes[open]?.[0] ?? latestRef.current.nameOf?.(open) ?? open)
-    const title = `${name} · autoresearch.fun`
+        ? []
+        : [map.manifest.nodes[open]?.[0] ?? latestRef.current.nameOf?.(open) ?? open]
+    const title = [...stop, map.title, "autoresearch.fun"].join(" · ")
     document.title = title
     const scroll = () => {
       if (open !== null) root.scrollIntoView({ behavior: "instant" })

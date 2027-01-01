@@ -17,6 +17,7 @@ import { AgentPromptDialog } from "@/features/participate/agent-prompt-dialog"
 import { contributePrompt } from "@/features/stwo-ethereum/contribute-prompt"
 import type { Crew, CrewMember } from "@/lib/crew"
 import type { MissionSummary } from "@/lib/mission-list"
+import { mapHref } from "@/lib/domain-url"
 import { routes } from "@/lib/routes"
 import { station, stationBrief, waysIn } from "@/lib/station"
 
@@ -275,7 +276,13 @@ export function StackList({
           <p className="max-w-xl text-pretty text-fg-muted">
             Each layer hands its work to the next, from Hairy Cairo at the base to a proven block at
             the top. Open a stop to see what it needs. You can start before its challenge does: set
-            a baseline, break the check or ask a question.
+            a baseline, break the check or ask a question.{" "}
+            <Link
+              href={mapHref("starknet")}
+              className="whitespace-nowrap text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg"
+            >
+              See it as a map
+            </Link>
           </p>
         </div>
         <HoldScroll>
@@ -310,16 +317,6 @@ export function StackList({
             </div>
           ))}
         </HoldScroll>
-        <p className="mt-10 max-w-xl text-pretty text-fg-muted">
-          There is a second map for gaming, made with Unstable Release: servers, physics, characters
-          and a world worth looking at.{" "}
-          <Link
-            href={routes.gaming}
-            className="whitespace-nowrap text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg"
-          >
-            See the gaming map
-          </Link>
-        </p>
       </Container>
     </section>
   )

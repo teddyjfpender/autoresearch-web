@@ -10,6 +10,7 @@ import { Jump } from "@/features/console/jump"
 import { TopBar } from "@/features/console/top-bar"
 import { GamesConsole } from "@/features/live/games-console"
 import { getCrew } from "@/lib/crew"
+import { pageShare } from "@/lib/share"
 import type { StackManifest } from "@/lib/stack-manifest"
 
 import games from "../../../../public/games.json"
@@ -26,11 +27,14 @@ const openIn = ([id, ...rest]: string[] = []) =>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { station } = await params
-  const node = manifest.nodes[openIn(station) ?? ""]
-  return {
-    title: `${node?.[0] ?? "Gaming"} · autoresearch.fun`,
-    description: node?.[3] ?? `${manifest.objective}. With Unstable Release.`,
-  }
+  const id = openIn(station) ?? ""
+  const [name, , , role] = manifest.nodes[id] ?? []
+  return pageShare(
+    name === undefined ? "Gaming · autoresearch.fun" : `${name} · Gaming · autoresearch.fun`,
+    role ??
+      "Open research on one shared game world, with Unstable Release. See what has improved at each station, then hand the next step to your agent.",
+    `https://gaming.autoresearch.fun/${id}`,
+  )
 }
 
 export function generateStaticParams() {

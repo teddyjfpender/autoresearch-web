@@ -3,7 +3,6 @@ import { Reveal } from "@autoresearch/ui/motion/reveal"
 import Image from "next/image"
 
 import { CURRENT_SEASON } from "@/data/seasons"
-import { STACK_SIZE } from "@/data/stack"
 import type { StwoEthereumChallenge } from "@/data/stwo-ethereum/source"
 import type { Crew } from "@/lib/crew"
 import type { MissionSummary } from "@/lib/mission-list"
@@ -11,6 +10,7 @@ import type { MissionSummary } from "@/lib/mission-list"
 import hero from "../../../public/art/hero.png"
 import { LatestRuns } from "./latest-runs"
 import { LeadMission } from "./lead-mission"
+import { MapDoors } from "./map-doors"
 import { StackList } from "./stack-list"
 
 /**
@@ -43,10 +43,10 @@ export function HomeScreen({
             </figure>
           </Reveal>
 
-          {/* On wide screens the picture alone sets the hero's height: this column is taken out of
+          {/* On the widest screens the picture alone sets the hero's height: this column is taken out of
             the flow and pinned to the picture's top, so more missions never move anything. */}
-          <div className="lg:relative">
-            <div className="flex flex-col lg:absolute lg:inset-0">
+          <div className="xl:relative">
+            <div className="flex flex-col xl:absolute xl:inset-0">
               <Reveal delay={0.15}>
                 <p className="font-display text-lg text-fg-faint italic">
                   {CURRENT_SEASON.name}, so far
@@ -55,11 +55,12 @@ export function HomeScreen({
                   Hard problems, measured in public.
                 </h2>
                 <p className="mt-4 max-w-lg text-pretty text-fg-muted">
-                  {STACK_SIZE} challenges, from checking one contract to verifying a whole block.
-                  One is open now, and you can help shape the rest.
+                  Two maps of open work. Pick a station, hand it to your agent and help beat the
+                  best result so far.
                 </p>
               </Reveal>
-              <Reveal delay={0.25} className="mt-8 flex min-h-0 flex-1 flex-col">
+              <Reveal delay={0.25} className="mt-6 flex min-h-0 flex-1 flex-col">
+                <MapDoors />
                 {lead === undefined ? null : <LeadMission mission={lead} />}
                 {challenge === null ? null : <LatestRuns challenge={challenge} />}
               </Reveal>

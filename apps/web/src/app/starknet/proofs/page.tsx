@@ -8,12 +8,13 @@ import { TopBar } from "@/features/console/top-bar"
 import { ProofConsole, ProofJump } from "@/features/proofs/proof-console"
 import { proofMap } from "@/features/proofs/proof-map"
 import { routes } from "@/lib/routes"
+import { pageShare } from "@/lib/share"
 
-export const metadata: Metadata = {
-  title: "Proof atlas · autoresearch.fun",
-  description:
-    "Follow claims about the Cairo VM and Hairy Cairo through the Lean proofs behind them.",
-}
+export const metadata: Metadata = pageShare(
+  "Proof atlas · autoresearch.fun",
+  "Follow claims about the Cairo VM and Hairy Cairo through the Lean proofs behind them.",
+  "https://starknet.autoresearch.fun/proofs",
+)
 
 /** The server never sees a fragment, so this keeps the map out of sight while its claim is opened. */
 const OPEN_AT_CLAIM =

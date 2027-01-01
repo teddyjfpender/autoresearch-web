@@ -4,6 +4,7 @@ import { IBEX_SLUGS } from "@/data/ibex/slugs"
 import { QSB_SLUGS } from "@/data/qsb/slugs"
 import { STWO_ETHEREUM_SLUGS } from "@/data/stwo-ethereum/slugs"
 import { TURBINE_SLUGS } from "@/data/turbine/slugs"
+import { mapHref } from "@/lib/domain-url"
 import { routes } from "@/lib/routes"
 
 export interface NavItem {
@@ -22,6 +23,8 @@ const section = (id: string, label: string, href: Route): NavItem => ({ id, labe
 export function landingNav(featuredSlug: string): NavConfig {
   return {
     items: [
+      section("starknet", "Starknet", mapHref("starknet")),
+      section("gaming", "Gaming", mapHref("gaming")),
       section("stack", "Challenges", routes.homeSection("stack")),
       section("how", "How it works", routes.guide("how")),
       section("participate", "Participate", routes.guide("participate")),

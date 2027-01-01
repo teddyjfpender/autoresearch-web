@@ -52,6 +52,14 @@ export function ProofConsole(proofs: ProofMap) {
     proofViewer().matchTheme()
   }, [theme])
   useEffect(() => {
+    // With the viewer ready before a click, its diagram draws while the panels close in. Phones wait for a tap.
+    if (!window.matchMedia("(min-width: 741px)").matches) return
+    const timer = window.setTimeout(warm, 600)
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [])
+  useEffect(() => {
     if (readPlace(window.location.hash) === null) delete document.documentElement.dataset["opening"]
   }, [])
   return (
@@ -88,6 +96,16 @@ export function ProofConsole(proofs: ProofMap) {
             }}
           >
             Find a declaration
+          </button>
+          <button
+            type="button"
+            onPointerEnter={warm}
+            onFocus={warm}
+            onClick={() => {
+              proofViewer().press("help")
+            }}
+          >
+            Help
           </button>
         </>
       }
@@ -226,6 +244,14 @@ function ClaimStation({
               }}
             >
               All tours and comparisons
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                proofViewer().press("help")
+              }}
+            >
+              How to read the proofs
             </button>
           </div>
         </>

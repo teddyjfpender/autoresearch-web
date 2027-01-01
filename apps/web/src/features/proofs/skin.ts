@@ -138,7 +138,6 @@ header,
 
 /* A dialog covers the page, as the site's own do. The viewer shows it in the browser's top layer. */
 .dialog[popover] {
-  pointer-events: auto;
   position: fixed;
   width: 100%;
   height: 100%;
@@ -149,6 +148,14 @@ header,
   background: var(--scrim);
   color: var(--ink);
   visibility: visible;
+  pointer-events: auto;
+}
+/* The site sets the theme, and its map is drawn from the one atlas that this page is about. */
+.shell > h3:has(+ .preferences),
+.preferences,
+.jsonIO [data-act="load"],
+.jsonIO + .note {
+  display: none;
 }
 .shell:has([data-tour]) {
   width: min(920px, 100%) !important;

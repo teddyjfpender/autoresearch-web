@@ -43,6 +43,19 @@ function keepFocus(root: ShadowRoot, target: EventTarget | null) {
   })
 }
 
+let groups = 0
+/** One of a set is open at a time, as on the rest of the site. Any the viewer opens together stay. */
+function groupAccordions(app: Element) {
+  for (const item of app.querySelectorAll("details:not([name])")) {
+    const set = [...(item.parentElement?.children ?? [])].filter(
+      (other) => other instanceof HTMLDetailsElement,
+    )
+    if (set.filter((other) => other.open).length > 1) continue
+    const name = set.find((other) => other.name !== "")?.name ?? `set-${String((groups += 1))}`
+    for (const other of set) other.name = name
+  }
+}
+
 /** What the viewer showed, as it will stand in a claim that is being covered. */
 interface Picture {
   hang: (slot: HTMLElement) => void
@@ -140,15 +153,19 @@ function createViewer() {
     if (dialog.matches(":popover-open")) return
     dialog.popover = "manual"
     dialog.showPopover()
-    // Opened from the map, the viewer tried to move the focus while it was still out of sight.
-    if (root.activeElement === null)
-      (dialog.querySelector<HTMLElement>("input") ?? dialog.querySelector("button"))?.focus({
-        preventScroll: true,
-      })
+    // The viewer focuses a dialog as it makes it, which the hidden shelf does not allow.
+    if (!dialog.contains(root.activeElement))
+      dialog
+        .querySelector<HTMLElement>(
+          dialog.querySelector("input[type=search]") === null ? "button" : "input[type=search]",
+        )
+        ?.focus()
   }
 
   function start() {
     if (view !== null || mount === null || atlas === null || host.parentElement === null) return
+    // In a claim that has already landed, the diagram need not wait for the panels.
+    if (host.parentElement !== shelf) host.style.setProperty("--chart-at", "0ms")
     const { hash, href } = window.location
     const before: unknown = window.history.state
     view = mount(host, atlas, { syncHash: true, theme: siteTheme(), onSelect: chosen })
@@ -158,7 +175,13 @@ function createViewer() {
     if (readPlace(hash) === null) window.history.replaceState(before, "", href)
     shown = window.location.hash
     const app = find(".app")
-    if (app !== null) new MutationObserver(dialogs).observe(app, { childList: true })
+    if (app !== null) {
+      new MutationObserver(dialogs).observe(app, { childList: true })
+      new MutationObserver(() => {
+        groupAccordions(app)
+      }).observe(app, { childList: true, subtree: true })
+      groupAccordions(app)
+    }
     const note = () => {
       shown = window.location.hash
     }

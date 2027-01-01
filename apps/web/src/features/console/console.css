@@ -447,13 +447,6 @@
   margin: 0.7rem 0 0;
   font-size: 14px;
 }
-.console .station-main .note:first-child {
-  align-self: center;
-  max-width: 32ch;
-  font-size: 1.35rem;
-  text-align: center;
-  text-wrap: balance;
-}
 .station-body > aside {
   display: flex;
   flex-direction: column;

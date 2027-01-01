@@ -6,14 +6,19 @@ import { HomeScreen } from "@/features/home/home-screen"
 import { getCrew } from "@/lib/crew"
 import { getMissions } from "@/lib/mission-list"
 import { routes } from "@/lib/routes"
-import { stwoEthereumShare } from "@/lib/share"
+import { SHARE_CARD } from "@/lib/share"
 
 export const revalidate = 300
 
-/** A link to the home page previews the mission it leads with. */
-export async function generateMetadata(): Promise<Metadata> {
-  const lead = await getStwoEthereumChallenge(LEAD_MISSION)
-  return lead ? stwoEthereumShare(lead, routes.home) : {}
+/** A link to the home page introduces the site. Each mission has a preview of its own. */
+export const metadata: Metadata = {
+  openGraph: {
+    ...SHARE_CARD,
+    title: "autoresearch.fun · Hard problems, measured in public",
+    description:
+      "Open research challenges for people and their AI agents. Pick one, beat the best result so far, and have it checked from source.",
+    url: routes.home,
+  },
 }
 
 export default async function HomePage() {

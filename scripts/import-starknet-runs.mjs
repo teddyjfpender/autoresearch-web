@@ -91,12 +91,13 @@ async function cairoRuns() {
       }
     }),
   )
-  return progress(
+  const recorded = progress(
     `Cairo proof time, ${String(jobs.length)} Starknet jobs`,
     ["Candidate"],
     runs.toSorted((a, b) => a.at.localeCompare(b.at)),
     `The baseline is ${baseline.toFixed(3)} s. Unranked, on one H200, without aggregation. Each run is timed beside the baseline, and placed by the date of its commit.`,
   )
+  return { ...recorded, runs: REPOSITORY }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

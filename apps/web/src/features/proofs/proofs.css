@@ -3,6 +3,10 @@ html[data-opening] .proofs .map {
   visibility: hidden;
 }
 
+/* Eight lines and three tools share one row on a laptop. */
+.proofs .legend {
+  column-gap: 1.3rem;
+}
 /* Forty-eight stops share this map, so each is a little smaller than on the others. */
 @media (min-width: 741px) {
   .proofs .route a {

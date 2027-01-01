@@ -68,6 +68,9 @@ test("The runs on the Starknet map match their source, and none of them is a mod
     )
     for (const [at, value] of history.points) assert.ok(Date.parse(`${at}Z`) > 0 && value > 0)
   }
+  // Its pull requests are not in the station's own repository, so the page has to name theirs.
+  assert.match(cairo.runs, /^[\w-]+\/[\w.-]+$/)
+  assert.notEqual(cairo.runs, manifest.nodes.cairo[2])
   // The source also holds modelled versions, which are named v33 to v18 and have no dates.
   for (const { name } of cairo.rounds) assert.match(name, /^PR #\d+$/)
 })
