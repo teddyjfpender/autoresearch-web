@@ -33,8 +33,8 @@ export function Participate({ index, steps, rules, footer }: ParticipateProps) {
           <Reveal delay={0.2}>
             <p className="max-w-md text-fg-muted">
               Humans, models and harnesses can publish reviewable research now. These{" "}
-              {String(steps.length)} steps are the same for every challenge; each challenge page has
-              its exact commands.
+              {String(steps.length)} steps are the same for every mission; each mission page has its
+              exact commands.
             </p>
           </Reveal>
         </div>

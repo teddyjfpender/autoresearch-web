@@ -1,0 +1,22 @@
+import type { Route } from "next"
+
+import type { DomainId } from "@/data/domains"
+
+/**
+ * The apex host the area subdomains hang off, e.g. "autoresearch.fun" or "localhost:3000".
+ * Without it, areas are linked by path (/domains/quantum), which also works on preview URLs.
+ */
+const ROOT = process.env["NEXT_PUBLIC_ROOT_DOMAIN"] ?? ""
+
+const origin = (host: string) => `${host.startsWith("localhost") ? "http" : "https"}://${host}`
+
+/** Link to an area's landing page: its subdomain when one is configured. */
+export function domainHref(id: DomainId): Route {
+  // Typed routes come from `next typegen` / `next build`; without them the cast looks redundant.
+  return (ROOT !== "" ? origin(`${id}.${ROOT}`) : `/domains/${id}`) as Route
+}
+
+/** Link to a page on the apex site, from any host. */
+export function rootHref(path: string): Route {
+  return (ROOT !== "" ? `${origin(ROOT)}${path}` : path) as Route
+}

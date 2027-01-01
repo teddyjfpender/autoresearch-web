@@ -8,7 +8,7 @@ const STORAGE_KEY = "ar-theme"
 const listeners = new Set<() => void>()
 
 function readTheme(): Theme {
-  return document.documentElement.dataset["theme"] === "light" ? "light" : "dark"
+  return document.documentElement.dataset["theme"] === "dark" ? "dark" : "light"
 }
 
 function subscribe(listener: () => void): () => void {
@@ -21,7 +21,7 @@ function subscribe(listener: () => void): () => void {
  * `themeInitScript` in the document head to avoid a flash on load.
  */
 export function useTheme(): { theme: Theme; setTheme: (theme: Theme) => void; toggle: () => void } {
-  const theme = useSyncExternalStore(subscribe, readTheme, () => "dark" as const)
+  const theme = useSyncExternalStore(subscribe, readTheme, () => "light" as const)
 
   const setTheme = useCallback((next: Theme) => {
     const apply = () => {

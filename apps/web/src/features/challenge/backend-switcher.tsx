@@ -10,7 +10,7 @@ export function BackendSwitcher({ challenge }: { challenge: Challenge }) {
   return (
     <nav
       aria-label="Backend"
-      className="inline-flex items-center gap-0.5 rounded-full border border-line p-0.5"
+      className="inline-flex items-center gap-0.5 rounded-full border border-accent/25 bg-accent-soft p-0.5"
     >
       {challenge.siblings.map((sibling) => {
         const active = sibling.slug === challenge.slug
@@ -21,7 +21,9 @@ export function BackendSwitcher({ challenge }: { challenge: Challenge }) {
             aria-current={active ? "page" : undefined}
             className={cn(
               "inline-flex h-7 items-center rounded-full px-3 text-xs transition-colors duration-300",
-              active ? "bg-surface-strong text-fg" : "text-fg-faint hover:text-fg-muted",
+              active
+                ? "bg-accent text-accent-fg shadow-sm"
+                : "text-accent hover:text-accent-strong",
             )}
           >
             {sibling.id.toUpperCase()}

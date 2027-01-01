@@ -2,74 +2,72 @@
  * Design tokens. Every color, radius, font and easing in the system resolves to one of
  * these custom properties, so a re-skin only means editing this file.
  *
- * Themes: dark is the default. `[data-theme="light"]` opts into the paper theme.
+ * Themes: light (cream and ink blue) is the default. `[data-theme="dark"]` opts into night.
  */
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-
-  /* Near-neutral greys with a whisper of cool; contrast comes from type, not color. */
-  --ar-bg: oklch(0.16 0.003 270);
-  --ar-bg-raised: oklch(0.18 0.003 270);
-  --ar-surface: oklch(0.21 0.004 270);
-  --ar-surface-strong: oklch(0.26 0.004 270);
-  --ar-line: oklch(1 0 0 / 0.065);
-  --ar-line-strong: oklch(1 0 0 / 0.12);
-
-  --ar-fg: oklch(0.95 0.005 95);
-  --ar-fg-muted: oklch(0.7 0.005 270);
-  --ar-fg-faint: oklch(0.52 0.005 270);
-
-  /*
-   * Signal green: the one accent. Reserve it for a single moment per view.
-   * Hue 150 is a true green (not lime); gamut-checked for sRGB, 11:1 on --ar-bg.
-   */
-  --ar-accent: oklch(0.8 0.2 150);
-  --ar-accent-strong: oklch(0.86 0.2 150);
-  --ar-accent-fg: oklch(0.2 0.05 150);
-  --ar-accent-soft: oklch(0.8 0.2 150 / 0.1);
-
-  /* Heat: used only for "live" state. */
-  --ar-heat: oklch(0.74 0.13 50);
-  --ar-heat-soft: oklch(0.74 0.13 50 / 0.1);
-
-  --ar-good: var(--ar-accent);
-  --ar-bad: oklch(0.7 0.12 25);
-
-  /* Neutral glow for hover surfaces. */
-  --ar-glow: oklch(1 0 0 / 0.035);
-
-  --ar-grain-opacity: 0.018;
-}
-
 [data-theme="light"] {
   color-scheme: light;
 
-  --ar-bg: oklch(0.975 0.004 95);
-  --ar-bg-raised: oklch(0.99 0.003 95);
-  --ar-surface: oklch(0.955 0.005 95);
-  --ar-surface-strong: oklch(0.92 0.006 95);
-  --ar-line: oklch(0.2 0.01 270 / 0.08);
-  --ar-line-strong: oklch(0.2 0.01 270 / 0.16);
+  /* Cream paper and blue ink, after the rodeo sketch. Contrast comes from type; the ink blue
+     is the one accent. */
+  --ar-bg: oklch(0.965 0.016 88);
+  --ar-bg-raised: oklch(0.98 0.012 88);
+  --ar-surface: oklch(0.94 0.018 86);
+  --ar-surface-strong: oklch(0.905 0.02 84);
+  --ar-line: oklch(0.3 0.08 262 / 0.11);
+  --ar-line-strong: oklch(0.3 0.08 262 / 0.2);
 
-  --ar-fg: oklch(0.2 0.006 270);
-  --ar-fg-muted: oklch(0.45 0.006 270);
-  --ar-fg-faint: oklch(0.6 0.006 270);
+  --ar-fg: oklch(0.24 0.06 262);
+  --ar-fg-muted: oklch(0.42 0.05 262);
+  --ar-fg-faint: oklch(0.58 0.035 262);
 
-  /* Darker, in-gamut green for paper: 4.8:1 on --ar-bg (text-safe), strong at 6.6:1. */
-  --ar-accent: oklch(0.52 0.135 150);
-  --ar-accent-strong: oklch(0.45 0.12 150);
-  --ar-accent-fg: oklch(0.985 0.01 150);
-  --ar-accent-soft: oklch(0.52 0.135 150 / 0.08);
+  /* Cobalt ink, a clearer blue than the navy type: ~6:1 on --ar-bg, so text-safe. */
+  --ar-accent: oklch(0.49 0.17 257);
+  --ar-accent-strong: oklch(0.42 0.16 258);
+  --ar-accent-fg: oklch(0.98 0.012 88);
+  --ar-accent-soft: oklch(0.49 0.17 257 / 0.09);
 
-  --ar-heat: oklch(0.6 0.14 45);
-  --ar-heat-soft: oklch(0.6 0.14 45 / 0.08);
+  /* Heat: the "live" state, a warm rust that sits well on cream. */
+  --ar-heat: oklch(0.55 0.13 45);
+  --ar-heat-soft: oklch(0.55 0.13 45 / 0.1);
 
-  --ar-bad: oklch(0.55 0.15 25);
+  --ar-good: var(--ar-accent);
+  --ar-bad: oklch(0.52 0.16 25);
 
-  --ar-glow: oklch(0.2 0.01 270 / 0.03);
+  --ar-glow: oklch(0.3 0.08 262 / 0.035);
 
-  --ar-grain-opacity: 0.012;
+  --ar-grain-opacity: 0.04;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Night: deep ink-blue paper with cream type and a lifted blue. */
+  --ar-bg: oklch(0.19 0.035 262);
+  --ar-bg-raised: oklch(0.215 0.037 262);
+  --ar-surface: oklch(0.24 0.04 262);
+  --ar-surface-strong: oklch(0.29 0.042 262);
+  --ar-line: oklch(0.95 0.02 88 / 0.08);
+  --ar-line-strong: oklch(0.95 0.02 88 / 0.15);
+
+  --ar-fg: oklch(0.95 0.016 88);
+  --ar-fg-muted: oklch(0.76 0.025 255);
+  --ar-fg-faint: oklch(0.58 0.03 258);
+
+  --ar-accent: oklch(0.76 0.11 255);
+  --ar-accent-strong: oklch(0.82 0.09 255);
+  --ar-accent-fg: oklch(0.2 0.04 262);
+  --ar-accent-soft: oklch(0.76 0.11 255 / 0.12);
+
+  --ar-heat: oklch(0.74 0.12 55);
+  --ar-heat-soft: oklch(0.74 0.12 55 / 0.12);
+
+  --ar-good: var(--ar-accent);
+  --ar-bad: oklch(0.7 0.13 25);
+
+  --ar-glow: oklch(0.95 0.02 88 / 0.04);
+
+  --ar-grain-opacity: 0.035;
 }
 
 :root {

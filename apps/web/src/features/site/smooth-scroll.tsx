@@ -15,7 +15,9 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const lenis = new Lenis({ lerp: 0.11 })
+    // Responsive inertia: the page tracks the wheel closely (higher lerp) and a touch further per
+    // notch, so it feels quick, with just enough easing to stay smooth.
+    const lenis = new Lenis({ lerp: 0.2, wheelMultiplier: 1.15 })
     registerLenis(lenis)
     let frame = 0
     const raf = (time: number) => {

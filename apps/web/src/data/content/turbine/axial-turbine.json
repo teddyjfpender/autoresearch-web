@@ -1,0 +1,2878 @@
+{
+  "repositoryCommit": "f142a74be7600894cbcc81e09bd2c79f6f271be7",
+  "importedFrom": "axial-turbine-autoresearch",
+  "targetKwh": 8000.0,
+  "resourceKwh": 12190.002,
+  "referenceSubmission": "open-wide-confirmed-control",
+  "designs": [
+    {
+      "id": "broad-balanced-speed",
+      "title": "Broad balanced speed",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T14:51:39+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 950,
+        "max": 1079.5454545454545
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "broad-midspan-rotor",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.3,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.265,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.2825,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.04,
+                "stagger_deg": 55.0,
+                "camber": 0.1,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.125,
+                "stagger_deg": 72.0,
+                "camber": 0.12,
+                "thickness": 0.16
+              },
+              {
+                "span": 0.82,
+                "chord_m": 0.085,
+                "stagger_deg": 79.0,
+                "camber": 0.08,
+                "thickness": 0.14
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 82.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.495,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "broad-midspan-rotor",
+      "title": "Broad midspan rotor",
+      "status": "not_admitted",
+      "reason": "not_admitted_or_unresolved",
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T12:54:51+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 252.72727272727272,
+        "max": 1395.0545454545454
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "broad-midspan-rotor",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.3,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.265,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.2825,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.04,
+                "stagger_deg": 55.0,
+                "camber": 0.1,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.125,
+                "stagger_deg": 72.0,
+                "camber": 0.12,
+                "thickness": 0.16
+              },
+              {
+                "span": 0.82,
+                "chord_m": 0.085,
+                "stagger_deg": 79.0,
+                "camber": 0.08,
+                "thickness": 0.14
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 82.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.495,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compact-high-solidity",
+      "title": "Compact high solidity",
+      "status": "not_admitted",
+      "reason": "not_admitted_unresolved_wake_sampling",
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T12:03:01+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 250.0,
+        "max": 1304.7272727272725
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "compact-high-solidity",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.12,
+        "hub_ratio": 0.58,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.225,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.25,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.2625,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.075,
+                "stagger_deg": 48.0,
+                "camber": 0.09,
+                "thickness": 0.18
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.1,
+                "stagger_deg": 58.0,
+                "camber": 0.09,
+                "thickness": 0.16
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.105,
+                "stagger_deg": 65.0,
+                "camber": 0.08,
+                "thickness": 0.14
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.155,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.155,
+            "end_m": 0.37,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.37,
+            "end_m": 0.455,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compact-reaction-rotor",
+      "title": "Compact reaction rotor",
+      "status": "not_admitted",
+      "reason": "not_admitted_native_mesh_unresolved",
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T12:10:59+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 250.0,
+        "max": 1354.9090909090908
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "compact-reaction-rotor",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.12,
+        "hub_ratio": 0.58,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.315,
+        "tail_length_m": 0.12,
+        "diffuser_length_m": 0.5,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.3075,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.075,
+                "stagger_deg": 42.0,
+                "camber": 0.09,
+                "thickness": 0.18
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.1,
+                "stagger_deg": 52.0,
+                "camber": 0.09,
+                "thickness": 0.16
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.105,
+                "stagger_deg": 59.0,
+                "camber": 0.08,
+                "thickness": 0.14
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.2,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.2,
+            "end_m": 0.415,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.415,
+            "end_m": 0.585,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forward-trailing-loaded-axial",
+      "title": "Forward trailing loaded axial",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T15:50:30+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 650,
+        "max": 1240.909090909091
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "forward-trailing-loaded-axial",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.18,
+        "hub_ratio": 0.45,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.2,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.25,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.012,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.035,
+                "stagger_deg": 65,
+                "camber": 0.08,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.25,
+                "chord_m": 0.09,
+                "stagger_deg": 75,
+                "camber": 0.07,
+                "thickness": 0.12
+              },
+              {
+                "span": 0.75,
+                "chord_m": 0.09,
+                "stagger_deg": 78,
+                "camber": 0.055,
+                "thickness": 0.12
+              },
+              {
+                "span": 1,
+                "chord_m": 0.038,
+                "stagger_deg": 80,
+                "camber": 0.04,
+                "thickness": 0.12
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.158,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.158,
+            "end_m": 0.342,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.342,
+            "end_m": 0.43,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guided-clear-root-axial",
+      "title": "Guided clear root axial",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T14:27:20+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 0,
+        "max": 1272.7272727272727
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "guided-clear-root-axial",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.5,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.36,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.35,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "guide",
+            "kind": "stator",
+            "rotation_sign": 0,
+            "blade_count": 4,
+            "axial_position_m": 0.25,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.015,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.065,
+                "stagger_deg": 35,
+                "camber": 0.12,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.085,
+                "stagger_deg": 45,
+                "camber": 0.12,
+                "thickness": 0.16
+              },
+              {
+                "span": 1,
+                "chord_m": 0.045,
+                "stagger_deg": 50,
+                "camber": 0.12,
+                "thickness": 0.14
+              }
+            ]
+          },
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": -1,
+            "blade_count": 4,
+            "axial_position_m": 0.42,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.015,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.06,
+                "stagger_deg": 52,
+                "camber": 0.05,
+                "thickness": 0.25
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.065,
+                "stagger_deg": 72,
+                "camber": 0.05,
+                "thickness": 0.2
+              },
+              {
+                "span": 1,
+                "chord_m": 0.04,
+                "stagger_deg": 80,
+                "camber": 0.04,
+                "thickness": 0.18
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.35,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.35,
+            "end_m": 0.49,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.49,
+            "end_m": 0.59,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guided-preswirl-axial",
+      "title": "Guided preswirl axial",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T14:21:33+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 0,
+        "max": 1272.7272727272727
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "guided-preswirl-axial",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.4,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.36,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.35,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "guide",
+            "kind": "stator",
+            "rotation_sign": 0,
+            "blade_count": 4,
+            "axial_position_m": 0.25,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.015,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.065,
+                "stagger_deg": 35,
+                "camber": 0.12,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.085,
+                "stagger_deg": 45,
+                "camber": 0.12,
+                "thickness": 0.16
+              },
+              {
+                "span": 1,
+                "chord_m": 0.045,
+                "stagger_deg": 50,
+                "camber": 0.12,
+                "thickness": 0.14
+              }
+            ]
+          },
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": -1,
+            "blade_count": 4,
+            "axial_position_m": 0.42,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.015,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.06,
+                "stagger_deg": 52,
+                "camber": 0.05,
+                "thickness": 0.25
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.065,
+                "stagger_deg": 72,
+                "camber": 0.05,
+                "thickness": 0.2
+              },
+              {
+                "span": 1,
+                "chord_m": 0.04,
+                "stagger_deg": 80,
+                "camber": 0.04,
+                "thickness": 0.18
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.35,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.35,
+            "end_m": 0.49,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.49,
+            "end_m": 0.59,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guided-velocity-triangle",
+      "title": "Guided velocity triangle",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T14:35:38+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 0,
+        "max": 1000
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "guided-velocity-triangle",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.5,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.36,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.35,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "guide",
+            "kind": "stator",
+            "rotation_sign": 0,
+            "blade_count": 4,
+            "axial_position_m": 0.25,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.015,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.055,
+                "stagger_deg": 35,
+                "camber": 0.16,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.085,
+                "stagger_deg": 40,
+                "camber": 0.18,
+                "thickness": 0.16
+              },
+              {
+                "span": 1,
+                "chord_m": 0.045,
+                "stagger_deg": 38,
+                "camber": 0.18,
+                "thickness": 0.14
+              }
+            ]
+          },
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": -1,
+            "blade_count": 4,
+            "axial_position_m": 0.42,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.015,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.05,
+                "stagger_deg": 59.5,
+                "camber": 0.06,
+                "thickness": 0.25
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.065,
+                "stagger_deg": 68,
+                "camber": 0.047,
+                "thickness": 0.2
+              },
+              {
+                "span": 1,
+                "chord_m": 0.04,
+                "stagger_deg": 76.8,
+                "camber": 0.017,
+                "thickness": 0.18
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.35,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.35,
+            "end_m": 0.49,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.49,
+            "end_m": 0.59,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mid-bore-reaction",
+      "title": "Mid bore reaction",
+      "status": "not_admitted",
+      "reason": "not_admitted_native_mesh_unresolved",
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T12:14:15+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 250.0,
+        "max": 1354.9090909090908
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "mid-bore-reaction",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.14,
+        "hub_ratio": 0.5,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.3,
+        "tail_length_m": 0.1,
+        "diffuser_length_m": 0.35,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.3,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.07,
+                "stagger_deg": 53.0,
+                "camber": 0.12,
+                "thickness": 0.16
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.1,
+                "stagger_deg": 65.0,
+                "camber": 0.1,
+                "thickness": 0.14
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.1,
+                "stagger_deg": 72.0,
+                "camber": 0.09,
+                "thickness": 0.12
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.1975,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.1975,
+            "end_m": 0.4025,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.4025,
+            "end_m": 0.55,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "monolithic-cambered-rotor",
+      "title": "Monolithic cambered rotor",
+      "status": "not_admitted",
+      "reason": "not_admitted_native_flow_timeout",
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T12:38:44+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 250.0,
+        "max": 1354.9090909090908
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "monolithic-cambered-rotor",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.35,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.195,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.2475,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.045,
+                "stagger_deg": 60.0,
+                "camber": 0.1,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.09,
+                "stagger_deg": 74.0,
+                "camber": 0.12,
+                "thickness": 0.16
+              },
+              {
+                "span": 0.8,
+                "chord_m": 0.06,
+                "stagger_deg": 81.0,
+                "camber": 0.08,
+                "thickness": 0.14
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 83.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.425,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open-track-incumbent",
+      "title": "Matched open-track reference",
+      "status": "admitted",
+      "reason": null,
+      "track": "open-axial-coupled-v1",
+      "parent": null,
+      "submittedAt": "2026-10-24T16:46:21.465457+00:00",
+      "annualKwh": 272.22213914905,
+      "runnerMassKg": 1.154805086538771,
+      "maxStressPa": 4030997.651650736,
+      "minClearanceM": 0.0009795154602935535,
+      "comparison": null,
+      "rpm": {
+        "min": 250.0,
+        "max": 903.2727272727273
+      },
+      "design": {
+        "schema_version": 2,
+        "name": "short-hub-loaded-moderate",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.45,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.135,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.25,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.24,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.038,
+                "stagger_deg": 57.0,
+                "camber": 0.035,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.038,
+                "stagger_deg": 70.0,
+                "camber": 0.03,
+                "thickness": 0.18
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 78.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.365,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open-wide-4-blade",
+      "title": "Open wide 4 blade",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T18:46:48+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 250,
+        "max": 1304.7272727272725
+      },
+      "design": {
+        "schema_version": 2,
+        "name": "open-wide-4-blade",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.18,
+        "hub_ratio": 0.5,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.2,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.25,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.035,
+                "stagger_deg": 65,
+                "camber": 0.08,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.25,
+                "chord_m": 0.07,
+                "stagger_deg": 80,
+                "camber": 0.12,
+                "thickness": 0.12
+              },
+              {
+                "span": 0.75,
+                "chord_m": 0.07,
+                "stagger_deg": 82,
+                "camber": 0.1,
+                "thickness": 0.12
+              },
+              {
+                "span": 1,
+                "chord_m": 0.038,
+                "stagger_deg": 83,
+                "camber": 0.05,
+                "thickness": 0.12
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.215,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.215,
+            "end_m": 0.285,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.285,
+            "end_m": 0.43,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open-wide-6-blade",
+      "title": "Open wide 6 blade",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T18:46:48+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 250,
+        "max": 1304.7272727272725
+      },
+      "design": {
+        "schema_version": 2,
+        "name": "open-wide-6-blade",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.18,
+        "hub_ratio": 0.5,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.2,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 6,
+            "axial_position_m": 0.25,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.035,
+                "stagger_deg": 65,
+                "camber": 0.08,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.25,
+                "chord_m": 0.07,
+                "stagger_deg": 80,
+                "camber": 0.12,
+                "thickness": 0.12
+              },
+              {
+                "span": 0.75,
+                "chord_m": 0.07,
+                "stagger_deg": 82,
+                "camber": 0.1,
+                "thickness": 0.12
+              },
+              {
+                "span": 1,
+                "chord_m": 0.038,
+                "stagger_deg": 83,
+                "camber": 0.05,
+                "thickness": 0.12
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.215,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.215,
+            "end_m": 0.285,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.285,
+            "end_m": 0.43,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open-wide-8-blade",
+      "title": "Open wide 8 blade",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T18:46:48+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 250,
+        "max": 1304.7272727272725
+      },
+      "design": {
+        "schema_version": 2,
+        "name": "open-wide-8-blade",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.18,
+        "hub_ratio": 0.5,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.2,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 8,
+            "axial_position_m": 0.25,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.035,
+                "stagger_deg": 65,
+                "camber": 0.08,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.25,
+                "chord_m": 0.07,
+                "stagger_deg": 80,
+                "camber": 0.12,
+                "thickness": 0.12
+              },
+              {
+                "span": 0.75,
+                "chord_m": 0.07,
+                "stagger_deg": 82,
+                "camber": 0.1,
+                "thickness": 0.12
+              },
+              {
+                "span": 1,
+                "chord_m": 0.038,
+                "stagger_deg": 83,
+                "camber": 0.05,
+                "thickness": 0.12
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.215,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.215,
+            "end_m": 0.285,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.285,
+            "end_m": 0.43,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open-wide-confirmed-control",
+      "title": "Wide runner, confirmed controls",
+      "status": "admitted",
+      "reason": null,
+      "track": "open-axial-coupled-v1",
+      "parent": "open-track-incumbent",
+      "submittedAt": "2026-10-24T16:46:21.465457+00:00",
+      "annualKwh": 1134.6199925389324,
+      "runnerMassKg": 0.6266845297118204,
+      "maxStressPa": 15800273.420806577,
+      "minClearanceM": 0.000929046616178722,
+      "comparison": {
+        "incumbent_kwh": 272.22213914905,
+        "candidate_kwh": 1134.6199925389324,
+        "difference_kwh": 862.3978533898824,
+        "improvement_percent": 316.79930812596143,
+        "qualification": "same_CFD_physics_and_runtime_same_mechanical_track_nominal_screen_only"
+      },
+      "rpm": {
+        "min": 650.0,
+        "max": 886.3636363636364
+      },
+      "design": {
+        "schema_version": 2,
+        "name": "open-wide-4-blade",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.18,
+        "hub_ratio": 0.5,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.2,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.25,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.035,
+                "stagger_deg": 65.0,
+                "camber": 0.08,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.25,
+                "chord_m": 0.07,
+                "stagger_deg": 80.0,
+                "camber": 0.12,
+                "thickness": 0.12
+              },
+              {
+                "span": 0.75,
+                "chord_m": 0.07,
+                "stagger_deg": 82.0,
+                "camber": 0.1,
+                "thickness": 0.12
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 83.0,
+                "camber": 0.05,
+                "thickness": 0.12
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.215,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.215,
+            "end_m": 0.285,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.285,
+            "end_m": 0.43,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ],
+        "shaft_groups": {}
+      }
+    },
+    {
+      "id": "resumable-broad-midspan",
+      "title": "Resumable broad midspan",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T13:33:41+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 252.72727272727272,
+        "max": 1395.0545454545454
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "broad-midspan-rotor",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.3,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.265,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.2825,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.04,
+                "stagger_deg": 55.0,
+                "camber": 0.1,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.125,
+                "stagger_deg": 72.0,
+                "camber": 0.12,
+                "thickness": 0.16
+              },
+              {
+                "span": 0.82,
+                "chord_m": 0.085,
+                "stagger_deg": 79.0,
+                "camber": 0.08,
+                "thickness": 0.14
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 82.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.495,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "resumable-fixed-speed",
+      "title": "Resumable fixed speed",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T13:59:13+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 1400.0,
+        "max": 1400.0
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "broad-midspan-rotor",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.3,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.265,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.2825,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.04,
+                "stagger_deg": 55.0,
+                "camber": 0.1,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.125,
+                "stagger_deg": 72.0,
+                "camber": 0.12,
+                "thickness": 0.16
+              },
+              {
+                "span": 0.82,
+                "chord_m": 0.085,
+                "stagger_deg": 79.0,
+                "camber": 0.08,
+                "thickness": 0.14
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 82.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.495,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "resumable-short-hub-incumbent",
+      "title": "Resumable short hub incumbent",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T13:33:41+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 250.0,
+        "max": 903.2727272727273
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "short-hub-loaded-moderate",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.45,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.135,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.25,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.24,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.038,
+                "stagger_deg": 57.0,
+                "camber": 0.035,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.038,
+                "stagger_deg": 70.0,
+                "camber": 0.03,
+                "thickness": 0.18
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 78.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.365,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "short-hub-loaded-moderate",
+      "title": "Moderate-loaded short hub",
+      "status": "admitted",
+      "reason": null,
+      "track": null,
+      "parent": "short-hub-mild-speed",
+      "submittedAt": "2026-10-24T07:05:33.611702+00:00",
+      "annualKwh": 270.5287104607111,
+      "runnerMassKg": 1.1548050865387707,
+      "maxStressPa": null,
+      "minClearanceM": 0.000979778349173066,
+      "comparison": {
+        "incumbent_kwh": 92.99898930012613,
+        "candidate_kwh": 270.5287104607111,
+        "difference_kwh": 177.52972116058498,
+        "qualification": "matched_nominal_CFD_screening_no_verified_score",
+        "incumbent_submission_id": "short-hub-mild-speed",
+        "incumbent_mass_admissible": true,
+        "improvement_percent": 190.89424788011564,
+        "interpretation": "matched nominal model screening gain; unqualified numerical/model uncertainty and physical performance"
+      },
+      "rpm": {
+        "min": 250.0,
+        "max": 903.2727272727273
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "short-hub-loaded-moderate",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.45,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.135,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.25,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.24,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.038,
+                "stagger_deg": 57.0,
+                "camber": 0.035,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.038,
+                "stagger_deg": 70.0,
+                "camber": 0.03,
+                "thickness": 0.18
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 78.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.365,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "short-hub-loaded-rotor",
+      "title": "Short hub loaded rotor",
+      "status": "not_admitted",
+      "reason": "ValueError: unresolved stage: candidate-annual",
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T10:28:16+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 250.0,
+        "max": 1003.6363636363636
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "short-hub-loaded-rotor",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.45,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.135,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.25,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.24,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.04,
+                "stagger_deg": 60.0,
+                "camber": 0.035,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.04,
+                "stagger_deg": 73.0,
+                "camber": 0.03,
+                "thickness": 0.18
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.04,
+                "stagger_deg": 80.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.365,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "short-hub-lower-speed",
+      "title": "Short hub lower speed",
+      "status": "not_admitted",
+      "reason": "ValueError: unresolved stage: candidate-annual",
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T09:39:04+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 250.0,
+        "max": 476.7272727272727
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "simple-axial-short-hub",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.45,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.14,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.25,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.24,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.035,
+                "stagger_deg": 45.0,
+                "camber": 0.035,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.035,
+                "stagger_deg": 58.0,
+                "camber": 0.03,
+                "thickness": 0.18
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.035,
+                "stagger_deg": 65.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.37,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "short-hub-mild-speed",
+      "title": "Mild-speed short hub",
+      "status": "admitted",
+      "reason": null,
+      "track": null,
+      "parent": "simple-axial-short-hub",
+      "submittedAt": "2026-10-24T05:49:53.863975+00:00",
+      "annualKwh": 92.99898930012613,
+      "runnerMassKg": 1.1731461560556748,
+      "maxStressPa": null,
+      "minClearanceM": 0.0009865323977467505,
+      "comparison": {
+        "incumbent_kwh": 90.90813868964254,
+        "candidate_kwh": 92.99898930012613,
+        "difference_kwh": 2.090850610483585,
+        "qualification": "matched_nominal_CFD_screening_no_verified_score",
+        "incumbent_submission_id": "simple-axial-short-hub",
+        "incumbent_mass_admissible": true,
+        "improvement_percent": 2.2999597622625205,
+        "interpretation": "matched nominal screening gain; unknown numerical/model uncertainty; not qualified physical promotion"
+      },
+      "rpm": {
+        "min": 250.0,
+        "max": 489.27272727272725
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "simple-axial-short-hub",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.45,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.14,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.25,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.24,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.035,
+                "stagger_deg": 45.0,
+                "camber": 0.035,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.035,
+                "stagger_deg": 58.0,
+                "camber": 0.03,
+                "thickness": 0.18
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.035,
+                "stagger_deg": 65.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.37,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "simple-axial-hub40",
+      "title": "Simple axial hub40",
+      "status": "not_admitted",
+      "reason": "ValueError: unresolved stage: candidate-annual",
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-23T22:02:04+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 250.0,
+        "max": 501.8181818181818
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "simple-axial-hub40",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.4,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.18,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.25,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.24,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.035,
+                "stagger_deg": 45.0,
+                "camber": 0.035,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.035,
+                "stagger_deg": 58.0,
+                "camber": 0.03,
+                "thickness": 0.18
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.035,
+                "stagger_deg": 65.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.41,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "simple-axial-short-hub",
+      "title": "Short-hub four-blade",
+      "status": "admitted",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-23T18:19:24.186584+00:00",
+      "annualKwh": 90.90813868964254,
+      "runnerMassKg": 1.1731461560556748,
+      "maxStressPa": null,
+      "minClearanceM": 0.0009868904758476016,
+      "comparison": {
+        "incumbent_kwh": 89.5395429885417,
+        "candidate_kwh": 90.90813868964254,
+        "difference_kwh": 1.368595701100844,
+        "qualification": "matched_nominal_CFD_screening_no_verified_score",
+        "incumbent_mass_admissible": false,
+        "interpretation": "numerical_screen_comparison_not_validated_improvement_or_promotion"
+      },
+      "rpm": {
+        "min": 250.0,
+        "max": 501.8181818181818
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "simple-axial-short-hub",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.45,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.14,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.25,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.24,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.035,
+                "stagger_deg": 45.0,
+                "camber": 0.035,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.035,
+                "stagger_deg": 58.0,
+                "camber": 0.03,
+                "thickness": 0.18
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.035,
+                "stagger_deg": 65.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.37,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "thin-loaded-axial",
+      "title": "Thin loaded axial",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T15:11:39+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 1050,
+        "max": 1264.7727272727273
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "thin-loaded-axial",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.3,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.265,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.2825,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.04,
+                "stagger_deg": 55.0,
+                "camber": 0.1,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.11,
+                "stagger_deg": 80,
+                "camber": 0.06,
+                "thickness": 0.12
+              },
+              {
+                "span": 0.82,
+                "chord_m": 0.075,
+                "stagger_deg": 82,
+                "camber": 0.04,
+                "thickness": 0.1
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 82.0,
+                "camber": 0.025,
+                "thickness": 0.12
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "runner",
+            "start_m": 0.09,
+            "end_m": 0.495,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tip-tapered-reaction",
+      "title": "Tip tapered reaction",
+      "status": "not_admitted",
+      "reason": "not_admitted_conservative_parts_mass_screen",
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T12:23:07+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 252.72727272727272,
+        "max": 1395.0545454545454
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "tip-tapered-reaction",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.375,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.35,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.325,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.055,
+                "stagger_deg": 60.0,
+                "camber": 0.12,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.12,
+                "stagger_deg": 73.0,
+                "camber": 0.12,
+                "thickness": 0.16
+              },
+              {
+                "span": 0.8,
+                "chord_m": 0.08,
+                "stagger_deg": 78.0,
+                "camber": 0.1,
+                "thickness": 0.14
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 78.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.2025,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.2025,
+            "end_m": 0.4475,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.4475,
+            "end_m": 0.58,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tip-tapered-short-sleeve",
+      "title": "Tip tapered short sleeve",
+      "status": "not_admitted",
+      "reason": "not_admitted_native_mesh_unresolved",
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T12:30:14+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 252.72727272727272,
+        "max": 1395.0545454545454
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "tip-tapered-short-sleeve",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.375,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.35,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.325,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.055,
+                "stagger_deg": 60.0,
+                "camber": 0.12,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.12,
+                "stagger_deg": 73.0,
+                "camber": 0.12,
+                "thickness": 0.16
+              },
+              {
+                "span": 0.8,
+                "chord_m": 0.08,
+                "stagger_deg": 78.0,
+                "camber": 0.1,
+                "thickness": 0.14
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.038,
+                "stagger_deg": 78.0,
+                "camber": 0.025,
+                "thickness": 0.16
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.2035,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.2035,
+            "end_m": 0.4465,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.4465,
+            "end_m": 0.58,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wide-cambered-reaction",
+      "title": "Wide cambered reaction",
+      "status": "not_admitted",
+      "reason": "not_admitted_native_mesh_unresolved",
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T12:20:55+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 252.72727272727272,
+        "max": 1395.0545454545454
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "wide-cambered-reaction",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.16,
+        "hub_ratio": 0.4,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.285,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.2925,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0.0,
+                "chord_m": 0.065,
+                "stagger_deg": 61.0,
+                "camber": 0.12,
+                "thickness": 0.18
+              },
+              {
+                "span": 0.5,
+                "chord_m": 0.095,
+                "stagger_deg": 73.0,
+                "camber": 0.12,
+                "thickness": 0.16
+              },
+              {
+                "span": 1.0,
+                "chord_m": 0.095,
+                "stagger_deg": 79.0,
+                "camber": 0.1,
+                "thickness": 0.14
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.195,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.195,
+            "end_m": 0.39,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.39,
+            "end_m": 0.515,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wide-passage-high-speed",
+      "title": "Wide passage high speed",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T15:28:51+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 1300,
+        "max": 1300
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "wide-passage-high-speed",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.18,
+        "hub_ratio": 0.5,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.2,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.25,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.035,
+                "stagger_deg": 65,
+                "camber": 0.08,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.25,
+                "chord_m": 0.07,
+                "stagger_deg": 80,
+                "camber": 0.12,
+                "thickness": 0.12
+              },
+              {
+                "span": 0.75,
+                "chord_m": 0.07,
+                "stagger_deg": 82,
+                "camber": 0.1,
+                "thickness": 0.12
+              },
+              {
+                "span": 1,
+                "chord_m": 0.038,
+                "stagger_deg": 83,
+                "camber": 0.05,
+                "thickness": 0.12
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.178,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.178,
+            "end_m": 0.322,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.322,
+            "end_m": 0.43,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wide-passage-loaded-control",
+      "title": "Wide passage loaded control",
+      "status": "unscored",
+      "reason": null,
+      "track": null,
+      "parent": null,
+      "submittedAt": "2026-10-24T15:40:27+04:00",
+      "annualKwh": null,
+      "runnerMassKg": null,
+      "maxStressPa": null,
+      "minClearanceM": null,
+      "comparison": null,
+      "rpm": {
+        "min": 650,
+        "max": 827.2727272727273
+      },
+      "design": {
+        "schema_version": 1,
+        "name": "wide-passage-high-speed",
+        "pipe_diameter_m": 0.2032,
+        "runner_diameter_m": 0.18,
+        "hub_ratio": 0.5,
+        "tip_clearance_m": 0.001,
+        "inlet_length_m": 0.15,
+        "nose_length_m": 0.06,
+        "duct_length_m": 0.2,
+        "tail_length_m": 0.08,
+        "diffuser_length_m": 0.3,
+        "casing_thickness_m": 0.004,
+        "centerbody_profile": "ellipsoidal",
+        "rows": [
+          {
+            "name": "front",
+            "kind": "rotor",
+            "rotation_sign": 1,
+            "blade_count": 4,
+            "axial_position_m": 0.25,
+            "azimuth_deg": 45.0,
+            "pivot_chord_fraction": 0.5,
+            "pitch_mode": "fixed",
+            "min_pitch_deg": 0.0,
+            "max_pitch_deg": 0.0,
+            "trailing_edge_fraction": 0.025,
+            "sections": [
+              {
+                "span": 0,
+                "chord_m": 0.035,
+                "stagger_deg": 65,
+                "camber": 0.08,
+                "thickness": 0.2
+              },
+              {
+                "span": 0.25,
+                "chord_m": 0.07,
+                "stagger_deg": 80,
+                "camber": 0.12,
+                "thickness": 0.12
+              },
+              {
+                "span": 0.75,
+                "chord_m": 0.07,
+                "stagger_deg": 82,
+                "camber": 0.1,
+                "thickness": 0.12
+              },
+              {
+                "span": 1,
+                "chord_m": 0.038,
+                "stagger_deg": 83,
+                "camber": 0.05,
+                "thickness": 0.12
+              }
+            ]
+          }
+        ],
+        "hub_segments": [
+          {
+            "name": "nose",
+            "start_m": 0.09,
+            "end_m": 0.178,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "runner",
+            "start_m": 0.178,
+            "end_m": 0.322,
+            "owner_row": "front",
+            "interface": "sealed_contact"
+          },
+          {
+            "name": "tail",
+            "start_m": 0.322,
+            "end_m": 0.43,
+            "owner_row": null,
+            "interface": "sealed_contact"
+          }
+        ]
+      }
+    }
+  ]
+}

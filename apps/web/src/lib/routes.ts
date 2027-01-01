@@ -4,7 +4,8 @@ import type { Route } from "next"
 export const routes = {
   home: "/" as Route,
   homeSection: (id: string) => `/#${id}` as Route,
-  challenge: (slug: string) => `/challenges/${slug}` as Route,
-  challengeSection: (slug: string, id: string) => `/challenges/${slug}#${id}` as Route,
-  submission: (slug: string, id: string) => `/challenges/${slug}/submissions/${id}` as Route,
+  guide: (id: string) => `/guide#${id}` as Route,
+  challenge: (slug: string) => `/missions/${slug}` as Route,
+  challengeSection: (slug: string, id: string) => `/missions/${slug}#${id}` as Route,
+  submission: (slug: string, id: string) => `/missions/${slug}/submissions/${id}` as Route,
 }

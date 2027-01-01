@@ -1,0 +1,126 @@
+/* Turbine figure: solid shading from the site tokens, in the Anatomy kit's manner. */
+.tf {
+  /* Anatomy kit tones (iso.css, light): lit top → darkest side shade. */
+  --tf-lit: color-mix(in oklab, var(--ar-bg) 25%, white);
+  --tf-dark: color-mix(in oklab, var(--ar-bg) 62%, var(--ar-fg));
+  --tf-t0: color-mix(in oklab, var(--ar-bg) 30%, white);
+  --tf-t1: color-mix(in oklab, var(--ar-bg) 72%, white);
+  --tf-t2: color-mix(in oklab, var(--ar-bg) 94%, black);
+  --tf-t3: color-mix(in oklab, var(--ar-bg) 82%, black);
+  --tf-ink: color-mix(in oklab, var(--ar-fg) 80%, var(--ar-bg));
+  --tf-faint: color-mix(in oklab, var(--ar-fg-faint) 55%, var(--ar-bg));
+  --tf-wall: color-mix(in oklab, var(--ar-fg) 9%, var(--ar-bg));
+  container-type: inline-size;
+  display: block;
+}
+[data-theme="dark"] .tf {
+  --tf-lit: color-mix(in oklab, var(--ar-bg) 45%, white);
+  --tf-dark: color-mix(in oklab, var(--ar-bg) 92%, white);
+  --tf-t0: color-mix(in oklab, var(--ar-bg) 52%, white);
+  --tf-t1: color-mix(in oklab, var(--ar-bg) 68%, white);
+  --tf-t2: color-mix(in oklab, var(--ar-bg) 82%, white);
+  --tf-t3: color-mix(in oklab, var(--ar-bg) 91%, white);
+  --tf-ink: color-mix(in oklab, var(--ar-fg) 72%, var(--ar-bg));
+  --tf-wall: color-mix(in oklab, var(--ar-fg) 12%, var(--ar-bg));
+}
+.tf svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.tf svg path {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.tf .tf-face {
+  stroke-width: 0.6px;
+}
+.tf .tf-ol {
+  fill: none;
+  stroke: var(--tf-ink);
+  stroke-width: 0.8px;
+}
+.tf .tf-le {
+  fill: none;
+  stroke: var(--ar-accent);
+  stroke-width: 1.4px;
+}
+.tf .tf-seam {
+  fill: none;
+  stroke: var(--tf-faint);
+  stroke-width: 0.7px;
+}
+.tf .tf-guide {
+  fill: none;
+  stroke: var(--tf-faint);
+  stroke-width: 0.7px;
+  stroke-dasharray: 6 3 1 3;
+}
+.tf .tf-bore {
+  fill: none;
+  stroke: var(--tf-faint);
+  stroke-width: 0.7px;
+  stroke-dasharray: 2 3;
+}
+/* Section view. */
+.tf .tf-wall {
+  fill: var(--tf-wall);
+  stroke: var(--tf-ink);
+  stroke-width: 0.8px;
+}
+.tf .tf-body {
+  fill: var(--tf-t1);
+  stroke: var(--tf-ink);
+  stroke-width: 0.8px;
+}
+.tf .tf-rotating {
+  fill: var(--tf-t2);
+  stroke: none;
+}
+.tf .tf-rotor {
+  fill: var(--tf-t0);
+  stroke: var(--tf-ink);
+  stroke-width: 0.8px;
+}
+.tf .tf-stator {
+  fill: var(--tf-t3);
+  stroke: var(--tf-ink);
+  stroke-width: 0.8px;
+}
+.tf .tf-dim {
+  fill: none;
+  stroke: var(--ar-fg-muted);
+  stroke-width: 0.6px;
+}
+.tf text {
+  fill: var(--ar-fg-muted);
+  font-family: var(--ar-font-mono);
+  letter-spacing: 0.02em;
+}
+@container (max-width: 420px) {
+  .tf .tf-minor {
+    display: none;
+  }
+}
+/* Rotor view: a guide layer, the static SVG frame and the live canvas, stacked. */
+.tf-rotor {
+  position: relative;
+}
+.tf-rotor > svg + svg,
+.tf-rotor > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tf-rotor > canvas {
+  visibility: hidden;
+}
+.tf-rotor[data-live] > canvas {
+  visibility: visible;
+}
+.tf-rotor[data-live] .tf-static {
+  display: none;
+}

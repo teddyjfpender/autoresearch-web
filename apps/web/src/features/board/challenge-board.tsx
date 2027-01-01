@@ -93,7 +93,7 @@ export function ChallengeBoard({
   return (
     <div id={BOARD_ROOT} className="scroll-mt-24">
       <Tabs
-        aria-label="Challenge"
+        aria-label="Mission"
         value={tab}
         onValueChange={(next) => {
           setTab(next)

@@ -55,7 +55,7 @@ export function SiteHeader({
   name: string
   featuredSlug: string
   /** Participation targets by slug; the prompt only appears on a challenge's own pages. */
-  challenges: readonly (PromptChallenge & { slug: string; kind?: "circuit" | "script" })[]
+  challenges: readonly (PromptChallenge & { slug: string; kind?: "circuit" })[]
 }) {
   const pathname = usePathname()
   const current = challenges.find((challenge) => {
@@ -68,7 +68,6 @@ export function SiteHeader({
         pathname,
         featuredSlug,
         challenges.filter((challenge) => challenge.kind === "circuit").map(({ slug }) => slug),
-        challenges.filter((challenge) => challenge.kind === "script").map(({ slug }) => slug),
       ),
     [pathname, featuredSlug, challenges],
   )
@@ -93,7 +92,7 @@ export function SiteHeader({
         className={cn(
           "mx-auto flex h-14 max-w-[86rem] items-center justify-between gap-4 rounded-full border pr-2 pl-5 transition-[background-color,border-color,backdrop-filter] duration-500",
           scrolled || open
-            ? "border-line bg-bg/80 backdrop-blur-xl"
+            ? "border-line bg-bg/90 backdrop-blur-md"
             : "border-transparent bg-transparent",
         )}
       >

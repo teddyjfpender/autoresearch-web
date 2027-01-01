@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import type { CircuitChallenge } from "@/data/circuit/schema"
 
 import { FemocoAbout } from "./about/femoco-about"
+import { WalkAbout } from "./about/walk-about"
 import { CircuitBoard } from "./circuit-board"
 import { CircuitHero } from "./circuit-hero"
 import { TrackSwitcher } from "./track-switcher"
@@ -19,11 +20,14 @@ const TRACK_PARAM = "track"
  */
 export function CircuitView({
   challenge,
+  program,
   panels,
   discussion,
   discussionCount,
 }: {
   challenge: CircuitChallenge
+  /** The area the mission belongs to. */
+  program: string
   /** Server-rendered per-track panels, keyed by track id. */
   panels: Readonly<Record<string, { details: ReactNode }>>
   discussion: ReactNode
@@ -56,6 +60,7 @@ export function CircuitView({
     <>
       <CircuitHero
         challenge={challenge}
+        program={program}
         track={track}
         switcher={
           <TrackSwitcher tracks={challenge.tracks} value={track.id} onValueChange={select} />
@@ -76,6 +81,9 @@ export function CircuitView({
                   panel: <FemocoAbout board={track.board} targets={track.targets} />,
                 }
               : null
+          }
+          walk={
+            challenge.slug === "femoco" ? { label: "About the walk", panel: <WalkAbout /> } : null
           }
           discussionCount={discussionCount}
           discussion={discussion}

@@ -503,12 +503,6 @@ export function PerformanceChart({
           }
           className="overflow-visible"
         >
-          <defs>
-            <linearGradient id="perf-area" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--ar-accent)" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="var(--ar-accent)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
           <g transform={`translate(${String(MARGIN.left)},${String(MARGIN.top)})`}>
             {model.missingBaseline ? null : (
               <>
@@ -575,7 +569,7 @@ export function PerformanceChart({
                     <motion.path
                       key={`history-area-${unit}-${bucket}`}
                       d={model.historyArea}
-                      fill="url(#perf-area)"
+                      fill="var(--ar-accent-soft)"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ duration: 0.8 }}
@@ -649,7 +643,7 @@ export function PerformanceChart({
                   <motion.path
                     key={`area-${mode}-${unit}-${bucket}`}
                     d={model.area}
-                    fill="url(#perf-area)"
+                    fill="var(--ar-accent-soft)"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 1, delay: 0.3 }}

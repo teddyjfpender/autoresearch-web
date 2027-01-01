@@ -8,9 +8,6 @@ Leaderboard site for open research races. It hosts two kinds of challenge:
 - **Quantum-circuit challenges** (the FeMoco walk step, Reiher and Li tracks): validated
   circuits from `quantum-autoresearch-challenge`, ranked by architecture first. See
   [Circuit challenges](#circuit-challenges).
-- **Bitcoin Script challenges** (Binohash, standard and high tracks): validated scripts from
-  `binohash-autoresearch-challenge`, scored by bytes, opcodes and honest grinding work at a
-  fixed security level. See [Script challenges](#script-challenges).
 
 > Measured values come from the public `stwo-cuda-challenge` repository at one
 > immutable commit per refresh. No ranked submission exists yet. Future rank
@@ -108,28 +105,6 @@ the metric's formula are not hard-coded here; its format is documented in that r
 - A repository that cannot be read (not yet public, or GitHub is unavailable) is skipped with a
   warning and the rest of the site still builds. While a repository is private, set
   `GITHUB_READ_TOKEN` to a token that can read it.
-
-## Script challenges
-
-Bitcoin Script challenges follow the circuit pattern with their own data path,
-`apps/web/src/data/script/`, and their own feature directory, `features/script/`.
-`content/script-sources.json` lists the repositories (today
-[binohash-autoresearch-challenge](https://github.com/teddyjfpender/binohash-autoresearch-challenge)).
-The feed has the same shape as a circuit repository's (`data/site/sources.json` at one pinned
-commit of `main`, then the files it names) with `bac-` schemas; its format is that
-repository's `spec/WEBSITE.md`.
-
-- A script has three counts, not two: bytes, opcodes and honest work (log2 SHA-256
-  compressions). The score is their product; the security level is held at a per-track floor
-  and is shown, never ranked.
-- The board's views (architecture rows, the three-way front, the running best) are computed
-  here from the instances, in `lib/script.ts`. The chart's trade-off view plots work against
-  bytes and rings the instances no other beats on all three counts.
-- **Starting board.** While a track has no ledger rows, the site shows the repository's
-  `starting-board.json` in their place: instances measured by the challenge's evaluator on
-  public lanes that the judge has not recorded. They are labelled as such in the hero, above
-  the chart and in the tooltip, and only the trade-off view is offered, since they share one
-  date. As soon as a track has a row, the rows are shown and the starting board is not.
 
 ## Connecting the live challenge
 
@@ -231,3 +206,64 @@ Fonts are injected by the app through `--ar-font-sans|mono|display`.
   `strict-boolean-expressions`, unused-disable directives are errors.
 - Prettier + `prettier-plugin-tailwindcss` (class sorting, also inside `cva`/`cn`).
 - Motion respects `prefers-reduced-motion` throughout.
+
+## Starknet programme
+
+Open `/starknet#cairo` locally. The hub and race pages share typography and theme.
+Only the race layout depends on GitHub feeds. The host rule sends the root of
+`starknet.autoresearch.fun` to the hub. Attach that hostname to the same Vercel
+project and verify DNS and TLS before announcing it. Check the apex still serves
+the race index, then check the subdomain returns 200 and serves the map without changing the URL.
+
+The public manifest is `apps/web/public/starknet.json`. Its node tuples contain
+name, status, public GitHub path (empty when unavailable), responsibility,
+local metric and experiment. IDs are permalinks. Keep private links and runner
+data out of this file. The proposed handoffs describe a target architecture.
+The signed challenge records remain independent.
+
+### Interaction and rendering
+
+The hub uses the original site theme. Control/Command + K opens its route
+finder. Arrow keys move among focused stations and Tab visits each station in
+document order. The URL fragment identifies the selection.
+
+Only the hub loads the Blood navigation module. It scores directional moves and
+search matches. Without WebAssembly, keyboard navigation and substring search
+still work. Rebuild the checked-in module with Blood 0.0.25.
+
+```sh
+cd optics
+blood check
+blood test --engine vm
+blood build optics.distance --release --opt s --emit cdylib --target wasm32-unknown-unknown -o ../apps/web/public/optics.wasm
+cd ..
+node --test scripts/test-optics.mjs scripts/test-atlas.mjs
+```
+
+### Acceptance for a ranked stack run
+
+1. Publish a licensed replay bundle and a versioned manifest with block hashes,
+   parent snapshots, expected outputs, protocol configuration, toolchain, exact
+   commits, machine and accelerator profile. A clean runner must work offline
+   after fetching the pinned dependencies and inputs.
+2. Record block ID, run ID, cold/warm mode, monotonic start and stop, stage spans,
+   peak RSS and VRAM, fallback counts, output references and verifier decision.
+   Compare the receipts, state diff, root and public inputs with the fixture.
+   Exclude network fetch time. Include all adaptation and transfer time.
+3. Run the same frozen basket on both revisions with interleaved order.
+   Publish every attempt. Any missing case, unapproved fallback or incorrect
+   output makes the batch ineligible. For each mode report the observation at
+   rank ceil(0.95 × N) of the sorted end-to-end samples, never a sum of stage
+   percentiles. Publish N and the sampling schedule before accepting submissions.
+4. Require independent reproduction and a judge-signed receipt before promotion.
+   Keep the prior baseline immutable. Link each accepted result to its parent,
+   author, reproducer, source diff and raw observations. Open the next experiment
+   against the largest remaining measured cost on the critical path.
+
+### Visual system and checks
+
+The SVG map uses a 900 × 450 coordinate system. Each node has a station position
+in `network.tsx` and a proposed input and output in the manifest. The lines
+illustrate possible routes, never live measurements. To review a change, test
+the station permalink, back navigation, brief download, pause control, reduced
+motion and the compact mobile list. Check both themes.

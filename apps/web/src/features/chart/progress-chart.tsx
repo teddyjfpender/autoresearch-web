@@ -235,12 +235,6 @@ export function ProgressChart({
           }
           className="overflow-visible"
         >
-          <defs>
-            <linearGradient id="chart-area" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--ar-accent)" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="var(--ar-accent)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
           <g transform={`translate(${String(MARGIN.left)},${String(MARGIN.top)})`}>
             {model.yTicks.map((tick) => (
               <g key={`y-${String(tick)}`} transform={`translate(0,${String(model.y(tick))})`}>
@@ -335,7 +329,7 @@ export function ProgressChart({
               <motion.path
                 key={`area-${mode}-${scaleKind}`}
                 d={model.area}
-                fill="url(#chart-area)"
+                fill="var(--ar-accent-soft)"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 1.2, delay: 0.4 }}

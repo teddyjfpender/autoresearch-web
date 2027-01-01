@@ -2,3 +2,6 @@ node_modules
 .next
 bun.lock
 next-env.d.ts
+apps/web/src/data/content/qsb/
+apps/web/src/data/content/ibex/
+apps/web/src/data/content/stwo-ethereum/

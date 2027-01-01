@@ -166,9 +166,11 @@
 @utility grain {
   position: relative;
   isolation: isolate;
+  /* Fixed to the viewport, not the page: one screen-sized layer instead of a document-tall one
+     that has to be repainted while scrolling. */
   &::after {
     content: "";
-    position: absolute;
+    position: fixed;
     inset: 0;
     z-index: 50;
     pointer-events: none;

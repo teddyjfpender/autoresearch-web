@@ -2,9 +2,11 @@ import { Container } from "@autoresearch/ui/components/layout"
 import { ArrowUpRight } from "lucide-react"
 
 import type { CircuitChallenge } from "@/data/circuit/schema"
-import type { ScriptChallenge } from "@/data/script/schema"
 import type { Challenge, Site } from "@/data/schema"
 import { routes } from "@/lib/routes"
+
+import { LEAD_MISSION } from "@/data/listed"
+import { GROUP_HEADLINES } from "@/data/sections"
 
 import { landingNav } from "./nav"
 import { SectionLink } from "./section-link"
@@ -15,29 +17,30 @@ export function SiteFooter({
   site,
   challenges,
   circuits,
-  scripts,
+  turbines,
+  repositories,
 }: {
   site: Site
   challenges: readonly Challenge[]
   circuits: readonly CircuitChallenge[]
-  scripts: readonly ScriptChallenge[]
+  turbines: readonly { slug: string; name: string }[]
+  /** Repositories of missions the other lists don't cover. */
+  repositories: readonly { label: string; href: string }[]
 }) {
   const [word, tld] = site.name.split(".")
   const featured = challenges.find((challenge) => challenge.slug === site.featuredChallenge)
   const linkClass = "text-fg-muted transition-colors hover:text-fg"
   // One "Elsewhere" link per repository the site reads from.
   const elsewhere = [
+    ...repositories,
     ...(featured
       ? [
-          { label: "Proving challenge repository", href: featured.links.repo },
+          { label: "Proving mission repository", href: featured.links.repo },
           { label: "stwo-zig prover", href: featured.links.prover },
         ]
       : []),
     ...[...new Map(circuits.map((challenge) => [challenge.links.repo, challenge])).values()].map(
-      (challenge) => ({ label: "Quantum challenge repository", href: challenge.links.repo }),
-    ),
-    ...[...new Map(scripts.map((challenge) => [challenge.links.repo, challenge])).values()].map(
-      (challenge) => ({ label: "Bitcoin Script challenge repository", href: challenge.links.repo }),
+      (challenge) => ({ label: "Quantum mission repository", href: challenge.links.repo }),
     ),
     ...(featured ? [{ label: "Research discussions", href: featured.links.discussions }] : []),
   ]
@@ -53,7 +56,7 @@ export function SiteFooter({
         <nav aria-label="Footer: explore">
           <p className="text-label">Explore</p>
           <ul className="mt-4 space-y-2 text-sm">
-            {landingNav(site.featuredChallenge).items.map((item) => (
+            {landingNav(LEAD_MISSION).items.map((item) => (
               <li key={item.id}>
                 <SectionLink href={item.href} className={linkClass}>
                   {item.label}
@@ -62,10 +65,17 @@ export function SiteFooter({
             ))}
           </ul>
         </nav>
-        <nav aria-label="Footer: challenges">
-          <p className="text-label">Challenges</p>
+        <nav aria-label="Footer: missions">
+          <p className="text-label">Missions</p>
           <ul className="mt-4 space-y-2 text-sm">
-            {[...challenges, ...circuits, ...scripts].map((challenge) => (
+            {[
+              // Proving missions span several backends; list each group once.
+              ...[...new Map(challenges.map((item) => [item.group, item])).values()].map(
+                (item) => ({ ...item, name: GROUP_HEADLINES[item.group]?.name ?? item.group }),
+              ),
+              ...circuits,
+              ...turbines,
+            ].map((challenge) => (
               <li key={challenge.slug}>
                 <SectionLink href={routes.challenge(challenge.slug)} className={linkClass}>
                   {challenge.name}
@@ -100,7 +110,7 @@ export function SiteFooter({
         <span>
           © {YEAR} {site.site}
         </span>
-        <span>Data imported from the challenge repositories at a pinned commit</span>
+        <span>Data imported from the mission repositories at a pinned commit</span>
       </Container>
 
       <p

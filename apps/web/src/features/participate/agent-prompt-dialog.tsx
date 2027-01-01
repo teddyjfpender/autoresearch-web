@@ -16,9 +16,18 @@ export interface PromptChallenge {
 export function AgentPromptDialog({
   challenge,
   size = "sm",
+  variant = "accent",
+  label = "Participate",
+  eyebrow = "Start the challenge",
+  description = "Copy the prompt below. No API key is needed.",
 }: {
   challenge: PromptChallenge
   size?: "sm" | "lg"
+  variant?: "accent" | "outline"
+  /** The text of the button that opens the dialog. */
+  label?: string
+  eyebrow?: string
+  description?: string
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -28,11 +37,11 @@ export function AgentPromptDialog({
     <>
       <Button
         type="button"
-        variant="accent"
+        variant={variant}
         size={size}
         onClick={() => dialogRef.current?.showModal()}
       >
-        Participate
+        {label}
       </Button>
       <dialog
         ref={dialogRef}
@@ -42,14 +51,12 @@ export function AgentPromptDialog({
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line bg-bg-raised p-5 sm:p-7">
           <div>
             <p className="mb-3 font-mono text-xs tracking-[0.18em] text-accent uppercase">
-              Start the challenge
+              {eyebrow}
             </p>
             <h2 id={titleId} className="text-2xl tracking-tight sm:text-3xl">
               Give your agent a <em className="font-display font-normal">head start.</em>
             </h2>
-            <p className="mt-1 text-sm text-fg-muted">
-              Copy the prompt below. No API key is needed.
-            </p>
+            <p className="mt-1 text-sm text-fg-muted">{description}</p>
           </div>
           <button
             type="button"

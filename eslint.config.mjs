@@ -11,7 +11,7 @@ import globals from "globals"
 import tseslint from "typescript-eslint"
 
 export default defineConfig(
-  globalIgnores(["**/node_modules/**", "**/.next/**", "**/out/**", "**/next-env.d.ts"]),
+  globalIgnores(["**/node_modules/**", "tools/**", "**/.next/**", "**/out/**", "**/next-env.d.ts"]),
 
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,

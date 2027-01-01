@@ -14,7 +14,7 @@ import { registerTabs } from "../site/scroll"
 import { ArchitectureTable } from "./architecture-table"
 import { CircuitChart, type CircuitChartMode } from "./circuit-chart"
 
-export const CIRCUIT_TABS = ["leaderboard", "about", "discussion", "details"] as const
+export const CIRCUIT_TABS = ["leaderboard", "about", "walk", "discussion", "details"] as const
 type CircuitTab = (typeof CIRCUIT_TABS)[number]
 const BOARD_ROOT = "board"
 
@@ -31,6 +31,7 @@ export function CircuitBoard({
   registry,
   targets,
   about,
+  walk,
   discussion,
   details,
   discussionCount,
@@ -41,6 +42,8 @@ export function CircuitBoard({
   targets: readonly CircuitTarget[]
   /** The challenge's own explainer and its tab label, when it has one. */
   about: { label: string; panel: ReactNode } | null
+  /** What one step of the scored circuit does, when the challenge explains it. */
+  walk: { label: string; panel: ReactNode } | null
   discussion: ReactNode
   details: ReactNode
   discussionCount: number | null
@@ -70,15 +73,16 @@ export function CircuitBoard({
   return (
     <div id={BOARD_ROOT} className="scroll-mt-24">
       <Tabs
-        aria-label="Challenge"
+        aria-label="Mission"
         value={tab}
         onValueChange={(next) => {
           setTab(next)
           window.history.replaceState(null, "", `#${next}`)
         }}
         items={[
-          { value: "leaderboard", label: "Architectures", meta: board.architectures.length },
+          { value: "leaderboard", label: "Leaderboard", meta: board.architectures.length },
           ...(about === null ? [] : [{ value: "about" as const, label: about.label }]),
+          ...(walk === null ? [] : [{ value: "walk" as const, label: walk.label }]),
           {
             value: "discussion",
             label: "Discussion",
@@ -115,6 +119,11 @@ export function CircuitBoard({
         {about === null ? null : (
           <TabsPanel value="about" id="about">
             {about.panel}
+          </TabsPanel>
+        )}
+        {walk === null ? null : (
+          <TabsPanel value="walk" id="walk">
+            {walk.panel}
           </TabsPanel>
         )}
         <TabsPanel value="discussion" id="discussion">
