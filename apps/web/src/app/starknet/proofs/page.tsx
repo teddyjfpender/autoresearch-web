@@ -1,5 +1,6 @@
 import "@/features/console/console.css"
 import "@/features/proofs/proofs.css"
+import "@/features/proofs/reading.css"
 
 import { ThemeToggle } from "@autoresearch/ui/components/theme-toggle"
 import type { Metadata } from "next"
@@ -7,6 +8,7 @@ import type { Metadata } from "next"
 import { TopBar } from "@/features/console/top-bar"
 import { ProofConsole, ProofJump } from "@/features/proofs/proof-console"
 import { proofMap } from "@/features/proofs/proof-map"
+import { proofReadings } from "@/features/proofs/reading"
 import { routes } from "@/lib/routes"
 import { pageShare } from "@/lib/share"
 
@@ -21,7 +23,7 @@ const OPEN_AT_CLAIM =
   "if(location.hash.startsWith('#id='))document.documentElement.dataset.opening=''"
 
 export default async function Proofs() {
-  const proofs = await proofMap()
+  const [proofs, teaching] = await Promise.all([proofMap(), proofReadings()])
   return (
     <main id="main" className="stack proofs">
       {/* A fixed string of our own, with nothing in it from the page or its reader. */}
@@ -31,7 +33,7 @@ export default async function Proofs() {
         <ProofJump map={proofs.map} />
         <ThemeToggle />
       </TopBar>
-      <ProofConsole {...proofs} />
+      <ProofConsole proofs={proofs} teaching={teaching} />
     </main>
   )
 }

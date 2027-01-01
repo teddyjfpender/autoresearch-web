@@ -271,12 +271,20 @@ about the Cairo VM and Hairy Cairo through the Lean proofs behind them. It needs
 - `apps/web/src/vendor/proof-atlas/` is a built copy of the viewer (Apache-2.0). Its README says how
   to rebuild it. `features/proofs/skin.ts` gives it the site's type and colours.
 - `apps/web/public/proofs/atlas.json.gz` is the data: names, statements, docstrings, dependencies and
-  the written guide. It has no Lean source and links only to public repositories. Without the
-  file the page says that the data is not available. The Hairy Cairo part is under that project's MIT
+  the written guide, with Lean source for the public project only. The diagram, search and tours
+  load it. Without the file the page says that the data is not available. The Hairy Cairo part is under that project's MIT
   licence, and is pinned to the commit the guide was checked against.
 
 To update the data, build the viewer's joint example in a Cairo VM Lean checkout, save its JSON from
 the help dialog, then run `node scripts/pack-proofs.mjs <file>` and `node --test scripts/test-atlas.mjs`.
+
+A claim opens to its proof. `public/proofs/names.json`, made by the same script, holds the names that
+a proof links to. The order of the claims, their plain words and the notes beside each proof are in
+`src/data/content/proof-course.json`, `proof-guide.json` and `proof-notes.json`.
+
+The Cairo VM repository is private, so its source and notes stay out of the site. When it is public,
+run `node scripts/pack-proofs.mjs <file> --with-source vm --notes <its notes>`. To check that no
+private proof is in the site, set `PROOF_EXPORT` to the export and run the test above.
 
 ### Interaction and rendering
 

@@ -26,13 +26,13 @@
   color: var(--ar-fg);
   background: var(--ar-bg-raised);
   border: 1px solid var(--ar-line-strong);
-  border-radius: 12px;
+  border-radius: 5px;
   box-shadow: 0 24px 90px #0005;
   font: 480 15px var(--ar-font-sans);
   padding: 0;
 }
 .jump::backdrop {
-  background: #030812a6;
+  background: #0009;
 }
 .jump-search,
 .jump-foot {

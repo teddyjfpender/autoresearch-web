@@ -3,6 +3,7 @@ import path from "node:path"
 import { promisify } from "node:util"
 import { gunzip } from "node:zlib"
 
+import course from "@/data/content/proof-course.json"
 import type { MapSpec, Place } from "@/features/console/map-spec"
 import type { Atlas } from "@/vendor/proof-atlas/index"
 
@@ -10,6 +11,14 @@ import { claimsOf, type Claim, type Tour } from "./claim"
 import { LINES } from "./skin"
 
 const unpack = promisify(gunzip)
+
+/** The lines in the order that the course reaches them, which is how a phone lists them. */
+function inOrder(lines: Atlas["lines"]) {
+  const order = course.parts.flatMap(({ claims }) => claims)
+  const first = ({ stops }: Atlas["lines"][number]) =>
+    Math.min(...stops.map(({ id }) => order.indexOf(id)).filter((at) => at !== -1))
+  return lines.toSorted((a, b) => first(a) - first(b))
+}
 
 interface Point {
   x: number
@@ -194,7 +203,7 @@ export async function proofMap(): Promise<ProofMap> {
     map: {
       title: "Proof atlas",
       manifest: {
-        tracks: atlas.lines.map(({ title, color, stops }) => ({
+        tracks: inOrder(atlas.lines).map(({ title, color, stops }) => ({
           name: title,
           color: `var(${colors[color.slice(1)] ?? "--ar-fg"})`,
           steps: stops.map(({ id }) => id),
@@ -207,7 +216,7 @@ export async function proofMap(): Promise<ProofMap> {
         ),
       },
       caption: "Open a claim to read it, try its example and trace its proof. Lines group topics.",
-      start: atlas.lines[0]?.stops[4]?.id ?? "",
+      start: course.parts[0]?.claims[0] ?? "",
       view: { top: 0, height: MIDDLE.y * 2, width: MIDDLE.x * 2 },
       rings: Object.values(RINGS),
       positions: Object.fromEntries(stops.map(({ id, x, y }) => [id, [x, y]])),
@@ -222,9 +231,11 @@ export async function proofMap(): Promise<ProofMap> {
     },
     claims,
     labels: Object.fromEntries((atlas.notes ?? []).map(({ id, label }) => [id, label])),
-    tours: (atlas.tours ?? []).map(({ title, steps }) => ({
+    tours: (atlas.tours ?? []).map(({ title, intro, steps }) => ({
       title,
+      intro,
       steps: steps.map(({ id }) => id),
+      whys: steps.map(({ why }) => why),
     })),
   }
 }

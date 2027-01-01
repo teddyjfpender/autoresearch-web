@@ -60,6 +60,8 @@ export const SKIN = `
   ${COLORS.map(([hex, name]) => `--r${hex}: var(${name}) !important;`).join("\n  ")}
   ${COLORS.map(([hex, name]) => `--t${hex}: var(${PALE.has(name) ? "--on-pale" : "--ar-bg"}) !important;`).join("\n  ")}
   --on-pale: var(--ar-fg);
+  /* The colour of a line that is set back, mixed with the paper so that nothing shows through it. */
+  --quiet: color-mix(in oklab, var(--ar-fg) 24%, var(--ar-bg-raised));
 }
 .app[data-theme="dark"] {
   --on-pale: var(--ar-bg);
@@ -90,6 +92,60 @@ kbd,
 }
 .dialTitle {
   font-size: 25px;
+}
+
+/* A box off the path under the pointer goes quiet by its colours and stays whole, so no rail shows
+   through it. The viewer also fades boxes in and out as it draws, and \`!important\` outranks that. */
+.station {
+  opacity: 1 !important;
+  transition: none;
+}
+.diagram .track.quiet {
+  opacity: 1;
+}
+.track {
+  transition: none;
+}
+.diagram .track.quiet .rail {
+  stroke: var(--quiet);
+}
+.diagram .station.quiet .paper > rect {
+  fill: var(--paper);
+  stroke: var(--quiet);
+}
+.diagram .station.quiet .paper > text {
+  fill: var(--secondary);
+}
+.diagram .station.quiet .paper > g > rect {
+  fill: var(--quiet);
+}
+.diagram .station.quiet .paper > g > text {
+  fill: var(--ink);
+}
+
+/* The page has the claim and its Lean under "Read", and the steps of a tour beside the diagram. */
+.tabs :is([data-tab="claim"], [data-tab="lean"]),
+:host([data-tour]) :is(.panel, .map > .legend, .story > .space, .story > .steps) {
+  display: none;
+}
+
+.tourMap .station:not(.onRoute) :is(.label, .key) {
+  fill: var(--quiet);
+}
+.tourMap .station:not(.onRoute) circle {
+  stroke: var(--quiet);
+}
+/* The path under the pointer, drawn once more over the quiet lines it shares its way with. */
+.lit {
+  pointer-events: none;
+}
+
+/* The page reads the claim out already, beside the diagram or under "Read". */
+.summary,
+.boundary,
+.panel > .illustration,
+.previewLogic {
+  display: none;
 }
 
 /* The page around the viewer has the title, the way back, the theme, the tours and the search. */
@@ -157,6 +213,14 @@ header,
 .jsonIO + .note {
   display: none;
 }
+/* The same plain cross as in the site's own dialogs, and only one of them. */
+.shell .closer button {
+  border: 0;
+  background: none;
+}
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
 .shell:has([data-tour]) {
   width: min(920px, 100%) !important;
 }
@@ -177,10 +241,10 @@ header,
   }
 }
 
-/* The reading at the left, and what the claim rests on beside it. */
+/* The list at the left, and the drawing beside it. The page has the words, so they are not here twice. */
 @container (min-width: 741px) {
   main {
-    grid-template-columns: 24rem minmax(0, 1fr);
+    grid-template-columns: 18rem minmax(0, 1fr);
   }
   aside {
     order: -1;
@@ -227,10 +291,9 @@ header,
   .foot {
     padding: 6px var(--edge) 10px;
   }
-  .legend {
-    min-height: 40px;
-    padding: 5px var(--edge);
-    border-color: var(--ar-line);
+  /* Help says what its marks mean, and the room it took lets the boxes be larger. */
+  .map > .legend {
+    display: none;
   }
 }
 /* Once landed, the diagram draws the way the charts do. */

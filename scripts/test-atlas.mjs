@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
+import path from "node:path"
 import test from "node:test"
 import { gunzipSync } from "node:zlib"
 
@@ -180,7 +181,7 @@ test("Packed models open, and their arrays fit", () => {
 
 const proofs = new URL("proofs/atlas.json.gz", root)
 test(
-  "The proof atlas is whole, and holds no Lean source or private links",
+  "The proof atlas is whole, and holds no private source or links",
   {
     skip: existsSync(proofs) ? false : "proof data is not installed",
   },
@@ -191,12 +192,17 @@ test(
     assert.equal(nodes.size, atlas.nodes.length)
     for (const node of atlas.nodes) {
       assert.ok(node.signature.length > 0, node.id)
-      assert.ok(node.source === undefined && node.mentions === undefined, node.id)
       for (const id of [...node.body, ...node.type]) assert.ok(nodes.has(id), `${node.id} → ${id}`)
     }
-    assert.doesNotMatch(text, /\bCVM-\d/)
+    if (!openProjects(atlas).has("vm")) assert.doesNotMatch(text, /\bCVM-\d/)
+    const repositories = ["https://github.com/teddyjfpender/hairy-cairo/"]
+    if (openProjects(atlas).has("vm"))
+      repositories.push("https://github.com/starknet-innovation/cairo-vm-lean/")
     for (const [url] of text.matchAll(/https?:[^"\\ ]+/g))
-      assert.ok(url.startsWith("https://github.com/teddyjfpender/hairy-cairo/"), url)
+      assert.ok(
+        repositories.some((repository) => url.startsWith(repository)),
+        url,
+      )
     const tokens = readFileSync(
       new URL("../packages/ui/src/styles/tokens.css", import.meta.url),
       "utf8",
@@ -214,6 +220,140 @@ test(
     for (const { title, steps } of atlas.tours)
       for (const [i, { id }] of steps.entries())
         assert.ok(i === 0 || nodes.get(steps[i - 1].id).body.includes(id), title)
+  },
+)
+const content = (name) =>
+  JSON.parse(readFileSync(new URL(`../apps/web/src/data/content/${name}.json`, import.meta.url)))
+/** The projects whose source may be on the site. scripts/pack-proofs.mjs marks the others private. */
+const openProjects = (atlas) =>
+  new Set(
+    atlas.projects.filter((item) => item.revision !== "Private repository").map((item) => item.id),
+  )
+const projectOf = (id) => id.slice(0, id.indexOf("/"))
+const withProofs = { skip: existsSync(proofs) ? false : "proof data is not installed" }
+const readProofs = () => {
+  const atlas = JSON.parse(gunzipSync(readFileSync(proofs)))
+  const claims = atlas.lines.flatMap((line) => line.stops.map((stop) => stop.id))
+  return { atlas, claims, nodes: new Map(atlas.nodes.map((node) => [node.id, node])) }
+}
+test(
+  "The course has every claim on the map once, after the claims its proof uses",
+  withProofs,
+  () => {
+    const { claims, nodes } = readProofs()
+    const { parts, further, ideas } = content("proof-course")
+    const order = parts.flatMap((part) => part.claims)
+    assert.deepEqual([...order, ...further.map(({ id }) => id)].toSorted(), claims.toSorted())
+    for (const [at, id] of order.entries()) {
+      const seen = new Set()
+      const visit = (from) => {
+        for (const use of nodes.get(from).body) {
+          if (seen.has(use)) continue
+          seen.add(use)
+          const place = order.indexOf(use)
+          // Contents promises this order, so a claim that is only further reading breaks it too.
+          assert.ok(
+            place < at && (place !== -1 || !claims.includes(use)),
+            `${id} comes before ${use}`,
+          )
+          visit(use)
+        }
+      }
+      visit(id)
+    }
+    for (const id of Object.keys(ideas)) assert.ok(order.includes(id), id)
+  },
+)
+test("Every claim has its words, and they are short", withProofs, () => {
+  const { claims } = readProofs()
+  const guide = content("proof-guide")
+  assert.deepEqual(Object.keys(guide).toSorted(), claims.toSorted())
+  for (const [id, { says, matters, not, check }] of Object.entries(guide))
+    for (const text of [says, matters, not, check.question, check.answer])
+      assert.ok(text.length > 0 && text.split(" ").length <= 36, id)
+})
+test("The notes on a proof cover each line of its source once, in order", withProofs, () => {
+  const { atlas, claims, nodes } = readProofs()
+  const open = openProjects(atlas)
+  const notes = content("proof-notes")
+  assert.deepEqual(
+    Object.keys(notes).toSorted(),
+    claims.filter((id) => open.has(projectOf(id))).toSorted(),
+  )
+  for (const [id, { idea, steps }] of Object.entries(notes)) {
+    assert.ok(idea.length > 0, id)
+    let line = 1
+    for (const { from, to, text } of steps) {
+      assert.ok(from === line && to >= from && text.length > 0, `${id}, line ${line}`)
+      line = to + 1
+    }
+    assert.equal(line - 1, nodes.get(id).source.split("\n").length, id)
+  }
+})
+test("Source is there for the public projects, and for no other", withProofs, () => {
+  const { atlas, claims, nodes } = readProofs()
+  const open = openProjects(atlas)
+  const names = read("proofs/names.json")
+  assert.ok(open.has("hc"))
+  for (const node of atlas.nodes) {
+    const isOpen = open.has(projectOf(node.id))
+    assert.equal(node.source !== undefined, isOpen, node.id)
+    assert.ok(isOpen || (node.mentions === undefined && node.url === undefined), node.id)
+  }
+  for (const [id, item] of Object.entries(names)) {
+    const isOpen = open.has(projectOf(id))
+    assert.equal(item.source !== undefined, isOpen, id)
+    assert.ok(isOpen || (item.url === undefined && item.signature.length > 0), id)
+  }
+  for (const id of claims) {
+    const { source, start, mentions = [], type } = nodes.get(id)
+    for (const use of type) assert.ok(Object.hasOwn(names, use), use)
+    for (const [target, line, from, to] of mentions) {
+      assert.ok(Object.hasOwn(names, target), target)
+      assert.ok(source.split("\n")[line - start]?.slice(from, to).length === to - from, id)
+    }
+  }
+})
+// Run with PROOF_EXPORT=<joint.source.atlas.json> to look for private proofs in every file of the site.
+const exported = process.env.PROOF_EXPORT
+test(
+  "No line of a private proof is in any file of the site",
+  { skip: exported === undefined ? "PROOF_EXPORT is not set" : withProofs.skip },
+  () => {
+    const open = openProjects(readProofs().atlas)
+    const full = JSON.parse(readFileSync(exported, "utf8"))
+    const squash = (text) => text.replaceAll(/\s+/g, " ")
+    // Statements, comments and public source are on the site already, so a line from them proves nothing.
+    const known = squash(
+      full.nodes
+        .flatMap(({ id, signature, claim, doc, binders, source }) => [
+          signature,
+          claim,
+          doc,
+          ...(binders ?? []).map(({ type }) => type),
+          ...(open.has(projectOf(id)) ? [source] : []),
+        ])
+        .join("\n"),
+    )
+    const secret = new Set(
+      full.nodes
+        .filter(({ id }) => !open.has(projectOf(id)))
+        .flatMap(({ source }) => source.split("\n").map((line) => squash(line.trim())))
+        .filter((line) => line.length > 18 && !known.includes(line)),
+    )
+    assert.ok(open.has("vm") || secret.size > 1000)
+    const site = new URL("../apps/web/", import.meta.url)
+    const files = ["public", "src"].flatMap((folder) =>
+      readdirSync(new URL(`${folder}/`, site), { recursive: true, withFileTypes: true })
+        .filter((file) => file.isFile() && /\.(?:json|gz|tsx?|css|txt|md)$/.test(file.name))
+        .map((file) => path.join(file.parentPath, file.name)),
+    )
+    for (const file of files) {
+      const bytes = readFileSync(file)
+      const raw = (file.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString()
+      const text = squash(raw.replaceAll("\\n", "\n").replaceAll('\\"', '"'))
+      for (const line of secret) assert.ok(!text.includes(line), `${file}: ${line}`)
+    }
   },
 )
 test("Every guide belongs to a station and stays on the site", () => {

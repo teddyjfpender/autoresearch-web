@@ -1,0 +1,440 @@
+{
+  "hc/HairyCairoSpec.Math.Unsigned.add_spec": {
+    "says": "Add two numbers that fit in a byte. Keep what fits, and one extra bit, the carry. Together they give back the full sum. Any other size works the same way.",
+    "matters": "Contracts add fixed-size numbers all the time. If the carry were wrong, a balance could be wrong with no error.",
+    "not": "It does not say that a program looks at the carry. It says nothing about inputs that are too big.",
+    "check": {
+      "question": "Why is one carry bit enough?",
+      "answer": "Both numbers are below m, so the sum is below 2m. It can pass m only once."
+    }
+  },
+  "hc/HairyCairoSpec.Math.Unsigned.Sum.unique": {
+    "says": "Two people each give a wrapped value and a carry for the same sum. If both answers follow the rules, they are the same answer.",
+    "matters": "A checker can trust any answer that follows the rules. There is no second one to worry about.",
+    "not": "It does not say that there is an answer. “Carry bit” does that.",
+    "check": {
+      "question": "Each answer must give a value below m. Why does that matter?",
+      "answer": "Without it, 257 with no carry and 1 with a carry would both stand for 257 in one byte."
+    },
+    "example": null
+  },
+  "hc/HairyCairoSpec.Source.Addition.possible_iff": {
+    "says": "The model of Cairo’s unsigned addition allows exactly one output for two inputs: the wrapped value and the overflow flag, written as felts.",
+    "matters": "It turns a question about a program into a question about plain numbers.",
+    "not": "It describes a model. That a compiled file matches the model needs further evidence.",
+    "check": {
+      "question": "In one byte, a sum leaves 1 and the carry is set. What was the full sum?",
+      "answer": "257. The carry stands for 256, and 256 + 1 = 257."
+    },
+    "example": null
+  },
+  "vm/CairoVM.Store.read_empty": {
+    "says": "Start with a blank memory and look up any address. You get nothing: not zero, but no value at all.",
+    "matters": "An empty cell can still be filled. A cell that holds zero is already taken.",
+    "not": "It says nothing about memory after a write.",
+    "check": {
+      "question": "Is an empty cell the same as a cell that holds 0?",
+      "answer": "No. Zero is a value that was written. An empty cell has none yet."
+    }
+  },
+  "vm/CairoVM.Store.read_write": {
+    "says": "After a write succeeds, the chosen cell holds the new value. Every other cell reads as it did before.",
+    "matters": "A write has one effect. You can follow a long program one cell at a time.",
+    "not": "It does not say that the write succeeds. If it fails, there is no new memory to read.",
+    "check": {
+      "question": "Cell 5 is empty. A write to cell 4 succeeds. What does cell 5 read now?",
+      "answer": "Still nothing. Only cell 4 can read differently."
+    },
+    "example": 0
+  },
+  "vm/CairoVM.Store.write_conflict": {
+    "says": "If a cell holds one value, writing a different valid value there is an error. The error names the cell.",
+    "matters": "No later step can replace a value that an earlier check relied on.",
+    "not": "It only speaks about new values that pass the machine’s own size check.",
+    "check": {
+      "question": "A cell holds 7. What happens if a program writes 7 there again?",
+      "answer": "Nothing changes, and the write succeeds. The claim needs the two values to differ."
+    },
+    "example": 2
+  },
+  "vm/CairoVM.Store.write_extends": {
+    "says": "When a write succeeds, every value that was in memory is still there afterwards.",
+    "matters": "Facts that you have checked about memory stay true as the program goes on.",
+    "not": "Empty cells may be filled. It does not say which; “Read after write” does.",
+    "check": {
+      "question": "Why can a successful write never remove an old value?",
+      "answer": "Only the chosen cell could change. If it held a different value, the write would have been an error."
+    }
+  },
+  "vm/CairoVM.Store.writeMany_sound": {
+    "says": "When a whole list of writes succeeds, every old value is still there, and every value in the list is now in memory.",
+    "matters": "Hints write lists of cells, so the next part rests on this.",
+    "not": "If one write fails, the result is an error. There is no half-written memory to use.",
+    "check": {
+      "question": "An empty cell appears twice in the list, both times with the value 4. Can the batch succeed?",
+      "answer": "Yes, if nothing else clashes. Writing an equal value again is allowed."
+    }
+  },
+  "vm/CairoVM.Store.writeMany_complete": {
+    "says": "If one memory fits every old value and every value in the list, and each passes the size checks, the batch succeeds. That memory still fits the result.",
+    "matters": "The rules refuse only real problems. A list that makes sense always goes through.",
+    "not": "The result may not fill every cell of that one memory. Only the listed cells are added.",
+    "check": {
+      "question": "A batch repeats an old value, then fails on its second write. What memory do we get?",
+      "answer": "None, only an error. There is one answer for the whole list."
+    }
+  },
+  "vm/CairoVM.Hints.supply_ok_iff": {
+    "says": "Supplying a hint does one thing: it writes the suggested cells as one batch. The registers stay as they were.",
+    "matters": "A hint has no special power. It follows the same memory rules as everything else.",
+    "not": "It does not say that the suggested values are right.",
+    "check": {
+      "question": "Can a hint move the program to another instruction?",
+      "answer": "No. The register that points at the current instruction stays as it was."
+    }
+  },
+  "vm/CairoVM.Hints.supply_sound": {
+    "says": "When a hint succeeds, every suggested value is in memory, every old value is still there, and the registers have not moved.",
+    "matters": "A later check reads the same inputs that were there before the hint.",
+    "not": "A wrong value can still be written. A later check has to catch it.",
+    "check": {
+      "question": "A hint succeeds. Is its answer correct?",
+      "answer": "We cannot tell yet. We only know that it is in memory, and that no old value has changed."
+    }
+  },
+  "vm/CairoVM.Hints.checkSquare_ok_iff": {
+    "says": "The check says yes exactly when both cells hold felts and the root times itself gives the input.",
+    "matters": "Finding a root is hard work. Checking one takes a single multiplication.",
+    "not": "It does not pick one root. For 16 it accepts 4, and it also accepts P − 4.",
+    "check": {
+      "question": "Why does P − 4 pass as a root of 16?",
+      "answer": "Arithmetic wraps around at P, so P − 4 acts like −4. And −4 times −4 is 16."
+    }
+  },
+  "vm/CairoVM.Hints.wrongSquare_cannot_pass": {
+    "says": "The input is already in memory and the suggested root is wrong. Then the hint and the check cannot both succeed, whatever else the hint writes.",
+    "matters": "Outside code can help a program without being trusted by it.",
+    "not": "It covers this one check. A program that forgets to check a hint is not protected.",
+    "check": {
+      "question": "The input is 16 and a hint suggests 3. Could it also change the 16 to 9?",
+      "answer": "No. The cell already holds 16. Writing 9 there is a conflict, so the hint fails."
+    }
+  },
+  "vm/CairoVM.Decode.Fields.pack_unpack": {
+    "says": "Cut any number into instruction fields, then join them again. You get the same number back.",
+    "matters": "Nothing is lost when a number is cut up, so its fields can stand for it.",
+    "not": "It does not say that the number is a valid instruction.",
+    "check": {
+      "question": "Does this work for a number that is not an instruction?",
+      "answer": "Yes. Whether the fields make sense is a separate check."
+    }
+  },
+  "vm/CairoVM.Decode.Fields.firstError_eq_none_iff": {
+    "says": "The checker finds no error exactly when the fields follow every rule.",
+    "matters": "We can run the checker, reason with the rules, and know that the two agree.",
+    "not": "When several rules are broken, it does not say which error is reported.",
+    "check": {
+      "question": "The flags ask for two different jumps at once. What does the checker say?",
+      "answer": "It reports an error. At most one of those flags may be set."
+    }
+  },
+  "vm/CairoVM.decode_encode": {
+    "says": "Take a valid instruction, turn it into a number, and read the number back. You get the same instruction.",
+    "matters": "What was written is what the machine reads.",
+    "not": "It is only about valid instructions. One that breaks the rules never survives the trip.",
+    "check": {
+      "question": "What could go wrong with an instruction that is not valid?",
+      "answer": "It can be turned into a number, but the decoder always refuses that number. It sees the same fields, and they break the rules."
+    },
+    "example": null
+  },
+  "vm/CairoVM.decodeInstruction_ok_iff": {
+    "says": "A number reads as an instruction exactly when that instruction is valid and turns back into the same number.",
+    "matters": "An instruction has one number only, so nobody can hide a change in a second spelling.",
+    "not": "It does not say what the instruction does. That comes in “Running a program”.",
+    "check": {
+      "question": "A number decodes to an instruction. Can another number decode to the same one?",
+      "answer": "No. The instruction turns into one number, and decoding succeeds only for that one."
+    },
+    "example": null
+  },
+  "vm/CairoVM.decodeInstruction_rejects_iff": {
+    "says": "The decoder refuses a number exactly when it breaks the rules for a valid encoding.",
+    "matters": "Nothing broken slips through, and nothing valid is turned away.",
+    "not": "It does not say which error is given, only that there is one.",
+    "check": {
+      "question": "A number needs more than 128 bits. What does the decoder do?",
+      "answer": "It refuses. Fitting in 128 bits is one of the rules."
+    }
+  },
+  "vm/CairoVM.Builtin.Binding.deduction_frame": {
+    "says": "When a builtin works out a missing value, it can change one cell only. Every old value stays.",
+    "matters": "A builtin cannot disturb the rest of memory.",
+    "not": "It does not say that the value is right, only where it goes.",
+    "check": {
+      "question": "A builtin works out its cell 9. Could cell 8 change?",
+      "answer": "No. Every cell but the chosen one reads as before, even when it is empty."
+    }
+  },
+  "vm/CairoVM.Builtin.Binding.deduction_other_segment": {
+    "says": "When a builtin works out a value, every cell outside its own segment reads as before.",
+    "matters": "The stack and the program’s code are out of a builtin’s reach, as long as they have segments of their own.",
+    "not": "It says nothing about the other cells of its own segment. “One-cell limit” does.",
+    "check": {
+      "question": "Why does this follow from “One-cell limit”?",
+      "answer": "The one cell that can change is in the builtin’s own segment, so no cell elsewhere is that cell."
+    }
+  },
+  "vm/CairoVM.Builtin.Binding.validate_iff": {
+    "says": "The check on one builtin passes exactly when its written rules hold: its space, its rows, its stop pointer and its last check.",
+    "matters": "You can read the rules without reading the code that checks them.",
+    "not": "It does not say that the rules match a real machine.",
+    "check": {
+      "question": "The check passes. What do you know about the rules?",
+      "answer": "All of them hold. And whenever they all hold, the check passes."
+    }
+  },
+  "vm/CairoVM.Builtin.validateAll_iff": {
+    "says": "The check on the whole list passes exactly when no two builtins share a segment and each one is valid on the same memory.",
+    "matters": "Each builtin can be checked alone, as long as no two overlap.",
+    "not": "It does not say which builtins a program needs.",
+    "check": {
+      "question": "Every builtin is valid by itself. Is that enough?",
+      "answer": "No. They must also be in different segments."
+    }
+  },
+  "vm/CairoVM.Execution.Base.readOperands_ok_iff": {
+    "says": "Reading an instruction’s three operands gives certain values exactly when the written rules give those values.",
+    "matters": "The rules say where each operand is. The code that reads them cannot differ.",
+    "not": "It does not say what is done with the operands. That comes next.",
+    "check": {
+      "question": "One of the three cells is empty. Can the read succeed?",
+      "answer": "No. The rules ask for a value in each of the three cells."
+    }
+  },
+  "vm/CairoVM.Execution.Base.finish_ok_iff": {
+    "says": "An instruction ends with certain registers exactly when one result fits the arithmetic, the assertion and the rule for each register.",
+    "matters": "The next state is fixed by rules that you can read one at a time.",
+    "not": "It starts from operands that were already read.",
+    "check": {
+      "question": "May each register use a result of its own?",
+      "answer": "No. One result has to fit all the rules at once."
+    }
+  },
+  "vm/CairoVM.Execution.Base.step_ok_iff": {
+    "says": "The machine’s step takes one state to another exactly when the written rules allow it.",
+    "matters": "It joins the code that runs to the rules that describe it.",
+    "not": "It covers ordinary (Stone) instructions whose operands are already in memory. It is about the model in Lean. That the Rust VM follows it needs other evidence.",
+    "check": {
+      "question": "The rules allow a step. Will the step function take it?",
+      "answer": "Yes. The claim works in both directions."
+    }
+  },
+  "vm/CairoVM.Trace.edge_sound": {
+    "says": "If the check accepts two neighbouring states, an instruction of the program takes the first to the second.",
+    "matters": "A long run can be checked one pair at a time.",
+    "not": "One good pair says nothing about where the run starts or ends.",
+    "check": {
+      "question": "Does memory change between the two states?",
+      "answer": "No. The same finished memory is used on both sides."
+    }
+  },
+  "vm/CairoVM.Trace.checkSteps_sound": {
+    "says": "If the checker accepts a list of states, each one leads to the next by the rules, and the last is the one required.",
+    "matters": "Small checks on neighbours add up to one fact about the whole run.",
+    "not": "It does not check the public cells or the builtins. “Valid trace” does.",
+    "check": {
+      "question": "Why is it enough to check neighbours?",
+      "answer": "Each state ends one step and starts the next, so the steps join up."
+    }
+  },
+  "vm/CairoVM.Trace.checkWith_sound": {
+    "says": "If the checker accepts a recorded run, one memory explains all of it: the program, the public cells, the builtins and every step.",
+    "matters": "The pieces cannot each be right in a different way, because they share one memory.",
+    "not": "It checks a recorded run. It does not verify a cryptographic proof of that run.",
+    "check": {
+      "question": "Every step is fine, but a public cell holds the wrong value. Is the run accepted?",
+      "answer": "No. The public cells must fit the same memory as the steps."
+    }
+  },
+  "hc/HairyCairoSpec.Sierra.felt252BinOp_det": {
+    "says": "Give the same field operation the same two inputs twice. If both give an answer, it is the same answer.",
+    "matters": "There is at most one result to reason about.",
+    "not": "It does not say that there is an answer. It says at most one.",
+    "check": {
+      "question": "Does this hold for addition only?",
+      "answer": "No. The proof takes any function of two felts."
+    }
+  },
+  "hc/HairyCairoSpec.Core.Binding.sound": {
+    "says": "One line of arithmetic in Core becomes one Sierra operation. It gets inputs that it accepts, and it can only give the value that the line means.",
+    "matters": "If each line is right, a whole run of lines can be right too.",
+    "not": "It covers one line: a constant, or an add, subtract or multiply.",
+    "check": {
+      "question": "Could the Sierra operation take a different branch?",
+      "answer": "No. It can only take its first branch, numbered 0, with this one value."
+    }
+  },
+  "hc/HairyCairoSpec.Core.Lowered.sound": {
+    "says": "Take straight-line arithmetic from Core to Sierra. No operation gets inputs of the wrong kind. If the Sierra code returns, it returns the right value.",
+    "matters": "It joins what the source means to what the compiled code does.",
+    "not": "It covers constants, add, subtract and multiply, with no branches or loops. It is not the whole compiler.",
+    "check": {
+      "question": "Does this prove that the Sierra code will return?",
+      "answer": "No. It says that any result is the right one."
+    }
+  },
+  "hc/HairyCairoSpec.Gas.Sound.credit": {
+    "says": "This is one of the conditions we assume of a ledger: at every point and in every state, the credit it holds is never below zero.",
+    "matters": "Negative credit would let a ledger hide a cost.",
+    "not": "It is not proved here. Whoever builds a ledger has to show it.",
+    "check": {
+      "question": "Who has to show that the credit is never negative?",
+      "answer": "Whoever supplies the ledger. Every bound in this part takes it as given."
+    }
+  },
+  "hc/HairyCairoSpec.Gas.Sound.step": {
+    "says": "If the ledger’s conditions hold before a step, they hold after it. The fee plus what is left is no more than before.",
+    "matters": "The bounds on whole runs are built from this one step.",
+    "not": "It needs the gas amounts to stay below 2⁶⁴.",
+    "check": {
+      "question": "A step starts with 10 gas, with nothing held back. Its fee is 3. How much can be left?",
+      "answer": "At most 7."
+    }
+  },
+  "hc/HairyCairoSpec.Gas.Costed.of_returns": {
+    "says": "If a run returns, there is a cost that belongs to it. A call adds the cost of the work inside it.",
+    "matters": "It gives us a number to limit. The next claim limits it.",
+    "not": "It does not say how large the cost is.",
+    "check": {
+      "question": "Does a run that never returns get a cost here?",
+      "answer": "No. The claim starts from a run that returns."
+    }
+  },
+  "hc/HairyCairoSpec.Gas.Sound.costed": {
+    "says": "When a run returns, what it cost plus what is left is no more than it started with.",
+    "matters": "You can know the most that a run will spend before it starts.",
+    "not": "It needs the ledger’s conditions, and it counts modelled fees, not live prices.",
+    "check": {
+      "question": "A run starts with 100 and ends with 40, with nothing held back. What is the most it cost?",
+      "answer": "60. The cost and what is left cannot add up to more than 100."
+    }
+  },
+  "hc/HairyCairoSpec.Gas.Sound.returns": {
+    "says": "Any run that returns has a cost, and that cost plus what is left is no more than the start.",
+    "matters": "You do not have to supply the cost yourself. The claim finds one.",
+    "not": "It adds no new limit. It needs the same conditions as “Cost bound”.",
+    "check": {
+      "question": "Which two claims does this proof join?",
+      "answer": "“Cost witness” gives the cost, and “Cost bound” limits it."
+    }
+  },
+  "hc/HairyCairoSpec.Gas.Sound.reach": {
+    "says": "Stop a run after any number of steps. What is left is still no more than it started with.",
+    "matters": "It covers runs that panic or never end, which have no final result to measure.",
+    "not": "It does not say that the run ends.",
+    "check": {
+      "question": "A loop never stops. What does this claim say about it?",
+      "answer": "At every point on the way, what is left is within the starting gas."
+    }
+  },
+  "hc/HairyCairoSpec.Same.equals_sound": {
+    "says": "If the checker calls two lists of expressions equal, they have the same values whenever the known facts are true.",
+    "matters": "One check on symbols covers every input.",
+    "not": "It does not say that the checker finds every equal pair.",
+    "check": {
+      "question": "The checker does not accept two lists. Must their values differ?",
+      "answer": "No. It may have failed to see that they agree. Only a yes carries a promise."
+    }
+  },
+  "hc/HairyCairoSpec.Same.claims_sound": {
+    "says": "The checker moves known facts to the next point, where the values have new names. The facts it claims there are still true.",
+    "matters": "A fact learned early, such as a carry, can be used later.",
+    "not": "It may leave facts out. It only promises that the ones it claims are true.",
+    "check": {
+      "question": "Why do the names change?",
+      "answer": "The next point has variables of its own. The substitution says what each one stands for."
+    }
+  },
+  "hc/HairyCairoSpec.Same.fits_sound": {
+    "says": "If the check on two machine states passes, the old state and the new one belong together at the next point of the graph.",
+    "matters": "It turns a yes from the checker into a fact that the main proof can use.",
+    "not": "It is about one pair of states, not the whole run.",
+    "check": {
+      "question": "What must hold before this check means anything?",
+      "answer": "The known facts must be true, and each state must match its symbolic values."
+    }
+  },
+  "hc/HairyCairoSpec.Same.steps": {
+    "says": "If every node of the graph passes its check, then from any related pair of states there is a move that the relation allows.",
+    "matters": "It turns many small checks into one argument about whole runs.",
+    "not": "It assumes one thing about the outside: replies to system calls have the shapes that were declared.",
+    "check": {
+      "question": "Must both programs move at the same time?",
+      "answer": "No. One may move alone, but a rank counts down each time, so it cannot do so for ever."
+    }
+  },
+  "hc/HairyCairoSpec.Same.accepted": {
+    "says": "If the checker accepts the graph, the two programs show the same behaviour: results, panics and calls to the outside.",
+    "matters": "Code can be made better while users see no difference.",
+    "not": "Gas and prices are not compared. It also assumes that replies from outside have the shapes that were declared.",
+    "check": {
+      "question": "Do the two programs need to have the same code?",
+      "answer": "No. The claim is about what can be seen from outside."
+    }
+  },
+  "vm/CairoVM.Hints.supply_frame": {
+    "says": "If a hint succeeds without naming a cell, that cell reads as before. An empty one stays empty.",
+    "matters": "A hint cannot quietly fill a cell that it did not list.",
+    "not": "It says nothing about the cells it did list. “Hint safety” does.",
+    "check": {
+      "question": "A hint lists cells 3 and 4. Cell 5 was empty. What is it now?",
+      "answer": "Still empty."
+    }
+  },
+  "vm/CairoVM.Hints.supply_complete": {
+    "says": "If one memory fits every old value and every suggested one, and each passes the size checks, the hint succeeds.",
+    "matters": "A hint that makes sense is never refused.",
+    "not": "The hint adds only the cells it lists, not everything in that one memory.",
+    "check": {
+      "question": "When would a hint be refused?",
+      "answer": "When it clashes with a value in memory or with itself, or when a value fails the size check."
+    }
+  },
+  "vm/CairoVM.Decode.Fields.extension_unpack": {
+    "says": "The extension of an instruction is everything above its lowest 63 bits.",
+    "matters": "It says exactly what is left over after the offsets and the flags.",
+    "not": "It does not say what the extension means.",
+    "check": {
+      "question": "A number is below 2⁶³. What is its extension?",
+      "answer": "0. Dividing by 2⁶³ leaves nothing."
+    }
+  },
+  "vm/CairoVM.Builtin.Output.validate_iff": {
+    "says": "For the output builtin, the check also asks that the space set aside is exactly the space used.",
+    "matters": "A program cannot leave unexplained room in its output.",
+    "not": "It does not say what the output means.",
+    "check": {
+      "question": "The output has room for 4 cells and uses 3. Does it pass?",
+      "answer": "No. The two numbers must be equal."
+    }
+  },
+  "vm/CairoVM.Builtin.Output.accepted_stop_cell": {
+    "says": "If the output passes its check and has a stop cell, that cell holds the address just after the last cell used.",
+    "matters": "Whoever reads the output knows where it ends.",
+    "not": "It needs a stop cell to have been named. Without one, it says nothing.",
+    "check": {
+      "question": "The output starts at position 0 and uses 3 cells. Where does the stop cell point?",
+      "answer": "At position 3, the first cell after the output."
+    }
+  },
+  "hc/HairyCairoSpec.Same.binds_sound": {
+    "says": "When an operation gives results, the names that the checker gives them stand for exactly those results.",
+    "matters": "Later checks can use the names and never look at the operation again.",
+    "not": "It needs an operation that the model allows, with the expected number of results.",
+    "check": {
+      "question": "What if a name stood for something else?",
+      "answer": "Every later check that used the name would be about the wrong value."
+    }
+  }
+}

@@ -76,6 +76,10 @@ export function MapConsole({
   station,
   foot,
   tools,
+  legend,
+  caption,
+  mark,
+  seen,
   layer,
 }: {
   map: MapSpec
@@ -95,12 +99,21 @@ export function MapConsole({
   foot?: (id: string) => ReactNode
   /** Stands at the right of the legend. */
   tools?: ReactNode
+  /** Stands in place of the map's own list of lines. */
+  legend?: ReactNode
+  /** The stop the map marks until one is opened, where it is not the map's own start. */
+  mark?: string | undefined
+  /** Stops that are drawn as opened before. */
+  seen?: ReadonlySet<string> | undefined
+  /** Stands under the map, in place of the map's own caption. */
+  caption?: ReactNode
   /** Something that outlives any one station, laid over them all. */
   layer?: ReactNode
 }) {
   const [open, setOpen] = useState(initial)
   /** The station the map marks, which is where an open one came from. */
-  const [last, setLast] = useState(initial ?? map.start)
+  const [latest, setLatest] = useState(initial)
+  const last = latest ?? mark ?? map.start
   /**
    * The stations on the page, each lying over the one before it. There is more than one only
    * while the next stop covers the last, and one outlasts `open` while it returns to the map.
@@ -127,7 +140,7 @@ export function MapConsole({
       if (open !== null) setHeld([open])
       return
     }
-    if (stationOf(map, id) !== null) setLast(id)
+    if (stationOf(map, id) !== null) setLatest(id)
     if (open === null) {
       setHeld([id])
       setLanded(landed.filter((other) => other === id && held.includes(id)))
@@ -231,15 +244,23 @@ export function MapConsole({
       >
         <div className="map" inert={open !== null}>
           <div className="legend">
-            {map.manifest.tracks.map((line) => (
-              <span key={line.name} style={lineStyle(line.color)}>
-                {line.name}
-              </span>
-            ))}
+            {legend ??
+              map.manifest.tracks.map((line) => (
+                <span key={line.name} style={lineStyle(line.color)}>
+                  {line.name}
+                </span>
+              ))}
             {tools === undefined ? null : <div>{tools}</div>}
           </div>
-          <Network map={map} active={last} hrefOf={pathOf} onOpen={visit} onNear={warm} />
-          <p>{map.caption}</p>
+          <Network
+            map={map}
+            active={last}
+            seen={seen}
+            hrefOf={pathOf}
+            onOpen={visit}
+            onNear={warm}
+          />
+          <p>{caption ?? map.caption}</p>
         </div>
         {held.map((id) => (
           <Held

@@ -34,6 +34,7 @@ export function Jump({
   site,
   destinations: own = NONE,
   inPlace = false,
+  placeholder = "Find a race or station…",
   action,
 }: {
   site?: Site
@@ -41,6 +42,7 @@ export function Jump({
   destinations?: readonly Destination[]
   /** They belong to the map on this page, which opens them without loading the page again. */
   inPlace?: boolean
+  placeholder?: string
   /** Something this page can do, offered as the last row. */
   action?: { label: string; run: () => void }
 }) {
@@ -118,7 +120,7 @@ export function Jump({
             ref={fieldRef}
             aria-label="Filter destinations"
             maxLength={80}
-            placeholder="Find a race or station…"
+            placeholder={placeholder}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)

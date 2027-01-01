@@ -1,7 +1,8 @@
-import type { Atlas } from "@/vendor/proof-atlas/index"
+import type { Atlas, Declaration } from "@/vendor/proof-atlas/index"
 import type { mount as Mount } from "@/vendor/proof-atlas/view"
 
-import { claimsOf, readPlace, type Claim } from "./claim"
+import { claimsOf, fragmentOf, readPlace, type Claim } from "./claim"
+import { inPlainWords, shortNames } from "./plain"
 import { SKIN } from "./skin"
 
 const DATA = "/proofs/atlas.json.gz"
@@ -30,6 +31,12 @@ export function travel(href: string) {
   tellAll()
 }
 
+/** Shows the open claim another way, which is not a step for the back button. */
+export function turnTo(href: string) {
+  window.history.replaceState(window.history.state, "", href)
+  tellConsole()
+}
+
 /** The viewer redraws its panel after each step, so put the focus back on the button just pressed. */
 function keepFocus(root: ShadowRoot, target: EventTarget | null) {
   const button = target instanceof Element ? target.closest("[data-act]") : null
@@ -42,6 +49,26 @@ function keepFocus(root: ShadowRoot, target: EventTarget | null) {
     root.querySelector<HTMLElement>(next)?.focus({ preventScroll: true })
   })
 }
+
+/**
+ * The viewer draws every line of a diagram in one order, so a quiet one can lie over the path under
+ * the pointer where the two share their way. This lays the path over them all, below the boxes.
+ */
+function raisePath(root: ShadowRoot) {
+  root.querySelector(".lit")?.remove()
+  const tracks = root.querySelector(".diagram:not(.tourMap) .tracks")
+  if (tracks?.querySelector(":scope > .track.quiet") == null) return
+  const lit = document.createElementNS("http://www.w3.org/2000/svg", "g")
+  lit.setAttribute("class", "lit")
+  for (const name of ["fill", "stroke-linecap", "stroke-linejoin"])
+    lit.setAttribute(name, tracks.getAttribute(name) ?? "")
+  for (const track of tracks.querySelectorAll(":scope > .track:not(.quiet)"))
+    for (const path of track.children) lit.append(path.cloneNode())
+  tracks.after(lit)
+}
+
+/** How much larger than its frame a diagram may be before it is better read in parts. */
+const MOST_OVER = 1.2
 
 let groups = 0
 /** One of a set is open at a time, as on the rest of the site. Any the viewer opens together stay. */
@@ -84,10 +111,13 @@ function createViewer() {
   let mount: typeof Mount | null = null
   let atlas: Atlas | null = null
   let claimOf: ((id: string) => Claim | undefined) | null = null
+  let nodes: ReadonlyMap<string, Declaration> = new Map()
   let view: ReturnType<typeof Mount> | null = null
   let shelf: HTMLElement | null = null
   /** The fragment the viewer shows. */
   let shown = ""
+  /** What the address said before the viewer followed it. */
+  let asked = ""
   /** True while the viewer follows the address, and not the other way round. */
   let following = false
   let picture: Picture | null = null
@@ -108,6 +138,7 @@ function createViewer() {
     const copy = document.createElement("div")
     copy.className = "claim-view"
     copy.dataset["still"] = ""
+    if (host.dataset["tour"] !== undefined) copy.dataset["tour"] = ""
     const inside = copy.attachShadow({ mode: "open" })
     inside.adoptedStyleSheets = [own, skin]
     inside.append(app.cloneNode(true))
@@ -130,7 +161,11 @@ function createViewer() {
     shown = hash
     if (following) return
     // The viewer has gone to its own map. This page has one already.
-    if (readPlace(hash)?.overview === true)
+    const place = readPlace(hash)
+    // Chosen in a dialog over the map or over a claim being read, so this one is to be read as well.
+    if (place !== null && host.parentElement === shelf && place.tour === null && place.to === null)
+      window.history.replaceState(window.history.state, "", fragmentOf(place.id))
+    else if (place?.overview === true)
       window.history.replaceState(window.history.state, "", pathname + search)
     tellConsole()
     window.clearTimeout(pictureAgain)
@@ -162,6 +197,23 @@ function createViewer() {
         ?.focus()
   }
 
+  /** The viewer starts a deep diagram at a size that is easy to read. One that just misses is shown whole. */
+  function showAll() {
+    const stage = find(".stage")?.getBoundingClientRect()
+    const boxes = [...root.querySelectorAll(".diagram .paper > rect:first-child")].map((box) =>
+      box.getBoundingClientRect(),
+    )
+    if (stage === undefined || stage.height === 0 || boxes.length === 0) return
+    const top = Math.min(...boxes.map((box) => box.top))
+    const bottom = Math.max(...boxes.map((box) => box.bottom))
+    const left = Math.min(...boxes.map((box) => box.left))
+    const right = Math.max(...boxes.map((box) => box.right))
+    const isWhole =
+      top >= stage.top && bottom <= stage.bottom && left >= stage.left && right <= stage.right
+    const size = Math.max((bottom - top) / stage.height, (right - left) / stage.width)
+    if (!isWhole && size <= MOST_OVER) find('[data-act="fit"]')?.click()
+  }
+
   function start() {
     if (view !== null || mount === null || atlas === null || host.parentElement === null) return
     // In a claim that has already landed, the diagram need not wait for the panels.
@@ -171,16 +223,28 @@ function createViewer() {
     view = mount(host, atlas, { syncHash: true, theme: siteTheme(), onSelect: chosen })
     host.dataset["ready"] = ""
     own.replaceSync(root.querySelector("style")?.textContent ?? "")
-    // The viewer writes an address as it starts. The map keeps its own.
-    if (readPlace(hash) === null) window.history.replaceState(before, "", href)
+    // The viewer writes an address as it starts. The map keeps its own, and so does a claim being read.
+    if (readPlace(hash)?.reading !== false) window.history.replaceState(before, "", href)
     shown = window.location.hash
     const app = find(".app")
     if (app !== null) {
       new MutationObserver(dialogs).observe(app, { childList: true })
-      new MutationObserver(() => {
+      const tidy = (isDrawn: boolean) => {
+        const { tour } = readPlace(window.location.hash) ?? { tour: null }
+        host.toggleAttribute("data-tour", tour !== null)
         groupAccordions(app)
+        inPlainWords(app)
+        if (!isDrawn) return
+        shortNames(app)
+        showAll()
+      }
+      new MutationObserver((changes) => {
+        tidy(changes.some(({ target }) => target instanceof Element && target.matches(".layer")))
       }).observe(app, { childList: true, subtree: true })
-      groupAccordions(app)
+      tidy(true)
+      // The viewer's own observer, which draws for the new size, was there first.
+      const stage = find(".stage")
+      if (stage !== null) new ResizeObserver(showAll).observe(stage)
     }
     const note = () => {
       shown = window.location.hash
@@ -189,26 +253,52 @@ function createViewer() {
       "click",
       (event) => {
         note()
-        keepFocus(root, event.target)
+        if (event.isTrusted) keepFocus(root, event.target)
       },
       { signal },
     )
     root.addEventListener("change", note, { signal })
+    // The viewer has marked the path by the time these reach the root.
+    for (const event of ["pointerover", "pointerout", "focusin", "focusout"])
+      root.addEventListener(
+        event,
+        () => {
+          raisePath(root)
+        },
+        { signal },
+      )
     // These two stand on either side of the viewer's own listener.
     window.addEventListener(
       "popstate",
       () => {
         following = false
+        // The viewer follows a claim that is only being read, and writes an address of its own over it.
+        if (asked !== window.location.hash && readPlace(asked)?.reading === true)
+          window.history.replaceState(window.history.state, "", asked)
         note()
       },
       { signal },
     )
   }
   root.addEventListener("click", keepPicture, { capture: true, signal })
+  root.addEventListener(
+    "click",
+    (event) => {
+      // A diagram of one box offers its Lean, which this page has in a place of its own.
+      const button =
+        event.target instanceof Element ? event.target.closest('[data-act="play"]') : null
+      const id = readPlace(window.location.hash)?.id
+      if (button?.textContent !== "Read it" || id === undefined) return
+      event.stopImmediatePropagation()
+      turnTo(fragmentOf(id))
+    },
+    { capture: true, signal },
+  )
   window.addEventListener(
     "popstate",
     () => {
       following = true
+      asked = window.location.hash
       keepPicture()
     },
     { capture: true, signal },
@@ -229,6 +319,7 @@ function createViewer() {
         mount = code.mount
         atlas = data
         claimOf = claimsOf(data)
+        nodes = new Map(data.nodes.map((node) => [node.id, node]))
         // Starting takes a moment, which would hold up a movement. The claim starts it once landed.
         if (!isMoving()) start()
         change("loaded")
@@ -273,6 +364,7 @@ function createViewer() {
     press: (act: string) => void press(act),
     state: () => state,
     claim: (id: string) => claimOf?.(id),
+    node: (id: string) => nodes.get(id),
     subscribe(listener: () => void) {
       listeners.add(listener)
       return () => {
@@ -297,6 +389,15 @@ function createViewer() {
       slot.append(host)
       // The edge that uncovers the next claim draws it as well.
       if (left !== undefined) for (const animation of root.getAnimations()) animation.finish()
+    },
+    /** Leaves a picture in a claim that gives way to one without a diagram, and goes back to the shelf. */
+    rest(slot: HTMLElement) {
+      queueMicrotask(() => {
+        if (host.parentElement !== slot || shelf === null) return
+        const still = view?.selected === slot.dataset["claim"] ? takePicture() : picture
+        still?.hang(slot)
+        shelf.append(host)
+      })
     },
     /** Shows what the address names, now that the page has moved there. */
     follow() {

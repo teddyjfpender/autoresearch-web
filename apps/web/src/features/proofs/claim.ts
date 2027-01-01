@@ -26,7 +26,10 @@ export interface Claim {
 /** A chain of claims, each of them used by the one before it. */
 export interface Tour {
   title: string
+  intro: string
   steps: readonly string[]
+  /** What to look for at each step. */
+  whys: readonly string[]
 }
 
 const MOST_USES = 40
@@ -93,12 +96,29 @@ export function claimsOf(atlas: Atlas) {
   }
 }
 
-/** The address of a claim with what it rests on, one level deep. The viewer writes its own the same way. */
-export const fragmentOf = (id: string) =>
+/** The address of a claim, opened to be read. */
+export const fragmentOf = (id: string) => `#${new URLSearchParams({ id }).toString()}`
+
+/** The same claim in a diagram of what it rests on, one level deep. The viewer writes its own the same way. */
+export const diagramOf = (id: string) =>
   `#${new URLSearchParams({ id, layout: "tree", view: "proof", relation: "proof", depth: "1" }).toString()}`
 
 export const tourFragment = (tour: number, step: number, id: string) =>
   `#${new URLSearchParams({ id, layout: "circle", view: "network", relation: "proof", tour: String(tour), step: String(step) }).toString()}`
+
+const READ = "read"
+/** The same place on a tour or a route, to be read instead of drawn. */
+export const readingOf = (hash: string) => {
+  const place = new URLSearchParams(hash.slice(1))
+  place.set(READ, "1")
+  return `#${place.toString()}`
+}
+/** And back to its drawing. */
+export const drawingOf = (hash: string) => {
+  const place = new URLSearchParams(hash.slice(1))
+  place.delete(READ)
+  return `#${place.toString()}`
+}
 
 /** What a fragment of the viewer names, as far as the page around it needs to know. */
 export interface Place {
@@ -109,6 +129,8 @@ export interface Place {
   to: string | null
   /** The viewer's own map, which this page draws itself. */
   overview: boolean
+  /** The claim is to be read, and not shown in the viewer. */
+  reading: boolean
 }
 
 export function readPlace(hash: string): Place | null {
@@ -124,6 +146,7 @@ export function readPlace(hash: string): Place | null {
     step: Number(read.get("step")),
     to,
     overview: walking && tour === null && to === null,
+    reading: !read.has("view") || read.has(READ),
   }
 }
 

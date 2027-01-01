@@ -6,12 +6,15 @@ import { widthOf, type MapSpec } from "./map-spec"
 export function Network({
   map,
   active,
+  seen,
   hrefOf,
   onOpen,
   onNear,
 }: {
   map: MapSpec
   active: string
+  /** Stops that were opened before. */
+  seen?: ReadonlySet<string> | undefined
   hrefOf: (id: string) => string
   /** Opens a station in the place of the map. */
   onOpen: (id: string) => void
@@ -126,6 +129,7 @@ export function Network({
                 onPointerEnter={() => onNear?.(id)}
                 onFocus={() => onNear?.(id)}
                 data-stop={id}
+                data-seen={seen?.has(id) === true ? "" : undefined}
                 href={hrefOf(id)}
                 onClick={(event) => {
                   if (event.metaKey || event.ctrlKey || event.shiftKey) return
