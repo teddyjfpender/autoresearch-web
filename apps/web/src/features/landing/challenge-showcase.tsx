@@ -30,6 +30,7 @@ function ChallengeCard({ challenge, progress, highlight }: ShowcaseEntry) {
       : { figure: null, label: "No one has beaten the baseline yet" }
   return (
     <ShowcaseCard
+      plate="cascade"
       href={routes.challenge(challenge.slug)}
       status={<StatusBadge status={challenge.status} />}
       name={challenge.name}

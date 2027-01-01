@@ -11,6 +11,7 @@ import { SectionLink } from "../site/section-link"
  * Everything else about a challenge lives on its own page.
  */
 export function ShowcaseCard({
+  plate,
   href,
   status,
   name,
@@ -18,6 +19,7 @@ export function ShowcaseCard({
   figure,
   label,
 }: {
+  plate: "cascade" | "qubit" | "script"
   href: Route
   status: ReactNode
   name: string
@@ -31,8 +33,11 @@ export function ShowcaseCard({
   return (
     <Spotlight className="group/card h-full">
       <SectionLink href={href} className="flex h-full min-h-[21rem] flex-col p-6 sm:p-7">
-        <div>{status}</div>
-        <div className="mt-10">
+        <div data-plate={plate} className="race-tile">
+          {status}
+          <div aria-hidden="true" className="race-art" />
+        </div>
+        <div className="mt-4">
           <p
             className={
               figure === null

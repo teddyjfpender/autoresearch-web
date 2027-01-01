@@ -272,3 +272,23 @@ convert field.png -quality 94 apps/web/public/field.webp
    Keep the prior baseline immutable. Link each accepted result to its parent,
    author, reproducer, source diff and raw observations. Open the next experiment
    against the largest remaining measured cost on the critical path.
+
+### Visual system and checks
+
+The challenge plates use the editable Bleed frames in `design/`. Export the dark
+matte as transparent to preserve both page themes. Use Bleed CLI 0.1.0 and
+ImageMagick from the repository root.
+
+```sh
+for plate in cascade qubit script; do
+  bleed --file "design/$plate.bleed" render --renderer cpu --node n_1:2 -o "/tmp/$plate.png"
+  convert "/tmp/$plate.png" -transparent black -quality 94 "apps/web/public/$plate.webp"
+done
+node --test scripts/test-atlas.mjs
+```
+
+The SVG map uses a 900 × 450 coordinate system. Each node has a station position
+in `network.tsx` and a proposed input and output in the manifest. The lines
+illustrate possible routes, never live measurements. To review a change, test
+the station permalink, back navigation, brief download, pause control, reduced
+motion and the compact mobile list. Check both themes.

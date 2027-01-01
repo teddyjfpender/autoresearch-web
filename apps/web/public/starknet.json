@@ -10,11 +10,23 @@
     {
       "name": "Execution alternatives",
       "color": "#aa9bff",
-      "steps": ["c", "blood", "vm-c", "vm-blood"]
+      "steps": ["c", "vm-c", "blood", "vm-blood"]
     },
-    { "name": "Assurance", "color": "#61dcca", "steps": ["hairy", "lean", "oracle"] },
-    { "name": "Browser", "color": "#f795c9", "steps": ["wasm", "tstwo"] },
-    { "name": "Ethereum", "color": "#86c7ff", "steps": ["rv64"] }
+    {
+      "name": "Assurance",
+      "color": "#61dcca",
+      "steps": ["hairy", "lean", "oracle"]
+    },
+    {
+      "name": "Browser",
+      "color": "#f795c9",
+      "steps": ["wasm", "tstwo"]
+    },
+    {
+      "name": "Ethereum",
+      "color": "#86c7ff",
+      "steps": ["rv64"]
+    }
   ],
   "nodes": {
     "jezero": [
@@ -145,5 +157,71 @@
       "Verified gas / second",
       "Match Ethereum outputs and verify the proof. Keep scores separate from Starknet."
     ]
+  },
+  "interfaces": {
+    "jezero": {
+      "input": "Chain profile",
+      "output": "Pinned block"
+    },
+    "node": {
+      "input": "Block + parent state",
+      "output": "Replay result"
+    },
+    "executor": {
+      "input": "Ordered transactions",
+      "output": "Receipts + state diff"
+    },
+    "snos": {
+      "input": "Block + state witness",
+      "output": "Cairo PIE"
+    },
+    "cairo": {
+      "input": "Adapted PIE",
+      "output": "Recursive proof"
+    },
+    "verify": {
+      "input": "Proof + public inputs",
+      "output": "Decision"
+    },
+    "c": {
+      "input": "Transactions + state",
+      "output": "Receipts + diff"
+    },
+    "blood": {
+      "input": "Transactions + state",
+      "output": "Receipts + diff"
+    },
+    "vm-c": {
+      "input": "Cairo program",
+      "output": "Trace + memory"
+    },
+    "vm-blood": {
+      "input": "Cairo program",
+      "output": "Trace + memory"
+    },
+    "hairy": {
+      "input": "Contract + claims",
+      "output": "Proof obligations"
+    },
+    "lean": {
+      "input": "Steps + memory",
+      "output": "Trace checks"
+    },
+    "oracle": {
+      "input": "Effects + receipts",
+      "output": "Parity report"
+    },
+    "wasm": {
+      "input": "Program + inputs",
+      "output": "Browser witness"
+    },
+    "tstwo": {
+      "input": "Browser witness",
+      "output": "Cairo proof"
+    },
+    "rv64": {
+      "input": "Ethereum block",
+      "output": "Execution proof"
+    }
   }
 }

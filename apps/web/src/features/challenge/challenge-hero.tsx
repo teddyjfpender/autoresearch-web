@@ -151,7 +151,11 @@ export function ChallengeHero({
           ]
 
   return (
-    <section id="overview" className="relative scroll-mt-24 pt-24 pb-10 sm:pt-28">
+    <section
+      id="overview"
+      data-plate="cascade"
+      className="relative scroll-mt-24 pt-24 pb-10 sm:pt-28"
+    >
       <Container>
         <Reveal y={8}>
           <nav aria-label="Breadcrumb">
@@ -196,6 +200,7 @@ export function ChallengeHero({
             </Reveal>
           </div>
           <Reveal delay={0.3}>
+            <div aria-hidden="true" className="race-art" />{" "}
             <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4 lg:grid-cols-2">
               {stats.map((stat) => (
                 <div key={stat.label} className="border-l border-line pl-4">

@@ -19,6 +19,7 @@ export function ScriptCard({ challenge }: { challenge: ScriptChallenge }) {
   const beaten = lead !== null && lead.reduction > 0
   return (
     <ShowcaseCard
+      plate="script"
       href={routes.challenge(challenge.slug)}
       status={<StatusBadge status={challenge.status} />}
       name={challenge.name}

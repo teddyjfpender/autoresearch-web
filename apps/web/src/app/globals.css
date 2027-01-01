@@ -79,3 +79,132 @@ html.lenis body {
 [data-hairline] > svg .dot.m {
   fill: var(--hl-edge);
 }
+/* The artwork is rendered in Bleed. Registration marks stay fixed as the field rotates. */
+.instrument {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  width: min(100%, 56vh);
+  margin: auto;
+  background:
+    linear-gradient(var(--ar-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ar-line) 1px, transparent 1px);
+  background-size: 12.5% 12.5%;
+  mask-image: radial-gradient(ellipse, black 68%, transparent 78%);
+}
+.instrument i,
+.vortex,
+.dial {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+}
+.instrument i {
+  border: 1px solid var(--ar-line-strong);
+}
+.instrument i:nth-child(3) {
+  inset: 8%;
+}
+.instrument i:nth-child(4) {
+  inset: 13%;
+}
+.dial {
+  background: repeating-conic-gradient(var(--ar-fg-muted) 0deg 0.24deg, transparent 0.24deg 3deg);
+  mask-image: radial-gradient(closest-side, transparent 97%, black 97%);
+  inset: 5%;
+}
+.vortex {
+  inset: 9%;
+  background: #101014 url(/field.webp) center / auto 108% no-repeat;
+  mask-image: radial-gradient(closest-side, black 98%, transparent);
+}
+.observatory {
+  background: radial-gradient(ellipse at 72% 41%, #9273ff13, transparent 51%);
+}
+.observatory h1 {
+  font-size: clamp(4.5rem, 8.8vw, 9.25rem);
+  line-height: 0.92;
+}
+[data-plate="cascade"] {
+  --art: url(/cascade.webp);
+}
+[data-plate="qubit"] {
+  --art: url(/qubit.webp);
+}
+[data-plate="script"] {
+  --art: url(/script.webp);
+}
+.race-art {
+  background: var(--art) center/contain no-repeat;
+  height: 145px;
+  mix-blend-mode: screen;
+}
+[data-theme="light"] .race-art {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: multiply;
+}
+.race-tile .race-art {
+  transition: transform 0.6s;
+}
+a:hover .race-tile .race-art {
+  transform: scale(1.08) rotate(-4deg);
+}
+#overview .race-art {
+  height: 150px;
+  margin-bottom: 1rem;
+  background-position: left center;
+}
+#overview[data-plate] {
+  background: linear-gradient(165deg, #9273ff0e, transparent 64%);
+  border-bottom: 1px solid var(--ar-line);
+}
+@media (min-width: 1100px) {
+  #overview .race-art {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 31%;
+    height: auto;
+    background-position: center;
+  }
+  #overview dl {
+    padding-right: 35%;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.4rem;
+  }
+  #overview dl > div > * {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #overview .race-art + dl {
+    position: relative;
+  }
+  #overview [class*="lg:items-end"] > div:last-child {
+    position: relative;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vortex {
+    animation: orbit 24s linear infinite;
+  }
+  .dial {
+    animation: orbit 80s linear infinite reverse;
+  }
+  #overview .race-art {
+    animation: float-art 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes float-art {
+  from {
+    transform: translateY(-6px) rotate(-4deg);
+  }
+  to {
+    transform: translateY(6px) rotate(4deg);
+  }
+}

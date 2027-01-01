@@ -1,0 +1,107 @@
+import stack from "../../../public/starknet.json"
+
+type Station = keyof typeof stack.nodes
+// A 900 × 450 drafting grid shared by the rails and station hit targets.
+const positions: Record<Station, [number, number]> = {
+  jezero: [58, 136],
+  node: [198, 136],
+  executor: [352, 136],
+  snos: [507, 136],
+  cairo: [670, 136],
+  verify: [838, 136],
+  hairy: [198, 42],
+  lean: [352, 42],
+  oracle: [570, 42],
+  c: [507, 228],
+  "vm-c": [670, 228],
+  blood: [507, 312],
+  "vm-blood": [670, 312],
+  wasm: [826, 264],
+  tstwo: [826, 400],
+  rv64: [198, 400],
+}
+const rails = [
+  { track: 0, d: "M58 136H838" },
+  { track: 1, d: "M352 136V194Q352 228 386 228H670" },
+  { track: 1, d: "M352 193V278Q352 312 386 312H670" },
+  { track: 2, d: "M198 42H570", reference: true },
+  { track: 2, d: "M352 42V136", reference: true },
+  { track: 3, d: "M670 228H792Q826 228 826 262V400" },
+  { track: 4, d: "M58 400H352" },
+]
+export function Network({ active }: { active: Station }) {
+  return (
+    <div className="drawing">
+      <svg viewBox="0 0 900 450" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="#34343d" />
+          </pattern>
+        </defs>
+        <rect width="900" height="450" fill="url(#grid)" />
+        {rails.map(({ track, d, reference = false }) => (
+          <g key={d} stroke={stack.tracks[track]?.color} fill="none">
+            <path
+              d={d}
+              strokeWidth="4"
+              strokeDasharray={reference ? "5 7" : undefined}
+              opacity={reference ? 0.9 : 0.62}
+            />
+            {reference ? null : (
+              <path
+                d={d}
+                className="pulse"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeDasharray="10 170"
+              />
+            )}
+          </g>
+        ))}
+        <g fill="#aaaab7" fontSize="13" fontFamily="monospace">
+          <text x="39" y="48">
+            CHECKS
+          </text>
+          <text x="43" y="243">
+            EXECUTION
+          </text>
+          <text x="43" y="261">
+            VARIANTS
+          </text>
+          <text x="40" y="373">
+            ETHEREUM
+          </text>
+          <text x="44" y="426">
+            Block
+          </text>
+          <text x="307" y="426">
+            Proof
+          </text>
+          <text x="417" y="409">
+            Separate benchmark
+          </text>
+        </g>
+      </svg>
+      {stack.tracks.map(({ name, color, steps }) => (
+        <div className="route" key={name} style={{ color }}>
+          <strong>{name}</strong>
+          {steps.map((id) => {
+            const station = id as Station
+            const [x, y] = positions[station]
+            return (
+              <a
+                key={id}
+                href={"#" + id}
+                style={{ left: String(x / 9) + "%", top: String(y / 4.5) + "%" }}
+                aria-current={active === id ? "true" : undefined}
+              >
+                <i />
+                <b>{stack.nodes[station][0]}</b>
+              </a>
+            )
+          })}
+        </div>
+      ))}
+    </div>
+  )
+}

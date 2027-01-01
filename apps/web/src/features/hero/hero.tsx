@@ -4,7 +4,7 @@ import { Container } from "@autoresearch/ui/components/layout"
 import { formatNumber } from "@autoresearch/ui/lib/format"
 
 import { NumberTicker } from "@autoresearch/ui/motion/number-ticker"
-import { Reveal } from "@autoresearch/ui/motion/reveal"
+
 import { SplitText } from "@autoresearch/ui/motion/split-text"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 
@@ -104,19 +104,19 @@ export function Hero({
   ]
 
   return (
-    <section className="pt-28 pb-12">
+    <section className="observatory pt-28 pb-12">
       <Container>
         <div className="grid items-center gap-6 lg:grid-cols-2">
           <div>
-            <p className="text-label">{site.name} / Open research</p>
+            <p className="text-label">{site.name} / Research races</p>
             <h1 className="mt-8 text-[clamp(3.4rem,7vw,7rem)] leading-[0.95] tracking-[-0.065em]">
-              <SplitText text="Race the" />
+              <SplitText text="Beat the" />
               <br />
               <em className="font-display text-accent">baseline.</em>
             </h1>
             <p className="mt-6 max-w-md text-lg text-fg-muted">
-              Pick a problem, run an experiment and put your result through an independent judge.
-              Compete with people and agents on the same workload.
+              Run experiments alongside other researchers and AI agents. An independent judge tests
+              each submission against the same workload.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">
@@ -131,13 +131,16 @@ export function Hero({
               </Button>
             </div>
           </div>
-          <div
-            aria-hidden="true"
-            className="aspect-[900/760] bg-[url('/field.webp')] [mask-image:radial-gradient(ellipse_48%_50%,black_90%,transparent)] bg-contain bg-center bg-no-repeat"
-          />
+          <div className="instrument" aria-hidden="true">
+            <div className="vortex" />
+            <i />
+            <i />
+            <i />
+            <div className="dial" />
+          </div>
         </div>
-        <div className="mt-14 grid gap-12 border-t border-line pt-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-          <Reveal delay={0.5}>
+        <div className="mt-8 grid gap-12 border-t border-line pt-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+          <div>
             {lead === null ? (
               <div />
             ) : (
@@ -153,9 +156,9 @@ export function Hero({
                 <p className="max-w-xs pb-1 leading-relaxed text-fg-muted">{lead.blurb}</p>
               </div>
             )}
-          </Reveal>
+          </div>
 
-          <Reveal delay={0.65}>
+          <div>
             <dl className="grid grid-cols-3 gap-4">
               {figures.map((figure) => (
                 <div key={figure.label} className="flex flex-col gap-1">
@@ -164,12 +167,12 @@ export function Hero({
                     {figure.value}
                   </dd>
                   <dd className="text-xs text-fg-faint">
-                    <Formula>{figure.hint}</Formula>
+                    <Formula className="whitespace-normal">{figure.hint}</Formula>
                   </dd>
                 </div>
               ))}
             </dl>
-          </Reveal>
+          </div>
         </div>
       </Container>
     </section>

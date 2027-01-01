@@ -16,7 +16,7 @@ export default function Stack() {
       </nav>
       <header>
         <div>
-          <small>01 / Open engineering</small>
+          <small>Open research / Stack atlas</small>
           <h1>
             Starknet<span>.</span>
           </h1>
@@ -27,8 +27,61 @@ export default function Stack() {
         </div>
       </header>
       <Atlas />
+      <section className="domains">
+        <small>02 / Inside Perseverance</small>
+        <h2>From admission to state.</h2>
+        <p>
+          Inspect each responsibility to see what to measure. This conceptual view separates node
+          work from the proof benchmark.
+        </p>
+        <div className="stages">
+          {[
+            [
+              "RPC",
+              "Serve reads and receive submissions.",
+              "p95 response time by method and queue depth",
+            ],
+            [
+              "Admission",
+              "Validate and queue transactions.",
+              "Time to acceptance and rejected transactions by reason",
+            ],
+            [
+              "Block production",
+              "Order a batch and prepare a candidate.",
+              "Batch fill time and block construction latency",
+            ],
+            [
+              "Execution",
+              "Run the ordered batch and derive the state diff.",
+              "Receipts per second and re-execution rate",
+            ],
+            ["Consensus", "Reach agreement on the proposed block.", "Time to decision by round"],
+            ["State", "Persist the agreed transition.", "Commit latency and bytes written"],
+            [
+              "Sync",
+              "Catch up from peers and check local state.",
+              "Verified blocks per second and head lag",
+            ],
+            [
+              "Signatures",
+              "Check signatures at the relevant protocol boundaries.",
+              "Validation time by transaction type",
+            ],
+          ].map(([title, role, metric], index) => (
+            <details key={title}>
+              <summary>
+                <small>0{index + 1}</small>
+                {title}
+              </summary>
+              <p>{role}</p>
+              <b>{metric}</b>
+            </details>
+          ))}
+        </div>
+      </section>
       <section>
-        <small>02 / First shared experiment</small>
+        <small>03 / First shared experiment</small>
         <h2>Reproduce one block.</h2>
         <div className="protocol">
           <p>
