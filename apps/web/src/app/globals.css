@@ -126,20 +126,38 @@ html.lenis body {
   }
 }
 
-/* A stop on the home page opens and closes smoothly where the browser can animate to auto. */
+/*
+ * A heading that opens in place (features/fold). Its track goes between 0fr and 1fr, which every
+ * browser with ::details-content can animate. An older one opens the fold at once. The mark turns
+ * in the same movement.
+ */
+.fold {
+  --fold-ease: cubic-bezier(0.3, 0.6, 0.1, 1);
+  --fold: 450ms var(--fold-ease);
+}
+.fold::details-content {
+  display: grid;
+  grid-template: 0fr / minmax(0, 1fr);
+  align-items: start;
+  overflow-y: clip;
+}
+.fold[open]::details-content {
+  grid-template-rows: 1fr;
+}
+.fold-body {
+  min-height: 0;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .stop {
-    interpolate-size: allow-keywords;
-  }
-  .stop::details-content {
-    block-size: 0;
-    overflow: clip;
+  /* Safari holds still anything that moves inside this box while it closes, so the box moves. */
+  .fold::details-content {
     transition:
-      block-size 450ms var(--ar-ease-out-expo),
-      content-visibility 450ms allow-discrete;
+      grid-template-rows var(--fold),
+      content-visibility var(--fold) allow-discrete;
   }
-  .stop[open]::details-content {
-    block-size: auto;
+  .fold-mark {
+    transition:
+      rotate var(--fold),
+      color 200ms;
   }
 }
 

@@ -13,6 +13,8 @@ import {
   submissionResults,
   type StwoEthereumChallenge,
 } from "@/data/stwo-ethereum/source"
+import { Fold } from "@/features/fold/fold"
+import { Folds } from "@/features/fold/folds"
 import { AgentPromptDialog } from "@/features/participate/agent-prompt-dialog"
 import { contributePrompt } from "@/features/stwo-ethereum/contribute-prompt"
 import type { Crew, CrewMember } from "@/lib/crew"
@@ -22,7 +24,6 @@ import { routes } from "@/lib/routes"
 import { station, stationBrief, waysIn } from "@/lib/station"
 
 import { CopyButton } from "./copy-button"
-import { HoldScroll } from "./hold-scroll"
 
 /** Names the people on a stop. Undefined means we could not find out, so it says nothing. */
 function People({ members, empty }: { members: readonly CrewMember[] | undefined; empty: string }) {
@@ -146,58 +147,65 @@ function Stop({
   const { input, output, task, implementations } = station(challenge.id)
   return (
     <li>
-      <details name="stack" className="stop group/stop" open={open !== undefined}>
-        <summary className="relative grid min-h-17 cursor-pointer list-none grid-cols-[1.5rem_minmax(0,1fr)_auto_1rem] items-center gap-x-4 py-3 lg:grid-cols-[1.5rem_minmax(0,1.25fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_6.5rem_1rem] lg:gap-x-5 [&::-webkit-details-marker]:hidden">
-          <span
-            aria-hidden
-            hidden={first && last}
-            className={cn(
-              "absolute left-[0.5625rem] w-1.5",
-              first ? "top-6 lg:top-1/2" : "top-0",
-              last ? "h-6 lg:bottom-1/2 lg:h-auto" : "bottom-0",
-            )}
-            style={{ background: color }}
-          />
-          <span
-            aria-hidden
-            className="relative size-5.5 justify-self-center rounded-full border-4 bg-bg transition-[scale,background-color] duration-200 group-open/stop:bg-current group-hover/stop:scale-120"
-            style={{ borderColor: color, color }}
-          />
-          <span className="flex items-center gap-3 text-lg leading-tight tracking-tight sm:text-xl">
-            {open?.name ?? challenge.name}
-            {members === undefined || members.length === 0 ? null : (
-              <span className="inline-flex -space-x-1.5">
-                {members.slice(0, 3).map((member) => (
-                  <Avatar
-                    key={member.login}
-                    name={member.login}
-                    src={member.avatarUrl}
-                    size="xs"
-                    title={`@${member.login}`}
-                  />
-                ))}
-              </span>
-            )}
-          </span>
-          <span className="col-start-2 col-end-4 row-start-2 mt-1 text-sm text-fg-muted lg:col-start-3 lg:col-end-4 lg:row-start-1 lg:mt-0">
-            {challenge.role}
-          </span>
-          <span className="col-start-2 col-end-4 row-start-3 mt-1 font-mono text-xs text-fg-faint lg:col-start-4 lg:col-end-5 lg:row-start-1 lg:mt-0">
-            {score === undefined
-              ? challenge.metric
-              : `${score.value.toFixed(score.decimals)}${score.suffix} per block`}
-          </span>
-          <Badge
-            tone={open ? "solid" : "neutral"}
-            className="col-start-3 row-start-1 justify-self-end lg:col-start-5"
-          >
-            {open ? "Open now" : "Coming soon"}
-          </Badge>
-          <Plus
-            aria-hidden
-            className="col-start-4 row-start-1 size-4 text-fg-faint transition-[rotate,color] duration-200 group-open/stop:rotate-45 group-hover/stop:text-fg lg:col-start-6"
-          />
-        </summary>
+      <Fold
+        name="stack"
+        className="group/stop"
+        open={open !== undefined}
+        summaryClassName="relative grid min-h-17 cursor-pointer list-none grid-cols-[1.5rem_minmax(0,1fr)_auto_1rem] items-center gap-x-4 py-3 lg:grid-cols-[1.5rem_minmax(0,1.25fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_6.5rem_1rem] lg:gap-x-5 [&::-webkit-details-marker]:hidden"
+        summary={
+          <>
+            <span
+              aria-hidden
+              hidden={first && last}
+              className={cn(
+                "absolute left-[0.5625rem] w-1.5",
+                first ? "top-6 lg:top-1/2" : "top-0",
+                last ? "h-6 lg:bottom-1/2 lg:h-auto" : "bottom-0",
+              )}
+              style={{ background: color }}
+            />
+            <span
+              aria-hidden
+              className="relative size-5.5 justify-self-center rounded-full border-4 bg-bg transition-[scale,background-color] duration-200 group-open/stop:bg-current group-hover/stop:scale-120"
+              style={{ borderColor: color, color }}
+            />
+            <span className="flex items-center gap-3 text-lg leading-tight tracking-tight sm:text-xl">
+              {open?.name ?? challenge.name}
+              {members === undefined || members.length === 0 ? null : (
+                <span className="inline-flex -space-x-1.5">
+                  {members.slice(0, 3).map((member) => (
+                    <Avatar
+                      key={member.login}
+                      name={member.login}
+                      src={member.avatarUrl}
+                      size="xs"
+                      title={`@${member.login}`}
+                    />
+                  ))}
+                </span>
+              )}
+            </span>
+            <span className="col-start-2 col-end-4 row-start-2 mt-1 text-sm text-fg-muted lg:col-start-3 lg:col-end-4 lg:row-start-1 lg:mt-0">
+              {challenge.role}
+            </span>
+            <span className="col-start-2 col-end-4 row-start-3 mt-1 font-mono text-xs text-fg-faint lg:col-start-4 lg:col-end-5 lg:row-start-1 lg:mt-0">
+              {score === undefined
+                ? challenge.metric
+                : `${score.value.toFixed(score.decimals)}${score.suffix} per block`}
+            </span>
+            <Badge
+              tone={open ? "solid" : "neutral"}
+              className="col-start-3 row-start-1 justify-self-end lg:col-start-5"
+            >
+              {open ? "Open now" : "Coming soon"}
+            </Badge>
+            <Plus
+              aria-hidden
+              className="fold-mark col-start-4 row-start-1 size-4 text-fg-faint group-open/stop:rotate-45 group-hover/stop:text-fg lg:col-start-6"
+            />
+          </>
+        }
+      >
         <div className="relative pb-9 pl-10 lg:pl-11">
           <span
             aria-hidden
@@ -242,7 +250,7 @@ function Stop({
             />
           </div>
         </div>
-      </details>
+      </Fold>
     </li>
   )
 }
@@ -292,7 +300,7 @@ export function StackList({
             </Link>
           </p>
         </div>
-        <HoldScroll>
+        <Folds>
           {STACK.map((line) => (
             <div
               key={line.name}
@@ -323,7 +331,7 @@ export function StackList({
               </ul>
             </div>
           ))}
-        </HoldScroll>
+        </Folds>
       </Container>
     </section>
   )

@@ -111,12 +111,26 @@
   font-size: 1.12rem;
   cursor: pointer;
 }
+/* A plus drawn as two strokes. The upright one shortens to leave a minus. */
 .stages summary:after {
-  content: "+";
+  content: "";
+  flex: none;
+  width: 0.65rem;
+  height: 0.65rem;
   margin-left: auto;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
 }
 .stages details[open] summary:after {
-  content: "−";
+  background-size:
+    100% 1.5px,
+    1.5px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stages summary:after {
+    transition: background-size var(--fold);
+  }
 }
 .stack > section > .note {
   max-width: 70ch;

@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react"
 import type { ReactNode } from "react"
 
 import type { Challenge } from "@/data/schema"
+import { Fold } from "@/features/fold/fold"
 import { formatDate } from "@/lib/dates"
 import { formatGB, formatSeconds } from "@/lib/format"
 import { guardLabel } from "@/lib/guards"
@@ -32,13 +33,18 @@ function Block({
 
 function Collapsible({ summary, children }: { summary: string; children: ReactNode }) {
   return (
-    <details className="group mt-4">
-      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden">
-        <ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180" />
-        {summary}
-      </summary>
+    <Fold
+      className="group mt-4"
+      summaryClassName="flex cursor-pointer list-none items-center gap-2 text-sm text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden"
+      summary={
+        <>
+          <ChevronDown className="fold-mark size-4 group-open:rotate-180" />
+          {summary}
+        </>
+      }
+    >
       <div className="mt-3">{children}</div>
-    </details>
+    </Fold>
   )
 }
 

@@ -5,6 +5,7 @@ import { ArrowUpRight, ChevronDown } from "lucide-react"
 import type { ReactNode } from "react"
 
 import type { CircuitChallenge, CircuitTrack } from "@/data/circuit/schema"
+import { Fold } from "@/features/fold/fold"
 import { formatToffoli } from "@/lib/circuit"
 import { formatDate } from "@/lib/dates"
 
@@ -149,11 +150,16 @@ export function CircuitDetails({
           evaluator comes from the main branch and samples lanes from a seed the submitter cannot
           know. A valid circuit that earns a standing is merged and recorded by a bot.
         </p>
-        <details className="group mt-4">
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden">
-            <ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180" />
-            Activation gates
-          </summary>
+        <Fold
+          className="group mt-4"
+          summaryClassName="flex cursor-pointer list-none items-center gap-2 text-sm text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden"
+          summary={
+            <>
+              <ChevronDown className="fold-mark size-4 group-open:rotate-180" />
+              Activation gates
+            </>
+          }
+        >
           <ul className="mt-3 space-y-2">
             {gates.map((gate) => (
               <li
@@ -177,7 +183,7 @@ export function CircuitDetails({
               </li>
             ))}
           </ul>
-        </details>
+        </Fold>
       </Block>
 
       <Block title="Rules">

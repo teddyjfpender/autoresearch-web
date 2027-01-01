@@ -91,7 +91,7 @@ export function Network({
             </g>
           )
         })}
-        <g fill="var(--ar-fg-muted)" fontSize="13" fontFamily="monospace">
+        <g fill="var(--ar-fg-muted)" fontSize="13" fontFamily="var(--ar-font-mono)">
           {map.notes.map(([x, y, text]) => (
             <text key={text} x={x} y={y}>
               {text}

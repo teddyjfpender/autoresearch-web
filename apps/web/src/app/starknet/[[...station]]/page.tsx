@@ -12,6 +12,8 @@ import { ThemeToggle } from "@autoresearch/ui/components/theme-toggle"
 import { StarknetConsole } from "@/features/atlas/starknet-console"
 import { Jump } from "@/features/console/jump"
 import { TopBar } from "@/features/console/top-bar"
+import { Fold } from "@/features/fold/fold"
+import { Folds } from "@/features/fold/folds"
 import { getCrew } from "@/lib/crew"
 import { pageShare } from "@/lib/share"
 import type { StackManifest } from "@/lib/stack-manifest"
@@ -89,7 +91,7 @@ export default async function Starknet({ params }: Props) {
           work from the proof benchmark.
         </p>
         <Domains />
-        <div className="stages">
+        <Folds className="stages">
           {[
             [
               "RPC",
@@ -124,16 +126,21 @@ export default async function Starknet({ params }: Props) {
               "Validation time by transaction type",
             ],
           ].map(([title, role, metric], index) => (
-            <details key={title} name="stages" className="stop">
-              <summary>
-                <small>0{index + 1}</small>
-                {title}
-              </summary>
+            <Fold
+              key={title}
+              name="stages"
+              summary={
+                <>
+                  <small>0{index + 1}</small>
+                  {title}
+                </>
+              }
+            >
               <p>{role}</p>
               <b>{metric}</b>
-            </details>
+            </Fold>
           ))}
-        </div>
+        </Folds>
       </section>
       <section>
         <small>03 / First shared experiment</small>

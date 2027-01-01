@@ -9,6 +9,7 @@ import { Fragment } from "react"
 import type * as React from "react"
 
 import { designLabel, hashLabel, referenceName, stages, type QsbDesign } from "@/data/qsb/source"
+import { Fold } from "@/features/fold/fold"
 import { formatDate } from "@/lib/dates"
 
 const COLUMNS =
@@ -147,18 +148,23 @@ function Evidence({ design }: { design: QsbDesign }) {
           />
         </Section>
       </div>
-      <details className="group text-xs text-fg-faint">
-        <summary className="cursor-pointer list-none text-fg-muted hover:text-fg">
-          Judge evidence: {design.mode ?? "—"} run on {formatDate(design.at)} ·{" "}
-          {formatNumber(design.audit.runs ?? 0, 0)} attacker runs ·{" "}
-          {formatNumber(design.consensus.vectors ?? 0, 0)} Bitcoin Core + Lean vectors
-          <span className="ml-1 group-open:hidden">· show raw</span>
-        </summary>
+      <Fold
+        className="group text-xs text-fg-faint"
+        summaryClassName="cursor-pointer list-none text-fg-muted hover:text-fg"
+        summary={
+          <>
+            Judge evidence: {design.mode ?? "—"} run on {formatDate(design.at)} ·{" "}
+            {formatNumber(design.audit.runs ?? 0, 0)} attacker runs ·{" "}
+            {formatNumber(design.consensus.vectors ?? 0, 0)} Bitcoin Core + Lean vectors
+            <span className="ml-1 group-open:invisible">· show raw</span>
+          </>
+        }
+      >
         <div className="mt-3 space-y-2">
           <code className="block font-mono break-all">{JSON.stringify(spec)}</code>
           <p className="font-mono">challenge/leaderboard/runs/{design.file}</p>
         </div>
-      </details>
+      </Fold>
     </div>
   )
 }
