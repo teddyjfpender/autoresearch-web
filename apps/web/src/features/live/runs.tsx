@@ -88,7 +88,7 @@ export function RunsChart({ runs: { all, shown, series, point, setPoint, show } 
             ? `Best so far${best.run?.diagnostic === true ? ", diagnostic" : ""}`
             : history.tools === undefined
               ? `Now, per ${history.each}`
-              : "Code changes so far, on the same tools"}{" "}
+              : "Against the baseline, on the same tools"}{" "}
           <b>
             {history.each === undefined
               ? `${best.value.toFixed(2)} ${history.unit}`

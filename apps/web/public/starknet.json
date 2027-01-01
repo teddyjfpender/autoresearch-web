@@ -883,31 +883,13 @@
       "label": "Whole library",
       "rounds": [
         {
-          "name": "Upstream, older tools",
-          "change": "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
-          "at": "2026-03-05T13:11:57",
+          "name": "Original library",
+          "change": "Alexandria as published, on the tools that every later run uses. On Scarb 2.16 and Foundry 0.56 the same code read 5.533 M. Starknet prices and test accounting give +7.7%, the newer compiler +0.4%.",
+          "at": "2027-01-01T19:21:20",
           "by": ["keep-starknet-strange"],
           "gas": {
-            "median": 0.16825,
-            "p95": 20.935485
-          }
-        },
-        {
-          "name": "Upstream, newer tools",
-          "change": "The same library on Scarb 2.22 and Foundry 0.65. One storage stress test makes up most of the rise.",
-          "at": "2027-01-01T19:21:20",
-          "by": ["teddyjfpender"],
-          "gas": {
             "median": 0.16013,
-            "p95": 20.956995,
-            "retooled": {
-              "percent": 8.181,
-              "cheaper": 1225,
-              "dearer": 249,
-              "of": 1474,
-              "prices": 7.721,
-              "compiler": 0.426
-            }
+            "p95": 20.956995
           }
         },
         {
@@ -932,7 +914,6 @@
         "unit": "M gas",
         "names": ["Mean"],
         "points": [
-          ["2026-03-05T13:11:57", 5.532828],
           ["2027-01-01T19:21:20", 5.985448],
           ["2027-01-01T19:25:03", 5.97919]
         ],
@@ -940,44 +921,23 @@
         "decimals": 3,
         "each": "test",
         "against": "the code before",
-        "tools": [
-          "Scarb 2.16, Foundry 0.56",
-          "Scarb 2.22, Foundry 0.65",
-          "Scarb 2.22, Foundry 0.65"
-        ]
+        "start": "Baseline",
+        "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
       },
-      "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So only runs on the same tools compare the library, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all.",
+      "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So the baseline is the original code on the same tools as the changes, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all.",
       "more": [
         {
           "id": "alexandria_math",
           "label": "Math",
           "rounds": [
             {
-              "name": "Upstream, older tools",
-              "change": "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
-              "at": "2026-03-05T13:11:57",
+              "name": "Original library",
+              "change": "Alexandria as published, on the tools that every later run uses. On Scarb 2.16 and Foundry 0.56 the same code read 9.637 M. Starknet prices and test accounting give −0.08%, the newer compiler −0.03%.",
+              "at": "2027-01-01T19:21:20",
               "by": ["keep-starknet-strange"],
               "gas": {
-                "median": 0.12271,
-                "p95": 23.93618
-              }
-            },
-            {
-              "name": "Upstream, newer tools",
-              "change": "The same library on Scarb 2.22 and Foundry 0.65.",
-              "at": "2027-01-01T19:21:20",
-              "by": ["teddyjfpender"],
-              "gas": {
                 "median": 0.11728,
-                "p95": 23.92845,
-                "retooled": {
-                  "percent": -0.111,
-                  "cheaper": 214,
-                  "dearer": 4,
-                  "of": 218,
-                  "prices": -0.081,
-                  "compiler": -0.03
-                }
+                "p95": 23.92845
               }
             },
             {
@@ -1002,7 +962,6 @@
             "unit": "M gas",
             "names": ["Mean"],
             "points": [
-              ["2026-03-05T13:11:57", 9.637229],
               ["2027-01-01T19:21:20", 9.626571],
               ["2027-01-01T19:25:03", 9.626571]
             ],
@@ -1010,44 +969,23 @@
             "decimals": 3,
             "each": "test",
             "against": "the code before",
-            "tools": [
-              "Scarb 2.16, Foundry 0.56",
-              "Scarb 2.22, Foundry 0.65",
-              "Scarb 2.22, Foundry 0.65"
-            ]
+            "start": "Baseline",
+            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
           },
-          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So only runs on the same tools compare the library, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
+          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So the baseline is the original code on the same tools as the changes, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
         },
         {
           "id": "alexandria_bytes",
           "label": "Bytes",
           "rounds": [
             {
-              "name": "Upstream, older tools",
-              "change": "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
-              "at": "2026-03-05T13:11:57",
+              "name": "Original library",
+              "change": "Alexandria as published, on the tools that every later run uses. On Scarb 2.16 and Foundry 0.56 the same code read 3.077 M. Starknet prices and test accounting give +0.2%, the newer compiler +1.6%.",
+              "at": "2027-01-01T19:21:20",
               "by": ["keep-starknet-strange"],
               "gas": {
-                "median": 0.09703,
-                "p95": 5.95598
-              }
-            },
-            {
-              "name": "Upstream, newer tools",
-              "change": "The same library on Scarb 2.22 and Foundry 0.65.",
-              "at": "2027-01-01T19:21:20",
-              "by": ["teddyjfpender"],
-              "gas": {
                 "median": 0.0893,
-                "p95": 6.05045,
-                "retooled": {
-                  "percent": 1.77,
-                  "cheaper": 224,
-                  "dearer": 24,
-                  "of": 248,
-                  "prices": 0.171,
-                  "compiler": 1.597
-                }
+                "p95": 6.05045
               }
             },
             {
@@ -1072,7 +1010,6 @@
             "unit": "M gas",
             "names": ["Mean"],
             "points": [
-              ["2026-03-05T13:11:57", 3.077131],
               ["2027-01-01T19:21:20", 3.131611],
               ["2027-01-01T19:25:03", 3.122978]
             ],
@@ -1080,44 +1017,23 @@
             "decimals": 3,
             "each": "test",
             "against": "the code before",
-            "tools": [
-              "Scarb 2.16, Foundry 0.56",
-              "Scarb 2.22, Foundry 0.65",
-              "Scarb 2.22, Foundry 0.65"
-            ]
+            "start": "Baseline",
+            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
           },
-          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So only runs on the same tools compare the library, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
+          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So the baseline is the original code on the same tools as the changes, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
         },
         {
           "id": "alexandria_btc",
           "label": "BTC",
           "rounds": [
             {
-              "name": "Upstream, older tools",
-              "change": "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
-              "at": "2026-03-05T13:11:57",
+              "name": "Original library",
+              "change": "Alexandria as published, on the tools that every later run uses. On Scarb 2.16 and Foundry 0.56 the same code read 15.112 M. Starknet prices and test accounting give −0.1%, the newer compiler +0.2%.",
+              "at": "2027-01-01T19:21:20",
               "by": ["keep-starknet-strange"],
               "gas": {
-                "median": 9.33532,
-                "p95": 45.835145
-              }
-            },
-            {
-              "name": "Upstream, newer tools",
-              "change": "The same library on Scarb 2.22 and Foundry 0.65.",
-              "at": "2027-01-01T19:21:20",
-              "by": ["teddyjfpender"],
-              "gas": {
                 "median": 9.32641,
-                "p95": 45.902545,
-                "retooled": {
-                  "percent": 0.057,
-                  "cheaper": 151,
-                  "dearer": 77,
-                  "of": 228,
-                  "prices": -0.102,
-                  "compiler": 0.159
-                }
+                "p95": 45.902545
               }
             },
             {
@@ -1142,7 +1058,6 @@
             "unit": "M gas",
             "names": ["Mean"],
             "points": [
-              ["2026-03-05T13:11:57", 15.112477],
               ["2027-01-01T19:21:20", 15.12115],
               ["2027-01-01T19:25:03", 15.090079]
             ],
@@ -1150,44 +1065,23 @@
             "decimals": 3,
             "each": "test",
             "against": "the code before",
-            "tools": [
-              "Scarb 2.16, Foundry 0.56",
-              "Scarb 2.22, Foundry 0.65",
-              "Scarb 2.22, Foundry 0.65"
-            ]
+            "start": "Baseline",
+            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
           },
-          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So only runs on the same tools compare the library, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
+          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So the baseline is the original code on the same tools as the changes, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
         },
         {
           "id": "alexandria_storage",
           "label": "Storage",
           "rounds": [
             {
-              "name": "Upstream, older tools",
-              "change": "Alexandria as published, on Scarb 2.16 and Foundry 0.56.",
-              "at": "2026-03-05T13:11:57",
+              "name": "Original library",
+              "change": "Alexandria as published, on the tools that every later run uses. On Scarb 2.16 and Foundry 0.56 the same code read 9.383 M. Starknet prices and test accounting give +272.4%, the newer compiler −0.05%.",
+              "at": "2027-01-01T19:21:20",
               "by": ["keep-starknet-strange"],
               "gas": {
-                "median": 0.57096,
-                "p95": 2.068302
-              }
-            },
-            {
-              "name": "Upstream, newer tools",
-              "change": "The same library on Scarb 2.22 and Foundry 0.65. One stress test makes up most of the rise.",
-              "at": "2027-01-01T19:21:20",
-              "by": ["teddyjfpender"],
-              "gas": {
                 "median": 2.577394,
-                "p95": 6.541202,
-                "retooled": {
-                  "percent": 272.267,
-                  "cheaper": 0,
-                  "dearer": 25,
-                  "of": 25,
-                  "prices": 272.45,
-                  "compiler": -0.049
-                }
+                "p95": 6.541202
               }
             },
             {
@@ -1212,7 +1106,6 @@
             "unit": "M gas",
             "names": ["Mean"],
             "points": [
-              ["2026-03-05T13:11:57", 9.383054],
               ["2027-01-01T19:21:20", 34.930049],
               ["2027-01-01T19:25:03", 34.930049]
             ],
@@ -1220,13 +1113,10 @@
             "decimals": 3,
             "each": "test",
             "against": "the code before",
-            "tools": [
-              "Scarb 2.16, Foundry 0.56",
-              "Scarb 2.22, Foundry 0.65",
-              "Scarb 2.22, Foundry 0.65"
-            ]
+            "start": "Baseline",
+            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
           },
-          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So only runs on the same tools compare the library, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
+          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So the baseline is the original code on the same tools as the changes, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
         }
       ]
     },

@@ -139,38 +139,25 @@ test("The VM and Blockifier runs match their kept copy, and name their baseline 
     }
   }
 })
-test("A change of tools is never counted as a change to the math library", () => {
+test("The math library is compared with its original code on the same tools", () => {
   const kept = readFileSync(new URL("../src/data/content/gas/math.json", root), "utf8")
-  const commits = Object.values(JSON.parse(kept))
-  const versions = commits.map((entry) => JSON.stringify(entry.versions).match(/\d+\.\d+\.\d+/g))
-  const sameTools = (index) => String(versions[index]) === String(versions[index - 1])
+  const [older, ...commits] = Object.values(JSON.parse(kept))
+  const versions = ({ versions }) => JSON.stringify(versions)
   const close = (a, b, what) => assert.ok(Math.abs(a - b) < 0.002, what)
   const { math } = manifest.progress
-  assert.ok(versions.some((_, index) => index > 0 && !sameTools(index)))
+  assert.notEqual(versions(older), versions(commits[0]))
   for (const series of [math, ...math.more]) {
     const { rounds, history } = series
-    const totals = commits.map(({ totals, packages }) =>
-      series.id === "all" ? totals : packages[series.id],
-    )
-    let code = 1
-    for (const [index, run] of rounds.entries()) {
-      const { versus, retooled } = run.gas
-      const text = describeGas(run, history)
-      assert.equal(versus !== undefined, index > 0 && sameTools(index), run.name)
-      assert.equal(retooled !== undefined, index > 0 && !sameTools(index), run.name)
-      if (index === 0) continue
-      // The chart breaks its line wherever these two differ.
-      assert.equal(history.tools[index] === history.tools[index - 1], sameTools(index))
-      const ratio = totals[index].l2_gas / totals[index - 1].l2_gas
-      close((versus ?? retooled).percent, (ratio - 1) * 100, run.name)
-      if (sameTools(index)) code *= ratio
-      else {
-        assert.match(text, /No code changed/)
-        const { prices, compiler } = retooled
-        close((1 + prices / 100) * (1 + compiler / 100), ratio, run.name)
-      }
-    }
-    close(codeChange(series), (code - 1) * 100, series.id)
+    const totals = (entry) => (series.id === "all" ? entry.totals : entry.packages[series.id])
+    const gas = commits.map((entry) => totals(entry).l2_gas)
+    assert.equal(rounds.length, commits.length)
+    assert.equal(new Set(history.tools).size, 1)
+    assert.equal(new Set(commits.map(versions)).size, 1)
+    assert.equal(rounds[0].gas.versus, undefined)
+    close(codeChange(series), (gas.at(-1) / gas[0] - 1) * 100, series.id)
+    // The reading on older tools is not drawn, but it is still told.
+    const before = (totals(older).l2_gas / totals(older).tests / 1e6).toFixed(3)
+    assert.ok(describeGas(rounds[0], history).includes(`the same code read ${before} M`), series.id)
   }
   // A change too small for one decimal is still not nothing.
   assert.equal(share(-0.04), "−0.04%")

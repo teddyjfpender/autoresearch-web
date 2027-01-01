@@ -45,7 +45,7 @@ function targets(all: readonly StationProgress[]) {
     all.map((series) => {
       const { rounds = [], history } = series
       if (history?.each !== undefined)
-        return `${series.label ?? ""}: under ${String(valueAt(series, rounds.length - 1))} ${history.unit} per ${history.each}${history.tools === undefined ? "" : `, on ${history.tools.at(-1) ?? ""}. Code changes so far, on the same tools: ${codeChange(series) === 0 ? "none" : share(codeChange(series))}`}.`
+        return `${series.label ?? ""}: under ${String(valueAt(series, rounds.length - 1))} ${history.unit} per ${history.each}${history.tools === undefined ? "" : `, on ${history.tools.at(-1) ?? ""}. Code changes so far, against the baseline: ${codeChange(series) === 0 ? "none" : share(codeChange(series))}`}.`
       const { run, value } = bestOf(series)
       return `${series.label ?? ""}: under ${value.toFixed(2)} s, set by ${run?.name ?? ""}${run?.diagnostic === true ? " (a diagnostic timing)" : ""}.`
     }),
