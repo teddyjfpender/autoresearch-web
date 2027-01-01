@@ -334,3 +334,21 @@
 .io div:last-child {
   text-align: right;
 }
+.domain-map {
+  margin-top: 2rem;
+  background: #101014;
+  border: 1px solid #34343b;
+  border-radius: 18px;
+  padding: 1.25rem;
+  overflow: auto;
+}
+.domain-map svg {
+  display: block;
+  width: 100%;
+  min-width: 830px;
+}
+.domain-map figcaption {
+  margin: 0.8rem 0 0;
+  color: #bcbcc7;
+  font-size: 13px;
+}

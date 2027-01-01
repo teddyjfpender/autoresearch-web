@@ -1,3 +1,4 @@
+import { Domains } from "./domains"
 import Link from "next/link"
 import stack from "../../../public/starknet.json"
 import { Atlas } from "./atlas"
@@ -34,6 +35,7 @@ export default function Stack() {
           Inspect each responsibility to see what to measure. This conceptual view separates node
           work from the proof benchmark.
         </p>
+        <Domains />
         <div className="stages">
           {[
             [
