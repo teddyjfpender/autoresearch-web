@@ -2,14 +2,13 @@ import "server-only"
 
 import { cache } from "react"
 
+import { getRepoHead } from "../repo-head"
 import { buildBoard, type RepoReader } from "./build"
 import { fallbackBoard, makeChallenge, type QsbBoard, type QsbChallenge } from "./source"
 
 const OWNER = "teddyjfpender"
 const NAME = "qsb-research"
 const BRANCH = "main"
-/** How often the branch head is re-checked. Files are fetched by commit, so they never go stale. */
-const REVALIDATE_SECONDS = 300
 
 function headers(): Record<string, string> {
   const h: Record<string, string> = {
@@ -32,10 +31,7 @@ async function json<T>(url: string, revalidate: number | false): Promise<T> {
 
 /** qsb-research's main branch, read from GitHub. */
 async function liveBoard(): Promise<QsbBoard> {
-  const head = await json<{ sha: string }>(
-    `https://api.github.com/repos/${OWNER}/${NAME}/commits/${BRANCH}`,
-    REVALIDATE_SECONDS,
-  )
+  const head = await getRepoHead(`${OWNER}/${NAME}`)
   const tree = await json<{ tree: { path: string; type: string }[]; truncated: boolean }>(
     `https://api.github.com/repos/${OWNER}/${NAME}/git/trees/${head.sha}?recursive=1`,
     false,

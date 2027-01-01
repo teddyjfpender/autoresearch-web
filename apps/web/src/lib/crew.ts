@@ -1,7 +1,5 @@
 import { z } from "zod"
 
-import type { StationId } from "./station"
-
 export interface CrewMember {
   login: string
   avatarUrl: string
@@ -9,7 +7,7 @@ export interface CrewMember {
   url: string
 }
 
-export type Crew = Partial<Record<StationId, CrewMember[]>>
+export type Crew = Partial<Record<string, CrewMember[]>>
 
 /**
  * Anyone can open an issue, so the site shows only those a maintainer has given this label.

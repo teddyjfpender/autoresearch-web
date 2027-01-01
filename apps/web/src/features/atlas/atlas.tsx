@@ -4,29 +4,28 @@ import { Network } from "./network"
 import { useState, useSyncExternalStore } from "react"
 import { OPEN_STATION } from "@/data/stack"
 import type { Crew } from "@/lib/crew"
-import { nextStop, stationBrief, waysIn } from "@/lib/station"
-import stack from "../../../public/starknet.json"
+import { nextStop, station, stationBrief, waysIn } from "@/lib/station"
+import type { MapSpec } from "./map-spec"
 
-type Key = keyof typeof stack.nodes
 function subscribe(update: () => void) {
   window.addEventListener("hashchange", update)
   return () => {
     window.removeEventListener("hashchange", update)
   }
 }
-function selected(): Key {
-  const id = window.location.hash.slice(1)
-  return Object.hasOwn(stack.nodes, id) ? (id as Key) : "cairo"
-}
-function initial(): Key {
-  return "cairo"
-}
-export function Atlas({ crew }: { crew: Crew | null }) {
-  const key = useSyncExternalStore(subscribe, selected, initial)
-  const [name, status, repo = "", role, metric, task] = stack.nodes[key]
+export function Atlas({ map, crew }: { map: MapSpec; crew: Crew | null }) {
+  const { manifest, start } = map
+  const key = useSyncExternalStore(
+    subscribe,
+    () => {
+      const id = window.location.hash.slice(1)
+      return Object.hasOwn(manifest.nodes, id) ? id : start
+    },
+    () => start,
+  )
+  const { name, status, repo, role, metric, task, input, output, implementations } = station(key)
   const [paused, setPaused] = useState(false)
-  const track = stack.tracks.find((item) => item.steps.includes(key))
-  const io = stack.interfaces[key]
+  const track = manifest.tracks.find((item) => item.steps.includes(key))
   const ways = waysIn(key)
   const next = nextStop(key)
   const people = crew?.[key] ?? []
@@ -46,7 +45,7 @@ export function Atlas({ crew }: { crew: Crew | null }) {
           </button>
         </div>
         <div className="legend">
-          {stack.tracks.map((line) => (
+          {manifest.tracks.map((line) => (
             <a
               data-current={line.steps.includes(key)}
               key={line.name}
@@ -57,10 +56,10 @@ export function Atlas({ crew }: { crew: Crew | null }) {
             </a>
           ))}
         </div>
-        <Network active={key} />
+        <Network map={map} active={key} />
         <p>
-          Choose a station or use the arrow keys. Solid lines show proposed routes, dashed lines
-          show related checks. Animation illustrates direction only.
+          Choose a station or use the arrow keys. Lines show proposed routes, and the animation
+          shows direction only.
         </p>
       </div>
       <aside aria-live="polite">
@@ -74,12 +73,12 @@ export function Atlas({ crew }: { crew: Crew | null }) {
           <div className="io">
             <div>
               <small>Input</small>
-              {io.input}
+              {input}
             </div>
             →
             <div>
               <small>Output</small>
-              {io.output}
+              {output}
             </div>
           </div>
           <small>Local metric</small>
@@ -104,10 +103,19 @@ export function Atlas({ crew }: { crew: Crew | null }) {
           >
             Download brief ↓
           </a>
-          {repo !== "" ? (
-            <a href={"https://github.com/" + repo}>Source ↗</a>
-          ) : (
+          {implementations.length > 0 ? (
+            <div className="crew">
+              <small>Implementations</small>
+              {implementations.map((item) => (
+                <a key={item.name} href={item.href}>
+                  {item.name} ↗
+                </a>
+              ))}
+            </div>
+          ) : repo === "" ? (
             <p>Public source link pending</p>
+          ) : (
+            <a href={"https://github.com/" + repo}>Source ↗</a>
           )}
           {people.length === 0 ? null : (
             <div className="crew">

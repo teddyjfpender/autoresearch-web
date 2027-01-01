@@ -1,11 +1,12 @@
-import { Jump } from "./jump"
+import { Jump } from "@/features/atlas/jump"
 import { ThemeToggle } from "@autoresearch/ui/components/theme-toggle"
 import { Domains } from "./domains"
 import Link from "next/link"
 import stack from "../../../public/starknet.json"
 import { getCrew } from "@/lib/crew"
-import { Atlas } from "./atlas"
-import "./stack.css"
+import { Atlas } from "@/features/atlas/atlas"
+import { STARKNET_MAP } from "@/features/atlas/starknet-map"
+import "@/features/atlas/atlas.css"
 
 export const metadata = { title: "Starknet · autoresearch.fun", description: stack.objective }
 
@@ -18,7 +19,7 @@ export default async function Stack() {
       <nav>
         <a href="https://autoresearch.fun">↖ autoresearch.fun</a>
         <div className="flex items-center gap-1">
-          <Jump />
+          <Jump manifest={stack} />
           <ThemeToggle />
           <a href="/starknet.json" aria-label="Download manifest" download>
             <span className="hidden sm:inline">Manifest </span>↓
@@ -37,7 +38,7 @@ export default async function Stack() {
           <p>{stack.objective}.</p>
         </div>
       </header>
-      <Atlas crew={crew} />
+      <Atlas map={STARKNET_MAP} crew={crew} />
       <section className="domains">
         <small>02 / Inside Perseverance</small>
         <h2>From admission to state.</h2>

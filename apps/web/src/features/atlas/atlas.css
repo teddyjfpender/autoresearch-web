@@ -63,7 +63,6 @@
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
 }
 .tools {
   padding-bottom: 1rem;
@@ -91,6 +90,7 @@
 }
 .drawing {
   width: 100%;
+  margin-block: auto;
   position: relative;
   container-type: inline-size;
 }
@@ -304,26 +304,23 @@
   font-weight: 500;
 }
 @media (min-width: 741px) {
-  .route a:is([href="#wasm"], [href="#executor"], [href="#lean"], [href="#math"]) b {
-    background: var(--ar-bg-raised);
-    padding: 1px 5px;
-    position: relative;
+  .route a.again {
+    display: none;
   }
-  .route a[href="#wasm"] b {
+  .route a[data-label] b {
+    position: relative;
+    padding: 1px 5px;
+  }
+  .route a[data-label="left"] b {
+    transform: translateX(-55%);
+  }
+  .route a[data-label="right"] b {
+    transform: translateX(55%);
+  }
+  .route a[data-label="wrap"] b {
     white-space: normal;
     width: 12cqw;
-  }
-  .route a[href="#executor"] b {
-    transform: translateX(-55%);
-    background: transparent;
-  }
-  .route a:is([href="#lean"], [href="#math"]) b {
-    transform: translateX(55%);
-    background: transparent;
-  }
-  .route a[href="#wasm"] b {
     transform: translate(-62%, -20%);
-    background: transparent;
   }
 }
 .io {
@@ -543,7 +540,7 @@
   font-size: 1.12rem;
 }
 .console aside .next small,
-.crew small {
+.console .crew small {
   display: block;
   margin-bottom: 0.3rem;
 }

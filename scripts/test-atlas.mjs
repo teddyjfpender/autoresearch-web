@@ -5,10 +5,13 @@ import test from "node:test"
 const manifest = JSON.parse(
   readFileSync(new URL("../apps/web/public/starknet.json", import.meta.url), "utf8"),
 )
-test("Every station has one track, a complete brief and an interface", () => {
+test("Every station is on a line, with a complete brief and an interface", () => {
   const stations = manifest.tracks.flatMap((track) => track.steps)
-  assert.deepEqual(stations.toSorted(), Object.keys(manifest.nodes).toSorted())
-  assert.deepEqual(stations.toSorted(), Object.keys(manifest.interfaces).toSorted())
+  assert.deepEqual([...new Set(stations)].toSorted(), Object.keys(manifest.nodes).toSorted())
+  assert.deepEqual(
+    Object.keys(manifest.interfaces).toSorted(),
+    Object.keys(manifest.nodes).toSorted(),
+  )
   for (const id of stations) {
     assert.match(id, /^[a-z0-9-]+$/)
     const [name, status, repo, role, metric, task] = manifest.nodes[id]

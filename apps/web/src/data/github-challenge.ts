@@ -12,17 +12,13 @@ import {
   type ProofObservation,
 } from "./proof-parser"
 import { cspContractSchema, cspFixtureSchema, parseCspObservations } from "./csp-parser"
+import { getRepoHead } from "./repo-head"
 import { verifyScorecards } from "./verify-scorecards"
 import stwoContent from "./content/challenges/stwo/challenge.json"
 
 const REVALIDATE_SECONDS = 300
-const REF_REVALIDATE_SECONDS = 60
 const REPOSITORY = new URL(stwoContent.links.repo).pathname.replace(/^\//, "")
 const SOURCES_PATH = "data/site/sources.json"
-const commitSchema = z.object({
-  sha: z.string().regex(/^[0-9a-f]{40}$/),
-  commit: z.object({ committer: z.object({ date: z.iso.datetime() }) }),
-})
 
 /** One immutable repository revision supplies every measured value on both site routes. */
 export const getChallengeRepositoryData = cache(async () => {
@@ -32,21 +28,7 @@ export const getChallengeRepositoryData = cache(async () => {
   }
   const token = process.env["GITHUB_READ_TOKEN"]
   if (token !== undefined && token !== "") headers["Authorization"] = `Bearer ${token}`
-  const refResponse = await fetch(
-    `https://api.github.com/repos/${REPOSITORY}/commits/main?site-feed=v4`,
-    {
-      headers,
-      next: { revalidate: REF_REVALIDATE_SECONDS },
-    },
-  )
-  if (!refResponse.ok)
-    throw new Error(`Challenge repository commit API: ${String(refResponse.status)}`)
-  const {
-    sha,
-    commit: {
-      committer: { date: repositoryDate },
-    },
-  } = commitSchema.parse(await refResponse.json())
+  const { sha, date: repositoryDate } = await getRepoHead(REPOSITORY)
 
   const readArtifact = async (path: string): Promise<Uint8Array> => {
     const response = await fetch(`https://raw.githubusercontent.com/${REPOSITORY}/${sha}/${path}`, {

@@ -21,6 +21,7 @@ import { routes } from "@/lib/routes"
 import { station, stationBrief, waysIn } from "@/lib/station"
 
 import { CopyButton } from "./copy-button"
+import { HoldScroll } from "./hold-scroll"
 
 /** Names the people on a stop. Undefined means we could not find out, so it says nothing. */
 function People({ members, empty }: { members: readonly CrewMember[] | undefined; empty: string }) {
@@ -141,11 +142,11 @@ function Stop({
   children: ReactNode
 }) {
   const score = open?.score
-  const { input, output, task } = station(challenge.id)
+  const { input, output, task, implementations } = station(challenge.id)
   return (
     <li>
-      <details className="stop group/stop" open={open !== undefined}>
-        <summary className="relative grid min-h-17 cursor-pointer list-none grid-cols-[1.5rem_minmax(0,1fr)_auto_1rem] items-center gap-x-4 py-3 transition-colors group-open/stop:bg-bg-raised hover:bg-bg-raised lg:grid-cols-[1.5rem_minmax(0,1.25fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_6.5rem_1rem] lg:gap-x-5 lg:pr-3 [&::-webkit-details-marker]:hidden">
+      <details name="stack" className="stop group/stop" open={open !== undefined}>
+        <summary className="relative grid min-h-17 cursor-pointer list-none grid-cols-[1.5rem_minmax(0,1fr)_auto_1rem] items-center gap-x-4 py-3 lg:grid-cols-[1.5rem_minmax(0,1.25fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_6.5rem_1rem] lg:gap-x-5 [&::-webkit-details-marker]:hidden">
           <span
             aria-hidden
             hidden={first && last}
@@ -193,17 +194,17 @@ function Stop({
           </Badge>
           <Plus
             aria-hidden
-            className="col-start-4 row-start-1 size-4 text-fg-faint transition-transform duration-300 group-open/stop:rotate-45 lg:col-start-6"
+            className="col-start-4 row-start-1 size-4 text-fg-faint transition-[rotate,color] duration-300 group-open/stop:rotate-45 group-hover/stop:text-fg lg:col-start-6"
           />
         </summary>
-        <div className="relative bg-bg-raised pr-3 pb-7 pl-10 lg:pl-11">
+        <div className="relative pb-9 pl-10 lg:pl-11">
           <span
             aria-hidden
             hidden={last}
             className="absolute inset-y-0 left-[0.5625rem] w-1.5"
             style={{ background: color }}
           />
-          <dl className="grid gap-x-10 gap-y-4 border-t border-line pt-5 text-sm sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]">
+          <dl className="grid gap-x-10 gap-y-4 pt-2 text-sm sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]">
             <div>
               <dt className="text-fg-faint">Takes</dt>
               <dd className="mt-1">{input}</dd>
@@ -217,6 +218,21 @@ function Stop({
               <dd className="mt-1 max-w-prose">{task}</dd>
             </div>
           </dl>
+          {implementations.length === 0 ? null : (
+            <p className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+              <span className="text-fg-faint">Implementations</span>
+              {implementations.map((item) => (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  className="underline decoration-line-strong underline-offset-4 hover:decoration-fg"
+                >
+                  {item.name}
+                </a>
+              ))}
+              <span className="text-fg-faint">and yours, next</span>
+            </p>
+          )}
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">{children}</div>
           <div className="mt-5">
             <People
@@ -262,36 +278,38 @@ export function StackList({
             a baseline, break the check or ask a question.
           </p>
         </div>
-        {STACK.map((line) => (
-          <div
-            key={line.name}
-            className="grid border-t border-line last:border-b lg:grid-cols-[12rem_minmax(0,1fr)]"
-          >
-            <h3 className="pt-5 pb-1 text-sm lg:pt-6">{line.name}</h3>
-            <ul>
-              {line.challenges.map((item, index) => {
-                const open = item.id === OPEN_STATION ? lead : undefined
-                return (
-                  <Stop
-                    key={item.id}
-                    challenge={item}
-                    color={line.color}
-                    open={open}
-                    members={open ? racers : crew === null ? undefined : (crew[item.id] ?? [])}
-                    first={index === 0}
-                    last={index === line.challenges.length - 1}
-                  >
-                    {open ? (
-                      <Running lead={open} challenge={challenge} />
-                    ) : (
-                      <Soon challenge={item} />
-                    )}
-                  </Stop>
-                )
-              })}
-            </ul>
-          </div>
-        ))}
+        <HoldScroll>
+          {STACK.map((line) => (
+            <div
+              key={line.name}
+              className="grid border-t border-line last:border-b lg:grid-cols-[12rem_minmax(0,1fr)]"
+            >
+              <h3 className="pt-5 pb-1 text-sm lg:pt-6">{line.name}</h3>
+              <ul>
+                {line.challenges.map((item, index) => {
+                  const open = item.id === OPEN_STATION ? lead : undefined
+                  return (
+                    <Stop
+                      key={item.id}
+                      challenge={item}
+                      color={line.color}
+                      open={open}
+                      members={open ? racers : crew === null ? undefined : (crew[item.id] ?? [])}
+                      first={index === 0}
+                      last={index === line.challenges.length - 1}
+                    >
+                      {open ? (
+                        <Running lead={open} challenge={challenge} />
+                      ) : (
+                        <Soon challenge={item} />
+                      )}
+                    </Stop>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
+        </HoldScroll>
       </Container>
     </section>
   )

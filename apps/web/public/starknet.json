@@ -8,14 +8,9 @@
       "steps": ["jezero", "node", "executor", "snos", "cairo", "verify"]
     },
     {
-      "name": "Execution in C",
+      "name": "Execution",
       "color": "var(--line-piccadilly)",
-      "steps": ["vm-c", "c"]
-    },
-    {
-      "name": "Execution in Blood",
-      "color": "var(--line-metropolitan)",
-      "steps": ["vm-blood", "blood"]
+      "steps": ["vm", "executor"]
     },
     {
       "name": "Assurance",
@@ -61,7 +56,7 @@
       "",
       "Apply ordered transactions to the parent state and emit receipts and a state diff.",
       "Transactions / second",
-      "Compare events, fees, reverts and state updates against the reference executor."
+      "Run every implementation on the same blocks. Compare receipts, fees, reverts and state changes with the reference, and count unsupported transactions."
     ],
     "snos": [
       "Starknet OS",
@@ -86,38 +81,6 @@
       "Check the root against expected public inputs. Stop the clock only on acceptance.",
       "Verification · ms",
       "Record verifier revision, public inputs and result for every block."
-    ],
-    "c": [
-      "Blockifier C",
-      "Experimental",
-      "teddyjfpender/cairo-vm-c/tree/HEAD/blockifier",
-      "Execute transactions with the C VM.",
-      "Block p95 · ms",
-      "Count unsupported transactions and fallbacks alongside receipt parity."
-    ],
-    "blood": [
-      "Blockifier Blood",
-      "Experimental",
-      "teddyjfpender/cairo-vm-blood",
-      "Execute transactions with the Blood VM.",
-      "Block p95 · ms",
-      "Replay the same state and compare ordered changes with the reference."
-    ],
-    "vm-c": [
-      "Cairo VM C",
-      "Public",
-      "teddyjfpender/cairo-vm-c",
-      "Run Cairo calls for the C executor and export trace and memory.",
-      "ns / step",
-      "Compare memory and trace on identical programs. Report builtin mix."
-    ],
-    "vm-blood": [
-      "Cairo VM Blood",
-      "Public",
-      "teddyjfpender/cairo-vm-blood",
-      "Run Cairo programs for the Blood executor.",
-      "ns / step",
-      "Compare final memory, errors and resource counts against the same fixtures."
     ],
     "hairy": [
       "Hairy Cairo",
@@ -144,9 +107,9 @@
       "Distinguish supplied effects from independently executed bytecode."
     ],
     "wasm": [
-      "Cairo VM C · WASM",
+      "Cairo VM · WASM",
       "Experimental",
-      "teddyjfpender/cairo-vm-c",
+      "",
       "Execute in a browser and hand the witness to the browser prover.",
       "Execution + export · ms",
       "Compare witness bytes to native execution and report cold startup."
@@ -190,6 +153,14 @@
       "Match, cancel and settle limit orders in a contract that keeps its book onchain.",
       "Gas / call",
       "Replay the same order sequence against the original contract. Compare fills, claims, fees and every storage write."
+    ],
+    "vm": [
+      "Cairo VM",
+      "Experimental",
+      "",
+      "Run Cairo programs for the Blockifier and export trace and memory.",
+      "ns / step",
+      "Run identical programs on every implementation. Compare memory and trace, and report the builtin mix."
     ]
   },
   "interfaces": {
@@ -216,22 +187,6 @@
     "verify": {
       "input": "Proof + public inputs",
       "output": "Decision"
-    },
-    "c": {
-      "input": "Transactions + state",
-      "output": "Receipts + diff"
-    },
-    "blood": {
-      "input": "Transactions + state",
-      "output": "Receipts + diff"
-    },
-    "vm-c": {
-      "input": "Cairo program",
-      "output": "Trace + memory"
-    },
-    "vm-blood": {
-      "input": "Cairo program",
-      "output": "Trace + memory"
     },
     "hairy": {
       "input": "Contract + claims",
@@ -268,6 +223,23 @@
     "clob": {
       "input": "Orders + book state",
       "output": "Fills + new book"
+    },
+    "vm": {
+      "input": "Cairo program",
+      "output": "Trace + memory"
+    }
+  },
+  "implementations": {
+    "executor": {
+      "C": "teddyjfpender/cairo-vm-c/tree/HEAD/blockifier",
+      "Blood": "teddyjfpender/cairo-vm-blood"
+    },
+    "vm": {
+      "C": "teddyjfpender/cairo-vm-c",
+      "Blood": "teddyjfpender/cairo-vm-blood"
+    },
+    "wasm": {
+      "C": "teddyjfpender/cairo-vm-c"
     }
   }
 }

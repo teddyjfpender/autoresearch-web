@@ -1,0 +1,47 @@
+import manifest from "../../../public/starknet.json"
+import type { MapSpec } from "./map-spec"
+
+export const STARKNET_MAP: MapSpec = {
+  manifest,
+  start: "cairo",
+  view: { top: -90, height: 470 },
+  positions: {
+    math: [198, -48],
+    signatures: [400, -48],
+    clob: [602, -48],
+    hairy: [198, 42],
+    lean: [352, 42],
+    oracle: [570, 42],
+    jezero: [58, 136],
+    node: [198, 136],
+    executor: [352, 136],
+    snos: [507, 136],
+    cairo: [670, 136],
+    verify: [838, 136],
+    vm: [507, 234],
+    wasm: [826, 270],
+    tstwo: [826, 336],
+    rv64: [198, 336],
+  },
+  rails: [
+    { line: "Assurance", d: "M198 -48V42" },
+    { line: "Contracts", d: "M198 -48H602" },
+    { line: "Assurance", d: "M198 42H570" },
+    { line: "Assurance", d: "M352 42V136" },
+    { line: "Browser", d: "M507 234H790Q826 234 826 270V336" },
+    { line: "Execution", d: "M352 136V200Q352 234 386 234H507" },
+    { line: "Ethereum", d: "M58 336H352" },
+    { line: "Starknet replay", d: "M58 136H838" },
+  ],
+  interchanges: ["executor", "vm"],
+  labels: { executor: "left", lean: "right", math: "right", wasm: "wrap" },
+  notes: [
+    [39, -43, "CONTRACTS"],
+    [39, 47, "CHECKS"],
+    [39, 239, "EXECUTION"],
+    [39, 308, "ETHEREUM"],
+    [44, 362, "Block"],
+    [307, 362, "Proof"],
+    [417, 341, "Separate benchmark"],
+  ],
+}

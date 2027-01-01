@@ -3,11 +3,10 @@
 import { loadOptics, type Optics } from "@/lib/optics"
 import { Search, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import stack from "../../../public/starknet.json"
+import type { StackManifest } from "@/lib/stack-manifest"
 
-const destinations = [
+const PLACES = [
   ["Research races", "https://autoresearch.fun/", "Home"],
-  ["Stack atlas", "#cairo", "Starknet"],
   ...["stwo-cuda", "stwo-metal", "stwo-cpu", "riscv-csp-metal", "riscv-csp-cpu", "femoco"].map(
     (slug) => [
       slug.replaceAll("-", " ").toUpperCase(),
@@ -15,10 +14,17 @@ const destinations = [
       "Challenge",
     ],
   ),
-  ...Object.entries(stack.nodes).map(([key, entry]) => [entry[0] ?? key, "#" + key, "Station"]),
-].map(([name = "", url = "", group = ""]) => ({ name, url, group }))
+]
 
-export function Jump() {
+export function Jump({ manifest }: { manifest: StackManifest }) {
+  const destinations = [
+    ...Object.entries(manifest.nodes).map(([key, entry]) => [
+      entry[0] ?? key,
+      "#" + key,
+      "Station",
+    ]),
+    ...PLACES,
+  ].map(([name = "", url = "", group = ""]) => ({ name, url, group }))
   const dialogRef = useRef<HTMLDialogElement>(null)
   const fieldRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState("")
@@ -125,7 +131,7 @@ export function Jump() {
           ))}
         </ol>
         <div className="jump-foot" aria-live="polite">
-          {matches.length === 0 ? "No matches. Try Cairo or Stwo." : matches[index]?.name}{" "}
+          {matches.length === 0 ? "No matches. Try another word." : matches[index]?.name}{" "}
           <span>↑ ↓ Enter Esc</span>
         </div>
       </dialog>

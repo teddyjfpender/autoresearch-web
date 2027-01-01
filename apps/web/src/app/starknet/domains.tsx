@@ -15,11 +15,7 @@ export function Domains() {
         <rect width="1160" height="210" fill="url(#domain-grid)" />
         <g strokeWidth="6" fill="none">
           <path stroke="var(--line-central)" d="M70 107H1080" />
-          <path
-            stroke="var(--line-district)"
-            strokeDasharray="7 5"
-            d="M245 107V58Q245 36 267 36H460"
-          />
+          <path stroke="var(--line-district)" d="M245 107V58Q245 36 267 36H460" />
           <path stroke="var(--line-dlr)" d="M640 179H1056Q1080 179 1080 155V107" />
         </g>
         {[156, 352, 565, 756, 966].map((x) => (
