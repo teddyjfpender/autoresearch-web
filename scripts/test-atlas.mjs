@@ -470,7 +470,7 @@ test("The Ethereum mission lives on its station, and nothing links to the page i
   assert.ok(Object.hasOwn(manifest.nodes, "rv64"))
 })
 /** Just enough of a browser for the theme's script: one page, and what it may keep. */
-function themePage({ cookie = "", storage = {}, refused = false } = {}) {
+function themePage({ cookie = "", storage = {}, refused = false, device = "light" } = {}) {
   const jar = new Map(cookie === "" ? [] : [cookie.split("=")])
   const heard = new Map()
   const listen = (type, run) => heard.set(type, run)
@@ -496,7 +496,12 @@ function themePage({ cookie = "", storage = {}, refused = false } = {}) {
     },
   }
   let rebuilt
-  const window = { location: { hostname: "gaming.autoresearch.fun" }, addEventListener: listen }
+  const scheme = { matches: device === "dark", addEventListener: (_, run) => (scheme.run = run) }
+  const window = {
+    location: { hostname: "gaming.autoresearch.fun" },
+    addEventListener: listen,
+    matchMedia: () => scheme,
+  }
   class Element {
     closest = String
   }
@@ -523,6 +528,10 @@ function themePage({ cookie = "", storage = {}, refused = false } = {}) {
     theme: window.arTheme,
     hear: (type) => heard.get(type)(),
     press: () => heard.get("click")({ target: new Element() }),
+    setDevice(theme) {
+      scheme.matches = theme === "dark"
+      scheme.run()
+    },
     /** React clears the attributes of the page and writes its own. */
     rebuild() {
       html.dataset.theme = "light"
@@ -537,6 +546,26 @@ test("The theme is the visitor's choice, and stays when React rebuilds the page"
   assert.equal(page.storage["ar-theme"], "dark")
   page.rebuild()
   assert.equal(page.html.dataset.theme, "dark")
+})
+test("Without a choice the theme is the device's, and follows it until the button is pressed", () => {
+  for (const device of ["light", "dark"]) {
+    const page = themePage({ device })
+    assert.equal(page.html.dataset.theme, device)
+    page.rebuild()
+    assert.equal(page.html.dataset.theme, device)
+    // What the device says is not a choice, so it is not kept.
+    assert.equal(page.jar.size, 0)
+  }
+  const page = themePage({ device: "dark" })
+  let told = 0
+  page.theme.subscribe(() => told++)
+  page.setDevice("light")
+  assert.deepEqual([page.html.dataset.theme, page.theme.get(), told], ["light", "light", 1])
+  page.press()
+  page.setDevice("dark")
+  page.setDevice("light")
+  assert.equal(page.html.dataset.theme, "dark")
+  assert.equal(themePage({ cookie: "ar-theme=light", device: "dark" }).theme.get(), "light")
 })
 test("A theme chosen before there was a cookie is kept, and shared", () => {
   const page = themePage({ storage: { "ar-theme": "dark" } })

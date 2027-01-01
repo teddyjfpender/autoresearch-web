@@ -201,7 +201,8 @@ then lands on the `#section` below the header (`SCROLL_OFFSET` in `features/site
 ## Re-theming
 
 Edit `packages/ui/src/styles/tokens.css`. Components only reference semantic tokens
-(`bg`, `surface`, `fg-muted`, `accent`, `heat`, …), with dark and light (`data-theme`) sets.
+(`bg`, `surface`, `fg-muted`, `accent`, `heat`, …), with dark and light (`data-theme`) sets. The device's
+theme is the default until a visitor presses the button.
 Fonts are injected by the app through `--ar-font-sans|mono|display`.
 
 ## Tooling

@@ -12,7 +12,8 @@ declare global {
 }
 
 /**
- * Keeps one theme for the site and all its subdomains, and keeps `<html data-theme>` true to it.
+ * Keeps one theme for the site and all its subdomains, and keeps `<html data-theme>` true to it. It is
+ * the theme of the visitor's device until they choose one with the button.
  *
  * It runs in `<head>` from its own source text, so it can use nothing from outside its body. It
  * stays for as long as the page does, because others change the attribute too: React clears `<html>`
@@ -38,6 +39,9 @@ export function startTheme(): ThemeStore {
     attempt(() => /(?:^|; )ar-theme=(light|dark)/.exec(document.cookie)?.[1]) ??
     attempt(() => localStorage.getItem("ar-theme"))
   let chosen = stored()
+  const device = window.matchMedia("(prefers-color-scheme: dark)")
+  const get = () => chosen ?? (device.matches ? "dark" : "light")
+  let shown = get()
 
   const keep = (theme: Theme) => {
     attempt(() => {
@@ -54,7 +58,7 @@ export function startTheme(): ThemeStore {
   }
 
   const show = () => {
-    const theme = chosen ?? "light"
+    const theme = get()
     let bars = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     if (bars === null) {
       bars = document.createElement("meta")
@@ -73,24 +77,26 @@ export function startTheme(): ThemeStore {
     still.remove()
   }
 
-  const choose = (next: Theme) => {
-    if (next === chosen) return
-    chosen = next
+  const update = () => {
+    if (get() === shown) return
+    shown = get()
     show()
     for (const listener of listeners) listener()
   }
-  const get = () => chosen ?? "light"
   const set = (next: Theme) => {
     keep(next)
-    choose(next)
+    chosen = next
+    update()
   }
   /** Takes over what was chosen in another tab, or on another subdomain. */
   const follow = () => {
-    choose(stored() ?? chosen ?? "light")
+    chosen = stored() ?? chosen
+    update()
   }
 
   if (chosen !== null) keep(chosen)
   show()
+  device.addEventListener("change", update)
   new MutationObserver(show).observe(html, { attributeFilter: ["data-theme"] })
   for (const event of ["pageshow", "focus", "storage"]) window.addEventListener(event, follow)
   for (const event of ["visibilitychange", "prerenderingchange"])
