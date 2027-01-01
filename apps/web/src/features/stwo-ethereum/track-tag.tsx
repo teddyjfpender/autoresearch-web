@@ -32,6 +32,7 @@ export function TrackTag({ label }: { label: Label }) {
 }
 
 export function TrackTags({ labels }: { labels: readonly Label[] }) {
+  if (labels.length === 0) return null
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       {labels.map((label) => (

@@ -79,7 +79,9 @@ export default async function RacesLayout({ children }: { children: ReactNode })
         repositories={stwoEthereum
           .filter((item) => isListed(item.slug))
           .flatMap((item) => [
-            { label: "Ethereum challenge repository", href: item.repo },
+            ...(item.source.repoPublic
+              ? [{ label: "Ethereum challenge repository", href: item.repo }]
+              : []),
             { label: "stwo-zig prover", href: item.source.upstream },
           ])}
         turbines={[...stwoEthereum, ...qsb, ...turbines, ...ibex].filter((item) =>

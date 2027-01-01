@@ -58,7 +58,7 @@ test("The runs on the Starknet map match their source, and none of them is a mod
   assert.deepEqual(others, {})
   const board = new URL("../src/data/content/stwo-ethereum/board.json", root)
   assert.deepEqual(rv64, ethereumRuns(JSON.parse(readFileSync(board, "utf8"))))
-  for (const { rounds, history, note } of [rv64, cairo]) {
+  for (const { rounds, history, note } of [rv64, ...rv64.more, cairo]) {
     assert.ok(note.length > 0 && history.title.length > 0)
     const times = history.points.map(([at]) => at)
     assert.deepEqual(times, times.toSorted())
@@ -73,6 +73,64 @@ test("The runs on the Starknet map match their source, and none of them is a mod
   assert.notEqual(cairo.runs, manifest.nodes.cairo[2])
   // The source also holds modelled versions, which are named v33 to v18 and have no dates.
   for (const { name } of cairo.rounds) assert.match(name, /^PR #\d+$/)
+})
+test("Each Ethereum run keeps its 15 block times, and an interval and change that follow from them", () => {
+  const url = new URL("../src/data/content/stwo-ethereum/board.json", root)
+  const text = readFileSync(url, "utf8")
+  const board = JSON.parse(text)
+  const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length
+  const close = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-4, what)
+  const basket = board.blocks.map(({ block }) => block).toSorted()
+  const open = new Set(board.submissions.filter((s) => s.state !== "merged").map((s) => s.id))
+  const times = ({ blocks }) => new Map(blocks.map(({ block, total }) => [block, total]))
+  const best = new Map()
+  for (const run of board.rounds) {
+    const { id, blocks, interval, versus, hardware } = run
+    assert.deepEqual(blocks.map(({ block }) => block).toSorted(), basket, id)
+    for (const { status, total, trials } of blocks)
+      assert.ok(status === "accepted" && trials[0] === total, id)
+    close(run.mean, mean([...times(run).values()]), id)
+    assert.ok(interval.low < run.mean && run.mean < interval.high, id)
+    const before = best.get(hardware)
+    assert.equal(versus?.round, before?.id, id)
+    if (before !== undefined) {
+      close(versus.seconds.value, run.mean - before.mean, id)
+      close(versus.percent.value, (run.mean / before.mean - 1) * 100, id)
+      for (const { value, low, high } of [versus.seconds, versus.percent])
+        assert.ok(low < value && value < high, id)
+    }
+    if (!open.has(run.submission) && !(before?.mean <= run.mean)) best.set(hardware, run)
+  }
+  for (const { id, blocks } of board.partial)
+    assert.ok(blocks.filter(({ status }) => status === "accepted").length < basket.length, id)
+  // The challenge repository is private, so nothing links into it and nothing internal is copied.
+  if (!board.source.repoPublic) assert.ok(!text.includes("/stwo-ethereum-challenge/"))
+  for (const leak of [/\b[0-9a-f]{64}\b/, /runpod|fleet-|"pid"/i, /\b\d{1,3}(\.\d{1,3}){3}\b/])
+    assert.doesNotMatch(text, leak)
+  const { rv64 } = manifest.progress
+  for (const { rounds, history } of [rv64, ...rv64.more]) {
+    const { spread, samples } = history
+    for (const list of [spread.low, spread.high, samples.values])
+      assert.equal(list.length, rounds.length)
+    // Readers pair the published lists by position, so each has to follow the published block numbers.
+    assert.deepEqual(samples.blocks.toSorted(), basket)
+    for (const [index, { name, again = [], versus }] of rounds.entries()) {
+      const run = board.rounds.find(({ label }) => label === name)
+      const recorded = new Map(run.blocks.map((item) => [item.block, item]))
+      const values = samples.values[index]
+      assert.equal(values.length, basket.length)
+      for (const [at, block] of samples.blocks.entries())
+        assert.equal(values[at], Number(recorded.get(block).total.toFixed(3)), `${name} ${block}`)
+      for (const { block, times: each } of again)
+        assert.deepEqual(
+          each,
+          recorded.get(block).trials.map((value) => Number(value.toFixed(3))),
+        )
+      if (versus === undefined) continue
+      const before = samples.values[rounds.findIndex((other) => other.name === versus.name)]
+      assert.equal(values.filter((value, at) => value < before[at]).length, versus.faster, name)
+    }
+  }
 })
 test("Every game station shows what has changed, and every live one has its files", () => {
   assert.deepEqual(Object.keys(games.progress).toSorted(), Object.keys(games.nodes).toSorted())

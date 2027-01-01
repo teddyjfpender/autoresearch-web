@@ -2,7 +2,8 @@
  * Fills the recorded runs of two Starknet stations in apps/web/public/starknet.json:
  *   node scripts/import-starknet-runs.mjs
  *
- * rv64   every dated round in the Ethereum mission's board.json.
+ * rv64   every complete basket in the Ethereum mission's board.json, with its 15 block times. Two cards
+ *        are other hardware than one, so they are a second entry in `more` and never share a line.
  * cairo  every reviewed candidate of the CUDA mission, from its public repository at the commit in
  *        repo-pins.json. Each value is the measured baseline times that candidate's own paired
  *        ratio, as on the mission's page. Rows the source calls a model are never read.
@@ -25,23 +26,109 @@ const progress = (title, names, runs, note) => ({
   note,
 })
 
-export function ethereumRuns(board) {
+const range = ({ value, low, high }) => ({
+  value: round(value),
+  low: round(low),
+  high: round(high),
+})
+
+function ethereumSeries(board, hardware, label, note) {
   const merged = new Map(board.submissions.map((item) => [item.id, item.state === "merged"]))
+  const names = new Map(board.rounds.map((item) => [item.id, item.label]))
+  // The records list their blocks in different orders. Here every run has them in the basket's.
+  const basket = board.blocks.map(({ block }) => block)
+  const inOrder = ({ id, blocks }) => {
+    const byNumber = new Map(blocks.map((item) => [item.block, item]))
+    return basket.map((block) => {
+      const item = byNumber.get(block)
+      if (item === undefined) throw new Error(`${id} has no block ${String(block)}`)
+      return item
+    })
+  }
   const runs = board.rounds
-    .filter((item) => item.recordedAt && item.boundary === "ticket")
+    .filter((item) => item.hardware === hardware)
     .map((item) => ({
+      ...item,
+      blocks: inOrder(item),
       at: utc(item.recordedAt),
-      name: item.label,
-      change: `${firstSentence(item.change)}${merged.get(item.submission) ? "" : " Not verified yet."}`,
-      value: mean(item.blocks.map((block) => block.total)),
+      verified: merged.get(item.submission),
     }))
     .toSorted((a, b) => a.at.localeCompare(b.at))
-  return progress(
-    `Mean time from ticket to root, ${String(board.blocks.length)} blocks`,
+  const series = progress(
+    "Mean time, ticket to root",
     ["Mean"],
-    runs,
-    "On one RTX PRO 6000. The reference used two builds. The later runs come from an open pull request and use one.",
+    runs.map((item) => ({
+      at: item.at,
+      name: item.label,
+      change: firstSentence(item.change),
+      value: mean(item.blocks.map((block) => block.total)),
+    })),
+    note,
   )
+  return {
+    id: hardware,
+    label,
+    ...series,
+    rounds: series.rounds.map((entry, index) => {
+      const { authors, verified, diagnostic, blocks, versus } = runs[index]
+      const again = blocks.flatMap(({ block, trials }) =>
+        trials.length > 1 ? [{ block, times: trials.map(round) }] : [],
+      )
+      return {
+        ...entry,
+        by: authors.map((author) => author.login),
+        verified,
+        ...(diagnostic ? { diagnostic } : {}),
+        ...(again.length === 0 ? {} : { again }),
+        ...(versus === null
+          ? {}
+          : {
+              versus: {
+                name: names.get(versus.round),
+                faster: versus.faster,
+                blocks: versus.blocks,
+                seconds: range(versus.seconds),
+                percent: range(versus.percent),
+              },
+            }),
+      }
+    }),
+    history: {
+      ...series.history,
+      // Two runs can be minutes apart and the next two weeks away, so each has an equal step.
+      axis: "runs",
+      decimals: 2,
+      spread: {
+        label: board.statistics.label,
+        low: runs.map((item) => round(item.interval.low)),
+        high: runs.map((item) => round(item.interval.high)),
+      },
+      samples: {
+        label: "Each block",
+        blocks: basket,
+        values: runs.map((item) => item.blocks.map((block) => round(block.total))),
+      },
+    },
+  }
+}
+
+export function ethereumRuns(board) {
+  return {
+    ...ethereumSeries(
+      board,
+      "1x-pro6000",
+      "One RTX PRO 6000",
+      "The reference used two builds. The two runs of 27 November come from an open pull request and are not verified.",
+    ),
+    more: [
+      ethereumSeries(
+        board,
+        "2x-pro6000",
+        "Two RTX PRO 6000",
+        "The mean is per block. One proof on both cards has the lowest, but took 316 s for all 15 blocks, against 171 s with one block per card. The records call these timings diagnostic.",
+      ),
+    ],
+  }
 }
 
 const REPOSITORY = "teddyjfpender/stwo-cuda-challenge"
@@ -106,5 +193,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     rv64: ethereumRuns(read("src/data/content/stwo-ethereum/board.json")),
     cairo: await cairoRuns(),
   }
-  writeFileSync(new URL("public/starknet.json", web), `${JSON.stringify(manifest, null, 2)}\n`)
+  const { format, resolveConfig } = await import("prettier")
+  const file = fileURLToPath(new URL("public/starknet.json", web))
+  const options = { ...(await resolveConfig(file)), filepath: file }
+  writeFileSync(file, await format(JSON.stringify(manifest, null, 2), options))
 }

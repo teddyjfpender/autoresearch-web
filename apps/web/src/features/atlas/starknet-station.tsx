@@ -1,12 +1,12 @@
 "use client"
 
-import { useState } from "react"
-
 import type { StationSlot } from "@/features/console/console"
 import { EmptyChart } from "@/features/console/empty-chart"
 import { stopOn } from "@/features/console/map-spec"
 import { AgentPanel, Rounds, StationFrame, WaysIn } from "@/features/console/station-frame"
 import { History } from "@/features/live/history"
+import { RunNote, RunsChart, RunsTable } from "@/features/live/runs"
+import { useRuns } from "@/features/live/use-runs"
 import { OPEN_STATION } from "@/data/stack"
 import type { StationProgress } from "@/lib/stack-manifest"
 import { station, waysIn } from "@/lib/station"
@@ -29,6 +29,8 @@ function waysToStart(id: string) {
   return guide === undefined ? ways : [{ id: "guide", ...guide }, ...ways]
 }
 
+const NOTHING: StationProgress = { note: "" }
+
 /** One layer of the stack: what goes in and out, every run so far, and how to start. */
 export function StarknetStation({
   id,
@@ -40,16 +42,19 @@ export function StarknetStation({
 }: StationSlot & { pathOf: (id: string) => string; progress: StationProgress | undefined }) {
   const { next, ...stop } = stopOn(STARKNET_MAP, id)
   const { input, output, metric, task, status, repo, implementations } = station(id)
-  const { rounds = [], history, note, runs } = progress ?? {}
-  const [point, setPoint] = useState(Math.max(0, rounds.length - 1))
+  const { rounds = [], history, note, label, runs: home } = progress ?? {}
+  /** Runs on named hardware have a table, which then stands in for the list beside the chart. */
+  const table = label !== undefined
+  const runs = useRuns(progress ?? NOTHING)
+  const { point, setPoint } = runs
   const sources =
     implementations.length > 0
       ? [...implementations]
       : repo === ""
         ? []
         : [{ name: "Source", href: `https://github.com/${repo}` }]
-  if (runs !== undefined)
-    sources.push({ name: `Runs: ${runs}`, href: `https://github.com/${runs}` })
+  if (home !== undefined)
+    sources.push({ name: `Runs: ${home}`, href: `https://github.com/${home}` })
   return (
     <StationFrame
       {...stop}
@@ -72,12 +77,17 @@ export function StarknetStation({
           </div>
           {history === undefined ? (
             <EmptyChart metric={metric} task={task} />
+          ) : table ? (
+            <>
+              <RunsChart runs={runs} />
+              <RunsTable runs={runs} />
+            </>
           ) : (
             <History history={history} point={point} onPoint={setPoint} />
           )}
-          {note === undefined ? null : <p className="note">{note}</p>}
-          {/* An empty chart already says both. */}
-          {history === undefined ? null : (
+          {note === undefined || table ? null : <p className="note">{note}</p>}
+          {/* An empty chart already says both, and a table needs the room. */}
+          {history === undefined || table ? null : (
             <div className="brief">
               <div>
                 <small>Metric</small>
@@ -89,15 +99,17 @@ export function StarknetStation({
               </div>
             </div>
           )}
-          <p className="sources">
-            <span>{status}</span>
-            {sources.length === 0 ? "Public source link pending" : null}
-            {sources.map((item) => (
-              <a key={item.name} href={item.href}>
-                {item.name} ↗
-              </a>
-            ))}
-          </p>
+          {table ? null : (
+            <p className="sources">
+              <span>{status}</span>
+              {sources.length === 0 ? "Public source link pending" : null}
+              {sources.map((item) => (
+                <a key={item.name} href={item.href}>
+                  {item.name} ↗
+                </a>
+              ))}
+            </p>
+          )}
         </>
       }
       aside={
@@ -106,10 +118,17 @@ export function StarknetStation({
             summary="The goal, the first experiment, every run so far and the rules, in one message."
             prompt={starknetPrompt(id, progress)}
           />
-          {rounds.length === 0 ? null : (
+          {table ? (
+            <RunNote runs={runs} />
+          ) : rounds.length === 0 ? null : (
             <Rounds rounds={rounds} chosen={point} onChoose={setPoint} />
           )}
-          <WaysIn ways={waysToStart(id)} />
+          <WaysIn
+            ways={[
+              ...waysToStart(id),
+              ...(table ? sources.map(({ name, href }) => ({ id: name, label: name, href })) : []),
+            ]}
+          />
         </>
       }
     />

@@ -11,7 +11,7 @@ export function EthAbout() {
     ],
     [
       "Why the whole path",
-      "In the reference basket proving is 59% of the time and admission 35%. Scoring the mean ticket-to-root time means a kernel speedup, an admission cut and a smarter shard plan all count in the same unit, and none of them can hide a cost in another stage.",
+      "In the reference release, the only run with a recorded split, proving is 59% of the time and admission 35%. Scoring the mean ticket-to-root time means a kernel speedup, an admission cut and a smarter shard plan all count in the same unit, and none of them can hide a cost in another stage.",
     ],
     [
       "The fifteen blocks",
@@ -23,7 +23,7 @@ export function EthAbout() {
     ],
     [
       "Hardware",
-      "Three eligible classes, reported separately: one RTX PRO 6000 Blackwell, two GeForce RTX 5090s, or four. Every round so far ran on one RTX PRO 6000. Mixed fleets, other models and a single 5090 do not count.",
+      "Four eligible classes, reported separately: one or two RTX PRO 6000 Blackwells, and two or four GeForce RTX 5090s. Complete baskets so far ran on one or two RTX PRO 6000s. Mixed fleets, other models and a single 5090 do not count.",
     ],
   ]
   return (
@@ -39,8 +39,8 @@ export function EthAbout() {
       <p className="border-t border-line pt-4 text-sm text-fg-faint">
         Scope: the native OM31 and outer profiles used here carried a false whole-protocol security
         qualification flag, so these timings are a public workload reference for performance
-        research, not a certified security level. Only complete baskets are shown: all 15 blocks,
-        timed from ticket to root.
+        research, not a certified security level. Only complete baskets are scored: all 15 blocks,
+        timed from ticket to root. Incomplete ones are listed under Rounds.
       </p>
     </div>
   )

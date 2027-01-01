@@ -1,5 +1,6 @@
 import "@/features/console/console.css"
 import "@/features/live/live.css"
+import "@/features/live/runs.css"
 import "@/features/atlas/starknet.css"
 
 import type { Metadata } from "next"

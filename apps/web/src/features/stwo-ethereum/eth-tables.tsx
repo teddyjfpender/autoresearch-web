@@ -21,17 +21,17 @@ import {
   isScored,
   isVerified,
   meanVerify,
-  score,
-  STAGES,
-  stageMeans,
+  repeated,
+  roundsOn,
   submissionName,
   submissionResults,
   type Author,
+  type Round,
   type StwoEthereumChallenge,
-  type Submission,
   type SubmissionResult,
 } from "@/data/stwo-ethereum/source"
 
+import { Change } from "../live/runs"
 import { AgentPromptDialog } from "../participate/agent-prompt-dialog"
 import { contributePrompt } from "./contribute-prompt"
 import { TrackTags } from "./track-tag"
@@ -56,9 +56,6 @@ function Authors({ authors }: { authors: readonly Author[] }) {
   )
 }
 
-/** Publication is a quarter-second residual: the chart shows it, the table leaves it out. */
-const TABLE_STAGES = STAGES.filter((stage) => stage.key !== "publication")
-
 const s = (value: number | null | undefined, digits = 2) =>
   value == null ? "—" : `${formatNumber(value, digits)} s`
 
@@ -76,20 +73,31 @@ function Source({ href, children }: { href: string; children: React.ReactNode })
   )
 }
 
-/** How a submission links back to GitHub: the PR, or the reference commit. */
-function SubmissionLink({ submission }: { submission: Submission }) {
+/** The pages a visitor can open: the submission itself, and the public work its record names. */
+function Links({ submission, runs }: SubmissionResult) {
+  const named = new Map(runs.flatMap((run) => run.links).map((link) => [link.url, link.label]))
   return (
-    <Source href={submission.url}>
-      {submission.kind === "pr"
-        ? submissionName(submission)
-        : `commit ${submission.id.replace("commit-", "")}`}
-    </Source>
+    <>
+      {submission.url === null ? null : (
+        <Source href={submission.url}>{submissionName(submission)}</Source>
+      )}
+      {[...named].map(([url, label]) => (
+        <Source key={url} href={url}>
+          {label}
+        </Source>
+      ))}
+    </>
   )
 }
 
-/** Says when a submission's numbers are not verified; merged work needs no tag. */
-function Status({ submission }: { submission: Submission }) {
-  if (isVerified(submission)) return null
+/** Says when a submission's numbers are not verified results; the others need no tag. */
+function Status({ submission, head }: SubmissionResult) {
+  if (isVerified(submission))
+    return head.diagnostic ? (
+      <Badge size="sm" title="The record does not call this timing qualified">
+        Diagnostic timing
+      </Badge>
+    ) : null
   return (
     <Badge size="sm" title="Not merged: these times are the submitter's own and are not ranked">
       <CircleDashed aria-hidden />
@@ -125,17 +133,51 @@ function Contribute({
   )
 }
 
-function Speed({ ratio }: { ratio: number }) {
+/** The paired change, and the run it is against. */
+function Against({ round, rounds }: { round: Round; rounds: readonly Round[] }) {
+  const { versus } = round
+  if (versus === null) return <span className="text-fg-faint">First run</span>
   return (
-    <span className={ratio >= 1 ? "text-good" : "text-heat"}>
-      {formatNumber(ratio, 2)}× {ratio >= 1 ? "faster" : "slower"}
-    </span>
+    <>
+      <Change percent={versus.percent} />
+      <span className="mt-0.5 block text-xs text-fg-faint">
+        {rounds.find((item) => item.id === versus.round)?.label} · faster on {String(versus.faster)}{" "}
+        of {String(versus.blocks)}
+      </span>
+    </>
   )
 }
 
+/** The mean and its interval across the blocks. */
+function Mean({ round }: { round: Round }) {
+  return (
+    <>
+      {s(round.mean)}
+      <span className="mt-0.5 hidden text-xs text-fg-faint sm:block">
+        {formatNumber(round.interval.low, 2)}–{s(round.interval.high)}
+      </span>
+    </>
+  )
+}
+
+interface Chosen {
+  challenge: StwoEthereumChallenge
+  hardware: string | undefined
+  /** What the chart has chosen, and how to choose the run of a row there. */
+  chosen: string | undefined
+  onChoose: (round: string) => void
+}
+
+/** Links, buttons and the contribute dialog inside a row keep their own clicks. */
+const ownClick = (target: EventTarget) =>
+  target instanceof Element && target.closest("a,button,dialog") !== null
+
 /** Verified submissions ranked fastest first, then unmerged ones, which have no rank. */
-export function LeaderboardTable({ challenge }: { challenge: StwoEthereumChallenge }) {
-  const byMean = submissionResults(challenge).toSorted((a, b) => a.head.mean - b.head.mean)
+export function LeaderboardTable({ challenge, hardware, chosen, onChoose }: Chosen) {
+  const rounds = roundsOn(challenge, hardware)
+  const byMean = submissionResults(challenge, hardware).toSorted(
+    (a, b) => a.head.mean - b.head.mean,
+  )
   const rows = [
     ...byMean.filter((row) => isVerified(row.submission)),
     ...byMean.filter((row) => !isVerified(row.submission)),
@@ -148,34 +190,55 @@ export function LeaderboardTable({ challenge }: { challenge: StwoEthereumChallen
             <TableHead className="w-12">#</TableHead>
             <TableHead>Submission</TableHead>
             <TableHead className="hidden sm:table-cell">Submitted by</TableHead>
-            <TableHead className="text-right">Mean ticket to root</TableHead>
-            {TABLE_STAGES.map((stage) => (
-              <TableHead key={stage.key} className="hidden text-right xl:table-cell">
-                {stage.label}
-              </TableHead>
-            ))}
-            <TableHead className="hidden text-right md:table-cell">CPU verify</TableHead>
+            <TableHead className="text-right">
+              Mean<span className="hidden sm:inline"> ticket to root</span>
+            </TableHead>
+            <TableHead className="hidden text-right md:table-cell">
+              Against the best before
+            </TableHead>
+            <TableHead className="hidden text-right lg:table-cell">CPU verify</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((row, i) => {
-            const stages = stageMeans(row.head)
             const verified = isVerified(row.submission)
             const leads = verified && i === 0
             return (
-              <TableRow key={row.submission.id} className="align-top">
+              <TableRow
+                key={row.submission.id}
+                className={cn(
+                  "cursor-pointer align-top hover:bg-surface/60",
+                  row.submission.id === chosen && "bg-surface/60",
+                )}
+                onClick={(event) => {
+                  if (!ownClick(event.target)) onChoose(row.head.id)
+                }}
+              >
                 <TableCell className="font-mono text-fg-faint tabular">
                   {verified ? String(i + 1) : "—"}
                 </TableCell>
                 <TableCell>
-                  <p className={cn("whitespace-nowrap", leads ? "text-accent" : undefined)}>
-                    {submissionName(row.submission)}{" "}
-                    <span className="text-xs text-fg-faint">· {row.head.label}</span>
+                  <p className="sm:whitespace-nowrap">
+                    <button
+                      type="button"
+                      aria-pressed={row.submission.id === chosen}
+                      className={cn("cursor-pointer text-left", leads && "text-accent")}
+                      onClick={() => {
+                        onChoose(row.head.id)
+                      }}
+                    >
+                      {row.head.label}
+                    </button>{" "}
+                    {submissionName(row.submission) === "Reference" ? null : (
+                      <span className="text-xs text-fg-faint">
+                        {submissionName(row.submission)}
+                      </span>
+                    )}
                   </p>
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
-                    <Status submission={row.submission} />
+                    <Status {...row} />
                     <TrackTags labels={row.submission.labels} />
-                    <SubmissionLink submission={row.submission} />
+                    <Links {...row} />
                   </p>
                   <Contribute challenge={challenge} result={row} />
                 </TableCell>
@@ -188,28 +251,17 @@ export function LeaderboardTable({ challenge }: { challenge: StwoEthereumChallen
                     leads ? "text-accent" : verified ? "" : "text-fg-muted",
                   )}
                 >
-                  {s(row.head.mean)}
+                  <Mean round={row.head} />
                   {row.runs.length > 1 ? (
-                    <span className="mt-0.5 block text-xs text-fg-faint">
+                    <span className="mt-0.5 hidden text-xs text-fg-faint sm:block">
                       latest of {String(row.runs.length)} runs
                     </span>
                   ) : null}
                 </TableCell>
-                {TABLE_STAGES.map((stage) => (
-                  <TableCell
-                    key={stage.key}
-                    className="hidden text-right font-mono whitespace-nowrap text-fg-muted tabular xl:table-cell"
-                  >
-                    {stages === null ? (
-                      <span className="text-fg-faint" title="This run published no stage split">
-                        —
-                      </span>
-                    ) : (
-                      s(stages[stage.key])
-                    )}
-                  </TableCell>
-                ))}
-                <TableCell className="hidden text-right font-mono whitespace-nowrap text-fg-muted tabular md:table-cell">
+                <TableCell className="hidden text-right whitespace-nowrap tabular md:table-cell">
+                  <Against round={row.head} rounds={rounds} />
+                </TableCell>
+                <TableCell className="hidden text-right font-mono whitespace-nowrap text-fg-muted tabular lg:table-cell">
                   {s(meanVerify(row.head), 1)}
                 </TableCell>
               </TableRow>
@@ -218,31 +270,28 @@ export function LeaderboardTable({ challenge }: { challenge: StwoEthereumChallen
         </TableBody>
       </Table>
       <p className="border-t border-line px-4 py-3 text-xs text-fg-faint">
-        One row per submission, using its latest run of all {String(BASKET_SIZE)} blocks. Open PRs
-        are unverified and have no rank: their times are the submitter&apos;s own until the PR is
-        merged. CPU verification is timed separately and is not in the score. Track tags come from
-        the challenge repository.
+        One row per submission, using its latest run of all {String(BASKET_SIZE)} blocks. Under each
+        mean is its {challenge.statistics.label}. Each change is paired block by block, with its own
+        95% interval. Open PRs have no rank until they are merged. CPU verification is timed
+        separately and is not in the score.
       </p>
     </div>
   )
 }
 
 /**
- * Every submission, latest first, with its change against the one made before it. Each row opens to
- * the runs it reported, each against the run before it in the same PR.
+ * Every submission, latest first. Each row opens to the runs it reported, one row at a time, and
+ * every run is paired with the best verified run before it on the same hardware.
  */
-export function SubmissionsTable({ challenge }: { challenge: StwoEthereumChallenge }) {
-  const chronological = submissionResults(challenge)
-  const rows = chronological.map((row, i) => ({ row, n: i + 1, previous: chronological[i - 1] }))
-  rows.reverse()
-  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set())
-  const toggle = (id: string) => {
-    setOpen((current) => {
-      const next = new Set(current)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+export function SubmissionsTable({ challenge, hardware, chosen, onChoose }: Chosen) {
+  const rounds = roundsOn(challenge, hardware)
+  const rows = submissionResults(challenge, hardware)
+    .map((row, i) => ({ row, n: i + 1 }))
+    .toReversed()
+  const [open, setOpen] = useState<string | null>(null)
+  const toggle = ({ submission, head }: SubmissionResult) => {
+    setOpen(open === submission.id ? null : submission.id)
+    onChoose(head.id)
   }
   return (
     <div className="rounded-2xl border border-line">
@@ -251,23 +300,27 @@ export function SubmissionsTable({ challenge }: { challenge: StwoEthereumChallen
           <TableRow>
             <TableHead className="w-12">#</TableHead>
             <TableHead>Submission</TableHead>
-            <TableHead className="text-right">Mean ticket to root</TableHead>
-            <TableHead className="text-right">Vs the one before</TableHead>
+            <TableHead className="text-right">
+              Mean<span className="hidden sm:inline"> ticket to root</span>
+            </TableHead>
+            <TableHead className="hidden text-right sm:table-cell">
+              Against the best before
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map(({ row, n, previous }) => {
-            const expanded = open.has(row.submission.id)
+          {rows.map(({ row, n }) => {
+            const expanded = open === row.submission.id
             const panel = `runs-${row.submission.id}`
             return (
               <Fragment key={row.submission.id}>
                 <TableRow
-                  className="cursor-pointer align-top hover:bg-surface/60"
+                  className={cn(
+                    "cursor-pointer align-top hover:bg-surface/60",
+                    row.runs.some((run) => run.id === chosen) && "bg-surface/60",
+                  )}
                   onClick={(event) => {
-                    // Links, buttons and the contribute dialog inside the row keep their own clicks.
-                    if (event.target instanceof Element && event.target.closest("a,button,dialog"))
-                      return
-                    toggle(row.submission.id)
+                    if (!ownClick(event.target)) toggle(row)
                   }}
                 >
                   <TableCell className="font-mono text-fg-faint tabular">
@@ -275,10 +328,10 @@ export function SubmissionsTable({ challenge }: { challenge: StwoEthereumChallen
                       type="button"
                       aria-expanded={expanded}
                       aria-controls={panel}
-                      aria-label={`${expanded ? "Hide" : "Show"} runs for ${submissionName(row.submission)}`}
+                      aria-label={`${expanded ? "Hide" : "Show"} runs for ${row.head.label}`}
                       className="inline-flex items-center gap-1 rounded hover:text-fg"
                       onClick={() => {
-                        toggle(row.submission.id)
+                        toggle(row)
                       }}
                     >
                       <ChevronRight
@@ -290,17 +343,21 @@ export function SubmissionsTable({ challenge }: { challenge: StwoEthereumChallen
                   </TableCell>
                   <TableCell className="max-w-xl">
                     <p>
-                      {submissionName(row.submission)}{" "}
-                      <span className="text-fg-muted">{row.submission.title}</span>
-                      <span className="ml-2 text-xs text-fg-faint">
-                        {String(row.runs.length)} {row.runs.length === 1 ? "run" : "runs"}
+                      {row.head.label}{" "}
+                      <span className="hidden text-fg-muted sm:inline">
+                        {submissionName(row.submission)}: {row.submission.title}
                       </span>
+                      {row.runs.length === 1 ? null : (
+                        <span className="ml-2 text-xs whitespace-nowrap text-fg-faint">
+                          {String(row.runs.length)} runs
+                        </span>
+                      )}
                     </p>
                     <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
-                      <Status submission={row.submission} />
+                      <Status {...row} />
                       <TrackTags labels={row.submission.labels} />
                       <Authors authors={row.authors} />
-                      <SubmissionLink submission={row.submission} />
+                      <Links {...row} />
                       <span className="font-mono text-fg-faint">
                         {row.submission.createdAt.slice(0, 10)}
                       </span>
@@ -308,79 +365,80 @@ export function SubmissionsTable({ challenge }: { challenge: StwoEthereumChallen
                     <Contribute challenge={challenge} result={row} />
                   </TableCell>
                   <TableCell className="text-right font-mono whitespace-nowrap tabular">
-                    {s(row.head.mean)}
+                    <Mean round={row.head} />
                   </TableCell>
-                  <TableCell className="text-right font-mono whitespace-nowrap tabular">
-                    {previous === undefined ? (
-                      <span className="text-fg-faint">first</span>
-                    ) : (
-                      <>
-                        <Speed ratio={previous.head.mean / row.head.mean} />
-                        <span className="mt-0.5 block text-xs text-fg-faint">
-                          vs {submissionName(previous.submission)}, {s(previous.head.mean)}
-                        </span>
-                      </>
-                    )}
+                  <TableCell className="hidden text-right whitespace-nowrap tabular sm:table-cell">
+                    <Against round={row.head} rounds={rounds} />
                   </TableCell>
                 </TableRow>
                 {!expanded
                   ? null
-                  : row.runs.map((run, j) => {
-                      const before = j === 0 ? undefined : row.runs[j - 1]
-                      const mean = score(run)
-                      const beforeMean = before === undefined ? null : score(before)
-                      return (
-                        <TableRow
-                          key={run.id}
-                          id={j === 0 ? panel : undefined}
-                          className="border-line/60 bg-surface/40 align-top"
-                        >
-                          <TableCell />
-                          <TableCell className="py-2.5 pl-8">
-                            <p className="text-sm">
-                              <span className="font-mono text-xs text-fg-faint">
-                                run {String(j + 1)}
-                              </span>{" "}
-                              {run.label}{" "}
-                              <span className="font-mono text-xs text-fg-faint">
-                                {run.commit ?? ""}
-                              </span>
-                            </p>
-                            <p className="mt-0.5 text-xs leading-relaxed text-fg-muted">
-                              {run.change}
-                            </p>
-                          </TableCell>
-                          <TableCell className="py-2.5 text-right font-mono text-sm whitespace-nowrap text-fg-muted tabular">
-                            {s(mean)}
-                          </TableCell>
-                          <TableCell className="py-2.5 text-right font-mono text-xs whitespace-nowrap tabular">
-                            {mean === null || beforeMean === null ? (
-                              <span className="text-fg-faint">first run</span>
-                            ) : (
-                              <Speed ratio={beforeMean / mean} />
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      )
-                    })}
+                  : row.runs.map((run, j) => (
+                      <TableRow
+                        key={run.id}
+                        id={j === 0 ? panel : undefined}
+                        className={cn(
+                          "cursor-pointer border-line/60 align-top",
+                          run.id === chosen ? "bg-surface" : "bg-surface/40",
+                        )}
+                        onClick={() => {
+                          onChoose(run.id)
+                        }}
+                      >
+                        <TableCell />
+                        <TableCell className="py-2.5 pl-8">
+                          <p className="text-sm">
+                            <span className="font-mono text-xs text-fg-faint">
+                              run {String(j + 1)}
+                            </span>{" "}
+                            <button
+                              type="button"
+                              aria-pressed={run.id === chosen}
+                              className="cursor-pointer"
+                            >
+                              {run.label}
+                            </button>
+                          </p>
+                          <p className="mt-0.5 max-w-prose text-xs leading-relaxed text-fg-muted">
+                            {run.change}
+                            {run.wall === null
+                              ? null
+                              : ` All ${String(BASKET_SIZE)} blocks took ${formatNumber(run.wall, 1)} s from the first ticket to the last root.`}
+                          </p>
+                        </TableCell>
+                        <TableCell className="py-2.5 text-right font-mono text-sm whitespace-nowrap text-fg-muted tabular">
+                          <Mean round={run} />
+                        </TableCell>
+                        <TableCell className="hidden py-2.5 text-right text-sm whitespace-nowrap tabular sm:table-cell">
+                          <Against round={run} rounds={rounds} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
               </Fragment>
             )
           })}
         </TableBody>
       </Table>
       <p className="border-t border-line px-4 py-3 text-xs text-fg-faint">
-        Latest first; open a row for its runs. Speed-up is the earlier mean over this one, on the
-        same 15 blocks and the same card: above 1× is faster. A PR is compared with the submission
-        made before it by its latest run; its runs are compared with each other.
+        Latest first; open a row for its runs. Each change is paired over the same 15 blocks with
+        the best verified run before it, and has its 95% interval. It is bold where that interval
+        leaves out zero. Under each mean is its {challenge.statistics.label}.
       </p>
     </div>
   )
 }
 
 /** Every block in every complete basket: the raw data behind the charts. */
-export function BlockMatrix({ challenge }: { challenge: StwoEthereumChallenge }) {
-  const rounds = challenge.rounds.filter(isScored)
+export function BlockMatrix({
+  challenge,
+  hardware,
+}: {
+  challenge: StwoEthereumChallenge
+  hardware: string | undefined
+}) {
+  const rounds = roundsOn(challenge, hardware).filter(isScored)
   const blocks = challenge.blocks.toSorted((a, b) => a.guestSteps - b.guestSteps)
+  const again = rounds.reduce((sum, round) => sum + repeated(round).length, 0)
   return (
     <div className="rounded-2xl border border-line">
       <Table>
@@ -412,20 +470,67 @@ export function BlockMatrix({ challenge }: { challenge: StwoEthereumChallenge })
                 {formatNumber(block.guestSteps / 1e6, 0)}
               </TableCell>
               {rounds.map((r) => {
-                const run = r.blocks.find((b) => b.block === block.block)
+                const [first, ...more] = r.blocks.find((b) => b.block === block.block)?.trials ?? []
                 return (
                   <TableCell key={r.id} className="text-right font-mono whitespace-nowrap tabular">
-                    {run?.total == null ? "—" : formatNumber(run.total, 2)}
+                    {first === undefined ? "—" : formatNumber(first, 2)}
+                    {more.map((value) => (
+                      <span key={value} className="block text-xs text-fg-faint">
+                        again {formatNumber(value, 2)}
+                      </span>
+                    ))}
                   </TableCell>
                 )
               })}
             </TableRow>
           ))}
+          <TableRow className="align-top">
+            <TableCell colSpan={4}>
+              Mean
+              <span className="mt-0.5 block text-xs text-fg-faint">
+                {challenge.statistics.label}
+              </span>
+            </TableCell>
+            {rounds.map((r) => (
+              <TableCell key={r.id} className="text-right font-mono whitespace-nowrap tabular">
+                <Mean round={r} />
+              </TableCell>
+            ))}
+          </TableRow>
         </TableBody>
       </Table>
       <p className="border-t border-line px-4 py-3 text-xs text-fg-faint">
-        Seconds from ticket to root, per block, fewest guest steps first.
+        Seconds from ticket to root, per block, fewest guest steps first.{" "}
+        {again === 0
+          ? "Every time is one run, so there is no run-to-run noise to show."
+          : "Every time is one run. The blocks marked again were timed twice on the same build, and the first time is the one in the mean."}
       </p>
     </div>
+  )
+}
+
+/** Runs that did not complete the basket. They have no mean, and say why. */
+export function PartialRuns({ challenge }: { challenge: StwoEthereumChallenge }) {
+  if (challenge.partial.length === 0) return null
+  return (
+    <section className="rounded-2xl border border-line px-4 py-4">
+      <h3 className="text-sm">Incomplete runs, not scored</h3>
+      <ul className="mt-3 space-y-3 text-sm">
+        {challenge.partial.map(({ id, label, hardware, change, blocks }) => {
+          const { count, gpu } = challenge.classes.find((item) => item.id === hardware) ?? {}
+          return (
+            <li key={id} className="border-t border-line pt-3">
+              {label}{" "}
+              <span className="text-fg-faint">
+                {count === undefined ? "" : `${String(count)}× ${gpu ?? ""} · `}
+                {String(blocks.filter(({ status }) => status === "accepted").length)} of{" "}
+                {String(blocks.length)} roots checked
+              </span>
+              <p className="mt-1 max-w-prose text-fg-muted">{change}</p>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }

@@ -16,8 +16,9 @@ export interface Stages {
 
 export interface BlockRun {
   block: number
-  /** Seconds: ticket to root, or warm proving for a `warm` round. Mean of `trials`. */
+  /** Seconds: ticket to root, or warm proving for a `warm` round. The first of `trials`. */
   total: number | null
+  /** Every timing of this block on this build, the basket's own first. Most have one. */
   trials: number[]
   status: "accepted" | "refused"
   /** Why a block produced no root. */
@@ -35,8 +36,31 @@ export interface BlockRun {
   leaves?: number
   folds?: number
   rootBytes?: number
-  rootSha?: string
   peakMiB?: number
+  /** The card that proved it, when each card proves its own blocks. */
+  card?: number
+  /** Everything before proving, guest included, where only that much of the split was recorded. */
+  admission?: number
+  /** Seconds of GPU proving on each card, for a proof split across cards. They overlap. */
+  gpuSpans?: number[]
+}
+
+/** A 95% bootstrap interval: see `StwoEthereumChallenge.statistics` for how it was drawn. */
+export interface Interval {
+  low: number
+  high: number
+}
+
+/** The paired change against the best verified run before it on the same hardware. */
+export interface Versus {
+  /** The id of that run. */
+  round: string
+  /** How many blocks were paired, and on how many this run was faster. */
+  blocks: number
+  faster: number
+  /** Negative is faster. */
+  seconds: Interval & { value: number }
+  percent: Interval & { value: number }
 }
 
 /**
@@ -64,7 +88,8 @@ export interface Submission {
   kind: "pr" | "commit"
   number: number | null
   title: string
-  url: string
+  /** Null while the challenge repository is private: only links a visitor can open are kept. */
+  url: string | null
   createdAt: string
   /** A PR's state on GitHub; the maintainers' reference commit is already merged. */
   state: "open" | "merged" | "closed"
@@ -80,16 +105,49 @@ export interface Round {
   date: string
   label: string
   change: string
-  source: string
+  /** A hardware class. Classes are scored apart and never share a line. */
+  hardware: string
+  /** With two cards: a block on each, or one proof split across both. */
+  mode: "block-per-card" | "proof-across-cards" | null
+  /** Public pull requests the record names. */
+  links: { label: string; url: string }[]
   /** GitHub authors of the PR or commit that reported the round. */
   authors: Author[]
-  commit: string | null
   boundary: Boundary
+  /** Seconds from the first ticket to the last root, when recorded. Not 15 times the mean when cards work side by side. */
+  wall: number | null
+  /** The record marks its own timing as diagnostic, not qualified. */
+  diagnostic: boolean
+  mean: number
+  /** Across the 15 blocks. It says nothing about run-to-run noise. */
+  interval: Interval
+  versus: Versus | null
   /** The submission (PR or commit) that reported this run. */
   submission: string
   /** When the run was first reported: used for ordering. */
   recordedAt: string
   blocks: BlockRun[]
+}
+
+/** A run that did not complete the basket. It is never a score. */
+export interface PartialRun {
+  id: string
+  hardware: string
+  label: string
+  change: string
+  recordedAt: string
+  authors: Author[]
+  blocks: {
+    block: number
+    total: number | null
+    /** `unchecked`: it has a root that the receiver had not checked when it was recorded. */
+    status: "accepted" | "unchecked" | "failed"
+    why?: "memory" | "busy"
+    verify?: number
+    admission?: number
+  }[]
+  /** Over its accepted blocks only. */
+  versus: Versus | null
 }
 
 export interface EthBlock {
@@ -111,19 +169,28 @@ export interface StwoEthereumChallenge {
   repo: string
   source: {
     challenge: string
+    /** False: a signed-out visitor cannot open the repository, so never link to it. */
+    repoPublic: boolean
     commit: string
     upstream: string
     starterCommit: string
     metric: string
   }
+  statistics: { label: string; method: string; level: number; resamples: number; seed: number }
+  /** The lead class, in words. */
   hardware: string
   classes: { id: string; gpu: string; count: number }[]
   /** The challenge repository's track labels. */
   tracks: Label[]
   submissions: Submission[]
   blocks: EthBlock[]
+  /** Every complete basket on every hardware class, oldest first. Use `roundsOn` to compare. */
   rounds: Round[]
+  partial: PartialRun[]
 }
+
+/** One RTX PRO 6000: the class with the reference, and the one the mission leads with. */
+export const LEAD_HARDWARE = "1x-pro6000"
 
 const ETH: StwoEthereumChallenge = {
   kind: "stwo-ethereum",
@@ -136,12 +203,14 @@ const ETH: StwoEthereumChallenge = {
     "Fifteen mainnet blocks, proven end to end with Stwo RV64: guest execution, admission, native proofs and recursion to one root that an independent CPU receiver accepts. The score is the mean time from ticket to root.",
   repo: raw.source.challenge,
   source: raw.source,
+  statistics: raw.statistics,
   hardware: raw.hardware,
   classes: raw.classes,
   tracks: raw.tracks,
   submissions: raw.submissions as Submission[],
   blocks: raw.blocks,
   rounds: raw.rounds as Round[],
+  partial: raw.partial as PartialRun[],
 }
 
 export const getStwoEthereumChallenges = cache((): Promise<StwoEthereumChallenge[]> =>
@@ -164,6 +233,16 @@ export function accepted(round: Round): (BlockRun & { total: number })[] {
   )
 }
 
+/** The complete baskets of one hardware class, oldest first. */
+export function roundsOn(challenge: StwoEthereumChallenge, hardware = LEAD_HARDWARE): Round[] {
+  return challenge.rounds.filter((r) => r.hardware === hardware)
+}
+
+/** Blocks timed more than once on one build: the only run-to-run noise there is to show. */
+export function repeated(round: Round): (BlockRun & { total: number })[] {
+  return accepted(round).filter((b) => b.trials.length > 1)
+}
+
 /** A round that scores: every block accepted, timed from ticket to root. */
 export function isScored(round: Round): boolean {
   return round.boundary === "ticket" && accepted(round).length === BASKET_SIZE
@@ -172,11 +251,6 @@ export function isScored(round: Round): boolean {
 /** The challenge metric: arithmetic mean of the 15 ticket-to-root times. */
 export function score(round: Round): number | null {
   return isScored(round) ? avg(accepted(round).map((b) => b.total)) : null
-}
-
-/** Mean over whatever blocks the round accepted (its own coverage). */
-export function coveredMean(round: Round): number | null {
-  return avg(accepted(round).map((b) => b.total))
 }
 
 export function meanVerify(round: Round): number | null {
@@ -201,33 +275,11 @@ export function stageMeans(round: Round): Stages | null {
 export const isVerified = (submission: Submission) => submission.state === "merged"
 
 /** Scored rounds from verified submissions, fastest first. Unmerged PRs never set the record. */
-export function leaderboard(challenge: StwoEthereumChallenge): (Round & { mean: number })[] {
+export function leaderboard(challenge: StwoEthereumChallenge, hardware = LEAD_HARDWARE): Round[] {
   const verified = new Set(challenge.submissions.filter(isVerified).map((s) => s.id))
-  return challenge.rounds
-    .filter((r) => verified.has(r.submission))
-    .flatMap((r) => {
-      const mean = score(r)
-      return mean === null ? [] : [{ ...r, mean }]
-    })
+  return roundsOn(challenge, hardware)
+    .filter((r) => verified.has(r.submission) && isScored(r))
     .toSorted((a, b) => a.mean - b.mean)
-}
-
-/** Blocks every round accepted: the one set on which all rounds can be compared. */
-export function commonBlocks(rounds: readonly Round[]): number[] {
-  const sets = rounds.map((r) => new Set(accepted(r).map((b) => b.block)))
-  const [first, ...rest] = sets
-  return first === undefined
-    ? []
-    : [...first].filter((block) => rest.every((s) => s.has(block))).toSorted((a, b) => a - b)
-}
-
-export function meanOn(round: Round, blocks: readonly number[]): number | null {
-  const set = new Set(blocks)
-  return avg(
-    accepted(round)
-      .filter((b) => set.has(b.block))
-      .map((b) => b.total),
-  )
 }
 
 export const STAGES: { key: keyof Stages; label: string; color: string; hint: string }[] = [
@@ -259,66 +311,37 @@ export const STAGES: { key: keyof Stages; label: string; color: string; hint: st
 
 export const formatBlock = (block: number) => block.toLocaleString("en-US")
 
-export interface Speedup {
-  /** Previous round's time over this round's, on the blocks both accepted: above 1 is faster. */
-  ratio: number
-  /** How many blocks the comparison is over. */
-  shared: number
-  previous: Round
-}
-
-/**
- * Each round against the one submitted before it, on the blocks both accepted. Null for the first
- * round, and where the clocks differ (warm proving against ticket to root), since those numbers
- * measure different things.
- */
-export function speedupVsPrevious(rounds: readonly Round[]): Map<string, Speedup | null> {
-  const out = new Map<string, Speedup | null>()
-  for (const [i, round] of rounds.entries()) {
-    const previous = i === 0 ? undefined : rounds[i - 1]
-    if (previous?.boundary !== round.boundary) {
-      out.set(round.id, null)
-      continue
-    }
-    const shared = commonBlocks([previous, round])
-    const before = meanOn(previous, shared)
-    const after = meanOn(round, shared)
-    out.set(
-      round.id,
-      before === null || after === null || after === 0
-        ? null
-        : { ratio: before / after, shared: shared.length, previous },
-    )
-  }
-  return out
-}
-
 export interface SubmissionResult {
   submission: Submission
   /** Its runs, oldest first. */
   runs: Round[]
   /** The latest complete run: what the PR currently submits. */
-  head: Round & { mean: number }
+  head: Round
   authors: Author[]
 }
 
 /** Complete runs grouped by the PR or commit that reported them, oldest submission first. */
-export function submissionResults(challenge: StwoEthereumChallenge): SubmissionResult[] {
+export function submissionResults(
+  challenge: StwoEthereumChallenge,
+  hardware = LEAD_HARDWARE,
+): SubmissionResult[] {
   return challenge.submissions
     .flatMap((submission): SubmissionResult[] => {
-      const runs = challenge.rounds
+      const runs = roundsOn(challenge, hardware)
         .filter((r) => r.submission === submission.id && isScored(r))
         .toSorted((a, b) => a.recordedAt.localeCompare(b.recordedAt))
-      const last = runs.at(-1)
-      const mean = last === undefined ? null : score(last)
-      if (last === undefined || mean === null) return []
+      const head = runs.at(-1)
+      if (head === undefined) return []
       const seen = new Map(runs.flatMap((r) => r.authors).map((a) => [a.login, a]))
-      return [{ submission, runs, head: { ...last, mean }, authors: [...seen.values()] }]
+      return [{ submission, runs, head, authors: [...seen.values()] }]
     })
     .toSorted((a, b) => a.submission.createdAt.localeCompare(b.submission.createdAt))
 }
 
-/** "PR #6" or "Reference": how a submission is named in short. */
+/** "PR #6", "Reference" or "Commit 0801db2": how a submission is named in short. */
 export function submissionName(s: Submission): string {
-  return s.kind === "pr" && s.number !== null ? `PR #${String(s.number)}` : "Reference"
+  if (s.kind === "pr" && s.number !== null) return `PR #${String(s.number)}`
+  return s.labels.some((label) => label.name === "reference")
+    ? "Reference"
+    : `Commit ${s.head.slice(0, 7)}`
 }

@@ -31,24 +31,37 @@ export function firstPoint({ axis, points }: HistoryData) {
   return gaps.indexOf(Math.max(...gaps))
 }
 
-/** One measurement of every dated version, or of one run in seconds. Each dot was measured, and the line only joins them. */
+/**
+ * One measurement of every dated version, or of one run in seconds. Each dot was measured, and the
+ * line only joins them. Where a dot is a mean, its interval is a band and the chosen one shows
+ * everything it is the mean of.
+ */
 export function History({
   history,
   point,
   onPoint,
+  hollow,
 }: {
   history: HistoryData
   point: number
+  /** True for a point that is not a verified result, which is drawn as a ring. */
+  hollow?: (point: number) => boolean
   onPoint: (point: number) => void
 }) {
-  const { title, unit, names, axis, points } = history
+  const { title, unit, names, axis, points, decimals, spread, samples } = history
   const run = axis === "seconds"
+  const even = axis === "runs"
+  const read = (value: number) => (decimals === undefined ? amount(value) : value.toFixed(decimals))
   const dates = points.map(([at]) => time(at))
   const from = Math.min(...dates)
   const to = Math.max(...dates)
   const x = (at: number) => ((at - from) / (to - from)) * 100
+  /** Where a point stands: by its date, or in the middle of its own step. */
+  const across = (index: number) =>
+    even ? ((index + 0.5) / points.length) * 100 : x(dates[index] ?? to)
   const values = names.map((_, line) => points.map((row) => Number(row[line + 1])))
-  const top = Math.max(...values.flat()) * 1.08
+  const top =
+    Math.max(...values.flat(), ...(spread?.high ?? []), ...(samples?.values.flat() ?? [])) * 1.08
   const y = (value: number) => 100 - (value / top) * 100
   const chosen = dates[point] ?? to
   const days = run
@@ -66,21 +79,37 @@ export function History({
         : dates
   const mark = (at: number) =>
     run ? `${at.toFixed(1)} s` : days.includes(at) ? day.format(at) : clock.format(at)
+  const band = spread?.high
+    .map((value, at) => [across(at), y(value)])
+    .concat(spread.low.map((value, at) => [across(at), y(value)]).toReversed())
+    .map(([left = 0, down = 0]) => `${left.toFixed(2)} ${down.toFixed(2)}`)
+    .join("L")
+  const interval =
+    spread === undefined ? "" : `${read(spread.low[point] ?? 0)}–${read(spread.high[point] ?? 0)}`
   const moment = run ? `${chosen.toFixed(2)} s` : `${day.format(chosen)}, ${clock.format(chosen)}`
   return (
     <figure className="series">
       <figcaption>
         {title}
         <div>
-          <time>{moment}</time>
+          {even ? null : <time>{moment}</time>}
           {names.map((name, line) => (
             <span key={name} data-kind={line === 0 ? "now" : "original"}>
-              {names.length > 1 ? name : null}{" "}
+              {names.length > 1 || spread !== undefined ? name : null}{" "}
               <b>
-                {amount(values[line]?.[point] ?? 0)} {unit}
+                {read(values[line]?.[point] ?? 0)} {unit}
               </b>
             </span>
           ))}
+          {spread === undefined ? null : (
+            <span data-kind="spread">
+              {spread.label}{" "}
+              <b>
+                {interval} {unit}
+              </b>
+            </span>
+          )}
+          {samples === undefined ? null : <span data-kind="sample">{samples.label}</span>}
         </div>
       </figcaption>
       <div className="time-chart" data-history>
@@ -95,6 +124,7 @@ export function History({
             </span>
           ))}
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {band === undefined ? null : <path data-kind="spread" d={`M${band}Z`} />}
             {values
               .map((line, index) => (
                 <path
@@ -103,27 +133,36 @@ export function History({
                   d={line
                     .map(
                       (value, at) =>
-                        `${at === 0 ? "M" : "L"}${x(dates[at] ?? to).toFixed(2)} ${y(value).toFixed(2)}`,
+                        `${at === 0 ? "M" : "L"}${across(at).toFixed(2)} ${y(value).toFixed(2)}`,
                     )
                     .join("")}
                 />
               ))
               .toReversed()}
           </svg>
+          {samples?.values[point]?.map((value, index) => (
+            // Every run lists the same blocks in the same order, so each mark stays one block.
+            <i
+              key={samples.blocks[index]}
+              data-kind="sample"
+              style={{ left: `${String(across(point))}%`, top: `${String(y(value))}%` }}
+            />
+          ))}
           {(run ? [] : values).map((line, index) =>
             line.map((value, at) => (
               <i
                 key={`${names[index] ?? ""} ${String(points[at]?.[0])}`}
                 data-kind={index === 0 ? "now" : "original"}
                 data-chosen={at === point ? "" : undefined}
-                style={{ left: `${String(x(dates[at] ?? to))}%`, top: `${String(y(value))}%` }}
+                data-hollow={hollow?.(at) === true ? "" : undefined}
+                style={{ left: `${String(across(at))}%`, top: `${String(y(value))}%` }}
               />
             )),
           )}
           <input
             type="range"
             aria-label={`Version. ${title}`}
-            aria-valuetext={`${moment}, ${values.map((line) => `${amount(line[point] ?? 0)} ${unit}`).join(", ")}`}
+            aria-valuetext={`${moment}, ${values.map((line) => `${read(line[point] ?? 0)} ${unit}`).join(", ")}${spread === undefined ? "" : `, ${spread.label} ${interval} ${unit}`}`}
             min={0}
             max={points.length - 1}
             step={1}
@@ -138,23 +177,33 @@ export function History({
             }}
             onPointerMove={(event) => {
               const { left, width } = event.currentTarget.getBoundingClientRect()
-              const at = from + ((event.clientX - left) / width) * (to - from)
-              const near = dates.reduce(
-                (best, date, index) =>
-                  Math.abs(date - at) < Math.abs((dates[best] ?? 0) - at) ? index : best,
+              const at = ((event.clientX - left) / width) * 100
+              const near = points.reduce(
+                (best, _, index) =>
+                  Math.abs(across(index) - at) < Math.abs(across(best) - at) ? index : best,
                 0,
               )
               if (near !== point) onPoint(near)
             }}
           />
-          <hr style={{ left: `${String(x(chosen))}%` }} />
+          <hr style={{ left: `${String(across(point))}%` }} />
         </div>
         <div className="time-axis" aria-hidden="true">
-          {marks.map((at) => (
-            <span key={at} style={{ left: `${String(x(at))}%` }}>
-              {mark(at)}
-            </span>
-          ))}
+          {even
+            ? dates.map((at, index) => (
+                <span
+                  key={at}
+                  style={{ left: `${String(across(index))}%` }}
+                  data-chosen={index === point ? "" : undefined}
+                >
+                  {day.format(at)} <small>{clock.format(at)}</small>
+                </span>
+              ))
+            : marks.map((at) => (
+                <span key={at} style={{ left: `${String(x(at))}%` }}>
+                  {mark(at)}
+                </span>
+              ))}
         </div>
       </div>
     </figure>

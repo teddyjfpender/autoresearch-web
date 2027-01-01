@@ -45,7 +45,7 @@ export function StageChart({ round, blocks }: { round: Round; blocks: readonly E
     {
       key: "mean",
       label: "Mean of 15",
-      sub: "the score",
+      sub: "reference",
       stages: means,
       total: sum(means),
       mean: true,
@@ -75,6 +75,10 @@ export function StageChart({ round, blocks }: { round: Round; blocks: readonly E
   return (
     <div className="rounded-2xl border border-line p-4 sm:p-6">
       <div className="space-y-2.5">
+        <h3 className="text-sm">
+          Where the time went in the {round.label.toLowerCase()}, on one card{" "}
+          <span className="text-fg-faint">Later runs did not record this split.</span>
+        </h3>
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-fg-muted">
           {STAGES.map((stage) => (
             <li key={stage.key} className="inline-flex items-center gap-2" title={stage.hint}>

@@ -183,7 +183,7 @@ function stwoEthereumMission(challenge: StwoEthereumChallenge): MissionSummary {
     headline: challenge.headline,
     href: routes.challenge(challenge.slug),
     status: challenge.status,
-    // Nothing has beaten the reference basket yet, so there is no improvement to show.
+    // The label carries the record itself, so there is no separate improvement figure.
     figure: null,
     label:
       best === undefined

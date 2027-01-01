@@ -127,7 +127,7 @@
       "Parallel programme",
       "starknet-innovation/stwo-zig",
       "Prove Ethereum execution via RV64 on a separate block basket.",
-      "Verified gas / second",
+      "Mean seconds from ticket to root",
       "Match Ethereum outputs and verify the proof. Keep scores separate from Starknet."
     ],
     "math": [
@@ -250,34 +250,265 @@
   },
   "progress": {
     "rv64": {
+      "id": "1x-pro6000",
+      "label": "One RTX PRO 6000",
       "rounds": [
         {
           "name": "Reference release",
-          "change": "The challenge's reference: the live GPU service as the resident operator path (stwo-zig #507 to #511).",
-          "at": "2026-11-26T12:39:25"
+          "change": "The reference basket, timed on 24 November.",
+          "at": "2026-11-26T12:39:25",
+          "by": ["teddyjfpender"],
+          "verified": true
         },
         {
           "name": "One build, guarded cap",
-          "change": "One unified build for all 15 blocks (stwo-zig #510) under an external guard that holds the card to 90 GiB. Not verified yet.",
-          "at": "2026-11-27T15:43:24"
+          "change": "Uses one build for all 15 blocks, keeps less in GPU memory between stages and sizes its buffers to the work.",
+          "at": "2026-11-27T15:43:24",
+          "by": ["adrienlacombe"],
+          "verified": false,
+          "versus": {
+            "name": "Reference release",
+            "faster": 0,
+            "blocks": 15,
+            "seconds": {
+              "value": 24.51,
+              "low": 17.942,
+              "high": 31.36
+            },
+            "percent": {
+              "value": 80.025,
+              "low": 65.625,
+              "high": 98.904
+            }
+          }
         },
         {
           "name": "Unified admission fit",
-          "change": "Sized exchange storage for the installed concurrency, kept CPU MAIN columns compact across stages and placed PCS scratch inside the original grant. Not verified yet.",
-          "at": "2026-11-27T17:02:04"
+          "change": "Same method as the first run; the report does not say what made it faster.",
+          "at": "2026-11-27T17:02:04",
+          "by": ["adrienlacombe"],
+          "verified": false,
+          "again": [
+            {
+              "block": 24628611,
+              "times": [70.057, 67.071]
+            },
+            {
+              "block": 26235159,
+              "times": [69.066, 69.434]
+            }
+          ],
+          "versus": {
+            "name": "Reference release",
+            "faster": 1,
+            "blocks": 15,
+            "seconds": {
+              "value": 5.491,
+              "low": 3.403,
+              "high": 7.751
+            },
+            "percent": {
+              "value": 17.928,
+              "low": 9.782,
+              "high": 28.868
+            }
+          }
+        },
+        {
+          "name": "SSZ in place",
+          "change": "Runs a guest that handles SSZ data in place; what else changed since the reference is not recorded.",
+          "at": "2026-12-09T11:19:19",
+          "by": ["teddyjfpender"],
+          "verified": true,
+          "versus": {
+            "name": "Reference release",
+            "faster": 15,
+            "blocks": 15,
+            "seconds": {
+              "value": -12.071,
+              "low": -17.494,
+              "high": -7.43
+            },
+            "percent": {
+              "value": -39.413,
+              "low": -43.031,
+              "high": -34.61
+            }
+          }
+        },
+        {
+          "name": "Bounded recursion cache",
+          "change": "Puts a limit on the recursion cache, and runs a different guest.",
+          "at": "2026-12-09T11:37:18",
+          "by": ["teddyjfpender"],
+          "verified": true,
+          "versus": {
+            "name": "SSZ in place",
+            "faster": 7,
+            "blocks": 15,
+            "seconds": {
+              "value": -0.079,
+              "low": -0.47,
+              "high": 0.265
+            },
+            "percent": {
+              "value": -0.424,
+              "low": -2.087,
+              "high": 1.905
+            }
+          }
         }
       ],
       "history": {
-        "title": "Mean time from ticket to root, 15 blocks",
+        "title": "Mean time, ticket to root",
         "unit": "s",
         "names": ["Mean"],
         "points": [
           ["2026-11-26T12:39:25", 30.628],
           ["2026-11-27T15:43:24", 55.138],
-          ["2026-11-27T17:02:04", 36.119]
-        ]
+          ["2026-11-27T17:02:04", 36.119],
+          ["2026-12-09T11:19:19", 18.556],
+          ["2026-12-09T11:37:18", 18.478]
+        ],
+        "axis": "runs",
+        "decimals": 2,
+        "spread": {
+          "label": "95% interval across the 15 blocks",
+          "low": [20.678, 38.841, 25.362, 12.872, 13.03],
+          "high": [41.598, 71.943, 47.179, 24.491, 24.137]
+        },
+        "samples": {
+          "label": "Each block",
+          "blocks": [
+            24626900, 24628590, 24628595, 24628607, 24628608, 24628611, 24647140, 24697070,
+            24697073, 25229951, 25229955, 25229957, 26235156, 26235159, 26235168
+          ],
+          "values": [
+            [
+              16.515, 42.323, 62.941, 10.043, 12.811, 65.496, 10.171, 19.372, 20.762, 42.364,
+              33.498, 11.019, 8.447, 71.303, 32.354
+            ],
+            [
+              30.682, 88.665, 105.919, 20.442, 24.715, 99.272, 22.26, 36.469, 39.003, 85.277,
+              73.016, 19.574, 19.262, 103.172, 59.34
+            ],
+            [
+              24.678, 56.996, 65.897, 13.757, 16.518, 70.057, 13.098, 23.947, 25.356, 55.628,
+              42.838, 13.448, 10.221, 69.066, 40.278
+            ],
+            [
+              10.836, 29.012, 34.906, 6.093, 8, 35.657, 6.435, 12.076, 13.467, 29.307, 21.812,
+              6.374, 6.172, 37.151, 21.048
+            ],
+            [
+              10.723, 28.515, 32.901, 6.602, 8.566, 35.694, 6.956, 11.929, 13.048, 28.428, 22.245,
+              6.927, 6.961, 36.29, 21.379
+            ]
+          ]
+        }
       },
-      "note": "On one RTX PRO 6000. The reference used two builds. The later runs come from an open pull request and use one."
+      "note": "The reference used two builds. The two runs of 27 November come from an open pull request and are not verified.",
+      "more": [
+        {
+          "id": "2x-pro6000",
+          "label": "Two RTX PRO 6000",
+          "rounds": [
+            {
+              "name": "One block per card",
+              "change": "Runs a separate prover on each card, each with its own block.",
+              "at": "2026-12-09T12:51:48",
+              "by": ["teddyjfpender"],
+              "verified": true,
+              "diagnostic": true
+            },
+            {
+              "name": "Nearby CPU cores",
+              "change": "Pins each prover to CPU cores near its card.",
+              "at": "2026-12-09T13:03:27",
+              "by": ["teddyjfpender"],
+              "verified": true,
+              "diagnostic": true,
+              "versus": {
+                "name": "One block per card",
+                "faster": 6,
+                "blocks": 15,
+                "seconds": {
+                  "value": -0.12,
+                  "low": -0.775,
+                  "high": 0.462
+                },
+                "percent": {
+                  "value": -0.531,
+                  "low": -3.2,
+                  "high": 2.257
+                }
+              }
+            },
+            {
+              "name": "One proof on both cards",
+              "change": "Splits each proof across both cards, one block at a time, so all 15 blocks took 316 s, against 171 s with one block per card.",
+              "at": "2026-12-09T13:39:35",
+              "by": ["teddyjfpender"],
+              "verified": true,
+              "diagnostic": true,
+              "versus": {
+                "name": "Nearby CPU cores",
+                "faster": 9,
+                "blocks": 15,
+                "seconds": {
+                  "value": -1.312,
+                  "low": -2.967,
+                  "high": 0.173
+                },
+                "percent": {
+                  "value": -5.86,
+                  "low": -10.847,
+                  "high": 0.992
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean time, ticket to root",
+            "unit": "s",
+            "names": ["Mean"],
+            "points": [
+              ["2026-12-09T12:51:48", 22.515],
+              ["2026-12-09T13:03:27", 22.396],
+              ["2026-12-09T13:39:35", 21.083]
+            ],
+            "axis": "runs",
+            "decimals": 2,
+            "spread": {
+              "label": "95% interval across the 15 blocks",
+              "low": [16.32, 16.35, 16.347],
+              "high": [29.117, 28.817, 26.151]
+            },
+            "samples": {
+              "label": "Each block",
+              "blocks": [
+                24626900, 24628590, 24628595, 24628607, 24628608, 24628611, 24647140, 24697070,
+                24697073, 25229951, 25229955, 25229957, 26235156, 26235159, 26235168
+              ],
+              "values": [
+                [
+                  13.888, 34.751, 39.301, 8.23, 11.142, 43.266, 10.935, 14.291, 16.823, 32.682,
+                  24.615, 9.975, 10.325, 44.785, 22.721
+                ],
+                [
+                  15.543, 31.991, 36.53, 7.432, 10.806, 43.62, 11.075, 14.597, 17.196, 32.028,
+                  26.04, 9.777, 10.745, 45.392, 23.166
+                ],
+                [
+                  14.966, 28.096, 33.944, 7.865, 12.597, 36.138, 10.356, 17.56, 17.866, 31.065,
+                  23.513, 7.763, 13.388, 37.354, 23.782
+                ]
+              ]
+            }
+          },
+          "note": "The mean is per block. One proof on both cards has the lowest, but took 316 s for all 15 blocks, against 171 s with one block per card. The records call these timings diagnostic."
+        }
+      ]
     },
     "cairo": {
       "rounds": [

@@ -1,4 +1,5 @@
 import {
+  leaderboard,
   submissionName,
   type StwoEthereumChallenge,
   type SubmissionResult,
@@ -14,15 +15,17 @@ export function contributePrompt(
 ): string {
   const name = submissionName(submission)
   const number = String(submission.number)
+  const url = submission.url ?? `${challenge.repo}/pull/${number}`
   const credit = authors.map((a) => a.login).join(", ")
+  const record = leaderboard(challenge)[0]
   const base = submission.engineBase ?? challenge.source.starterCommit
   return `Help improve an open submission to the Stwo Ethereum block-proving challenge.
 
-Challenge: ${challenge.repo}
+Challenge: ${challenge.repo}${challenge.source.repoPublic ? "" : "\nThis repository is private for now. If you cannot open it, stop and ask me to get access."}
 Submission: ${name}, "${submission.title}", by ${credit}
-${submission.url}
+${url}
 
-It is in progress: not merged, and its results are not verified. Its latest reported mean is ${head.mean.toFixed(2)} s. Help get it verified, fixed or faster. Do not start a competing submission.
+It is in progress: not merged, and its results are not verified. Its latest reported mean is ${head.mean.toFixed(2)} s.${record === undefined ? "" : ` The best verified mean on the same card is ${record.mean.toFixed(2)} s (${record.label}).`} Help get it verified, fixed or faster. Do not start a competing submission.
 
 THE GOAL
 Lower the arithmetic mean of the 15 ticket-to-root times. A ticket is one Ethereum block and the state it reads. The root is the single recursive proof that an independent CPU receiver must accept. The time covers guest execution, admission, GPU proving, folding and root publication. All 15 blocks must be accepted. Verification is timed separately.
@@ -68,7 +71,7 @@ For a code change:
 - This writes one patch containing ${name}'s changes and yours. Check that it applies cleanly to a fresh checkout of the same base.
 - Update research.md. Keep ${name}'s evidence credited to its author, and do not present its results as results for your code.
 - Draft a PR to main using the template. Its first line must be "Tracks:" followed by one or more of: performance, peer-validation, software-bug, soundness.
-- Link ${submission.url}, credit ${credit}, and say which model and harness you used. Coordinate with the author on which PR should go forward.
+- Link ${url}, credit ${credit}, and say which model and harness you used. Coordinate with the author on which PR should go forward.
 
 Show me the diff, the evidence and the draft text. Ask for my approval before you push, comment or open a PR. If you find a sensitive soundness or security problem, do not post it publicly: show it to me and follow SECURITY.md.`
 }

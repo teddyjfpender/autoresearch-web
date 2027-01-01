@@ -260,9 +260,16 @@ export function StackList({
   const racers: CrewMember[] =
     challenge === null
       ? []
-      : submissionResults(challenge).flatMap(({ submission, authors }) =>
-          authors.map((author) => ({ ...author, url: submission.url })),
-        )
+      : [
+          ...new Map(
+            submissionResults(challenge).flatMap(({ submission, authors }) =>
+              authors.map((author) => [
+                author.login,
+                { ...author, url: submission.url ?? `https://github.com/${author.login}` },
+              ]),
+            ),
+          ).values(),
+        ]
   return (
     <section id="stack" aria-labelledby="stack-title" className="scroll-mt-24 pt-20 pb-28 sm:pt-28">
       <Container>

@@ -1,10 +1,33 @@
+/** A measured change and its interval. Negative is faster. */
+export interface Change {
+  value: number
+  low: number
+  high: number
+}
+
 /** What has changed at a station so far, and how it was measured. */
 export interface StationProgress {
+  /** Names the hardware, where one station has more than one series. */
+  id?: string
+  /** What was measured on, where one station has more than one series. */
+  label?: string
+  /** Series that must not share a line with this one, such as other hardware. */
+  more?: readonly StationProgress[]
   /** Oldest first. Each entry is one improvement on the entry before it. */
   rounds?: readonly {
     name: string
     change: string
     /** The point of `history` it stands for. */ at?: string
+    /** GitHub logins. */
+    by?: readonly string[]
+    /** False while the pull request that reports it is open. */
+    verified?: boolean
+    /** True where the record calls its own timing diagnostic. */
+    diagnostic?: boolean
+    /** Every timing of each block that was timed more than once. All the others were timed once. */
+    again?: readonly { block: number; times: readonly number[] }[]
+    /** Against the best verified run before it on the same hardware, over the same blocks. */
+    versus?: { name: string; faster: number; blocks: number; seconds: Change; percent: Change }
   }[]
   /** The page renders this station live, in every round. */
   live?: boolean
@@ -24,8 +47,20 @@ export interface StationProgress {
     title: string
     unit: string
     names: readonly string[]
+    /** "seconds" for one run, or "runs" to give every run an equal step. Otherwise by date. */
     axis?: string
+    /** How exactly to read its values out. */
+    decimals?: number
     points: readonly (readonly (string | number)[])[]
+    /** An interval around the first line, one low and one high for each point. */
+    spread?: { label: string; low: readonly number[]; high: readonly number[] }
+    /** What each point of the first line is the mean of: one list a point, each in the order of `blocks`. */
+    samples?: {
+      label: string
+      /** Ethereum block numbers. */
+      blocks: readonly number[]
+      values: readonly (readonly number[])[]
+    }
   }
   note: string
   /** The public repository that holds the runs, where that is not the station's own source. */

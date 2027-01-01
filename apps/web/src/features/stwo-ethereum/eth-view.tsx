@@ -1,38 +1,70 @@
 "use client"
 
+import "@/features/live/live.css"
+import "@/features/live/runs.css"
+
 import { Container } from "@autoresearch/ui/components/layout"
 import { Tabs, TabsPanel } from "@autoresearch/ui/components/tabs"
 import { formatNumber } from "@autoresearch/ui/lib/format"
+import { ArrowRight } from "lucide-react"
+import type { Route } from "next"
+import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
 
 import {
   isVerified,
   leaderboard,
+  roundsOn,
   stageMeans,
-  submissionName,
   submissionResults,
   type StwoEthereumChallenge,
 } from "@/data/stwo-ethereum/source"
+import { lineStyle } from "@/features/console/line"
+import { RunNote, RunsChart } from "@/features/live/runs"
+import { useRuns, type Runs } from "@/features/live/use-runs"
 import { routes } from "@/lib/routes"
+import type { StationProgress } from "@/lib/stack-manifest"
 
 import { ChallengeHeader } from "../challenge/challenge-header"
 import { MissionFacts } from "../challenge/mission-facts"
 import { registerTabs } from "../site/scroll"
-import { BlockMatrix, LeaderboardTable, SubmissionsTable } from "./eth-tables"
-import { ProgressChart } from "./progress-chart"
+import { BlockMatrix, LeaderboardTable, PartialRuns, SubmissionsTable } from "./eth-tables"
 import { StageChart } from "./stage-chart"
 
 const TABS = ["leaderboard", "rounds", "about", "details"] as const
 type Tab = (typeof TABS)[number]
 const isTab = (value: string): value is Tab => TABS.some((tab) => tab === value)
 
-/** The Ethereum mission: the scored mean and where its time goes, then every round behind it. */
+/** Improvement over time, drawn by the same chart as the station on the Starknet map. */
+function Progress({ runs, color }: { runs: Runs; color: string | undefined }) {
+  return (
+    <div
+      className="mission-runs rounded-2xl border border-line p-4 sm:p-6"
+      style={lineStyle(color)}
+    >
+      <RunsChart runs={runs} />
+      <RunNote runs={runs} />
+      <p className="mt-4 border-t border-line pt-3 text-xs text-fg-faint">
+        {runs.series.note} A ring marks a run that is not a verified result. The interval is about
+        small and large blocks, not about noise between runs.
+      </p>
+    </div>
+  )
+}
+
+/** The Ethereum mission: how the scored mean has moved, where its time goes and every run behind it. */
 export function EthView({
   challenge,
+  progress,
+  station,
   about,
   details,
 }: {
   challenge: StwoEthereumChallenge
+  /** The same runs as the chart draws them. */
+  progress: StationProgress
+  /** Its place on the Starknet map. */
+  station: { href: Route; color: string | undefined }
   about: ReactNode
   details: ReactNode
 }) {
@@ -54,16 +86,19 @@ export function EthView({
     }
   }, [])
 
-  const board = leaderboard(challenge)
-  const submitted = submissionResults(challenge)
-  const inProgress = submitted.filter((row) => row.submission.state === "open")
-  // The fastest open PR: what is being worked on towards the next target.
-  const chaser = inProgress.toSorted((a, b) => a.head.mean - b.head.mean)[0]
-  const record = board[0]
-  const split = challenge.rounds
-    .filter((r) => r.boundary === "ticket")
-    .find((r) => stageMeans(r) !== null)
-  const stages = split === undefined ? null : stageMeans(split)
+  const runs = useRuns(progress)
+  const hardware = runs.series.id
+  const rounds = roundsOn(challenge, hardware)
+  const chosen = rounds[runs.point]
+  const submitted = submissionResults(challenge, hardware)
+  // The headline is always about one card, whatever the chart shows.
+  const record = leaderboard(challenge)[0]
+  const reference = roundsOn(challenge)[0]
+  const split = challenge.rounds.find((round) => stageMeans(round) !== null)
+  const choose = (id: string) => {
+    const at = rounds.findIndex((round) => round.id === id)
+    if (at >= 0) runs.setPoint(at)
+  }
 
   return (
     <>
@@ -83,6 +118,15 @@ export function EthView({
                 hint: `Mean of 15 blocks on ${challenge.hardware} · every root accepted by an independent CPU receiver · ${record.label}, ${record.date}`,
               }
         }
+        switcher={
+          <Link
+            href={station.href}
+            className="group/map inline-flex items-center gap-2 text-sm underline decoration-line-strong underline-offset-4 hover:decoration-fg"
+          >
+            See it on the Starknet map
+            <ArrowRight className="size-3.5 transition-transform duration-200 group-hover/map:translate-x-0.5" />
+          </Link>
+        }
         aside={
           <MissionFacts
             href={routes.challengeSection(challenge.slug, "rounds")}
@@ -96,23 +140,20 @@ export function EthView({
                     : `${record.label} · 15/15 blocks`,
               },
               {
-                label: "Split",
+                label: "So far",
                 value:
-                  stages === null
+                  record === undefined || reference === undefined
                     ? "—"
-                    : `${formatNumber(stages.proving, 1)} s proving · ${formatNumber(stages.admission, 1)} s admission`,
+                    : `${formatNumber((1 - record.mean / reference.mean) * 100, 1)}% less time`,
                 hint:
-                  stages === null
-                    ? "no stage split published"
-                    : `${formatNumber(stages.execution, 2)} s guest execution · ${formatNumber(stages.publication, 2)} s publication`,
+                  reference === undefined
+                    ? "no reference yet"
+                    : `from ${formatNumber(reference.mean, 2)} s at the ${reference.label.toLowerCase()}`,
               },
               {
                 label: "Next target",
-                value: "One build, under 30 s",
-                hint:
-                  chaser === undefined
-                    ? "no submission in progress"
-                    : `${submissionName(chaser.submission)} in progress, ${formatNumber(chaser.head.mean, 1)} s reported, unverified`,
+                value: record === undefined ? "—" : `Under ${formatNumber(record.mean, 2)} s`,
+                hint: "all 15 roots accepted, on one card",
                 emphasis: true,
               },
             ]}
@@ -144,19 +185,31 @@ export function EthView({
                 label: "Leaderboard",
                 meta: submitted.filter((row) => isVerified(row.submission)).length,
               },
-              { value: "rounds", label: "Rounds", meta: challenge.rounds.length },
+              { value: "rounds", label: "Rounds", meta: rounds.length },
               { value: "about", label: "About" },
               { value: "details", label: "Details" },
             ]}
           >
             <TabsPanel value="leaderboard" id="leaderboard" className="space-y-4">
+              <Progress runs={runs} color={station.color} />
+              <LeaderboardTable
+                challenge={challenge}
+                hardware={hardware}
+                chosen={chosen?.submission}
+                onChoose={choose}
+              />
               {split === undefined ? null : <StageChart round={split} blocks={challenge.blocks} />}
-              <LeaderboardTable challenge={challenge} />
             </TabsPanel>
             <TabsPanel value="rounds" id="rounds" className="space-y-4">
-              <ProgressChart challenge={challenge} />
-              <SubmissionsTable challenge={challenge} />
-              <BlockMatrix challenge={challenge} />
+              <Progress runs={runs} color={station.color} />
+              <SubmissionsTable
+                challenge={challenge}
+                hardware={hardware}
+                chosen={chosen?.id}
+                onChoose={choose}
+              />
+              <BlockMatrix challenge={challenge} hardware={hardware} />
+              <PartialRuns challenge={challenge} />
             </TabsPanel>
             <TabsPanel value="about" id="about">
               {about}

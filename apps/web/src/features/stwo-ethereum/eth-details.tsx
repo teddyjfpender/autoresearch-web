@@ -38,16 +38,21 @@ export function EthDetails({ challenge }: { challenge: StwoEthereumChallenge }) 
           </li>
         ))}
         <li className="pl-11">
-          <a
-            href={challenge.repo}
-            target="_blank"
-            rel="noreferrer"
-            className="text-accent underline decoration-accent/40 underline-offset-4"
-          >
-            The challenge repository
-          </a>{" "}
+          {source.repoPublic ? (
+            <a
+              href={challenge.repo}
+              target="_blank"
+              rel="noreferrer"
+              className="text-accent underline decoration-accent/40 underline-offset-4"
+            >
+              The challenge repository
+            </a>
+          ) : (
+            "The challenge repository"
+          )}{" "}
           <span className="text-fg-muted">
             has the submission guide, the review process and the hardware runbook.
+            {source.repoPublic ? null : " It is private for now, so these steps need access."}
           </span>
         </li>
       </ol>
