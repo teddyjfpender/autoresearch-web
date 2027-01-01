@@ -1,0 +1,34 @@
+namespace optics
+
+// Choose the closest forward station, penalising motion across the requested axis.
+@export("distance")
+pub fn distance(forward: f64, side: f64) -> f64 {
+    if forward <= 0.0 { return -1.0 }
+    forward * forward + 3.0 * side * side
+}
+
+test "directional selection" {
+    assert distance(-1.0, 0.0) < 0.0
+    assert distance(10.0, 0.0) < distance(8.0, 8.0)
+}
+
+// Both slices contain case-folded UTF-8 from the route palette. Lower cost wins.
+// Prefer adjacent bytes, then word starts and earlier hits. Negative means no match.
+@export("rank")
+pub fn rank(needle: [u8], label: [u8]) -> i32 {
+    if needle.len().to_u32() == 0u32 { return 0i32 }
+    let best = -1i32
+    for start in 0u32..label.len().to_u32() {
+        if label[start] != needle[0u32] { continue }
+        let cost = start.to_i32()
+        if start > 0u32 && label[start - 1u32] > 47u8 { cost += 12i32 }
+        let next = 1u32
+        let pos = start + 1u32
+        while next < needle.len().to_u32() && pos < label.len().to_u32() {
+            if label[pos] == needle[next] { next += 1u32 } else { cost += 16i32 }
+            pos += 1u32
+        }
+        if next == needle.len().to_u32() && (best < 0i32 || cost < best) { best = cost }
+    }
+    best
+}

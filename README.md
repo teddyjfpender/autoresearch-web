@@ -231,3 +231,64 @@ Fonts are injected by the app through `--ar-font-sans|mono|display`.
   `strict-boolean-expressions`, unused-disable directives are errors.
 - Prettier + `prettier-plugin-tailwindcss` (class sorting, also inside `cva`/`cn`).
 - Motion respects `prefers-reduced-motion` throughout.
+
+## Starknet programme
+
+Open `/starknet#cairo` locally. The hub and race pages share typography and theme.
+Only the race layout depends on GitHub feeds. The host rule sends the root of
+`starknet.autoresearch.fun` to the hub. Attach that hostname to the same Vercel
+project and verify DNS and TLS before announcing it. Check the apex still serves
+the race index, then check the subdomain returns 200 and serves the map without changing the URL.
+
+The public manifest is `apps/web/public/starknet.json`. Its node tuples contain
+name, status, public GitHub path (empty when unavailable), responsibility,
+local metric and experiment. IDs are permalinks. Keep private links and runner
+data out of this file. The proposed handoffs describe a target architecture.
+The signed challenge records remain independent.
+
+### Interaction and rendering
+
+The hub uses the original site theme. Control/Command + K opens its route
+finder. Arrow keys move among focused stations and Tab visits each station in
+document order. The URL fragment identifies the selection.
+
+Only the hub loads the Blood navigation module. It scores directional moves and
+search matches. Without WebAssembly, keyboard navigation and substring search
+still work. Rebuild the checked-in module with Blood 0.0.25.
+
+```sh
+cd optics
+blood check
+blood test --engine vm
+blood build optics.distance --release --opt s --emit cdylib --target wasm32-unknown-unknown -o ../apps/web/public/optics.wasm
+cd ..
+node --test scripts/test-optics.mjs scripts/test-atlas.mjs
+```
+
+### Acceptance for a ranked stack run
+
+1. Publish a licensed replay bundle and a versioned manifest with block hashes,
+   parent snapshots, expected outputs, protocol configuration, toolchain, exact
+   commits, machine and accelerator profile. A clean runner must work offline
+   after fetching the pinned dependencies and inputs.
+2. Record block ID, run ID, cold/warm mode, monotonic start and stop, stage spans,
+   peak RSS and VRAM, fallback counts, output references and verifier decision.
+   Compare the receipts, state diff, root and public inputs with the fixture.
+   Exclude network fetch time. Include all adaptation and transfer time.
+3. Run the same frozen basket on both revisions with interleaved order.
+   Publish every attempt. Any missing case, unapproved fallback or incorrect
+   output makes the batch ineligible. For each mode report the observation at
+   rank ceil(0.95 × N) of the sorted end-to-end samples, never a sum of stage
+   percentiles. Publish N and the sampling schedule before accepting submissions.
+4. Require independent reproduction and a judge-signed receipt before promotion.
+   Keep the prior baseline immutable. Link each accepted result to its parent,
+   author, reproducer, source diff and raw observations. Open the next experiment
+   against the largest remaining measured cost on the critical path.
+
+### Visual system and checks
+
+The SVG map uses a 900 × 450 coordinate system. Each node has a station position
+in `network.tsx` and a proposed input and output in the manifest. The lines
+illustrate possible routes, never live measurements. To review a change, test
+the station permalink, back navigation, brief download, pause control, reduced
+motion and the compact mobile list. Check both themes.
