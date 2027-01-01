@@ -1,17 +1,14 @@
 import { Container } from "@autoresearch/ui/components/layout"
 import { Reveal } from "@autoresearch/ui/motion/reveal"
 import { NumberTicker } from "@autoresearch/ui/motion/number-ticker"
-import { ChevronRight } from "lucide-react"
 
 import type { ReactNode } from "react"
 
 import type { Challenge } from "@/data/schema"
 import { CURRENT_SEASON, MISSION_PATCHES } from "@/data/seasons"
-import { routes } from "@/lib/routes"
 
 import { MissionPatch } from "../mission/mission-patch"
 import { SeasonPatch } from "../mission/season-patch"
-import { SectionLink } from "../site/section-link"
 import { StatusBadge } from "./status-badge"
 
 export interface HeaderLead {
@@ -61,39 +58,22 @@ export function ChallengeHeader({
   alternates?: readonly { id: string; lead: HeaderLead | null; description: ReactNode }[]
 }) {
   return (
-    <section id="overview" className="relative scroll-mt-24 pt-24 pb-8 sm:pt-28 sm:pb-10">
+    <section id="overview" className="relative scroll-mt-24 pt-20 pb-8 sm:pt-22 sm:pb-10">
       <Container>
         <Reveal y={8}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <nav aria-label="Breadcrumb">
-              <ol className="flex items-center gap-1.5 font-mono text-xs text-fg-faint">
-                <li>
-                  <SectionLink href={routes.home} className="transition-colors hover:text-fg">
-                    Missions
-                  </SectionLink>
-                </li>
-                <li aria-hidden>
-                  <ChevronRight className="size-3" />
-                </li>
-                <li aria-current="page" className="text-fg-muted">
-                  {slug}
-                </li>
-              </ol>
-            </nav>
-            <div className="flex items-center gap-2.5">
-              {MISSION_PATCHES.has(slug) ? (
-                <MissionPatch
-                  slug={slug}
-                  name={name}
-                  label={program.toUpperCase()}
-                  className="size-7"
-                />
-              ) : (
-                <SeasonPatch season={CURRENT_SEASON} className="size-7" />
-              )}
-              <span className="font-mono text-xs text-fg-faint">{CURRENT_SEASON.name}</span>
-              <StatusBadge status={status} />
-            </div>
+          <div className="flex items-center gap-2.5">
+            {MISSION_PATCHES.has(slug) ? (
+              <MissionPatch
+                slug={slug}
+                name={name}
+                label={program.toUpperCase()}
+                className="size-7"
+              />
+            ) : (
+              <SeasonPatch season={CURRENT_SEASON} className="size-7" />
+            )}
+            <span className="font-mono text-xs text-fg-faint">{CURRENT_SEASON.name}</span>
+            <StatusBadge status={status} />
           </div>
         </Reveal>
 

@@ -34,7 +34,7 @@ function Collapsible({ summary, children }: { summary: string; children: ReactNo
   return (
     <details className="group mt-4">
       <summary className="flex cursor-pointer list-none items-center gap-2 text-sm text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden">
-        <ChevronDown className="size-4 transition-transform duration-300 group-open:rotate-180" />
+        <ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180" />
         {summary}
       </summary>
       <div className="mt-3">{children}</div>

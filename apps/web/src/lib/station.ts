@@ -1,8 +1,9 @@
 import starknet from "../../public/starknet.json"
+import games from "../../public/games.json"
 import type { StackManifest } from "./stack-manifest"
 
 /** Stations are named across every map, so an id is never used twice. */
-const MAPS: readonly StackManifest[] = [starknet]
+const MAPS: readonly StackManifest[] = [starknet, games]
 
 const ISSUES = "https://github.com/teddyjfpender/autoresearch-web/issues"
 const github = (path: string) => `https://github.com/${path}`
@@ -17,15 +18,22 @@ export function station(id: string) {
     name: label,
     href: github(path),
   }))
-  return { id, name, status, repo, role, metric, task, input, output, implementations }
-}
-
-/** The stop after this one on its line, or null at the terminus. */
-export function nextStop(id: string): { id: string; name: string } | null {
-  const steps =
-    MAPS.flatMap((map) => map.tracks).find((track) => track.steps.includes(id))?.steps ?? []
-  const next = steps[steps.indexOf(id) + 1]
-  return next === undefined ? null : { id: next, name: station(next).name }
+  const guide = map?.guides?.[id]
+  const started = map?.progress?.[id] !== undefined
+  return {
+    id,
+    name,
+    status,
+    repo,
+    role,
+    metric,
+    task,
+    input,
+    output,
+    implementations,
+    guide,
+    started,
+  }
 }
 
 /** The station as a plain-text brief, for a person or an agent to work from. */
@@ -59,6 +67,16 @@ const WAYS_IN = [
     ],
   },
   {
+    id: "improve",
+    label: "Propose a better version",
+    title: "A better version",
+    ask: [
+      "What I would change, and why it should help:",
+      "What could get worse:",
+      "How I would show it, from the same view or the same inputs:",
+    ],
+  },
+  {
     id: "check",
     label: "Try to break the check",
     title: "A case the check misses",
@@ -87,16 +105,18 @@ const WAYS_IN = [
 ] as const
 
 export function waysIn(id: string) {
-  const { name, metric, task, implementations } = station(id)
-  return WAYS_IN.filter((way) => way.id !== "implementation" || implementations.length > 0).map(
-    (way) => {
-      const body = [
-        `**${name}** · measured by ${metric}`,
-        `> ${task}`,
-        ...way.ask.map((line) => `**${line}**\n`),
-      ].join("\n\n")
-      const query = new URLSearchParams({ title: `[${id}] ${way.title}`, body })
-      return { id: way.id, label: way.label, href: `${ISSUES}/new?${query.toString()}` }
-    },
-  )
+  const { name, metric, task, implementations, started } = station(id)
+  const skipped = [
+    started ? "baseline" : "improve",
+    implementations.length > 0 ? "" : "implementation",
+  ]
+  return WAYS_IN.filter((way) => !skipped.includes(way.id)).map((way) => {
+    const body = [
+      `**${name}** · measured by ${metric}`,
+      `> ${task}`,
+      ...way.ask.map((line) => `**${line}**\n`),
+    ].join("\n\n")
+    const query = new URLSearchParams({ title: `[${id}] ${way.title}`, body })
+    return { id: way.id, label: way.label, href: `${ISSUES}/new?${query.toString()}` }
+  })
 }

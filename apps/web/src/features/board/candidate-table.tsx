@@ -201,7 +201,7 @@ export function CandidateTable({
                         className="group mx-4 mb-6 inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg sm:mx-6"
                       >
                         Open PR #{candidate.prNumber}
-                        <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </a>
                     )}
                   </motion.div>

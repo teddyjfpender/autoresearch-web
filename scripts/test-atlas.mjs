@@ -1,24 +1,31 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import test from "node:test"
+import { gunzipSync } from "node:zlib"
 
-const manifest = JSON.parse(
-  readFileSync(new URL("../apps/web/public/starknet.json", import.meta.url), "utf8"),
-)
+import { ethereumRuns } from "./import-starknet-runs.mjs"
+
+const root = new URL("../apps/web/public/", import.meta.url)
+const read = (name) => JSON.parse(readFileSync(new URL(name, root), "utf8"))
+const manifest = read("starknet.json")
+const games = read("games.json")
+const maps = [manifest, games]
 test("Every station is on a line, with a complete brief and an interface", () => {
-  const stations = manifest.tracks.flatMap((track) => track.steps)
-  assert.deepEqual([...new Set(stations)].toSorted(), Object.keys(manifest.nodes).toSorted())
-  assert.deepEqual(
-    Object.keys(manifest.interfaces).toSorted(),
-    Object.keys(manifest.nodes).toSorted(),
-  )
-  for (const id of stations) {
-    assert.match(id, /^[a-z0-9-]+$/)
-    const [name, status, repo, role, metric, task] = manifest.nodes[id]
-    const { input, output } = manifest.interfaces[id]
-    for (const label of [name, status, role, metric, task, input, output])
-      assert.ok(label.trim().length > 0, id)
-    if (repo) assert.match(repo, /^[\w-]+\/[\w.-]+(?:\/[\w.-]+)*$/)
+  for (const manifest of maps) {
+    const stations = manifest.tracks.flatMap((track) => track.steps)
+    assert.deepEqual([...new Set(stations)].toSorted(), Object.keys(manifest.nodes).toSorted())
+    assert.deepEqual(
+      Object.keys(manifest.interfaces).toSorted(),
+      Object.keys(manifest.nodes).toSorted(),
+    )
+    for (const id of stations) {
+      assert.match(id, /^[a-z0-9-]+$/)
+      const [name, status, repo, role, metric, task] = manifest.nodes[id]
+      const { input, output } = manifest.interfaces[id]
+      for (const label of [name, status, role, metric, task, input, output])
+        assert.ok(label.trim().length > 0, id)
+      if (repo) assert.match(repo, /^[\w-]+\/[\w.-]+(?:\/[\w.-]+)*$/)
+    }
   }
 })
 test("The primary benchmark excludes other programmes", () => {
@@ -33,7 +40,113 @@ test("The primary benchmark excludes other programmes", () => {
 })
 test("Every line has its own colour, defined in the tokens", () => {
   const css = readFileSync(new URL("../packages/ui/src/styles/tokens.css", import.meta.url), "utf8")
-  const colors = manifest.tracks.map((track) => track.color)
-  assert.equal(new Set(colors).size, colors.length)
-  for (const color of colors) assert.ok(css.includes(color.slice(4, -1) + ":"), color)
+  for (const manifest of maps) {
+    const colors = manifest.tracks.map((track) => track.color)
+    assert.equal(new Set(colors).size, colors.length)
+    for (const color of colors) assert.ok(css.includes(color.slice(4, -1) + ":"), color)
+  }
+})
+test("No station is on two maps, because each is found by its id alone", () => {
+  const ids = maps.flatMap((map) => Object.keys(map.nodes))
+  assert.equal(new Set(ids).size, ids.length)
+})
+test("No station takes an address that a page has", () => {
+  for (const map of maps) assert.ok(!Object.hasOwn(map.nodes, "proofs"))
+})
+test("The runs on the Starknet map match their source, and none of them is a model", () => {
+  const { rv64, cairo, ...others } = manifest.progress
+  assert.deepEqual(others, {})
+  const board = new URL("../src/data/content/stwo-ethereum/board.json", root)
+  assert.deepEqual(rv64, ethereumRuns(JSON.parse(readFileSync(board, "utf8"))))
+  for (const { rounds, history, note } of [rv64, cairo]) {
+    assert.ok(note.length > 0 && history.title.length > 0)
+    const times = history.points.map(([at]) => at)
+    assert.deepEqual(times, times.toSorted())
+    assert.deepEqual(
+      rounds.map(({ at }) => at),
+      times,
+    )
+    for (const [at, value] of history.points) assert.ok(Date.parse(`${at}Z`) > 0 && value > 0)
+  }
+  // The source also holds modelled versions, which are named v33 to v18 and have no dates.
+  for (const { name } of cairo.rounds) assert.match(name, /^PR #\d+$/)
+})
+test("Every game station shows what has changed, and every live one has its files", () => {
+  assert.deepEqual(Object.keys(games.progress).toSorted(), Object.keys(games.nodes).toSorted())
+  const measures = read("games/measures.json")
+  for (const [id, { rounds, history, live, chart, note }] of Object.entries(games.progress)) {
+    assert.ok(note.length > 0 && (rounds ?? history.points).length > 0, id)
+    assert.ok(live !== true || rounds.length > 1, id)
+    for (const { name, change } of rounds ?? []) assert.ok(name.length > 0 && change.length > 0, id)
+    if (history !== undefined) {
+      const { names, points, axis } = history
+      const times = points.map(([at]) => (axis === "seconds" ? at : Date.parse(`${at}Z`)))
+      assert.ok(
+        points.length > 1 && times.every((at, index) => index === 0 || at > times[index - 1]),
+        id,
+      )
+      for (const row of points)
+        assert.ok(row.length === names.length + 1 && row.slice(1).every((value) => value > 0), id)
+      for (const { at } of rounds ?? [])
+        assert.ok(at === undefined || points.some(([date]) => date === at), id)
+    }
+    if (measures[id] === undefined) continue
+    assert.ok(chart.title.length > 0, id)
+    assert.equal(measures[id].length, rounds.length, id)
+    assert.equal(new Set(measures[id].map((line) => line.length)).size, 1, id)
+  }
+})
+test("Packed models open, and their arrays fit", () => {
+  for (const name of ["courier", "pine", "cottage", "debris"]) {
+    const data = gunzipSync(readFileSync(new URL(`games/${name}.bin`, root)))
+    const length = data.readUInt32LE(0)
+    const { arrays } = JSON.parse(data.subarray(4, 4 + length).toString())
+    const width = { int8: 1, uint8: 1, int16: 2, uint16: 2 }
+    for (const [type, offset, count] of Object.values(arrays))
+      assert.ok(4 + length + offset + count * width[type] <= data.length, name)
+  }
+})
+
+const proofs = new URL("proofs/atlas.json.gz", root)
+test(
+  "The proof atlas is whole, and holds no Lean source or private links",
+  {
+    skip: existsSync(proofs) ? false : "proof data is not installed",
+  },
+  () => {
+    const text = gunzipSync(readFileSync(proofs)).toString()
+    const atlas = JSON.parse(text)
+    const nodes = new Map(atlas.nodes.map((node) => [node.id, node]))
+    assert.equal(nodes.size, atlas.nodes.length)
+    for (const node of atlas.nodes) {
+      assert.ok(node.signature.length > 0, node.id)
+      assert.ok(node.source === undefined && node.mentions === undefined, node.id)
+      for (const id of [...node.body, ...node.type]) assert.ok(nodes.has(id), `${node.id} → ${id}`)
+    }
+    assert.doesNotMatch(text, /\bCVM-\d/)
+    for (const [url] of text.matchAll(/https?:[^"\\ ]+/g))
+      assert.ok(url.startsWith("https://github.com/teddyjfpender/hairy-cairo/"), url)
+    const tokens = readFileSync(
+      new URL("../packages/ui/src/styles/tokens.css", import.meta.url),
+      "utf8",
+    )
+    assert.equal(new Set(atlas.lines.map((line) => line.color)).size, atlas.lines.length)
+    for (const { code, color, stops } of atlas.lines) {
+      // Execution is drawn in ink. The others share the colours of the site's own lines.
+      assert.ok(code === "T" || tokens.includes(`: ${color};`), code)
+      for (const stop of stops) {
+        assert.ok(nodes.has(stop.id) && stop.label.length > 0 && stop.text.length > 0, stop.id)
+        assert.equal(stop.exercise?.source, undefined, stop.id)
+      }
+    }
+    assert.ok(atlas.tours.length > 0)
+    for (const { title, steps } of atlas.tours)
+      for (const [i, { id }] of steps.entries())
+        assert.ok(i === 0 || nodes.get(steps[i - 1].id).body.includes(id), title)
+  },
+)
+test("Every guide belongs to a station and stays on the site", () => {
+  for (const map of maps)
+    for (const [id, { label, href }] of Object.entries(map.guides ?? {}))
+      assert.ok(Object.hasOwn(map.nodes, id) && label.length > 0 && href.startsWith("/"), id)
 })

@@ -29,7 +29,7 @@ export function HomeScreen({
   const lead = missions[0]
   return (
     <>
-      <section className="relative flex flex-col overflow-hidden pt-28 sm:pt-32">
+      <section className="relative flex flex-col overflow-hidden pt-24 sm:pt-28">
         <Container className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-stretch lg:gap-20">
           <Reveal>
             <figure className="relative">

@@ -98,9 +98,14 @@
 }
 
 :root {
-  --ar-radius: 0.875rem;
+  /* Buttons, fields and panels share one corner. Only icon buttons, dots and badges are round. */
+  --ar-radius: 0.3125rem;
   --ar-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ar-ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  /* The movement of the maps (features/console/flight.ts): settling, travelling and uncovering. */
+  --ar-ease-settle: cubic-bezier(0.25, 1, 0.5, 1);
+  --ar-ease-travel: cubic-bezier(0.3, 0.6, 0.1, 1);
+  --ar-ease-sweep: cubic-bezier(0.5, 0.1, 0.2, 1);
   --ar-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Apps provide real font stacks (e.g. via next/font) through these hooks. */

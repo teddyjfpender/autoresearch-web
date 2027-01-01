@@ -372,7 +372,7 @@ export function IbexBoard({ challenge }: { challenge: IbexChallenge }) {
           <button
             type="button"
             onClick={save}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 text-xs text-fg-muted transition-colors hover:text-fg"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3 text-xs text-fg-muted transition-colors hover:text-fg"
           >
             <Download className="size-3.5" aria-hidden />
             Save image

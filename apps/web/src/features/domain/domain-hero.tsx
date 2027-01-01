@@ -2,11 +2,9 @@ import { Container } from "@autoresearch/ui/components/layout"
 import { formatNumber } from "@autoresearch/ui/lib/format"
 import { Reveal } from "@autoresearch/ui/motion/reveal"
 import { SplitText } from "@autoresearch/ui/motion/split-text"
-import { ChevronRight } from "lucide-react"
 
 import type { Domain } from "@/data/domains"
 import { CURRENT_SEASON } from "@/data/seasons"
-import { rootHref } from "@/lib/domain-url"
 import type { MissionSummary } from "@/lib/mission-list"
 
 import { AreaIllustration } from "../illustration/area-illustration"
@@ -42,26 +40,9 @@ export function DomainHero({
     },
   ]
   return (
-    <section className="relative pt-24 pb-12 sm:pt-28 sm:pb-16">
+    <section className="relative pt-20 pb-12 sm:pt-24 sm:pb-16">
       <Container>
-        <Reveal y={8}>
-          <nav aria-label="Breadcrumb">
-            <ol className="flex items-center gap-1.5 font-mono text-xs text-fg-faint">
-              <li>
-                <a href={rootHref("/")} className="transition-colors hover:text-fg">
-                  Areas
-                </a>
-              </li>
-              <li aria-hidden>
-                <ChevronRight className="size-3" />
-              </li>
-              <li aria-current="page" className="text-fg-muted">
-                {area.id}
-              </li>
-            </ol>
-          </nav>
-        </Reveal>
-        <div className="mt-8 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16">
           <div className="max-w-2xl">
             <h1 className="text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.92] font-normal tracking-[-0.055em]">
               <SplitText text={area.name} />

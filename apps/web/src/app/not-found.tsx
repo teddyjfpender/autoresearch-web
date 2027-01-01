@@ -10,7 +10,7 @@ export default function NotFound() {
         Nothing <em className="font-display font-normal">verifies</em> here.
       </h1>
       <Button asChild>
-        <Link href="/">Back to the board</Link>
+        <Link href="/">Back to autoresearch.fun</Link>
       </Button>
     </Container>
   )

@@ -1,12 +1,26 @@
 "use client"
 
+import "./jump.css"
+
 import { loadOptics, type Optics } from "@/lib/optics"
 import { Search, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import type { StackManifest } from "@/lib/stack-manifest"
 
+import { useBase, type Site } from "./use-base"
+
+/** One of this page's own places. Its url is relative to the site it belongs to. */
+export interface Destination {
+  name: string
+  url: string
+  group: string
+}
+
+const NONE: readonly Destination[] = []
 const PLACES = [
   ["Research races", "https://autoresearch.fun/", "Home"],
+  ["Starknet stack", "https://starknet.autoresearch.fun/", "Map"],
+  ["Proof atlas", "https://starknet.autoresearch.fun/proofs", "Lean"],
+  ["Gaming", "https://gaming.autoresearch.fun/", "Map"],
   ...["stwo-cuda", "stwo-metal", "stwo-cpu", "riscv-csp-metal", "riscv-csp-cpu", "femoco"].map(
     (slug) => [
       slug.replaceAll("-", " ").toUpperCase(),
@@ -16,21 +30,32 @@ const PLACES = [
   ),
 ]
 
-export function Jump({ manifest }: { manifest: StackManifest }) {
+export function Jump({
+  site,
+  destinations: own = NONE,
+  inPlace = false,
+  action,
+}: {
+  site?: Site
+  /** Listed before the rest of the site. */
+  destinations?: readonly Destination[]
+  /** They belong to the map on this page, which opens them without loading the page again. */
+  inPlace?: boolean
+  /** Something this page can do, offered as the last row. */
+  action?: { label: string; run: () => void }
+}) {
+  const base = useBase(site)
   const destinations = [
-    ...Object.entries(manifest.nodes).map(([key, entry]) => [
-      entry[0] ?? key,
-      "#" + key,
-      "Station",
-    ]),
-    ...PLACES,
-  ].map(([name = "", url = "", group = ""]) => ({ name, url, group }))
+    ...own.map((item) => ({ ...item, url: base + item.url, inPlace })),
+    ...PLACES.map(([name = "", url = "", group = ""]) => ({ name, url, group, inPlace: false })),
+  ]
   const dialogRef = useRef<HTMLDialogElement>(null)
   const fieldRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState("")
   const [index, setIndex] = useState(0)
   const [engine, setEngine] = useState<Optics | null>(null)
   const [opened, setOpened] = useState(false)
+  const close = () => dialogRef.current?.close()
   const needle = query.toLowerCase().trim()
   const matches = !opened
     ? []
@@ -38,11 +63,14 @@ export function Jump({ manifest }: { manifest: StackManifest }) {
       ? destinations
       : destinations
           .map((item) => {
-            const label = (item.name + " " + item.group + " " + item.url).toLowerCase()
+            // A fragment holds settings, which nobody looks for.
+            const [address = ""] = item.url.split("#")
+            const label = (item.name + " " + item.group + " " + address).toLowerCase()
             return { ...item, cost: engine?.rank(needle, label) ?? label.indexOf(needle) }
           })
           .filter((item) => item.cost >= 0)
-          .sort((a, b) => a.cost - b.cost)
+          .sort((a, b) => a.cost - b.cost + (a.name.length - b.name.length) / 1e4)
+  const rows = matches.length + (action === undefined ? 0 : 1)
   function show() {
     setOpened(true)
     void loadOptics().then(setEngine)
@@ -99,12 +127,13 @@ export function Jump({ manifest }: { manifest: StackManifest }) {
             }}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
-                dialogRef.current?.querySelector<HTMLAnchorElement>("a[data-active=true]")?.click()
-              }
-              if (matches.length > 0 && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+                // Opening a station moves the focus, and this key must not press what it lands on.
                 event.preventDefault()
-                const next =
-                  (index + (event.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length
+                dialogRef.current?.querySelector<HTMLElement>("[data-active=true]")?.click()
+              }
+              if (rows > 0 && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+                event.preventDefault()
+                const next = (index + (event.key === "ArrowDown" ? 1 : -1) + rows) % rows
                 setIndex(next)
                 dialogRef.current
                   ?.querySelectorAll("li")
@@ -112,26 +141,47 @@ export function Jump({ manifest }: { manifest: StackManifest }) {
               }
             }}
           />
-          <button
-            type="button"
-            aria-label="Close search"
-            onClick={() => dialogRef.current?.close()}
-          >
+          <button type="button" aria-label="Close search" onClick={close}>
             <X size={18} />
           </button>
         </div>
         <ol>
-          {matches.map(({ name, url, group }, i) => (
+          {matches.map(({ name, url, group, inPlace }, i) => (
             <li key={url}>
-              <a data-active={index === i} href={url} onClick={() => dialogRef.current?.close()}>
+              <a
+                data-active={index === i}
+                href={url}
+                onClick={(event) => {
+                  close()
+                  if (!inPlace || event.metaKey || event.ctrlKey || event.shiftKey) return
+                  event.preventDefault()
+                  window.history.pushState(null, "", url)
+                  // The map follows the address, as it does for the browser's own back button.
+                  window.dispatchEvent(new PopStateEvent("popstate"))
+                }}
+              >
                 {name}
                 <small>{group}</small>
               </a>
             </li>
           ))}
+          {opened && action !== undefined ? (
+            <li>
+              <button
+                type="button"
+                data-active={index === matches.length}
+                onClick={() => {
+                  close()
+                  action.run()
+                }}
+              >
+                {action.label}
+              </button>
+            </li>
+          ) : null}
         </ol>
         <div className="jump-foot" aria-live="polite">
-          {matches.length === 0 ? "No matches. Try another word." : matches[index]?.name}{" "}
+          {rows === 0 ? "No matches. Try another word." : (matches[index]?.name ?? action?.label)}{" "}
           <span>↑ ↓ Enter Esc</span>
         </div>
       </dialog>

@@ -15,8 +15,3 @@ export function domainHref(id: DomainId): Route {
   // Typed routes come from `next typegen` / `next build`; without them the cast looks redundant.
   return (ROOT !== "" ? origin(`${id}.${ROOT}`) : `/domains/${id}`) as Route
 }
-
-/** Link to a page on the apex site, from any host. */
-export function rootHref(path: string): Route {
-  return (ROOT !== "" ? `${origin(ROOT)}${path}` : path) as Route
-}

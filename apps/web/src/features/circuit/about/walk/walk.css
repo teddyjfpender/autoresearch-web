@@ -131,10 +131,6 @@
 .walk-fig [data-qubits] circle {
   transition: opacity 600ms ease;
 }
-.walk-fig:focus-visible {
-  outline: 1px solid var(--ar-fg-faint);
-  outline-offset: 4px;
-}
 .walk-fig .iso-face-text {
   fill: var(--anatomy-mid);
   font-family: var(--ar-font-mono);

@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <TooltipProvider>
           <a
             href="#main"
-            className="fixed top-3 left-3 z-[60] -translate-y-20 rounded-full bg-accent px-4 py-2 text-sm text-accent-fg focus:translate-y-0"
+            className="fixed top-3 left-3 z-[60] -translate-y-20 rounded-lg bg-accent px-4 py-2 text-sm text-accent-fg focus:translate-y-0"
           >
             Skip to content
           </a>

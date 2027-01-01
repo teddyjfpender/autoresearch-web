@@ -1,9 +1,11 @@
 import manifest from "../../../public/starknet.json"
-import type { MapSpec } from "./map-spec"
+import type { MapSpec } from "@/features/console/map-spec"
 
 export const STARKNET_MAP: MapSpec = {
+  title: "Starknet",
   manifest,
   start: "cairo",
+  caption: "Open a station to see what it needs. Lines show proposed routes.",
   view: { top: -90, height: 470 },
   positions: {
     math: [234, -48],

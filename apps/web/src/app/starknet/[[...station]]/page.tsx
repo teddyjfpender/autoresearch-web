@@ -1,31 +1,68 @@
-import { Jump } from "@/features/atlas/jump"
-import { ThemeToggle } from "@autoresearch/ui/components/theme-toggle"
-import { Domains } from "./domains"
-import Link from "next/link"
-import stack from "../../../public/starknet.json"
-import { getCrew } from "@/lib/crew"
-import { Atlas } from "@/features/atlas/atlas"
-import { STARKNET_MAP } from "@/features/atlas/starknet-map"
-import "@/features/atlas/atlas.css"
+import "@/features/console/console.css"
+import "@/features/live/live.css"
+import "@/features/atlas/starknet.css"
 
-export const metadata = { title: "Starknet · autoresearch.fun", description: stack.objective }
+import type { Metadata } from "next"
+import Link from "next/link"
+import { notFound } from "next/navigation"
+
+import { ThemeToggle } from "@autoresearch/ui/components/theme-toggle"
+
+import { StarknetConsole } from "@/features/atlas/starknet-console"
+import { Jump } from "@/features/console/jump"
+import { TopBar } from "@/features/console/top-bar"
+import { getCrew } from "@/lib/crew"
+import type { StackManifest } from "@/lib/stack-manifest"
+
+import starknet from "../../../../public/starknet.json"
+import { Domains } from "./domains"
+
+const manifest: StackManifest = starknet
+
+interface Props {
+  params: Promise<{ station?: string[] }>
+}
+
+/** The open station, null for the map itself, or undefined for an address that is neither. */
+const openIn = ([id, ...rest]: string[] = []) =>
+  id === undefined ? null : rest.length === 0 && Object.hasOwn(manifest.nodes, id) ? id : undefined
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { station } = await params
+  const node = manifest.nodes[openIn(station) ?? ""]
+  return {
+    title: `${node?.[0] ?? "Starknet"} · autoresearch.fun`,
+    description: node?.[3] ?? manifest.objective,
+  }
+}
+
+export function generateStaticParams() {
+  return [{ station: [] }, ...Object.keys(manifest.nodes).map((id) => ({ station: [id] }))]
+}
 
 export const revalidate = 300
 
-export default async function Stack() {
+export default async function Starknet({ params }: Props) {
+  const initial = openIn((await params).station)
+  if (initial === undefined) notFound()
   const crew = await getCrew()
   return (
     <main id="main" className="stack">
-      <nav>
-        <a href="https://autoresearch.fun">↖ autoresearch.fun</a>
-        <div className="flex items-center gap-1">
-          <Jump manifest={stack} />
-          <ThemeToggle />
-          <a href="/starknet.json" aria-label="Download manifest" download>
-            <span className="hidden sm:inline">Manifest </span>↓
-          </a>
-        </div>
-      </nav>
+      <TopBar back={{ label: "autoresearch.fun", href: "https://autoresearch.fun" }}>
+        <Jump
+          site="starknet"
+          inPlace
+          destinations={Object.entries(manifest.nodes).map(([id, [name = id]]) => ({
+            name,
+            url: `/${id}`,
+            group: "Station",
+          }))}
+        />
+        <ThemeToggle />
+        <a href="/starknet.json" aria-label="Download manifest" download>
+          <span className="hidden sm:inline">Manifest </span>↓
+        </a>
+      </TopBar>
       <header>
         <div>
           <small>Open research / Stack atlas</small>
@@ -34,11 +71,11 @@ export default async function Stack() {
           </h1>
         </div>
         <div>
-          <small>Proposed objective · {stack.status}</small>
-          <p>{stack.objective}.</p>
+          <small>Proposed objective · {manifest.status}</small>
+          <p>{manifest.objective}.</p>
         </div>
       </header>
-      <Atlas map={STARKNET_MAP} crew={crew} />
+      <StarknetConsole initial={initial} crew={crew} />
       <section className="domains">
         <small>02 / Inside Perseverance</small>
         <h2>From admission to state.</h2>
@@ -82,7 +119,7 @@ export default async function Stack() {
               "Validation time by transaction type",
             ],
           ].map(([title, role, metric], index) => (
-            <details key={title}>
+            <details key={title} name="stages" className="stop">
               <summary>
                 <small>0{index + 1}</small>
                 {title}

@@ -120,7 +120,7 @@ export function Carousel({
   }
 
   const control =
-    "inline-flex size-10 items-center justify-center rounded-full border border-line-strong text-fg transition-colors duration-300 hover:bg-fg hover:text-bg disabled:pointer-events-none disabled:opacity-30"
+    "inline-flex size-10 items-center justify-center rounded-full border border-line-strong text-fg transition-colors duration-200 hover:bg-fg hover:text-bg disabled:pointer-events-none disabled:opacity-30"
 
   return (
     <section

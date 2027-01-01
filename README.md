@@ -215,23 +215,74 @@ Fonts are injected by the app through `--ar-font-sans|mono|display`.
 
 ## Starknet programme
 
-Open `/starknet#cairo` locally. The hub and race pages share typography and theme.
-Only the race layout depends on GitHub feeds. The host rule sends the root of
-`starknet.autoresearch.fun` to the hub. Attach that hostname to the same Vercel
+Open `/starknet` locally. A station opens in the place of the map and has its own address, such as
+`/starknet/cairo`. Older `/starknet#cairo` links still open it. The hub and race pages share
+typography and theme, and only the race layout depends on GitHub feeds. On
+`starknet.autoresearch.fun` the same pages are `/`, `/cairo` and `/proofs`. The rewrites in
+`next.config.ts` name each station from the manifest, so files keep their own addresses. Attach that hostname to the same Vercel
 project and verify DNS and TLS before announcing it. Check the apex still serves
 the race index, then check the subdomain returns 200 and serves the map without changing the URL.
 
 The public manifest is `apps/web/public/starknet.json`. Its node tuples contain
 name, status, public GitHub path (empty when unavailable), responsibility,
-local metric and experiment. IDs are permalinks. Keep private links and runner
+local metric and experiment. IDs are permalinks, and `proofs` is reserved. Keep private links and runner
 data out of this file. The proposed handoffs describe a target architecture.
 The signed challenge records remain independent.
+
+A station with recorded runs has a `progress` entry, drawn as a chart over time. The others say that
+nothing has been measured. Never type a run by hand: `node scripts/import-starknet-runs.mjs` reads
+them from the Ethereum mission's board and the CUDA mission's public repository.
+
+### One map library
+
+`features/console/` draws every map and opens every station, so they look and move alike:
+
+- `MapConsole` owns the address, title, focus, Escape, scroll and the movement in `flight.ts`.
+- `StationFrame`, `AgentPanel`, `Rounds`, `WaysIn` and `EmptyChart` are the parts of a station.
+- `TopBar` and `Jump` are the bar and the search. `prompt.ts` holds what every prompt shares.
+
+A site supplies a `MapSpec`, its addresses and what goes inside a station. See
+`features/live/games-console.tsx` and `features/atlas/starknet-console.tsx`.
+
+### Gaming
+
+`/gaming` uses the same map for work with the game studio Unstable Release, and is served at the root
+of `gaming.autoresearch.fun`. Attach that hostname to the Vercel project too. A station has its own
+address, such as `/gaming/contact`, or `/contact` on the subdomain.
+
+Its manifest, `apps/web/public/games.json`, adds a `progress` entry to each station: the rounds of
+improvement, oldest first, and what was measured. Stations marked `live` are drawn in the page with
+three.js, by the scene that `features/live/scenes.ts` names for them. Nothing is a picture:
+
+- `public/games/*.bin` holds the character and props: gzip, a 32-bit length, a JSON header, then the
+  arrays it names.
+- `public/games/replays/` holds the same recorded inputs played through each version of the movement
+  code. Without these files the page still charts `measures.json`, one line per round.
+- `public/games/kernels.wasm` is the game's own rubble and planting code, written in Blood.
+
+To add a round, append it to `rounds`, then add its version to the replay and its line to
+`measures.json`. The "Give this to your agent" prompt is built from the same manifest.
+
+### Proof atlas
+
+`/starknet/proofs`, also served at `starknet.autoresearch.fun/proofs`, lets a reader follow claims
+about the Cairo VM and Hairy Cairo through the Lean proofs behind them. It needs two things:
+
+- `apps/web/src/vendor/proof-atlas/` is a built copy of the viewer (Apache-2.0). Its README says how
+  to rebuild it. `features/proofs/skin.ts` gives it the site's type and colours.
+- `apps/web/public/proofs/atlas.json.gz` is the data: names, statements, docstrings, dependencies and
+  the written guide. It has no Lean source and links only to public repositories. Without the
+  file the page says that the data is not available. The Hairy Cairo part is under that project's MIT
+  licence, and is pinned to the commit the guide was checked against.
+
+To update the data, build the viewer's joint example in a Cairo VM Lean checkout, save its JSON from
+the help dialog, then run `node scripts/pack-proofs.mjs <file>` and `node --test scripts/test-atlas.mjs`.
 
 ### Interaction and rendering
 
 The hub uses the original site theme. Control/Command + K opens its route
 finder. Arrow keys move among focused stations and Tab visits each station in
-document order. The URL fragment identifies the selection.
+document order. Enter opens a station and Escape returns to the map.
 
 Only the hub loads the Blood navigation module. It scores directional moves and
 search matches. Without WebAssembly, keyboard navigation and substring search

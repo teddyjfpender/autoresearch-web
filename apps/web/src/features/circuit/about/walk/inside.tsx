@@ -390,7 +390,7 @@ export function InsideBoxes() {
               choose(b)
             }}
             className={cn(
-              "rounded-full border px-3 py-1 font-mono text-[11px] transition-colors",
+              "rounded-lg border px-3 py-1 font-mono text-[11px] transition-colors",
               b === boxIndex
                 ? "border-line-strong bg-surface text-fg"
                 : "border-line text-fg-muted hover:text-fg",
@@ -464,7 +464,7 @@ export function InsideBoxes() {
             onClick={() => {
               stepTo(current - 1)
             }}
-            className="rounded-full border border-line px-3 py-1 font-mono text-[11px] text-fg-muted hover:text-fg"
+            className="rounded-lg border border-line px-3 py-1 font-mono text-[11px] text-fg-muted hover:text-fg"
           >
             ← Back
           </button>
@@ -473,7 +473,7 @@ export function InsideBoxes() {
             onClick={() => {
               stepTo(current + 1)
             }}
-            className="rounded-full border border-line px-3 py-1 font-mono text-[11px] text-fg-muted hover:text-fg"
+            className="rounded-lg border border-line px-3 py-1 font-mono text-[11px] text-fg-muted hover:text-fg"
           >
             Next →
           </button>
@@ -486,7 +486,7 @@ export function InsideBoxes() {
               if (!touring && current === lastStep) setStep(0)
               setTouring((t) => !t)
             }}
-            className="ml-auto rounded-full border border-line px-3 py-1 font-mono text-[11px] text-fg-muted hover:text-fg"
+            className="ml-auto rounded-lg border border-line px-3 py-1 font-mono text-[11px] text-fg-muted hover:text-fg"
           >
             {touring && !still ? "Pause" : "Play"}
           </button>

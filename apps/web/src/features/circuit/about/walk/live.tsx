@@ -482,7 +482,7 @@ export function WalkLine({ onStation }: { onStation?: (station: number) => void 
             }}
             aria-pressed={station === k}
             className={cn(
-              "rounded-full border px-3 py-1 font-mono text-[11px] transition-colors",
+              "rounded-lg border px-3 py-1 font-mono text-[11px] transition-colors",
               station === k
                 ? "border-line-strong bg-surface text-fg"
                 : "border-line text-fg-muted hover:text-fg",
@@ -494,7 +494,7 @@ export function WalkLine({ onStation }: { onStation?: (station: number) => void 
         <button
           type="button"
           onClick={togglePlay}
-          className="ml-auto rounded-full border border-line px-3 py-1 font-mono text-[11px] text-fg-muted transition-colors hover:text-fg"
+          className="ml-auto rounded-lg border border-line px-3 py-1 font-mono text-[11px] text-fg-muted transition-colors hover:text-fg"
         >
           {shownMode === "tour" ? "Pause" : still ? "Play (reduced motion)" : "Play"}
         </button>

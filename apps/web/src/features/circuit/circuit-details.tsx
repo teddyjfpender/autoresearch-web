@@ -151,7 +151,7 @@ export function CircuitDetails({
         </p>
         <details className="group mt-4">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-sm text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden">
-            <ChevronDown className="size-4 transition-transform duration-300 group-open:rotate-180" />
+            <ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180" />
             Activation gates
           </summary>
           <ul className="mt-3 space-y-2">
@@ -217,7 +217,7 @@ export function CircuitDetails({
               className="group inline-flex items-center gap-1 text-fg-muted hover:text-fg"
             >
               {link.label}
-              <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
           ))}
         </p>

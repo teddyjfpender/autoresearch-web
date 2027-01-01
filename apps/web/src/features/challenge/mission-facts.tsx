@@ -42,10 +42,10 @@ export function MissionFacts({ facts, href }: { facts: readonly MissionFact[]; h
       </dl>
       <SectionLink
         href={href}
-        className="group/cta mt-2 flex items-center justify-between rounded-xl bg-fg px-4 py-3 text-sm text-bg transition-opacity hover:opacity-90"
+        className="group/cta mt-2 flex items-center justify-between rounded-lg bg-accent px-4 py-3 text-sm font-[560] text-accent-fg transition-colors duration-200 hover:bg-accent-strong"
       >
         Take on this mission
-        <ArrowUpRight className="size-4 transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
+        <ArrowUpRight className="size-4 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
       </SectionLink>
     </div>
   )

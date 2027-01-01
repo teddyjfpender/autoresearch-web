@@ -51,7 +51,7 @@ export function SeasonTabs({
               setTab(item.id)
             }}
             className={cn(
-              "inline-flex h-8 items-center rounded-full border px-3.5 text-sm transition-colors duration-300",
+              "inline-flex h-8 items-center rounded-lg border px-3.5 text-sm transition-colors duration-200",
               tab === item.id
                 ? "border-fg bg-fg text-bg"
                 : "border-line text-fg-muted hover:border-line-strong hover:text-fg",
@@ -127,7 +127,7 @@ export function SeasonTabs({
             >
               Browse {area.name.toLowerCase()}
               {hidden > 0 ? ` (${String(shown.length)})` : ""}
-              <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover/more:translate-x-0.5 group-hover/more:-translate-y-0.5" />
+              <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover/more:translate-x-0.5 group-hover/more:-translate-y-0.5" />
             </a>
           )}
         </p>

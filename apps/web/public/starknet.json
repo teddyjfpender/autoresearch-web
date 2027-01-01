@@ -229,6 +229,12 @@
       "output": "Trace + memory"
     }
   },
+  "guides": {
+    "lean": {
+      "label": "Explore the proof atlas",
+      "href": "/starknet/proofs"
+    }
+  },
   "implementations": {
     "executor": {
       "C": "teddyjfpender/cairo-vm-c/tree/HEAD/blockifier",
@@ -240,6 +246,74 @@
     },
     "wasm": {
       "C": "teddyjfpender/cairo-vm-c"
+    }
+  },
+  "progress": {
+    "rv64": {
+      "rounds": [
+        {
+          "name": "Reference release",
+          "change": "The challenge's reference: the live GPU service as the resident operator path (stwo-zig #507 to #511).",
+          "at": "2026-11-26T12:39:25"
+        },
+        {
+          "name": "One build, guarded cap",
+          "change": "One unified build for all 15 blocks (stwo-zig #510) under an external guard that holds the card to 90 GiB. Not verified yet.",
+          "at": "2026-11-27T15:43:24"
+        },
+        {
+          "name": "Unified admission fit",
+          "change": "Sized exchange storage for the installed concurrency, kept CPU MAIN columns compact across stages and placed PCS scratch inside the original grant. Not verified yet.",
+          "at": "2026-11-27T17:02:04"
+        }
+      ],
+      "history": {
+        "title": "Mean time from ticket to root, 15 blocks",
+        "unit": "s",
+        "names": ["Mean"],
+        "points": [
+          ["2026-11-26T12:39:25", 30.628],
+          ["2026-11-27T15:43:24", 55.138],
+          ["2026-11-27T17:02:04", 36.119]
+        ]
+      },
+      "note": "On one RTX PRO 6000. The reference used two builds. The later runs come from an open pull request and use one."
+    },
+    "cairo": {
+      "rounds": [
+        {
+          "name": "PR #4",
+          "change": "Precompute nonce-independent Blake2s PoW state on CUDA. Research only.",
+          "at": "2026-10-02T10:38:06"
+        },
+        {
+          "name": "PR #6",
+          "change": "Overlap authenticated Cairo fixed-asset ingress on H200. Accepted as unranked research.",
+          "at": "2026-10-02T11:14:36"
+        },
+        {
+          "name": "PR #3",
+          "change": "Count distinct executed PCs instead of re-deriving every instruction tuple. Research only.",
+          "at": "2026-10-02T12:23:22"
+        },
+        {
+          "name": "PR #17",
+          "change": "Composed H200 CUDA proving gains across PIE, pipelines, and folds. Accepted as unranked research.",
+          "at": "2026-10-02T23:44:49"
+        }
+      ],
+      "history": {
+        "title": "Cairo proof time, 6 Starknet jobs",
+        "unit": "s",
+        "names": ["Candidate"],
+        "points": [
+          ["2026-10-02T10:38:06", 1.45],
+          ["2026-10-02T11:14:36", 1.456],
+          ["2026-10-02T12:23:22", 1.472],
+          ["2026-10-02T23:44:49", 1.408]
+        ]
+      },
+      "note": "The baseline is 1.450 s. Unranked, on one H200, without aggregation. Each run is timed beside the baseline, and placed by the date of its commit."
     }
   }
 }

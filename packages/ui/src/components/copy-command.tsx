@@ -18,7 +18,7 @@ export function CopyCommand({ command, prompt = "$", className }: CopyCommandPro
   return (
     <div
       className={cn(
-        "group/cmd flex items-center gap-3 rounded-xl border border-line bg-bg py-1.5 pr-1.5 pl-4 font-mono text-sm transition-colors duration-300 hover:border-line-strong",
+        "group/cmd flex items-center gap-3 rounded-xl border border-line bg-bg py-1.5 pr-1.5 pl-4 font-mono text-sm transition-colors duration-200 hover:border-line-strong",
         className,
       )}
     >

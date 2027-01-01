@@ -97,7 +97,7 @@ export function SiteFooter({
                     className={`group inline-flex items-center gap-1 ${linkClass}`}
                   >
                     {link.label}
-                    <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                 </li>
               ))}

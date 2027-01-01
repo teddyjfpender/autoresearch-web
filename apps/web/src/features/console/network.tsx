@@ -1,10 +1,25 @@
 import { useEffect, useRef, type KeyboardEvent } from "react"
 import { loadOptics, type Optics } from "@/lib/optics"
 import { lineStyle } from "./line"
-import type { MapSpec } from "./map-spec"
+import { widthOf, type MapSpec } from "./map-spec"
 
-export function Network({ map, active }: { map: MapSpec; active: string }) {
+export function Network({
+  map,
+  active,
+  hrefOf,
+  onOpen,
+  onNear,
+}: {
+  map: MapSpec
+  active: string
+  hrefOf: (id: string) => string
+  /** Opens a station in the place of the map. */
+  onOpen: (id: string) => void
+  /** The pointer or the focus has reached a station, so it may be opened next. */
+  onNear?: ((id: string) => void) | undefined
+}) {
   const { manifest, view, positions } = map
+  const width = widthOf(map)
   const apiRef = useRef<Optics | null>(null)
   useEffect(() => {
     void loadOptics().then((engine) => {
@@ -44,18 +59,17 @@ export function Network({ map, active }: { map: MapSpec; active: string }) {
     if (target) {
       target.focus({ preventScroll: true })
       target.scrollIntoView({ block: "nearest" })
-      target.click()
     }
   }
   return (
     <div className="drawing">
-      <svg viewBox={`0 ${String(view.top)} 900 ${String(view.height)}`} aria-hidden="true">
+      <svg viewBox={[0, view.top, width, view.height].join(" ")} aria-hidden="true">
         <defs>
           <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill="var(--ar-line-strong)" />
           </pattern>
         </defs>
-        <rect y={view.top} width="900" height={view.height} fill="url(#grid)" />
+        <rect y={view.top} width={width} height={view.height} fill="url(#grid)" />
         {map.rails.map(({ line, d }) => {
           const track = manifest.tracks.find((item) => item.name === line)
           return (
@@ -90,6 +104,7 @@ export function Network({ map, active }: { map: MapSpec; active: string }) {
           <strong>{name}</strong>
           {steps.map((id) => {
             const [x, y] = positions[id] ?? [0, 0]
+            const place = map.places?.[id]
             // An interchange belongs to two lines. The drawing needs it once, the phone list twice.
             const again = manifest.tracks.slice(0, line).some((track) => track.steps.includes(id))
             return (
@@ -97,13 +112,27 @@ export function Network({ map, active }: { map: MapSpec; active: string }) {
                 key={id}
                 className={again ? "again" : undefined}
                 onKeyDown={move}
-                href={"#" + id}
+                onPointerEnter={() => onNear?.(id)}
+                onFocus={() => onNear?.(id)}
+                data-stop={id}
+                href={hrefOf(id)}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey) return
+                  event.preventDefault()
+                  onOpen(id)
+                }}
                 style={{
-                  left: String(x / 9) + "%",
-                  top: String(((y - view.top) / view.height) * 100) + "%",
+                  left: `${String((x / width) * 100)}%`,
+                  top: `${String(((y - view.top) / view.height) * 100)}%`,
+                  ...(place === undefined
+                    ? {}
+                    : {
+                        "--dx": `${String((place.dx / width) * 100)}cqw`,
+                        "--dy": `${String((place.dy / width) * 100)}cqw`,
+                      }),
                 }}
                 data-interchange={map.interchanges.includes(id) ? "" : undefined}
-                data-label={map.labels[id]}
+                data-label={place === undefined ? map.labels[id] : (place.anchor ?? "middle")}
                 aria-current={active === id ? "true" : undefined}
               >
                 <i />

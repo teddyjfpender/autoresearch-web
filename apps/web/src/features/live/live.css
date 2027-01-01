@@ -1,0 +1,348 @@
+.stage {
+  position: relative;
+  flex: 1.9 1 0;
+  min-height: 190px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: radial-gradient(ellipse at 50% 40%, var(--ar-bg-raised), var(--ar-surface) 75%);
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+.stage canvas:active {
+  cursor: grabbing;
+}
+/* A station with a scene is full, and its scene stands at the top. */
+.station-main:has(> .stage) {
+  justify-content: flex-start;
+}
+.station-main > .stage > span {
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  left: 0.9rem;
+  color: var(--ar-fg);
+  font-size: 14px;
+  font-weight: 560;
+  pointer-events: none;
+}
+.stage[data-pair] > span:nth-of-type(2) {
+  left: calc(50% + 0.9rem);
+}
+.stage[data-pair]:after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--ar-line-strong);
+  pointer-events: none;
+}
+/* Set by stage.ts, which stacks the two halves where that draws the subject larger. */
+.stage[data-stacked] > span:nth-of-type(2) {
+  top: calc(50% + 0.75rem);
+  left: 0.9rem;
+}
+.stage[data-stacked]:after {
+  inset: 50% 0 auto;
+  width: auto;
+  height: 1px;
+}
+.console .stage p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+}
+.stage-tools {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.stage-tools > div {
+  display: flex;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+.stage-tools button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--ar-line-strong);
+  border-radius: 5px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.stage-tools button:hover:not(:disabled) {
+  border-color: var(--ar-fg);
+}
+.stage-tools button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.stage-tools button[aria-pressed="true"] {
+  background: var(--ar-accent);
+  color: var(--ar-accent-fg);
+}
+
+.series {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  margin-top: 0.9rem;
+}
+.series figcaption {
+  flex: none;
+}
+.series figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 1.5rem;
+  margin-bottom: 0.6rem;
+  font-size: 15px;
+  font-weight: 560;
+}
+.series figcaption div {
+  display: flex;
+  gap: 1.4rem;
+  font-weight: 400;
+}
+.series figcaption span {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ar-fg-muted);
+}
+.series figcaption span:before {
+  content: "";
+  width: 16px;
+  height: 2px;
+  background: var(--ar-fg-muted);
+}
+.series figcaption span[data-kind="now"]:before {
+  height: 4px;
+  background: var(--line);
+}
+.series figcaption b {
+  min-width: 4.6rem;
+  color: var(--ar-fg);
+  font-weight: 560;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.time-chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-left: 3.1rem;
+}
+.time-chart .plot {
+  position: relative;
+  flex: 1;
+  min-height: 110px;
+}
+.plot > span {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--ar-line);
+  pointer-events: none;
+}
+.plot > span[data-zero] {
+  background: var(--ar-fg-muted);
+}
+.plot em,
+.time-axis {
+  color: var(--ar-fg-muted);
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.plot em {
+  position: absolute;
+  right: calc(100% + 0.6rem);
+  translate: 0 -50%;
+}
+.plot > span b {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  color: var(--ar-fg-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.plot .band {
+  position: absolute;
+  inset-inline: 0;
+  padding: 3px 0 0 6px;
+  background: var(--ar-surface);
+  color: var(--ar-fg-muted);
+  font-size: 12px;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot path {
+  fill: none;
+  stroke: var(--ar-line-strong);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.plot path[data-kind="original"] {
+  stroke: var(--ar-fg-muted);
+  stroke-width: 2;
+}
+.plot path[data-kind="now"] {
+  stroke: var(--line);
+  stroke-width: 3;
+}
+.plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.plot input::-webkit-slider-runnable-track {
+  height: 100%;
+}
+.plot input::-webkit-slider-thumb {
+  appearance: none;
+  width: 2px;
+  height: 100%;
+  background: var(--ar-fg);
+}
+.plot input::-moz-range-thumb {
+  width: 2px;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--ar-fg);
+}
+.time-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+}
+/* Versions through time: a dot for each one that was measured. */
+.time-chart[data-history] {
+  padding-right: 1.5rem;
+}
+.series time {
+  color: var(--ar-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+[data-history] .plot i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: var(--ar-fg-muted);
+  box-shadow: 0 0 0 2px var(--ar-bg-raised);
+  pointer-events: none;
+}
+[data-history] .plot i[data-kind="now"] {
+  background: var(--line);
+}
+[data-history] .plot i[data-chosen] {
+  scale: 1.5;
+}
+[data-history] .plot hr {
+  position: absolute;
+  inset-block: 0;
+  height: 100%;
+  width: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--ar-fg);
+  pointer-events: none;
+}
+/* The rule above is the handle. The slider steps evenly, and dates do not. */
+[data-history] .plot input {
+  opacity: 0;
+}
+[data-history] .plot:has(:focus-visible) {
+  outline: 2px solid var(--ar-fg);
+  outline-offset: 6px;
+}
+[data-history] .time-axis {
+  position: relative;
+  height: 1.2rem;
+}
+[data-history] .time-axis span {
+  position: absolute;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+/* The movement between the map and a station is in console/flight.ts. These start when a part is ready. */
+@keyframes draw-line {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+@keyframes uncover {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plot svg {
+    animation: draw-line var(--chart-for) cubic-bezier(0.25, 1, 0.5, 1) var(--chart-at) backwards;
+  }
+  .stage canvas {
+    animation: uncover var(--model-for) cubic-bezier(0.25, 1, 0.5, 1) backwards;
+  }
+}
+/* Most scenes are ready before anyone needs telling. */
+.stage p {
+  animation: appear 1.2s step-end;
+}
+
+@media (max-width: 900px) {
+  .stage {
+    flex: none;
+    height: 52vw;
+  }
+  .series {
+    flex: none;
+  }
+  .time-chart .plot {
+    flex: none;
+    height: 180px;
+  }
+}
+@media (max-width: 740px) {
+  .stage {
+    height: 60vh;
+  }
+}

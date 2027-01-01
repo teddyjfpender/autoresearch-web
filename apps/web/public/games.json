@@ -1,0 +1,606 @@
+{
+  "objective": "Make one shared world faster to run and better to look at, without changing how it plays",
+  "status": "Challenges open soon",
+  "tracks": [
+    {
+      "name": "Input to frame",
+      "color": "var(--line-central)",
+      "steps": ["controls", "tick", "contact", "pose", "daylight", "frame"]
+    },
+    { "name": "Servers", "color": "var(--line-piccadilly)", "steps": ["tick", "crowd", "replay"] },
+    {
+      "name": "Physics in Blood",
+      "color": "var(--line-metropolitan)",
+      "steps": ["contact", "rubble", "camera"]
+    },
+    { "name": "Characters", "color": "var(--line-elizabeth)", "steps": ["pose", "hands", "swing"] },
+    {
+      "name": "World",
+      "color": "var(--line-district)",
+      "steps": ["daylight", "trees", "grass", "buildings"]
+    },
+    {
+      "name": "Effects",
+      "color": "var(--line-overground)",
+      "steps": ["rubble", "blast", "muzzle", "trail"]
+    }
+  ],
+  "nodes": {
+    "controls": [
+      "Player input",
+      "In the game · Source not public yet",
+      "",
+      "Get a key press to the server and its answer back to the player.",
+      "First answer, slowest 1% · ms",
+      "Replay one input recording with 100 players connected. Report the slowest 1% and every dropped input."
+    ],
+    "tick": [
+      "Server tick",
+      "In the game · Source not public yet",
+      "",
+      "Advance the whole match by one step, with the same result every time.",
+      "CPU per tick · µs",
+      "Run the same match on both versions. Every position, decision and random number must match."
+    ],
+    "crowd": [
+      "100 players",
+      "In the game · Source not public yet",
+      "",
+      "Keep a full lobby moving without slowing the match.",
+      "CPU per step · µs",
+      "Time a hundred active players on the waiting platform. Report bytes sent as well as CPU."
+    ],
+    "replay": [
+      "Prediction",
+      "In the game · Source not public yet",
+      "",
+      "Correct a wrong guess about the player without running the past again.",
+      "Steps run again · count",
+      "Delay server packets by 200 ms. Count the steps run again and compare the final position exactly."
+    ],
+    "contact": [
+      "Contact",
+      "In the game · Source not public yet",
+      "",
+      "Keep bodies, feet and floors from passing through each other.",
+      "Deepest overlap · mm",
+      "Slide, sprint and stop on flat and sloped ground. Report the deepest overlap in every frame."
+    ],
+    "rubble": [
+      "Rubble",
+      "In the game · Source not public yet",
+      "",
+      "Break a wall into pieces that turn, fall and come to rest.",
+      "Pieces at rest without overlap · %",
+      "Drop one seeded burst on flat ground, a slope and a raised floor. Count the pieces that pass through anything."
+    ],
+    "camera": [
+      "Camera",
+      "In the game · Source not public yet",
+      "",
+      "Follow the player around corners without jumping or clipping into walls.",
+      "Largest jump in one step · m",
+      "Run the same corners at 30, 60 and 120 steps a second. Report the largest jump and the cost of each query."
+    ],
+    "pose": [
+      "Body pose",
+      "In the game · Source not public yet",
+      "",
+      "Turn movement into a believable body, one joint at a time.",
+      "Joint limits broken · count",
+      "Replay a jump on one skeleton. Check every joint against its limits and show the same instants side by side."
+    ],
+    "hands": [
+      "Hand contact",
+      "In the game · Source not public yet",
+      "",
+      "Put the palm where the body needs support.",
+      "Palm distance from target · cm",
+      "Vault sills of several depths and speeds. Measure the palm in every frame that carries weight."
+    ],
+    "swing": [
+      "Spine + pivots",
+      "In the game · Source not public yet",
+      "",
+      "Share a turn between the hips, spine, shoulders and whatever the hands carry.",
+      "Rotation at each pivot · degrees",
+      "Sprint, turn and stop with the same skeleton. Plot each pivot and look for a joint that does all the work."
+    ],
+    "daylight": [
+      "Sky + light",
+      "In the game · Source not public yet",
+      "",
+      "Light a whole island for any hour of the day.",
+      "Error against the reference render",
+      "Hold out 22 views. Compare each against a slow reference render and report the ones that got worse."
+    ],
+    "trees": [
+      "Trees",
+      "In the game · Source not public yet",
+      "",
+      "Make a canopy read as thousands of leaves for the price of a few cards.",
+      "Leaf shading error",
+      "Shade the same 11 models and compare with a denser render. Keep the triangle count fixed."
+    ],
+    "grass": [
+      "Grass",
+      "In the game · Source not public yet",
+      "",
+      "Fill a meadow with blades that catch light and move with the wind.",
+      "Frame time at equal detail · ms",
+      "Fix the camera, clock and wind. Compare shimmer, blade count and frame time."
+    ],
+    "buildings": [
+      "Buildings",
+      "In the game · Source not public yet",
+      "",
+      "Give a street depth in its windows, trim and shadows while drawing no more than it has to.",
+      "Triangles for each view",
+      "Redraw the same eight views. Report triangles and draw calls beside every picture."
+    ],
+    "blast": [
+      "Explosions",
+      "In the game · Source not public yet",
+      "",
+      "Throw smoke, splinters and dust without dropping a frame.",
+      "Update cost · µs",
+      "Use the same seeds and the same number of live pieces. Time sparse and full bursts separately."
+    ],
+    "muzzle": [
+      "Muzzle flash",
+      "In the game · Source not public yet",
+      "",
+      "Make a shot readable without hiding what it hit.",
+      "Target covered by the flash · %",
+      "Fire at the same target in daylight and at night. Measure how much of it the flash hides."
+    ],
+    "trail": [
+      "Snow trails",
+      "In the game · Source not public yet",
+      "",
+      "Let feet and slides leave their mark on soft ground.",
+      "Draw calls added",
+      "Cross fresh snow on foot and in a slide. Report how long marks last and what they cost to draw."
+    ],
+    "frame": [
+      "Frame",
+      "In the game · Source not public yet",
+      "",
+      "Put the finished picture on screen before the next one is due.",
+      "Triangles per frame · millions",
+      "Run one fixed route on each quality setting. Report typical and slowest frames on named hardware."
+    ]
+  },
+  "interfaces": {
+    "controls": { "input": "Key press", "output": "Server command" },
+    "tick": { "input": "Commands", "output": "World state" },
+    "crowd": { "input": "100 players", "output": "Snapshots" },
+    "replay": { "input": "Late server state", "output": "Corrected position" },
+    "contact": { "input": "Bodies + surfaces", "output": "Resolved motion" },
+    "rubble": { "input": "Broken wall", "output": "Settled pieces" },
+    "camera": { "input": "Player + walls", "output": "Camera position" },
+    "pose": { "input": "Movement state", "output": "Joint rotations" },
+    "hands": { "input": "Pose + surface", "output": "Solved arm" },
+    "swing": { "input": "Joint rotations", "output": "Skinned body" },
+    "daylight": { "input": "Sun + surfaces", "output": "Lit scene" },
+    "trees": { "input": "Leaf cards + light", "output": "Shaded canopy" },
+    "grass": { "input": "Ground + wind", "output": "Drawn blades" },
+    "buildings": { "input": "Building kit", "output": "Finished street" },
+    "blast": { "input": "Impact", "output": "Smoke + debris" },
+    "muzzle": { "input": "Shot", "output": "Flash + sight" },
+    "trail": { "input": "Footsteps + slides", "output": "Marked snow" },
+    "frame": { "input": "Lit scene", "output": "Pixels" }
+  },
+  "progress": {
+    "controls": {
+      "history": {
+        "title": "First answer to a player, slowest 1%",
+        "unit": "ms",
+        "names": ["First answer"],
+        "points": [
+          ["2026-12-22T17:36", 118.04],
+          ["2026-12-22T18:35", 25.71]
+        ]
+      },
+      "note": "100 connected players on one machine, in one longer run of each version. Shorter runs varied widely."
+    },
+    "tick": {
+      "history": {
+        "title": "CPU per tick",
+        "unit": "µs",
+        "names": ["CPU"],
+        "points": [
+          ["2026-12-26T14:58", 150.56],
+          ["2026-12-26T17:20", 119.57]
+        ]
+      },
+      "note": "One player and 99 bots, averaged over six runs. The slowest 1% of ticks fell from 1,403 to 980 µs."
+    },
+    "crowd": {
+      "history": {
+        "title": "CPU per step while 100 players wait",
+        "unit": "µs",
+        "names": ["CPU"],
+        "points": [
+          ["2026-12-27T03:00", 36],
+          ["2026-12-27T15:57", 26]
+        ]
+      },
+      "note": "Measured on an M4 Max. Each snapshot grew from 682 to 737 bytes in the same round."
+    },
+    "replay": {
+      "history": {
+        "title": "Steps run again over one session",
+        "unit": "steps",
+        "names": ["Steps"],
+        "points": [
+          ["2026-12-22T22:07", 22980],
+          ["2026-12-23T03:59", 2184]
+        ]
+      },
+      "note": "One player and 99 bots, with packets delayed by 200 ms. Both versions end in the same position. Input sent by that player fell from 330,942 to 118,425 bytes."
+    },
+    "contact": {
+      "rounds": [
+        {
+          "name": "Original",
+          "change": "The back boot cuts through the deck as the slide begins."
+        },
+        { "name": "Carve", "change": "The pick swings wide and the free glove skims the floor." },
+        { "name": "Leap", "change": "Jumps now settle boots first, but this slide sinks deeper." },
+        {
+          "name": "Impact",
+          "change": "The body keeps clear of slopes and doorframes. The boot sinks 293 mm."
+        },
+        {
+          "name": "Now",
+          "change": "Weight moves from the folded leg to the next stride, and the sole stays on the surface."
+        }
+      ],
+      "chart": { "title": "Lowest point of either boot", "unit": "mm", "zero": "Floor" },
+      "note": "Each version of the movement code replays the same inputs on the same character. Anything below the floor turns the colour of the line."
+    },
+    "rubble": {
+      "live": true,
+      "rounds": [
+        {
+          "name": "Original",
+          "change": "Each piece bounces as a point, so its corners sink into the floor."
+        },
+        {
+          "name": "Now",
+          "change": "A kernel written in Blood turns each piece and props it up by its shape. Some tilted planks still sink."
+        }
+      ],
+      "chart": { "title": "Pieces more than 2 cm into the floor, out of 50", "unit": "pieces" },
+      "note": "Both versions run in this page from one seed. The current one is the game’s own Blood kernel. The game clears rubble after about two seconds, and here it stays. Pieces can also pass through each other, so this one is wide open."
+    },
+    "camera": {
+      "history": {
+        "title": "Camera distance behind the player, round one corner",
+        "unit": "m",
+        "names": ["Now", "Before"],
+        "axis": "seconds",
+        "points": [
+          [0.0, 3.5, 3.5],
+          [0.017, 3.5, 3.5],
+          [0.033, 3.5, 3.5],
+          [0.05, 3.5, 3.5],
+          [0.067, 3.5, 3.5],
+          [0.083, 3.5, 3.5],
+          [0.1, 3.5, 3.5],
+          [0.117, 3.5, 3.5],
+          [0.133, 3.5, 3.5],
+          [0.15, 3.5, 3.5],
+          [0.167, 3.5, 3.5],
+          [0.183, 3.5, 3.5],
+          [0.2, 3.5, 3.5],
+          [0.217, 3.5, 3.5],
+          [0.233, 3.5, 3.5],
+          [0.25, 3.5, 3.5],
+          [0.267, 3.5, 3.5],
+          [0.283, 3.5, 3.5],
+          [0.3, 3.5, 3.5],
+          [0.317, 3.5, 3.5],
+          [0.333, 3.5, 3.5],
+          [0.35, 3.5, 3.5],
+          [0.367, 3.5, 3.5],
+          [0.383, 3.185, 3.5],
+          [0.4, 2.776, 3.5],
+          [0.417, 2.378, 3.5],
+          [0.433, 2.034, 3.5],
+          [0.45, 1.756, 3.5],
+          [0.467, 1.539, 3.5],
+          [0.483, 0.95, 0.95],
+          [0.5, 0.95, 0.95],
+          [0.517, 0.95, 0.95],
+          [0.533, 0.95, 0.95],
+          [0.55, 0.95, 0.95],
+          [0.567, 0.95, 0.95],
+          [0.583, 0.95, 0.95],
+          [0.6, 0.95, 0.95],
+          [0.617, 0.95, 0.95],
+          [0.633, 0.95, 0.95],
+          [0.65, 0.95, 0.95],
+          [0.667, 0.95, 0.95],
+          [0.683, 0.95, 0.95],
+          [0.7, 0.95, 0.95],
+          [0.717, 0.95, 0.95],
+          [0.733, 0.95, 0.95],
+          [0.75, 0.95, 0.95],
+          [0.767, 0.95, 0.95],
+          [0.783, 0.95, 0.95],
+          [0.8, 0.95, 0.95],
+          [0.817, 0.95, 0.95],
+          [0.833, 0.95, 0.95],
+          [0.85, 0.95, 0.95],
+          [0.867, 0.95, 0.95],
+          [0.883, 1.29, 1.29],
+          [0.9, 1.585, 1.585],
+          [0.917, 1.84, 1.84],
+          [0.933, 2.061, 2.061],
+          [0.95, 2.253, 2.253],
+          [0.967, 2.419, 2.419],
+          [0.983, 2.564, 2.564],
+          [1.0, 2.688, 2.688],
+          [1.017, 2.797, 2.797],
+          [1.033, 2.89, 2.89],
+          [1.05, 2.972, 2.972],
+          [1.067, 3.042, 3.042],
+          [1.083, 3.103, 3.103],
+          [1.1, 3.156, 3.156],
+          [1.117, 3.202, 3.202],
+          [1.133, 3.242, 3.242],
+          [1.15, 3.276, 3.276],
+          [1.167, 3.306, 3.306],
+          [1.183, 3.332, 3.332],
+          [1.2, 3.354, 3.354],
+          [1.217, 3.374, 3.374],
+          [1.233, 3.391, 3.391],
+          [1.25, 3.405, 3.405],
+          [1.267, 3.418, 3.418],
+          [1.283, 3.429, 3.429],
+          [1.3, 3.438, 3.438],
+          [1.317, 3.446, 3.446],
+          [1.333, 3.454, 3.454],
+          [1.35, 3.46, 3.46],
+          [1.367, 3.465, 3.465],
+          [1.383, 3.47, 3.47],
+          [1.4, 3.474, 3.474],
+          [1.417, 3.477, 3.477],
+          [1.433, 3.48, 3.48],
+          [1.45, 3.483, 3.483],
+          [1.467, 3.485, 3.485],
+          [1.483, 3.487, 3.487],
+          [1.5, 3.489, 3.489],
+          [1.517, 3.49, 3.49],
+          [1.533, 3.492, 3.492],
+          [1.55, 3.493, 3.493],
+          [1.567, 3.494, 3.494],
+          [1.583, 3.495, 3.495],
+          [1.6, 3.495, 3.495],
+          [1.617, 3.496, 3.496],
+          [1.633, 3.496, 3.496],
+          [1.65, 3.497, 3.497],
+          [1.667, 3.497, 3.497],
+          [1.683, 3.498, 3.498],
+          [1.7, 3.498, 3.498],
+          [1.717, 3.498, 3.498],
+          [1.733, 3.499, 3.499],
+          [1.75, 3.499, 3.499],
+          [1.767, 3.499, 3.499],
+          [1.783, 3.499, 3.499],
+          [1.8, 3.499, 3.499],
+          [1.817, 3.499, 3.499],
+          [1.833, 3.499, 3.499],
+          [1.85, 3.499, 3.499],
+          [1.867, 3.5, 3.5],
+          [1.883, 3.5, 3.5],
+          [1.9, 3.5, 3.5],
+          [1.917, 3.5, 3.5],
+          [1.933, 3.5, 3.5],
+          [1.95, 3.5, 3.5],
+          [1.967, 3.5, 3.5],
+          [1.983, 3.5, 3.5],
+          [2.0, 3.5, 3.5]
+        ]
+      },
+      "note": "The game’s own camera code on one controlled corner at 8.4 m/s. Its largest inward jump in one step fell from 2.55 to 0.589 m."
+    },
+    "pose": {
+      "rounds": [
+        { "name": "Original", "change": "The pick hangs low through the jump." },
+        {
+          "name": "Counterbalance",
+          "change": "The free arm spreads and the pick swings on its own curve."
+        },
+        {
+          "name": "Leap",
+          "change": "The running leap has curves of its own and lands boots first."
+        },
+        {
+          "name": "Now",
+          "change": "Soles meet the ground without sinking, and the pick stays clear of the knee."
+        }
+      ],
+      "chart": { "title": "Lowest point of the pick, above the feet", "unit": "mm" },
+      "note": "Every version replays the same inputs on the same character."
+    },
+    "hands": {
+      "rounds": [
+        { "name": "Original", "change": "The palm reaches past the far edge and holds nothing." },
+        { "name": "Ledge", "change": "The palm lands on the rail." },
+        { "name": "Glove", "change": "The glove tilts to match the surface it rests on." },
+        {
+          "name": "Now",
+          "change": "Knees tuck and boots clear the rail while the glove stays on top."
+        }
+      ],
+      "chart": {
+        "title": "Palm, measured from the front edge of the rail",
+        "unit": "cm",
+        "zero": "Front edge",
+        "band": [0, 20, "Rail"]
+      },
+      "note": "The line shows only while the palm is reaching for the rail or leaning on it. Every version replays the same inputs on the same character."
+    },
+    "swing": {
+      "rounds": [
+        { "name": "Original", "change": "The pick drags low behind each stride." },
+        {
+          "name": "Counterbalance",
+          "change": "The free arm holds back while the pick swings on its own curve."
+        },
+        {
+          "name": "Now",
+          "change": "Soles stay on the ground and the pick never drops below 277 mm."
+        }
+      ],
+      "chart": {
+        "title": "Lowest point of the pick, above the floor",
+        "unit": "mm",
+        "zero": "Floor"
+      },
+      "note": "Every version replays the same inputs on the same character."
+    },
+    "daylight": {
+      "rounds": [
+        { "name": "Original", "change": "The starting point for these rounds." },
+        {
+          "name": "Windows",
+          "change": "Painted rooms sit behind the glass, which now reflects the sky."
+        },
+        {
+          "name": "Sky",
+          "change": "One precomputed sky replaces four noise lookups, with new clouds and a film-like colour finish."
+        },
+        { "name": "Now", "change": "Ground contact shadows darken the corners, sills and eaves." }
+      ],
+      "history": {
+        "title": "Light error on views the model never trained on",
+        "unit": "RMSE",
+        "names": ["10 views", "8 more views"],
+        "points": [
+          ["2026-12-27T10:44", 0.15451, 0.16966],
+          ["2026-12-27T12:13", 0.11755, 0.13766],
+          ["2026-12-28T07:12", 0.11642, 0.13703],
+          ["2026-12-28T10:40", 0.10959, 0.12517]
+        ]
+      },
+      "note": "Lower is better. The first point is a simple rule, and the rest are light models. The last one was scored on 28 fewer samples."
+    },
+    "trees": {
+      "live": true,
+      "rounds": [
+        { "name": "Original", "change": "The first pine, in flat greens." },
+        { "name": "Colour", "change": "Cooler, bluer needles over the same branches." },
+        { "name": "Now", "change": "Each needle card knows how much sky it sees through the gaps." }
+      ],
+      "levels": ["Near", "Middle", "Far"],
+      "history": {
+        "title": "Leaf shading error over 11 models",
+        "unit": "RMSE",
+        "names": ["Error"],
+        "points": [
+          ["2026-12-28T06:03", 0.13433],
+          ["2026-12-28T11:42", 0.00246]
+        ]
+      },
+      "note": "The models are the game’s own. Lighting and wind here belong to this page. The error covers all 11 leafy models, against a render with four times as many rays."
+    },
+    "grass": {
+      "live": true,
+      "rounds": [
+        { "name": "Original", "change": "One bent blade grows from each root." },
+        {
+          "name": "Now",
+          "change": "Each root opens into a forked tuft up close, for the same five corners."
+        }
+      ],
+      "note": "The game’s own Blood kernel plants both meadows from one seed, with its real blade shapes. Soil, light and wind are simplified for this page."
+    },
+    "buildings": {
+      "live": true,
+      "rounds": [
+        {
+          "name": "Original",
+          "change": "The first cottage wall, in 6,438 triangles.",
+          "at": "2026-12-22T11:32"
+        },
+        {
+          "name": "Detail",
+          "change": "Shutters, flower boxes and deeper trim bring it to 7,296.",
+          "at": "2026-12-23T11:14"
+        },
+        { "name": "Now", "change": "The same wall in 3,390.", "at": "2026-12-31T18:42" }
+      ],
+      "history": {
+        "title": "Triangles in this wall",
+        "unit": "",
+        "names": ["Triangles"],
+        "points": [
+          ["2026-12-22T11:32", 6438],
+          ["2026-12-22T13:45", 7242],
+          ["2026-12-23T11:14", 7296],
+          ["2026-12-28T06:46", 3784],
+          ["2026-12-28T11:42", 3478],
+          ["2026-12-31T18:42", 3390]
+        ]
+      },
+      "note": "Turn on the wireframe to see where the triangles went. The models are the game’s own, without their textures."
+    },
+    "blast": {
+      "rounds": [
+        {
+          "name": "Original",
+          "change": "Smoke and splinters before this round.",
+          "at": "2026-12-29T13:23"
+        },
+        {
+          "name": "Now",
+          "change": "Smoke jets and turning debris are driven by Blood and drawn in batches.",
+          "at": "2026-12-29T15:53"
+        }
+      ],
+      "history": {
+        "title": "Time to update one burst",
+        "unit": "µs",
+        "names": ["360 pieces", "12 pieces"],
+        "points": [
+          ["2026-12-29T13:23", 137.82, 69.11],
+          ["2026-12-29T15:53", 45.86, 2.71]
+        ]
+      },
+      "note": "The same seeded bursts on both versions. 64 pieces fell from 70.65 to 6.56 µs, and 1,800 pieces from 265.23 to 165.6 µs."
+    },
+    "muzzle": {
+      "rounds": [
+        { "name": "Original", "change": "The rifle before this round, with a plain sight." },
+        {
+          "name": "Now",
+          "change": "The sight carries two lamps and six ammunition segments that follow the magazine."
+        }
+      ],
+      "note": "No one has measured how much of the target the flash hides. The first baseline is open."
+    },
+    "trail": {
+      "rounds": [
+        { "name": "Original", "change": "The slide leaves the snow untouched." },
+        { "name": "Now", "change": "Slides cut a groove and boots leave prints that fade." }
+      ],
+      "note": "Draw calls and triangles stayed the same. Nobody has measured how long marks last, and other players leave no trail yet."
+    },
+    "frame": {
+      "history": {
+        "title": "Triangles in a typical frame, lowest setting",
+        "unit": "M",
+        "names": ["Triangles"],
+        "points": [
+          ["2026-12-26T14:58", 0.73],
+          ["2026-12-26T20:34", 0.34]
+        ]
+      },
+      "note": "The lowest setting also takes 12% less time for each frame."
+    }
+  }
+}

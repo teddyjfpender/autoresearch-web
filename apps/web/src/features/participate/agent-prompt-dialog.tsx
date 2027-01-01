@@ -16,14 +16,14 @@ export interface PromptChallenge {
 export function AgentPromptDialog({
   challenge,
   size = "sm",
-  variant = "accent",
+  variant = "primary",
   label = "Participate",
   eyebrow = "Start the challenge",
   description = "Copy the prompt below. No API key is needed.",
 }: {
   challenge: PromptChallenge
   size?: "sm" | "md" | "lg"
-  variant?: "accent" | "outline"
+  variant?: "primary" | "outline"
   /** The text of the button that opens the dialog. */
   label?: string
   eyebrow?: string
@@ -85,7 +85,7 @@ export function AgentPromptDialog({
           <p className="max-w-sm text-xs text-fg-faint">
             {note ?? "Review PRs are open. Ranked H200 judging has not launched yet."}
           </p>
-          <Button variant="accent" size="md" onClick={() => void copy(prompt)}>
+          <Button size="md" onClick={() => void copy(prompt)}>
             {copied ? <Check /> : <Copy />}
             {copied ? "Copied" : "Copy prompt"}
           </Button>

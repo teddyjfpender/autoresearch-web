@@ -41,7 +41,7 @@ export function MissionRow({ mission }: { mission: MissionSummary }) {
                 <li key={backend.id}>
                   <Link
                     href={backend.href}
-                    className="inline-flex h-6 items-center rounded-full border border-line px-2.5 font-mono text-[11px] text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                    className="inline-flex h-6 items-center rounded-lg border border-line px-2.5 font-mono text-[11px] text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
                   >
                     {backend.id}
                   </Link>

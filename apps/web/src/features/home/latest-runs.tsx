@@ -36,7 +36,7 @@ export function LatestRuns({ challenge }: { challenge: StwoEthereumChallenge }) 
                 </span>
               </span>
               <span className="tabular">{head.mean.toFixed(2)} s</span>
-              <ArrowUpRight className="size-3.5 text-fg-faint transition-transform duration-300 group-hover/run:translate-x-0.5 group-hover/run:-translate-y-0.5" />
+              <ArrowUpRight className="size-3.5 text-fg-faint transition-transform duration-200 group-hover/run:translate-x-0.5 group-hover/run:-translate-y-0.5" />
             </a>
           </li>
         ))}

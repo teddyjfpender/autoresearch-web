@@ -1,6 +1,5 @@
 import { Avatar } from "@autoresearch/ui/components/avatar"
 import { Badge } from "@autoresearch/ui/components/badge"
-import { Button } from "@autoresearch/ui/components/button"
 import { CopyCommand } from "@autoresearch/ui/components/copy-command"
 import { Formula } from "@autoresearch/ui/components/formula"
 import { Container } from "@autoresearch/ui/components/layout"
@@ -9,18 +8,15 @@ import { cn } from "@autoresearch/ui/lib/cn"
 import { Reveal } from "@autoresearch/ui/motion/reveal"
 import { ScrambleText } from "@autoresearch/ui/motion/scramble-text"
 import { SplitText } from "@autoresearch/ui/motion/split-text"
-import { ArrowLeft } from "lucide-react"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { getChallenge, getChallenges, getScorecards } from "@/data/source"
 import { RatioCell } from "@/features/scorecard/ratio-cell"
-import { SectionLink } from "@/features/site/section-link"
 import { authorLine } from "@/lib/authors"
 import { formatDateTime } from "@/lib/dates"
 import { formatRatio, formatScore } from "@/lib/format"
 import { METRICS } from "@/lib/metrics"
-import { routes } from "@/lib/routes"
 import { summarize } from "@/lib/scoring"
 
 interface Props {
@@ -60,18 +56,9 @@ export default async function ScorecardPage({ params }: Props) {
   const results = new Map(card.perCase.map((result) => [result.caseId, result]))
 
   return (
-    <article className="pt-32 pb-24">
+    <article className="pt-28 pb-24">
       <Container>
-        <Reveal y={8}>
-          <Button asChild variant="ghost" size="sm" className="-ml-3">
-            <SectionLink href={routes.challengeSection(slug, "leaderboard")}>
-              <ArrowLeft className="transition-transform duration-300 group-hover/button:-translate-x-0.5" />
-              {challenge.name} leaderboard
-            </SectionLink>
-          </Button>
-        </Reveal>
-
-        <div className="mt-10 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {leading.map((track) => (
             <Badge key={track.id} tone="accent">
               {track.name} leader

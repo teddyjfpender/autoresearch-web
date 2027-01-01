@@ -107,7 +107,7 @@ export function WalkAbout() {
                 key={item.key}
                 aria-current={station === k ? "step" : undefined}
                 className={cn(
-                  "rounded-xl border p-4 text-sm transition-colors duration-300",
+                  "rounded-xl border p-4 text-sm transition-colors duration-200",
                   station === k ? "border-line-strong bg-surface" : "border-line",
                 )}
               >

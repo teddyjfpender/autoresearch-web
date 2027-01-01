@@ -159,7 +159,7 @@ function Stop({
           />
           <span
             aria-hidden
-            className="relative size-5.5 justify-self-center rounded-full border-4 bg-bg transition-[scale,background-color] duration-300 group-open/stop:bg-current group-hover/stop:scale-120"
+            className="relative size-5.5 justify-self-center rounded-full border-4 bg-bg transition-[scale,background-color] duration-200 group-open/stop:bg-current group-hover/stop:scale-120"
             style={{ borderColor: color, color }}
           />
           <span className="flex items-center gap-3 text-lg leading-tight tracking-tight sm:text-xl">
@@ -194,7 +194,7 @@ function Stop({
           </Badge>
           <Plus
             aria-hidden
-            className="col-start-4 row-start-1 size-4 text-fg-faint transition-[rotate,color] duration-300 group-open/stop:rotate-45 group-hover/stop:text-fg lg:col-start-6"
+            className="col-start-4 row-start-1 size-4 text-fg-faint transition-[rotate,color] duration-200 group-open/stop:rotate-45 group-hover/stop:text-fg lg:col-start-6"
           />
         </summary>
         <div className="relative pb-9 pl-10 lg:pl-11">
@@ -310,6 +310,16 @@ export function StackList({
             </div>
           ))}
         </HoldScroll>
+        <p className="mt-10 max-w-xl text-pretty text-fg-muted">
+          There is a second map for gaming, made with Unstable Release: servers, physics, characters
+          and a world worth looking at.{" "}
+          <Link
+            href={routes.gaming}
+            className="whitespace-nowrap text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg"
+          >
+            See the gaming map
+          </Link>
+        </p>
       </Container>
     </section>
   )

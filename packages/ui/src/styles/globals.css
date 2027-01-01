@@ -32,11 +32,12 @@
   --radius-sm: calc(var(--ar-radius) * 0.5);
   --radius-md: calc(var(--ar-radius) * 0.75);
   --radius-lg: var(--ar-radius);
-  --radius-xl: calc(var(--ar-radius) * 1.5);
-  --radius-2xl: calc(var(--ar-radius) * 2);
+  --radius-xl: var(--ar-radius);
+  --radius-2xl: var(--ar-radius);
 
   --ease-out-expo: var(--ar-ease-out-expo);
   --ease-in-out-quart: var(--ar-ease-in-out-quart);
+  --ease-settle: var(--ar-ease-settle);
   --ease-spring: var(--ar-ease-spring);
 
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;

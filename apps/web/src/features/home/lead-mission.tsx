@@ -43,7 +43,7 @@ export function LeadMission({ mission }: { mission: MissionSummary }) {
           className="group/next inline-flex items-center gap-1.5 text-sm hover:underline hover:underline-offset-4"
         >
           See what&apos;s next
-          <ArrowDown className="size-3.5 transition-transform duration-300 group-hover/next:translate-y-0.5" />
+          <ArrowDown className="size-3.5 transition-transform duration-200 group-hover/next:translate-y-0.5" />
         </SectionLink>
       </div>
     </div>

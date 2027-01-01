@@ -58,7 +58,7 @@ export function Tabs<T extends string>({
               key={item.value}
               value={item.value}
               className={cn(
-                "relative -mb-px flex h-11 shrink-0 cursor-pointer items-center gap-2 text-sm transition-colors duration-300",
+                "relative -mb-px flex h-11 shrink-0 cursor-pointer items-center gap-2 text-sm transition-colors duration-200",
                 active ? "text-fg" : "text-fg-faint hover:text-fg-muted",
               )}
             >

@@ -1,0 +1,243 @@
+/** The colours the atlas file gives its lines, and the site's name for each. */
+export const LINES = {
+  e32017: "--line-central",
+  "003688": "--line-piccadilly",
+  ee7c0e: "--line-overground",
+  "00782a": "--line-district",
+  "6950a1": "--line-elizabeth",
+  "9b0056": "--line-metropolitan",
+  "00a4a7": "--line-dlr",
+  "111111": "--ar-fg",
+}
+
+/** The viewer's own colours for the branches of a dependency diagram, in the same order. */
+const BRANCHES = {
+  e73832: "--line-central",
+  "1062c9": "--line-piccadilly",
+  e99405: "--line-overground",
+  "009568": "--line-district",
+  "8051c8": "--line-elizabeth",
+  d33285: "--line-metropolitan",
+  "1789a7": "--line-dlr",
+  "8f6030": "--ar-fg",
+}
+
+const COLORS = Object.entries({ ...LINES, ...BRANCHES })
+
+/** On light paper, letters on these two lines are dark. Every other line takes paper letters. */
+const PALE = new Set(["--line-overground", "--line-dlr"])
+
+/**
+ * Worn by the viewer inside its shadow root. The viewer sets its palette inline, so each token needs
+ * `!important`. The site's own properties reach in, so a theme change needs nothing more.
+ */
+export const SKIN = `
+.app {
+  --page: var(--ar-bg) !important;
+  --paper: var(--ar-bg-raised) !important;
+  --panel: var(--ar-bg-raised) !important;
+  --raised: var(--ar-bg-raised) !important;
+  --ink: var(--ar-fg) !important;
+  --label: var(--ar-fg) !important;
+  --secondary: var(--ar-fg-muted) !important;
+  --rule: var(--ar-line-strong) !important;
+  --grid: var(--ar-line) !important;
+  --soft: var(--ar-surface) !important;
+  --faint: var(--ar-surface-strong) !important;
+  --hover: var(--ar-surface-strong) !important;
+  --accent: var(--ar-accent) !important;
+  --inverse: var(--ar-accent-fg) !important;
+  --link: var(--ar-accent) !important;
+  --violet: var(--ar-fg-muted) !important;
+  --good: var(--ar-good) !important;
+  --bad: var(--ar-bad) !important;
+  --positive: var(--ar-accent-soft) !important;
+  --negative: color-mix(in oklab, var(--ar-bad) 12%, transparent) !important;
+  --focus: var(--ar-accent) !important;
+  --scrim: #0009 !important;
+  --shadow: 0 24px 90px #0005 !important;
+  --chrome: var(--ar-bg);
+  ${COLORS.map(([hex, name]) => `--r${hex}: var(${name}) !important;`).join("\n  ")}
+  ${COLORS.map(([hex, name]) => `--t${hex}: var(${PALE.has(name) ? "--on-pale" : "--ar-bg"}) !important;`).join("\n  ")}
+  --on-pale: var(--ar-fg);
+}
+.app[data-theme="dark"] {
+  --on-pale: var(--ar-bg);
+}
+
+/* The site's type. Map labels are measured in the viewer's narrower face, so they are set smaller. */
+.app,
+.diagram,
+.diagram .key,
+.diagram .more,
+.badge,
+.bank small,
+.cell.conflict {
+  font-family: var(--ar-font-sans);
+}
+code,
+pre,
+kbd,
+.cells,
+.diagram .smallLabel {
+  font-family: var(--ar-font-mono);
+}
+.label {
+  font-size: 15.6px;
+}
+.diagram.compact .station > .shortLabel {
+  font-size: 26px;
+}
+.dialTitle {
+  font-size: 25px;
+}
+
+/* The page around the viewer has the title, the way back, the theme, the tours and the search. */
+header,
+.modes,
+.panel > .route,
+[data-act="back"],
+[data-act="sheetBack"],
+[data-act="exitTour"] {
+  display: none !important;
+}
+.app {
+  --radius: 5px;
+  grid-template-rows: minmax(0, 1fr) !important;
+  background: transparent;
+}
+.shell,
+.illustration,
+.clause {
+  border-radius: 5px;
+}
+.summary,
+.story p {
+  font-size: 15px;
+}
+.panel {
+  padding: 1.1rem 1.25rem 1.5rem;
+}
+.story {
+  padding: 1rem 1.25rem;
+}
+/* The bar over the viewer has the claim's name, and a heading here is only for screen readers. */
+.panel h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tabs button,
+.tiny,
+.related button {
+  font-size: 13px;
+}
+
+/* A dialog covers the page, as the site's own do. The viewer shows it in the browser's top layer. */
+.dialog[popover] {
+  pointer-events: auto;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: var(--scrim);
+  color: var(--ink);
+  visibility: visible;
+}
+.shell:has([data-tour]) {
+  width: min(920px, 100%) !important;
+}
+@media (min-width: 900px) {
+  .shell:has([data-tour]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+  }
+  .shell:has([data-tour]) > :not(.tourOption) {
+    grid-column: 1 / -1;
+  }
+  .shell:has([data-tour]) > :is(h2, .closer) {
+    grid-row: 1;
+  }
+  .shell:has([data-tour]) > .closer {
+    justify-self: end;
+  }
+}
+
+/* The reading at the left, and what the claim rests on beside it. */
+@container (min-width: 741px) {
+  main {
+    grid-template-columns: 24rem minmax(0, 1fr);
+  }
+  aside {
+    order: -1;
+    border: 0;
+    border-right: 1px solid var(--ar-line);
+  }
+  .map {
+    overflow: visible;
+  }
+  .bar {
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    right: var(--edge);
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .toggle button svg {
+    display: block;
+  }
+  .toggle button span {
+    display: none;
+  }
+  .map > nav {
+    flex-wrap: nowrap;
+    padding: 11px 9.5rem 0 var(--edge);
+  }
+  .map > nav select {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .context {
+    min-height: 34px;
+    padding: 8px var(--edge) 2px;
+    font-size: 13px;
+  }
+  /* On a tour there is no row above it, so it shares its line with the layout switch. */
+  .map > nav[hidden] + .context {
+    min-height: 54px;
+    padding-right: 13rem;
+  }
+  .foot {
+    padding: 6px var(--edge) 10px;
+  }
+  .legend {
+    min-height: 40px;
+    padding: 5px var(--edge);
+    border-color: var(--ar-line);
+  }
+}
+/* Once landed, the diagram draws the way the charts do. */
+@keyframes draw-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :host(:not([data-still])) .layer {
+    animation: draw-line var(--chart-for) cubic-bezier(0.25, 1, 0.5, 1) var(--chart-at) backwards;
+  }
+}
+`

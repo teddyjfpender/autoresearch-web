@@ -1,0 +1,36 @@
+import "@/features/console/console.css"
+import "@/features/proofs/proofs.css"
+
+import { ThemeToggle } from "@autoresearch/ui/components/theme-toggle"
+import type { Metadata } from "next"
+
+import { TopBar } from "@/features/console/top-bar"
+import { ProofConsole, ProofJump } from "@/features/proofs/proof-console"
+import { proofMap } from "@/features/proofs/proof-map"
+import { routes } from "@/lib/routes"
+
+export const metadata: Metadata = {
+  title: "Proof atlas · autoresearch.fun",
+  description:
+    "Follow claims about the Cairo VM and Hairy Cairo through the Lean proofs behind them.",
+}
+
+/** The server never sees a fragment, so this keeps the map out of sight while its claim is opened. */
+const OPEN_AT_CLAIM =
+  "if(location.hash.startsWith('#id='))document.documentElement.dataset.opening=''"
+
+export default async function Proofs() {
+  const proofs = await proofMap()
+  return (
+    <main id="main" className="stack proofs">
+      {/* A fixed string of our own, with nothing in it from the page or its reader. */}
+      {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
+      <script dangerouslySetInnerHTML={{ __html: OPEN_AT_CLAIM }} />
+      <TopBar back={{ label: "Starknet", href: routes.starknet }} title="Proof atlas">
+        <ProofJump map={proofs.map} />
+        <ThemeToggle />
+      </TopBar>
+      <ProofConsole {...proofs} />
+    </main>
+  )
+}

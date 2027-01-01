@@ -1,0 +1,140 @@
+/* An address that names a claim opens there, so the map is not shown first. */
+html[data-opening] .proofs .map {
+  visibility: hidden;
+}
+
+/* Forty-eight stops share this map, so each is a little smaller than on the others. */
+@media (min-width: 741px) {
+  .proofs .route a {
+    transform: translate(-50%, -0.72cqw);
+    font-size: max(12px, 1.14cqw);
+  }
+  .proofs .route i {
+    width: 1.44cqw;
+    height: 1.44cqw;
+    border-width: 0.36cqw;
+  }
+  .proofs .route a[data-label] b {
+    top: 0.72cqw;
+    text-shadow:
+      0 0 2px var(--ar-bg-raised),
+      0 0 3px var(--ar-bg-raised),
+      0 0 4px var(--ar-bg-raised);
+  }
+}
+
+/* On a tablet the names would run into each other at the usual smallest size. */
+@media (min-width: 741px) and (max-width: 1100px) {
+  .proofs .route a {
+    font-size: 10.5px;
+  }
+}
+
+/* The viewer fills the station's main column. Until it is ready, the claim reads in the same place. */
+.station-main:has(> .claim-slot) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 0;
+}
+.claim-slot,
+.claim-first {
+  grid-area: 1 / 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.claim-view {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+.claim-slot:has(> :is([data-ready], [data-still])) + .claim-first {
+  visibility: hidden;
+}
+.claim-first {
+  display: grid;
+  grid-template-columns: 24rem minmax(0, 1fr);
+}
+.claim-first > div {
+  padding: 1.1rem 1.25rem;
+  border-right: 1px solid var(--ar-line);
+}
+.console .claim-first > div > p:first-child {
+  margin: 0;
+  color: var(--ar-fg);
+}
+.console .claim-first > div > p + p {
+  margin: 0.75rem 0 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--line);
+  color: var(--ar-fg);
+  font-size: 14px;
+}
+.claim-first > p {
+  place-self: center;
+}
+
+/* Where the viewer waits while the map is open. Its dialogs are shown from here. */
+.claim-shelf {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.claim-tours {
+  display: grid;
+  flex: none;
+  gap: 0.15rem;
+  font-size: 14px;
+}
+.stack .claim-tours h3 {
+  margin: 0 0 0.25rem;
+  font-size: 14px;
+}
+.claim-tours a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.28rem 0 0.28rem 0.9rem;
+  border-left: 3px solid var(--ar-line-strong);
+  transition: border-color 0.2s;
+}
+.claim-tours a:hover {
+  border-color: var(--ar-fg-muted);
+}
+.claim-tours a[aria-current] {
+  border-color: var(--line);
+  font-weight: 560;
+}
+.claim-tours small {
+  flex: none;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.claim-tours button {
+  justify-self: start;
+  margin-top: 0.3rem;
+  text-decoration: underline;
+  text-decoration-color: var(--ar-line-strong);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.claim-tours button:hover {
+  text-decoration-color: currentcolor;
+}
+
+@media (max-width: 900px) {
+  .claim-slot {
+    height: 80dvh;
+    min-height: 30rem;
+  }
+}
+@media (max-width: 740px) {
+  .claim-first {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+}

@@ -45,7 +45,7 @@ function ItemList({ items }: { items: readonly ResearchItem[] }) {
             </span>
             <span className="flex items-center gap-1.5 text-xs whitespace-nowrap text-fg-faint">
               {formatDate(item.updatedAt)}
-              <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </a>
         </li>

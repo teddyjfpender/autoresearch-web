@@ -15,7 +15,7 @@ export default async function GuidePage() {
   const site = await getSite()
   return (
     // The first section starts under the header, so it needs no rule above it.
-    <div className="pt-12 [&>section:first-child]:border-t-0">
+    <div className="pt-8 [&>section:first-child]:border-t-0">
       <StepsSection
         id="how"
         index="01"
