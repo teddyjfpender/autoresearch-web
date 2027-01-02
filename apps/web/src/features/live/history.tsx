@@ -226,7 +226,13 @@ export function History({
                     start
                   ) : (
                     <>
-                      {day.format(at)} <small>{clock.format(at)}</small>
+                      {/* Many labels leave no room for a day that the one before already gave. */}
+                      {dates.length > 8 &&
+                      index > 1 &&
+                      day.format(at) === day.format(dates[index - 1])
+                        ? null
+                        : `${day.format(at)} `}
+                      <small>{clock.format(at)}</small>
                     </>
                   )}
                 </span>

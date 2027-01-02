@@ -5,24 +5,32 @@
     {
       "name": "Input to frame",
       "color": "var(--line-central)",
-      "steps": ["controls", "tick", "contact", "pose", "daylight", "frame"]
+      "steps": ["controls", "tick", "stacks", "camera", "trees", "frame"]
     },
-    { "name": "Servers", "color": "var(--line-piccadilly)", "steps": ["tick", "crowd", "replay"] },
     {
-      "name": "Physics in Blood",
-      "color": "var(--line-metropolitan)",
-      "steps": ["contact", "rubble", "camera"]
+      "name": "Servers",
+      "color": "var(--line-piccadilly)",
+      "steps": ["tick", "crowd", "replay"]
     },
-    { "name": "Characters", "color": "var(--line-elizabeth)", "steps": ["pose", "hands", "swing"] },
+    {
+      "name": "Solid physics",
+      "color": "var(--line-metropolitan)",
+      "steps": ["stacks", "structures", "walls", "rubble", "blast"]
+    },
+    {
+      "name": "Flow physics",
+      "color": "var(--line-elizabeth)",
+      "steps": ["stacks", "grains", "scale", "wind", "flood", "accuracy"]
+    },
     {
       "name": "World",
       "color": "var(--line-district)",
-      "steps": ["daylight", "trees", "grass", "buildings"]
+      "steps": ["trees", "grass", "buildings"]
     },
     {
-      "name": "Effects",
+      "name": "On screen",
       "color": "var(--line-overground)",
-      "steps": ["rubble", "blast", "muzzle", "trail"]
+      "steps": ["frame", "loading"]
     }
   ],
   "nodes": {
@@ -58,14 +66,6 @@
       "Steps run again · count",
       "Delay server packets by 200 ms. Count the steps run again and compare the final position exactly."
     ],
-    "contact": [
-      "Contact",
-      "In the game · Source not public yet",
-      "",
-      "Keep bodies, feet and floors from passing through each other.",
-      "Deepest overlap · mm",
-      "Slide, sprint and stop on flat and sloped ground. Report the deepest overlap in every frame."
-    ],
     "rubble": [
       "Rubble",
       "In the game · Source not public yet",
@@ -81,38 +81,6 @@
       "Follow the player around corners without jumping or clipping into walls.",
       "Largest jump in one step · m",
       "Run the same corners at 30, 60 and 120 steps a second. Report the largest jump and the cost of each query."
-    ],
-    "pose": [
-      "Body pose",
-      "In the game · Source not public yet",
-      "",
-      "Turn movement into a believable body, one joint at a time.",
-      "Joint limits broken · count",
-      "Replay a jump on one skeleton. Check every joint against its limits and show the same instants side by side."
-    ],
-    "hands": [
-      "Hand contact",
-      "In the game · Source not public yet",
-      "",
-      "Put the palm where the body needs support.",
-      "Palm distance from target · cm",
-      "Vault sills of several depths and speeds. Measure the palm in every frame that carries weight."
-    ],
-    "swing": [
-      "Spine + pivots",
-      "In the game · Source not public yet",
-      "",
-      "Share a turn between the hips, spine, shoulders and whatever the hands carry.",
-      "Rotation at each pivot · degrees",
-      "Sprint, turn and stop with the same skeleton. Plot each pivot and look for a joint that does all the work."
-    ],
-    "daylight": [
-      "Sky + light",
-      "In the game · Source not public yet",
-      "",
-      "Light a whole island for any hour of the day.",
-      "Error against the reference render",
-      "Hold out 22 views. Compare each against a slow reference render and report the ones that got worse."
     ],
     "trees": [
       "Trees",
@@ -146,22 +114,6 @@
       "Update cost · µs",
       "Use the same seeds and the same number of live pieces. Time sparse and full bursts separately."
     ],
-    "muzzle": [
-      "Muzzle flash",
-      "In the game · Source not public yet",
-      "",
-      "Make a shot readable without hiding what it hit.",
-      "Target covered by the flash · %",
-      "Fire at the same target in daylight and at night. Measure how much of it the flash hides."
-    ],
-    "trail": [
-      "Snow trails",
-      "In the game · Source not public yet",
-      "",
-      "Let feet and slides leave their mark on soft ground.",
-      "Draw calls added",
-      "Cross fresh snow on foot and in a slide. Report how long marks last and what they cost to draw."
-    ],
     "frame": [
       "Frame",
       "In the game · Source not public yet",
@@ -169,27 +121,161 @@
       "Put the finished picture on screen before the next one is due.",
       "Triangles per frame · millions",
       "Run one fixed route on each quality setting. Report typical and slowest frames on named hardware."
+    ],
+    "grains": [
+      "Grains",
+      "Not in the game yet · Source not public",
+      "",
+      "Let a column of sand fall, spread and come to rest like the real thing.",
+      "Spread against a published experiment · %",
+      "Run the same model on a column shape it was never tuned to. Compare the spread with the experiment before changing anything."
+    ],
+    "stacks": [
+      "Stacks",
+      "Not in the game yet · Source not public",
+      "",
+      "Pile things up so that they stand still, and fall when their support goes.",
+      "Distance from the right place · mm",
+      "Find out why the same stack gives another result when its crates are listed in another order."
+    ],
+    "structures": [
+      "Structures",
+      "Not in the game yet · Source not public",
+      "",
+      "Work out which joints of a building break, and what falls next.",
+      "Time for each test scene · ms",
+      "Let the broken floors fall as real pieces, and compare the order of the breaks."
+    ],
+    "scale": [
+      "Scale",
+      "Not in the game yet · Source not public",
+      "",
+      "Move millions of grains fast enough to play with.",
+      "Time for 24 steps of ten million grains · ms",
+      "Time a messy pile, where no two layers are alike."
+    ],
+    "wind": [
+      "Wind",
+      "Not in the game yet · Source not public",
+      "",
+      "Bend and break every plant as a gust passes through.",
+      "Slowest 5% of steps for 7,680 plants · ms",
+      "Run it with gusts that change direction, and check that every broken stem stays broken."
+    ],
+    "accuracy": [
+      "Known answers",
+      "Not in the game yet · Source not public",
+      "",
+      "Check every solver against a problem with a known answer.",
+      "Checks that pass · of 151",
+      "Pick one of the 15 checks that still miss, and find out why."
+    ],
+    "loading": [
+      "Loading",
+      "In the game · Source not public yet",
+      "",
+      "Get a player into the match without a frozen screen.",
+      "Longest freeze on the first load · s",
+      "Measure the same first load on a weak laptop and in Safari."
+    ],
+    "walls": [
+      "Walls",
+      "Not in the game yet · Source not public",
+      "",
+      "Break a wall where it was hit, and leave a hole that a player can use.",
+      "Rays through the hole · of 25",
+      "Walk a player-sized shape through each hole, not only a ray. Report the walls where it gets stuck."
+    ],
+    "flood": [
+      "Flood",
+      "Not in the game yet · Source not public",
+      "",
+      "Send a broken dam through a village and move whatever the water can move.",
+      "False peaks in the water · m",
+      "Measure the time of one step on a quiet machine, at each size of square."
     ]
   },
   "interfaces": {
-    "controls": { "input": "Key press", "output": "Server command" },
-    "tick": { "input": "Commands", "output": "World state" },
-    "crowd": { "input": "100 players", "output": "Snapshots" },
-    "replay": { "input": "Late server state", "output": "Corrected position" },
-    "contact": { "input": "Bodies + surfaces", "output": "Resolved motion" },
-    "rubble": { "input": "Broken wall", "output": "Settled pieces" },
-    "camera": { "input": "Player + walls", "output": "Camera position" },
-    "pose": { "input": "Movement state", "output": "Joint rotations" },
-    "hands": { "input": "Pose + surface", "output": "Solved arm" },
-    "swing": { "input": "Joint rotations", "output": "Skinned body" },
-    "daylight": { "input": "Sun + surfaces", "output": "Lit scene" },
-    "trees": { "input": "Leaf cards + light", "output": "Shaded canopy" },
-    "grass": { "input": "Ground + wind", "output": "Drawn blades" },
-    "buildings": { "input": "Building kit", "output": "Finished street" },
-    "blast": { "input": "Impact", "output": "Smoke + debris" },
-    "muzzle": { "input": "Shot", "output": "Flash + sight" },
-    "trail": { "input": "Footsteps + slides", "output": "Marked snow" },
-    "frame": { "input": "Lit scene", "output": "Pixels" }
+    "controls": {
+      "input": "Key press",
+      "output": "Server command"
+    },
+    "tick": {
+      "input": "Commands",
+      "output": "World state"
+    },
+    "crowd": {
+      "input": "100 players",
+      "output": "Snapshots"
+    },
+    "replay": {
+      "input": "Late server state",
+      "output": "Corrected position"
+    },
+    "rubble": {
+      "input": "Broken wall",
+      "output": "Settled pieces"
+    },
+    "camera": {
+      "input": "Player + walls",
+      "output": "Camera position"
+    },
+    "trees": {
+      "input": "Leaf cards + light",
+      "output": "Shaded canopy"
+    },
+    "grass": {
+      "input": "Ground + wind",
+      "output": "Drawn blades"
+    },
+    "buildings": {
+      "input": "Building kit",
+      "output": "Finished street"
+    },
+    "blast": {
+      "input": "Impact",
+      "output": "Smoke + debris"
+    },
+    "frame": {
+      "input": "Lit scene",
+      "output": "Pixels"
+    },
+    "grains": {
+      "input": "Column of sand",
+      "output": "Pile at rest"
+    },
+    "stacks": {
+      "input": "Crates + boards",
+      "output": "Resting pile"
+    },
+    "structures": {
+      "input": "Building + shock",
+      "output": "Broken joints"
+    },
+    "scale": {
+      "input": "Millions of grains",
+      "output": "New positions"
+    },
+    "wind": {
+      "input": "Plants + gusts",
+      "output": "Bent + broken stems"
+    },
+    "accuracy": {
+      "input": "Textbook problem",
+      "output": "Pass or miss"
+    },
+    "loading": {
+      "input": "First visit",
+      "output": "Ready to play"
+    },
+    "walls": {
+      "input": "Hit + material",
+      "output": "Falling pieces"
+    },
+    "flood": {
+      "input": "Broken dam",
+      "output": "Water + debris"
+    }
   },
   "progress": {
     "controls": {
@@ -205,16 +291,117 @@
       "note": "100 connected players on one machine, in one longer run of each version. Shorter runs varied widely."
     },
     "tick": {
-      "history": {
-        "title": "CPU per tick",
-        "unit": "µs",
-        "names": ["CPU"],
-        "points": [
-          ["2026-12-26T14:58", 150.56],
-          ["2026-12-26T17:20", 119.57]
-        ]
-      },
-      "note": "One player and 99 bots, averaged over six runs. The slowest 1% of ticks fell from 1,403 to 980 µs."
+      "gauges": [
+        {
+          "id": "mean",
+          "by": "Average tick",
+          "label": "1 player, 99 bots",
+          "title": "Processor time for one tick",
+          "unit": "µs",
+          "better": "lower",
+          "on": "Shared Linux machine, one processor",
+          "note": "The same inputs give the same game, byte for byte, over 86,400 ticks. Averaged over six cases on three islands.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Every walk checks every wall nearby.",
+              "at": "2026-12-26T14:58:00",
+              "value": [150.56],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "Walks look only at the walls on their own path, and start again less often.",
+              "at": "2026-12-26T17:20:00",
+              "value": [119.57],
+              "against": 150.56,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "mean100",
+          "by": "Average tick",
+          "label": "100 stand-ins",
+          "title": "Processor time for one tick",
+          "unit": "µs",
+          "better": "lower",
+          "on": "Shared Linux machine, one processor",
+          "note": "The same inputs give the same game, byte for byte, over 86,400 ticks. Averaged over six cases on three islands.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Every walk checks every wall nearby.",
+              "at": "2026-12-26T14:58:00",
+              "value": [183.34],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "Walks look only at the walls on their own path, and start again less often.",
+              "at": "2026-12-26T17:20:00",
+              "value": [146.56],
+              "against": 183.34,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "p99",
+          "by": "Slowest 1%",
+          "label": "1 player, 99 bots",
+          "title": "The slowest 1% of ticks",
+          "unit": "µs",
+          "better": "lower",
+          "on": "Shared Linux machine, one processor",
+          "note": "The same inputs give the same game, byte for byte, over 86,400 ticks. Averaged over six cases on three islands.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Every walk checks every wall nearby.",
+              "at": "2026-12-26T14:58:00",
+              "value": [1402.87],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "Walks look only at the walls on their own path, and start again less often.",
+              "at": "2026-12-26T17:20:00",
+              "value": [979.95],
+              "against": 1402.87,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "p99100",
+          "by": "Slowest 1%",
+          "label": "100 stand-ins",
+          "title": "The slowest 1% of ticks",
+          "unit": "µs",
+          "better": "lower",
+          "on": "Shared Linux machine, one processor",
+          "note": "The same inputs give the same game, byte for byte, over 86,400 ticks. Averaged over six cases on three islands.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Every walk checks every wall nearby.",
+              "at": "2026-12-26T14:58:00",
+              "value": [1591.78],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "Walks look only at the walls on their own path, and start again less often.",
+              "at": "2026-12-26T17:20:00",
+              "value": [1066.5],
+              "against": 1591.78,
+              "state": "Merged"
+            }
+          ]
+        }
+      ],
+      "note": "Each pair ran in turns on one machine."
     },
     "crowd": {
       "history": {
@@ -240,26 +427,6 @@
       },
       "note": "One player and 99 bots, with packets delayed by 200 ms. Both versions end in the same position. Input sent by that player fell from 330,942 to 118,425 bytes."
     },
-    "contact": {
-      "rounds": [
-        {
-          "name": "Original",
-          "change": "The back boot cuts through the deck as the slide begins."
-        },
-        { "name": "Carve", "change": "The pick swings wide and the free glove skims the floor." },
-        { "name": "Leap", "change": "Jumps now settle boots first, but this slide sinks deeper." },
-        {
-          "name": "Impact",
-          "change": "The body keeps clear of slopes and doorframes. The boot sinks 293 mm."
-        },
-        {
-          "name": "Now",
-          "change": "Weight moves from the folded leg to the next stride, and the sole stays on the surface."
-        }
-      ],
-      "chart": { "title": "Lowest point of either boot", "unit": "mm", "zero": "Floor" },
-      "note": "Each version of the movement code replays the same inputs on the same character. Anything below the floor turns the colour of the line."
-    },
     "rubble": {
       "live": true,
       "rounds": [
@@ -272,7 +439,10 @@
           "change": "A kernel written in Blood turns each piece and props it up by its shape. Some tilted planks still sink."
         }
       ],
-      "chart": { "title": "Pieces more than 2 cm into the floor, out of 50", "unit": "pieces" },
+      "chart": {
+        "title": "Pieces more than 2 cm into the floor, out of 50",
+        "unit": "pieces"
+      },
       "note": "Both versions run in this page from one seed. The current one is the game’s own Blood kernel. The game clears rubble after about two seconds, and here it stays. Pieces can also pass through each other, so this one is wide open."
     },
     "camera": {
@@ -407,94 +577,21 @@
       },
       "note": "The game’s own camera code on one controlled corner at 8.4 m/s. Its largest inward jump in one step fell from 2.55 to 0.589 m."
     },
-    "pose": {
-      "rounds": [
-        { "name": "Original", "change": "The pick hangs low through the jump." },
-        {
-          "name": "Counterbalance",
-          "change": "The free arm spreads and the pick swings on its own curve."
-        },
-        {
-          "name": "Leap",
-          "change": "The running leap has curves of its own and lands boots first."
-        },
-        {
-          "name": "Now",
-          "change": "Soles meet the ground without sinking, and the pick stays clear of the knee."
-        }
-      ],
-      "chart": { "title": "Lowest point of the pick, above the feet", "unit": "mm" },
-      "note": "Every version replays the same inputs on the same character."
-    },
-    "hands": {
-      "rounds": [
-        { "name": "Original", "change": "The palm reaches past the far edge and holds nothing." },
-        { "name": "Ledge", "change": "The palm lands on the rail." },
-        { "name": "Glove", "change": "The glove tilts to match the surface it rests on." },
-        {
-          "name": "Now",
-          "change": "Knees tuck and boots clear the rail while the glove stays on top."
-        }
-      ],
-      "chart": {
-        "title": "Palm, measured from the front edge of the rail",
-        "unit": "cm",
-        "zero": "Front edge",
-        "band": [0, 20, "Rail"]
-      },
-      "note": "The line shows only while the palm is reaching for the rail or leaning on it. Every version replays the same inputs on the same character."
-    },
-    "swing": {
-      "rounds": [
-        { "name": "Original", "change": "The pick drags low behind each stride." },
-        {
-          "name": "Counterbalance",
-          "change": "The free arm holds back while the pick swings on its own curve."
-        },
-        {
-          "name": "Now",
-          "change": "Soles stay on the ground and the pick never drops below 277 mm."
-        }
-      ],
-      "chart": {
-        "title": "Lowest point of the pick, above the floor",
-        "unit": "mm",
-        "zero": "Floor"
-      },
-      "note": "Every version replays the same inputs on the same character."
-    },
-    "daylight": {
-      "rounds": [
-        { "name": "Original", "change": "The starting point for these rounds." },
-        {
-          "name": "Windows",
-          "change": "Painted rooms sit behind the glass, which now reflects the sky."
-        },
-        {
-          "name": "Sky",
-          "change": "One precomputed sky replaces four noise lookups, with new clouds and a film-like colour finish."
-        },
-        { "name": "Now", "change": "Ground contact shadows darken the corners, sills and eaves." }
-      ],
-      "history": {
-        "title": "Light error on views the model never trained on",
-        "unit": "RMSE",
-        "names": ["10 views", "8 more views"],
-        "points": [
-          ["2026-12-27T10:44", 0.15451, 0.16966],
-          ["2026-12-27T12:13", 0.11755, 0.13766],
-          ["2026-12-28T07:12", 0.11642, 0.13703],
-          ["2026-12-28T10:40", 0.10959, 0.12517]
-        ]
-      },
-      "note": "Lower is better. The first point is a simple rule, and the rest are light models. The last one was scored on 28 fewer samples."
-    },
     "trees": {
       "live": true,
       "rounds": [
-        { "name": "Original", "change": "The first pine, in flat greens." },
-        { "name": "Colour", "change": "Cooler, bluer needles over the same branches." },
-        { "name": "Now", "change": "Each needle card knows how much sky it sees through the gaps." }
+        {
+          "name": "Original",
+          "change": "The first pine, in flat greens."
+        },
+        {
+          "name": "Colour",
+          "change": "Cooler, bluer needles over the same branches."
+        },
+        {
+          "name": "Now",
+          "change": "Each needle card knows how much sky it sees through the gaps."
+        }
       ],
       "levels": ["Near", "Middle", "Far"],
       "history": {
@@ -511,7 +608,10 @@
     "grass": {
       "live": true,
       "rounds": [
-        { "name": "Original", "change": "One bent blade grows from each root." },
+        {
+          "name": "Original",
+          "change": "One bent blade grows from each root."
+        },
         {
           "name": "Now",
           "change": "Each root opens into a forked tuft up close, for the same five corners."
@@ -532,7 +632,11 @@
           "change": "Shutters, flower boxes and deeper trim bring it to 7,296.",
           "at": "2026-12-23T11:14"
         },
-        { "name": "Now", "change": "The same wall in 3,390.", "at": "2026-12-31T18:42" }
+        {
+          "name": "Now",
+          "change": "The same wall in 3,390.",
+          "at": "2026-12-31T18:42"
+        }
       ],
       "history": {
         "title": "Triangles in this wall",
@@ -573,34 +677,1296 @@
       },
       "note": "The same seeded bursts on both versions. 64 pieces fell from 70.65 to 6.56 µs, and 1,800 pieces from 265.23 to 165.6 µs."
     },
-    "muzzle": {
-      "rounds": [
-        { "name": "Original", "change": "The rifle before this round, with a plain sight." },
+    "frame": {
+      "gauges": [
         {
-          "name": "Now",
-          "change": "The sight carries two lamps and six ammunition segments that follow the magazine."
+          "id": "tl",
+          "by": "Triangles",
+          "label": "Low",
+          "title": "Triangles in a typical frame",
+          "unit": "M",
+          "better": "lower",
+          "on": "Apple M4 Max, 1600 × 900",
+          "note": "A typical frame on Cold Snap with the camera running. The other two islands have fewer hills and stayed about level.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Hills hide things that are still drawn.",
+              "at": "2026-12-26T14:58:00",
+              "value": [0.73],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "What a hill hides is left out, and only rows that changed are sent.",
+              "at": "2026-12-26T20:34:00",
+              "value": [0.34],
+              "against": 0.73,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "tm",
+          "by": "Triangles",
+          "label": "Medium",
+          "title": "Triangles in a typical frame",
+          "unit": "M",
+          "better": "lower",
+          "on": "Apple M4 Max, 1600 × 900",
+          "note": "A typical frame on Cold Snap with the camera running. The other two islands have fewer hills and stayed about level.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Hills hide things that are still drawn.",
+              "at": "2026-12-26T14:58:00",
+              "value": [1.11],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "What a hill hides is left out, and only rows that changed are sent.",
+              "at": "2026-12-26T20:34:00",
+              "value": [0.58],
+              "against": 1.11,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "th",
+          "by": "Triangles",
+          "label": "High",
+          "title": "Triangles in a typical frame",
+          "unit": "M",
+          "better": "lower",
+          "on": "Apple M4 Max, 1600 × 900",
+          "note": "A typical frame on Cold Snap with the camera running. The other two islands have fewer hills and stayed about level.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Hills hide things that are still drawn.",
+              "at": "2026-12-26T14:58:00",
+              "value": [1.46],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "What a hill hides is left out, and only rows that changed are sent.",
+              "at": "2026-12-26T20:34:00",
+              "value": [0.87],
+              "against": 1.46,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "dl",
+          "by": "Draws",
+          "label": "Low",
+          "title": "Draw calls in a typical frame",
+          "unit": "draws",
+          "better": "lower",
+          "on": "Apple M4 Max, 1600 × 900",
+          "note": "A typical frame on Cold Snap with the camera running. The other two islands have fewer hills and stayed about level.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Hills hide things that are still drawn.",
+              "at": "2026-12-26T14:58:00",
+              "value": [336],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "What a hill hides is left out, and only rows that changed are sent.",
+              "at": "2026-12-26T20:34:00",
+              "value": [222],
+              "against": 336,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "dm",
+          "by": "Draws",
+          "label": "Medium",
+          "title": "Draw calls in a typical frame",
+          "unit": "draws",
+          "better": "lower",
+          "on": "Apple M4 Max, 1600 × 900",
+          "note": "A typical frame on Cold Snap with the camera running. The other two islands have fewer hills and stayed about level.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Hills hide things that are still drawn.",
+              "at": "2026-12-26T14:58:00",
+              "value": [488],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "What a hill hides is left out, and only rows that changed are sent.",
+              "at": "2026-12-26T20:34:00",
+              "value": [324],
+              "against": 488,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "dh",
+          "by": "Draws",
+          "label": "High",
+          "title": "Draw calls in a typical frame",
+          "unit": "draws",
+          "better": "lower",
+          "on": "Apple M4 Max, 1600 × 900",
+          "note": "A typical frame on Cold Snap with the camera running. The other two islands have fewer hills and stayed about level.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Hills hide things that are still drawn.",
+              "at": "2026-12-26T14:58:00",
+              "value": [603],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "What a hill hides is left out, and only rows that changed are sent.",
+              "at": "2026-12-26T20:34:00",
+              "value": [411],
+              "against": 603,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "rd",
+          "by": "Rindlands",
+          "label": "Draws",
+          "title": "Draw calls in a moving frame",
+          "unit": "draws",
+          "better": "lower",
+          "on": "1600 × 900 in Chromium",
+          "note": "The mean of 630 moving frames on Rindlands at the lowest setting, counted without a graphics card.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "The release before this round.",
+              "at": "2026-12-27T08:00:53",
+              "value": [883.9],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "Plants, canyon walls and shadows are drawn in batches.",
+              "at": "2026-12-28T17:29:42",
+              "value": [182.8],
+              "against": 883.9,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "ru",
+          "by": "Rindlands",
+          "label": "Data sent",
+          "title": "Data sent to the graphics card in a moving frame",
+          "unit": "KB",
+          "better": "lower",
+          "on": "1600 × 900 in Chromium",
+          "note": "The mean of 630 moving frames on Rindlands at the lowest setting, counted without a graphics card.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "The release before this round.",
+              "at": "2026-12-27T08:00:53",
+              "value": [90.3],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "Plants, canyon walls and shadows are drawn in batches.",
+              "at": "2026-12-28T17:29:42",
+              "value": [27.6],
+              "against": 90.3,
+              "state": "Merged"
+            }
+          ]
         }
       ],
-      "note": "No one has measured how much of the target the flash hides. The first baseline is open."
+      "note": "Cold Snap also takes 9 to 12% less time for each frame."
     },
-    "trail": {
-      "rounds": [
-        { "name": "Original", "change": "The slide leaves the snow untouched." },
-        { "name": "Now", "change": "Slides cut a groove and boots leave prints that fade." }
+    "walls": {
+      "gauges": [
+        {
+          "id": "tempest",
+          "by": "Opening",
+          "label": "Tempest Isle",
+          "title": "Rays that pass through a blasted wall",
+          "unit": "of 25",
+          "better": "higher",
+          "on": "One wall of the real map",
+          "note": "Before and after come from one test. It is a grid of 25 short rays through the old wall, two seconds after the same blast. A gap for a ray may still be too small for a player.",
+          "runs": [
+            {
+              "name": "Overlapping joints",
+              "words": "Pieces of the wall wedge against their neighbours, so the hole stays shut.",
+              "at": "2027-01-01T23:48:51",
+              "value": [0],
+              "state": "Starting point"
+            },
+            {
+              "name": "Fitted joints",
+              "words": "Pieces are trimmed where walls meet, so they can fall out.",
+              "at": "2027-01-01T23:48:51",
+              "value": [12],
+              "against": 0,
+              "state": "Not merged"
+            }
+          ]
+        },
+        {
+          "id": "cold",
+          "by": "Opening",
+          "label": "Cold Snap",
+          "title": "Rays that pass through a blasted wall",
+          "unit": "of 25",
+          "better": "higher",
+          "on": "One wall of the real map",
+          "note": "Before and after come from one test. It is a grid of 25 short rays through the old wall, two seconds after the same blast. A gap for a ray may still be too small for a player.",
+          "runs": [
+            {
+              "name": "Overlapping joints",
+              "words": "Pieces of the wall wedge against their neighbours, so the hole stays shut.",
+              "at": "2027-01-01T23:48:51",
+              "value": [8],
+              "state": "Starting point"
+            },
+            {
+              "name": "Fitted joints",
+              "words": "Pieces are trimmed where walls meet, so they can fall out.",
+              "at": "2027-01-01T23:48:51",
+              "value": [16],
+              "against": 8,
+              "state": "Not merged"
+            }
+          ]
+        },
+        {
+          "id": "frost",
+          "by": "Opening",
+          "label": "Frostline",
+          "title": "Rays that pass through a blasted wall",
+          "unit": "of 25",
+          "better": "higher",
+          "on": "One wall of the real map",
+          "note": "Before and after come from one test. It is a grid of 25 short rays through the old wall, two seconds after the same blast. A gap for a ray may still be too small for a player.",
+          "runs": [
+            {
+              "name": "Overlapping joints",
+              "words": "Pieces of the wall wedge against their neighbours, so the hole stays shut.",
+              "at": "2027-01-01T23:48:51",
+              "value": [15],
+              "state": "Starting point"
+            },
+            {
+              "name": "Fitted joints",
+              "words": "Pieces are trimmed where walls meet, so they can fall out.",
+              "at": "2027-01-01T23:48:51",
+              "value": [25],
+              "against": 15,
+              "state": "Not merged"
+            }
+          ]
+        },
+        {
+          "id": "ground",
+          "by": "Blast",
+          "label": "On rough ground",
+          "title": "Times a piece had to be lifted out of the ground",
+          "unit": "lifts",
+          "better": "lower",
+          "on": "41 of the worst cases on one map",
+          "note": "Each case was blown up twice. Fewer lifts means less popping.",
+          "runs": [
+            {
+              "name": "Ground without an end",
+              "words": "Pieces caught on ground that was not there.",
+              "at": "2027-01-01T19:20:38",
+              "value": [44044],
+              "state": "Starting point"
+            },
+            {
+              "name": "True edge of the ground",
+              "words": "Each triangle of the ground stops where it ends.",
+              "at": "2027-01-01T19:20:38",
+              "value": [3011],
+              "against": 44044,
+              "state": "Not merged"
+            }
+          ]
+        },
+        {
+          "id": "faces",
+          "by": "Blast",
+          "label": "At a wall",
+          "title": "Times a piece had to be lifted off a wall",
+          "unit": "lifts",
+          "better": "lower",
+          "on": "22 wall cases on one map",
+          "note": "Some of these cases are also in the other group. Pieces that survive rose from 142 to 163.",
+          "runs": [
+            {
+              "name": "Whole block",
+              "words": "A piece that was cut still counts as its old block.",
+              "at": "2027-01-01T19:20:38",
+              "value": [2991],
+              "state": "Starting point"
+            },
+            {
+              "name": "Cut faces",
+              "words": "A piece ends where it was cut.",
+              "at": "2027-01-01T19:20:38",
+              "value": [0],
+              "against": 2991,
+              "state": "Not merged"
+            }
+          ]
+        }
       ],
-      "note": "Draw calls and triangles stayed the same. Nobody has measured how long marks last, and other players leave no trail yet."
+      "note": "Each pair was measured in one session."
     },
-    "frame": {
-      "history": {
-        "title": "Triangles in a typical frame, lowest setting",
-        "unit": "M",
-        "names": ["Triangles"],
-        "points": [
-          ["2026-12-26T14:58", 0.73],
-          ["2026-12-26T20:34", 0.34]
-        ]
+    "flood": {
+      "gauges": [
+        {
+          "id": "cells",
+          "by": "Detail",
+          "label": "Cells",
+          "title": "Millions of squares in the valley",
+          "unit": "M",
+          "better": "higher",
+          "on": "One valley, 352 m of water behind the dam",
+          "note": "More squares show narrower currents. They cost more time, which was not measured on a quiet machine. The last two agree on the water downstream to 0.22%.",
+          "runs": [
+            {
+              "name": "16 m squares",
+              "words": "The first valley, for 100 seconds.",
+              "at": "2027-01-02T00:11:06",
+              "value": [0.0207],
+              "state": "Starting point"
+            },
+            {
+              "name": "1.6 m squares",
+              "words": "Ten times finer each way.",
+              "at": "2027-01-02T00:29:26",
+              "value": [2.07],
+              "state": "Not merged",
+              "against": 0.0207
+            },
+            {
+              "name": "0.8 m squares",
+              "words": "Half the size again.",
+              "at": "2027-01-02T02:23:22",
+              "value": [8.29],
+              "state": "Not merged",
+              "against": 2.07
+            },
+            {
+              "name": "0.64 m squares",
+              "words": "The finest run so far.",
+              "at": "2027-01-02T02:23:22",
+              "value": [12.96],
+              "state": "Not merged",
+              "against": 8.29
+            }
+          ]
+        },
+        {
+          "id": "steps",
+          "by": "Detail",
+          "label": "False peaks",
+          "title": "Largest jump in the water beside a pillar, after 7 s",
+          "unit": "m",
+          "better": "lower",
+          "on": "Same valley, 1.6 m squares",
+          "note": "The four shapes stand for different ways the dam falls apart, so a smaller jump looks better but does not prove it is truer.",
+          "runs": [
+            {
+              "name": "Thin wall",
+              "words": "Water piles up against a wall with no depth.",
+              "at": "2027-01-02T02:15:34",
+              "value": [102.36],
+              "state": "Starting point"
+            },
+            {
+              "name": "Solid block",
+              "words": "The jump moves downstream and grows.",
+              "at": "2027-01-02T02:15:34",
+              "value": [114.52],
+              "state": "Not merged",
+              "against": 102.36
+            },
+            {
+              "name": "Sloped foot",
+              "words": "The foot of the pillar slopes away.",
+              "at": "2027-01-02T02:15:34",
+              "value": [30.72],
+              "state": "Not merged",
+              "against": 114.52
+            },
+            {
+              "name": "Settled rubble",
+              "words": "Rubble slides down and rests before the water comes.",
+              "at": "2027-01-02T02:15:34",
+              "value": [12.43],
+              "state": "Not merged",
+              "against": 30.72
+            }
+          ]
+        },
+        {
+          "id": "play",
+          "by": "Playback",
+          "label": "Frames",
+          "title": "Frames a second while the flood replays",
+          "unit": "fps",
+          "better": "higher",
+          "on": "Apple M5 Max, full HD in Chrome",
+          "note": "One run each. It plays back a flood that was worked out before, and does not solve it live.",
+          "runs": [
+            {
+              "name": "On the processor",
+              "words": "Each frame is rebuilt on the processor.",
+              "at": "2027-01-02T02:28:20",
+              "value": [4.77],
+              "state": "Starting point"
+            },
+            {
+              "name": "On the GPU",
+              "words": "The GPU blends between two saved moments.",
+              "at": "2027-01-02T03:11:24",
+              "value": [59.98],
+              "state": "Not merged",
+              "against": 4.77
+            }
+          ]
+        },
+        {
+          "id": "dense",
+          "by": "Impact",
+          "label": "Squeezed water",
+          "title": "Water particles packed more than 5% too tight",
+          "unit": "%",
+          "better": "lower",
+          "on": "104,832 particles against one window and one oak",
+          "note": "This is a check on the method, not on how true the splash is.",
+          "runs": [
+            {
+              "name": "First settings",
+              "words": "Fewer, longer steps.",
+              "at": "2027-01-02T00:28:03",
+              "value": [8.04],
+              "state": "Starting point"
+            },
+            {
+              "name": "Smaller steps",
+              "words": "Four passes in each of 192 steps a second.",
+              "at": "2027-01-02T00:28:03",
+              "value": [0.249],
+              "state": "Not merged",
+              "against": 8.04
+            }
+          ]
+        },
+        {
+          "id": "dam",
+          "by": "Small dam",
+          "label": "Dam break",
+          "title": "A dam breaks, five seconds of water",
+          "unit": "ms",
+          "better": "lower",
+          "on": "Apple M5 Max, in Chromium",
+          "note": "One run of each, without drawing. Small changes are noise.",
+          "runs": [
+            {
+              "name": "First baseline",
+              "words": "Shallow water in 800 cells behind three gates.",
+              "at": "2027-01-01T21:02:47",
+              "value": [58.69],
+              "state": "Starting point"
+            },
+            {
+              "name": "Round 1",
+              "words": "Skips the still water before the break.",
+              "at": "2027-01-01T21:23:23",
+              "value": [83.91],
+              "state": "Not merged",
+              "against": 58.69
+            },
+            {
+              "name": "Round 2",
+              "words": "Finds each gate by its number.",
+              "at": "2027-01-01T21:24:40",
+              "value": [19.34],
+              "state": "Not merged",
+              "against": 83.91
+            },
+            {
+              "name": "Round 3",
+              "words": "States how water turns back at the walls.",
+              "at": "2027-01-01T21:26:12",
+              "value": [14.37],
+              "state": "Not merged",
+              "against": 19.34
+            }
+          ]
+        }
+      ],
+      "note": "The dam breaks by a script. The water then decides what moves."
+    },
+    "scale": {
+      "gauges": [
+        {
+          "id": "pile",
+          "by": "Pile",
+          "label": "Ten million",
+          "title": "Drop and dig a pile of 10 million grains",
+          "unit": "ms",
+          "better": "lower",
+          "on": "Apple M5 Max, in Chromium",
+          "note": "One run of each, without drawing. Small changes are noise. The model changed in round 1, so most of that gain is a new model, not faster code.",
+          "runs": [
+            {
+              "name": "First baseline",
+              "words": "Every grain slides down the pile one step at a time.",
+              "at": "2027-01-01T21:02:47",
+              "value": [9276.6],
+              "state": "Starting point"
+            },
+            {
+              "name": "Round 1",
+              "words": "Grains start with a push outwards, so the pile needs far fewer steps.",
+              "at": "2027-01-01T21:23:23",
+              "value": [613.11],
+              "state": "Not merged",
+              "against": 9276.6
+            },
+            {
+              "name": "Round 2",
+              "words": "Limits that push by the width of the pile.",
+              "at": "2027-01-01T21:24:40",
+              "value": [245.08],
+              "state": "Not merged",
+              "against": 613.11
+            },
+            {
+              "name": "Round 3",
+              "words": "Works out each landing place once for a whole row.",
+              "at": "2027-01-01T21:26:12",
+              "value": [236.06],
+              "state": "Not merged",
+              "against": 245.08
+            }
+          ]
+        },
+        {
+          "id": "spheres",
+          "by": "Spheres",
+          "label": "Touching spheres",
+          "title": "One million touching spheres, 24 steps",
+          "unit": "ms",
+          "better": "lower",
+          "on": "Shared Linux machine, in Chromium",
+          "note": "The mean of two runs of each, in one session. It covers the first 24 ms of a fall, not a pile at rest. All three give the same contacts.",
+          "runs": [
+            {
+              "name": "All neighbours",
+              "words": "Looks in all 27 cells around each sphere.",
+              "at": "2027-01-01T19:31:29",
+              "value": [7475],
+              "state": "Starting point"
+            },
+            {
+              "name": "Half the neighbours",
+              "words": "Looks at each pair once.",
+              "at": "2027-01-01T19:31:29",
+              "value": [5324],
+              "against": 7475,
+              "state": "Not merged"
+            },
+            {
+              "name": "Pairs kept",
+              "words": "Keeps the list of close pairs until something has moved far enough.",
+              "at": "2027-01-01T19:31:29",
+              "value": [1469],
+              "against": 5324,
+              "state": "Not merged"
+            }
+          ]
+        },
+        {
+          "id": "metal",
+          "by": "On the GPU",
+          "label": "On the GPU",
+          "title": "Ten million sand grains, 24 steps",
+          "unit": "ms",
+          "better": "lower",
+          "on": "Apple M5 Max, native on its GPU",
+          "note": "Ten timings of each, in turns. The gain needs an ordered start where most layers are alike, so a messy pile does not get it.",
+          "runs": [
+            {
+              "name": "First GPU version",
+              "words": "Moves every grain on its own.",
+              "at": "2027-01-01T20:04:08",
+              "value": [175.8, 147.6, 348.2],
+              "samples": [151.9, 191.3, 198.3, 160.3, 153.4, 147.6, 149.7, 211.4, 221.6, 348.2],
+              "state": "Starting point"
+            },
+            {
+              "name": "Equal layers shared",
+              "words": "Works out one of many equal layers and copies it to the rest. Every byte of the result is the same.",
+              "at": "2027-01-01T20:12:50",
+              "value": [35.6, 27.0, 62.6],
+              "samples": [27.0, 32.2, 33.7, 62.6, 39.4, 31.9, 55.6, 34.6, 43.1, 36.6],
+              "against": 175.8,
+              "state": "Not merged"
+            }
+          ]
+        }
+      ],
+      "note": "Lab tests, apart from the game."
+    },
+    "structures": {
+      "gauges": [
+        {
+          "id": "tower",
+          "by": "Tower",
+          "label": "Tower",
+          "title": "A 100-storey tower loses a support",
+          "unit": "ms",
+          "better": "lower",
+          "on": "Apple M5 Max, in Chromium",
+          "note": "One run of each, without drawing. Small changes are noise. It counts breaks. The falling pieces are not simulated.",
+          "runs": [
+            {
+              "name": "First baseline",
+              "words": "Checks the whole tower at every step.",
+              "at": "2027-01-01T21:02:47",
+              "value": [0.85],
+              "state": "Starting point"
+            },
+            {
+              "name": "Round 1",
+              "words": "Follows only the edge of the failure.",
+              "at": "2027-01-01T21:23:23",
+              "value": [0.34],
+              "state": "Not merged",
+              "against": 0.85
+            },
+            {
+              "name": "Round 2",
+              "words": "Also records when each floor goes.",
+              "at": "2027-01-01T21:24:40",
+              "value": [0.13],
+              "state": "Not merged",
+              "against": 0.34
+            },
+            {
+              "name": "Round 3",
+              "words": "Simplifies how the failure moves down.",
+              "at": "2027-01-01T21:26:12",
+              "value": [0.12],
+              "state": "Not merged",
+              "against": 0.13
+            }
+          ]
+        },
+        {
+          "id": "quake",
+          "by": "Earthquake",
+          "label": "Earthquake",
+          "title": "1,000 buildings in an earthquake",
+          "unit": "ms",
+          "better": "lower",
+          "on": "Apple M5 Max, in Chromium",
+          "note": "One run of each, without drawing. Small changes are noise. Each building is one swaying mass with joints that can break.",
+          "runs": [
+            {
+              "name": "First baseline",
+              "words": "The first version.",
+              "at": "2027-01-01T21:02:47",
+              "value": [11.83],
+              "state": "Starting point"
+            },
+            {
+              "name": "Round 1",
+              "words": "Keeps the sway rate of each building.",
+              "at": "2027-01-01T21:23:23",
+              "value": [13.65],
+              "state": "Not merged",
+              "against": 11.83
+            },
+            {
+              "name": "Round 2",
+              "words": "Solves the sway exactly within a step.",
+              "at": "2027-01-01T21:24:40",
+              "value": [5.9],
+              "state": "Not merged",
+              "against": 13.65
+            },
+            {
+              "name": "Round 3",
+              "words": "Shares one sway between buildings of the same kind.",
+              "at": "2027-01-01T21:26:12",
+              "value": [1.28],
+              "state": "Not merged",
+              "against": 5.9
+            }
+          ]
+        },
+        {
+          "id": "crash",
+          "by": "Crash",
+          "label": "Crash",
+          "title": "100 beams hit a wall",
+          "unit": "ms",
+          "better": "lower",
+          "on": "Apple M5 Max, in Chromium",
+          "note": "One run of each, without drawing. Small changes are noise. Each beam is crushed along its length. It is not a whole car.",
+          "runs": [
+            {
+              "name": "First baseline",
+              "words": "The first version.",
+              "at": "2027-01-01T21:02:47",
+              "value": [2.81],
+              "state": "Starting point"
+            },
+            {
+              "name": "Round 1",
+              "words": "Stops when contact ends.",
+              "at": "2027-01-01T21:23:23",
+              "value": [0.7],
+              "state": "Not merged",
+              "against": 2.81
+            },
+            {
+              "name": "Round 2",
+              "words": "16 smaller steps inside each step.",
+              "at": "2027-01-01T21:24:40",
+              "value": [0.52],
+              "state": "Not merged",
+              "against": 0.7
+            },
+            {
+              "name": "Round 3",
+              "words": "32 smaller steps, for accuracy. It costs time.",
+              "at": "2027-01-01T21:26:12",
+              "value": [2.07],
+              "state": "Not merged",
+              "against": 0.52
+            }
+          ]
+        }
+      ],
+      "note": "Lab tests, apart from the game."
+    },
+    "wind": {
+      "gauges": [
+        {
+          "id": "plants",
+          "by": "Plants",
+          "label": "At game size",
+          "title": "7,680 different plants, one step",
+          "unit": "ms",
+          "better": "lower",
+          "on": "Apple M5 Max on battery, in Chromium",
+          "note": "The slowest 5% of steps, the middle of three. Each trial is compared with the old code in the same session. This is the number of plants the game keeps.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Bends every plant at every step.",
+              "at": "2027-01-01T21:55:20",
+              "value": [2.57],
+              "state": "Starting point"
+            },
+            {
+              "name": "Trial 1",
+              "words": "Skips the bend of a stem that cannot break.",
+              "at": "2027-01-01T21:55:20",
+              "value": [2.35],
+              "against": 2.57,
+              "state": "Not merged"
+            },
+            {
+              "name": "Trial 2",
+              "words": "Starts each plant when the gust reaches it.",
+              "at": "2027-01-01T21:56:43",
+              "value": [2.01],
+              "against": 2.57,
+              "state": "Not merged"
+            },
+            {
+              "name": "Trial 3",
+              "words": "Drops broken stems once the last gust has passed.",
+              "at": "2027-01-01T21:57:53",
+              "value": [2],
+              "against": 2.52,
+              "state": "Not merged"
+            }
+          ]
+        },
+        {
+          "id": "forest",
+          "by": "Forest",
+          "label": "100,000 in wind",
+          "title": "100,000 trees in wind",
+          "unit": "ms",
+          "better": "lower",
+          "on": "Apple M5 Max, in Chromium",
+          "note": "One run of each, without drawing. Small changes are noise. The gain comes from 1,585 trees standing in for all of them, which needs rows that are alike.",
+          "runs": [
+            {
+              "name": "First baseline",
+              "words": "Bends every tree on its own.",
+              "at": "2027-01-01T21:02:47",
+              "value": [3606.68],
+              "state": "Starting point"
+            },
+            {
+              "name": "Round 1",
+              "words": "Works out one tree for each group with the same wind.",
+              "at": "2027-01-01T21:23:23",
+              "value": [63.63],
+              "state": "Not merged",
+              "against": 3606.68
+            },
+            {
+              "name": "Round 2",
+              "words": "Remembers when each gust arrives.",
+              "at": "2027-01-01T21:24:40",
+              "value": [30.75],
+              "state": "Not merged",
+              "against": 63.63
+            },
+            {
+              "name": "Round 3",
+              "words": "Skips gusts that have passed.",
+              "at": "2027-01-01T21:26:12",
+              "value": [28.74],
+              "state": "Not merged",
+              "against": 30.75
+            }
+          ]
+        }
+      ],
+      "note": "Lab tests, apart from the game."
+    },
+    "stacks": {
+      "gauges": [
+        {
+          "id": "crates",
+          "by": "Crates",
+          "label": "Time",
+          "title": "1,000 stacked crates",
+          "unit": "ms",
+          "better": "lower",
+          "on": "Apple M5 Max, in Chromium",
+          "note": "One run of each, without drawing. Small changes are noise. The crates use Box3D, an open physics engine.",
+          "runs": [
+            {
+              "name": "First baseline",
+              "words": "The first version.",
+              "at": "2027-01-01T21:02:47",
+              "value": [167.47],
+              "state": "Starting point"
+            },
+            {
+              "name": "Round 1",
+              "words": "Six smaller steps inside each step.",
+              "at": "2027-01-01T21:23:23",
+              "value": [151.88],
+              "state": "Not merged",
+              "against": 167.47
+            },
+            {
+              "name": "Round 2",
+              "words": "Eight smaller steps.",
+              "at": "2027-01-01T21:24:40",
+              "value": [118.61],
+              "state": "Not merged",
+              "against": 151.88
+            },
+            {
+              "name": "Round 3",
+              "words": "Stiffer contacts.",
+              "at": "2027-01-01T21:26:12",
+              "value": [120.61],
+              "state": "Not merged",
+              "against": 118.61
+            }
+          ]
+        },
+        {
+          "id": "sag",
+          "by": "Crates",
+          "label": "Place",
+          "title": "How far a crate ends from its place",
+          "unit": "mm",
+          "better": "lower",
+          "on": "Apple M5 Max, in Chromium",
+          "note": "The worst crate of 1,000, at rest. One run of each.",
+          "runs": [
+            {
+              "name": "First baseline",
+              "words": "The first version.",
+              "at": "2027-01-01T21:02:47",
+              "value": [25.1],
+              "state": "Starting point"
+            },
+            {
+              "name": "Round 1",
+              "words": "Six smaller steps inside each step.",
+              "at": "2027-01-01T21:23:23",
+              "value": [25.3],
+              "state": "Not merged",
+              "against": 25.1
+            },
+            {
+              "name": "Round 2",
+              "words": "Eight smaller steps.",
+              "at": "2027-01-01T21:24:40",
+              "value": [25.4],
+              "state": "Not merged",
+              "against": 25.3
+            },
+            {
+              "name": "Round 3",
+              "words": "Stiffer contacts.",
+              "at": "2027-01-01T21:26:12",
+              "value": [6.4],
+              "state": "Not merged",
+              "against": 25.4
+            }
+          ]
+        },
+        {
+          "id": "boards",
+          "by": "Boards",
+          "label": "Thin boards",
+          "title": "How far a thin board ends from its place",
+          "unit": "mm",
+          "better": "lower",
+          "on": "Apple M5 Max, in Chromium",
+          "note": "The worst of 96 stacked boards, as many loose pieces as the game keeps moving. Two seconds after the floor goes, a board is still 60 mm from where it should be.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Boards sink through each other.",
+              "at": "2027-01-01T21:55:20",
+              "value": [399.7],
+              "state": "Starting point"
+            },
+            {
+              "name": "Trial 1",
+              "words": "Four smaller steps inside each step.",
+              "at": "2027-01-01T21:55:20",
+              "value": [111.7],
+              "against": 399.7,
+              "state": "Not merged"
+            },
+            {
+              "name": "Trial 2",
+              "words": "16 smaller steps and stiffer contacts.",
+              "at": "2027-01-01T21:56:43",
+              "value": [1.6],
+              "against": 399.7,
+              "state": "Not merged"
+            },
+            {
+              "name": "Trial 3",
+              "words": "12 smaller steps, and old contact forces are dropped when support goes.",
+              "at": "2027-01-01T21:57:53",
+              "value": [3.5],
+              "against": 399.7,
+              "state": "Not merged"
+            }
+          ]
+        },
+        {
+          "id": "sink",
+          "by": "In the islands",
+          "label": "Sinking",
+          "title": "How far stacked boards sink, on average",
+          "unit": "mm",
+          "better": "lower",
+          "on": "Apple silicon Mac, on its processor",
+          "note": "96 boards in 12 stacks, eight seconds.",
+          "runs": [
+            {
+              "name": "Four smaller steps",
+              "words": "The usual setting.",
+              "at": "2027-01-01T23:27:08",
+              "value": [17.39],
+              "state": "Starting point"
+            },
+            {
+              "name": "Twelve smaller steps",
+              "words": "Thin and fast pieces get three times as many steps.",
+              "at": "2027-01-01T23:27:08",
+              "value": [1.97],
+              "against": 17.39,
+              "state": "Not merged"
+            }
+          ]
+        },
+        {
+          "id": "cost",
+          "by": "In the islands",
+          "label": "Cost",
+          "title": "Time for one step of the same boards",
+          "unit": "µs",
+          "better": "lower",
+          "on": "Apple silicon Mac, on its processor",
+          "note": "The middle of five runs. This is the price of the better stacking.",
+          "runs": [
+            {
+              "name": "Four smaller steps",
+              "words": "The usual setting.",
+              "at": "2027-01-01T23:27:08",
+              "value": [10.1],
+              "state": "Starting point"
+            },
+            {
+              "name": "Twelve smaller steps",
+              "words": "Steadier, and slower.",
+              "at": "2027-01-01T23:27:08",
+              "value": [14.5],
+              "against": 10.1,
+              "state": "Not merged"
+            }
+          ]
+        }
+      ],
+      "note": "Crates and boards, piled up and let go."
+    },
+    "accuracy": {
+      "gauges": [
+        {
+          "id": "right",
+          "by": "Accuracy",
+          "label": "Known answers",
+          "title": "Checks with a known answer that pass",
+          "unit": "of 151",
+          "better": "higher",
+          "on": "Apple M5 Max, in Chromium",
+          "note": "Twenty problems with a textbook answer, such as a swinging weight or still water, each at several step sizes.",
+          "runs": [
+            {
+              "name": "First baseline",
+              "words": "42 of 151 miss their limit.",
+              "at": "2027-01-01T21:02:47",
+              "value": [109],
+              "state": "Starting point"
+            },
+            {
+              "name": "Round 1",
+              "words": "Better sliding.",
+              "at": "2027-01-01T21:23:23",
+              "value": [113],
+              "state": "Not merged",
+              "against": 109
+            },
+            {
+              "name": "Round 2",
+              "words": "Stacks are solved in order, with two smaller steps.",
+              "at": "2027-01-01T21:24:40",
+              "value": [128],
+              "state": "Not merged",
+              "against": 113
+            },
+            {
+              "name": "Round 3",
+              "words": "Four smaller steps for stacks. One bounce that passed before now misses.",
+              "at": "2027-01-01T21:26:12",
+              "value": [136],
+              "state": "Not merged",
+              "against": 128
+            }
+          ]
+        }
+      ],
+      "note": "What the solvers get right, and what is still open.",
+      "checks": [
+        {
+          "name": "Any frame rate",
+          "at": "2027-01-01T16:09:48",
+          "size": "600 steps",
+          "result": "All match",
+          "words": "The mill gives the same result at 30, 60, 120 and 144 frames a second, and at an uneven rate."
+        },
+        {
+          "name": "Balance of a cut piece",
+          "at": "2027-01-01T16:13:25",
+          "size": "Mill",
+          "result": "134.8 mm to 0",
+          "words": "How far the centre of a cut piece was from its true place, for the worst 5%. It is now under a millionth of a centimetre."
+        },
+        {
+          "name": "Every hit counted",
+          "at": "2027-01-01T16:18:04",
+          "size": "873 contacts",
+          "result": "0 missed",
+          "words": "Before, 92 of 794 contacts were never used."
+        },
+        {
+          "name": "Cover from rubble",
+          "at": "2027-01-01T16:42:16",
+          "size": "2,048 rays",
+          "result": "67–71% less time",
+          "words": "Rays against 336 pieces, to tell what a player can hide behind."
+        },
+        {
+          "name": "Rubble at rest",
+          "at": "2027-01-01T17:56:20",
+          "size": "160 pieces",
+          "result": "5.3–5.5× faster",
+          "words": "144 pieces sleep and 16 move. When all of them move there is no gain."
+        },
+        {
+          "name": "Car springs",
+          "at": "2027-01-01T17:20:26",
+          "size": "60 Hz",
+          "result": "44.9% to 0",
+          "words": "How far a car sank too deep on its springs. At 10 Hz it still sinks too far."
+        },
+        {
+          "name": "Blast everything",
+          "at": "2027-01-01T17:57:15",
+          "size": "6,614 objects",
+          "result": "All came to rest",
+          "words": "Every object of 21 kinds on one map was blown up in its own place."
+        },
+        {
+          "name": "Stacks in any order",
+          "at": "2027-01-01T21:26:12",
+          "size": "216 stacks",
+          "result": "87 pass",
+          "words": "Open. The solver gives other results when the same stack is listed in another order."
+        },
+        {
+          "name": "Against an experiment",
+          "at": "2027-01-01T21:26:12",
+          "size": "5 shapes",
+          "result": "Fitted",
+          "words": "The pile spreads as far as in a published experiment because it was tuned to it. That is not yet an independent test."
+        }
+      ]
+    },
+    "grains": {
+      "live": true,
+      "rounds": [
+        {
+          "name": "Original",
+          "change": "Each grain only slides to a lower neighbour, so the pile stays too steep and too narrow."
+        },
+        {
+          "name": "Now",
+          "change": "The fall first throws grains outwards, as far as their height allows. Then they slide."
+        }
+      ],
+      "chart": {
+        "title": "Spread of the pile, where 100 is a published experiment",
+        "unit": "%"
       },
-      "note": "The lowest setting also takes 12% less time for each frame."
+      "note": "Both models run in this page with 8,448 grains, drawn step by step. A step is not a moment in time. The push outwards was tuned to the experiment, so this is not proof on its own."
+    },
+    "loading": {
+      "gauges": [
+        {
+          "id": "freeze",
+          "by": "First load",
+          "label": "Longest freeze",
+          "title": "Longest freeze while loading",
+          "unit": "s",
+          "better": "lower",
+          "on": "Apple M4 Max, nothing stored yet",
+          "note": "The worst of three islands at two settings. The best went from 3.9 to 0.6 s.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Shaders are built one after the other, when they are first needed.",
+              "at": "2026-12-27T01:35:00",
+              "value": [6.8],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "All shaders are asked for at once, and one of each thing is drawn in advance.",
+              "at": "2026-12-27T08:00:54",
+              "value": [1.2],
+              "against": 6.8,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "ready",
+          "by": "First load",
+          "label": "Ready to play",
+          "title": "Time until the lobby is there",
+          "unit": "s",
+          "better": "lower",
+          "on": "Apple M4 Max, nothing stored yet",
+          "note": "The worst of three islands at two settings. The best went from 4.6 to 3.8 s. Players who return wait up to 0.2 s longer.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Shaders are built one after the other, when they are first needed.",
+              "at": "2026-12-27T01:35:00",
+              "value": [7.8],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "All shaders are asked for at once, and one of each thing is drawn in advance.",
+              "at": "2026-12-27T08:00:54",
+              "value": [6.1],
+              "against": 7.8,
+              "state": "Merged"
+            }
+          ]
+        },
+        {
+          "id": "fall",
+          "by": "First jump",
+          "label": "Slowest frame",
+          "title": "Slowest frame of nine falls",
+          "unit": "ms",
+          "better": "lower",
+          "on": "Apple M4 Max, nothing stored yet",
+          "note": "Three islands at three settings. Single frames of 30 to 50 ms still happen with the real clock on one island.",
+          "runs": [
+            {
+              "name": "Before",
+              "words": "Shaders are built one after the other, when they are first needed.",
+              "at": "2026-12-27T01:35:00",
+              "value": [584],
+              "state": "Starting point"
+            },
+            {
+              "name": "After",
+              "words": "All shaders are asked for at once, and one of each thing is drawn in advance.",
+              "at": "2026-12-27T08:00:54",
+              "value": [28],
+              "against": 584,
+              "state": "Merged"
+            }
+          ]
+        }
+      ],
+      "note": "Measured on one Mac. Nobody has measured a weak laptop."
     }
   }
 }

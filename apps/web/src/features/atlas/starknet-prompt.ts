@@ -10,9 +10,9 @@ import {
   statusOf,
   valueAt,
 } from "@/features/live/runs-data"
-import { changeOf, inUnit, rangeOf } from "@/features/live/gauge-data"
+import { checksText, gaugesText } from "@/features/live/gauge-data"
 import { headline } from "@/features/live/race-data"
-import type { Gauge, Race, Spread, StationProgress } from "@/lib/stack-manifest"
+import type { Race, Spread, StationProgress } from "@/lib/stack-manifest"
 import { station, waysIn } from "@/lib/station"
 
 /** Every run on one class of hardware, with its interval and its paired change. */
@@ -25,7 +25,7 @@ function runsOn(series: StationProgress) {
         (run, index) =>
           `${run.name}, ${index === 0 && history.start !== undefined ? "the starting point" : `${run.at ?? ""} UTC`}${history.tools === undefined ? "" : `, on ${history.tools[index] ?? ""}`}: mean ${String(valueAt(series, index))}, median ${String(run.gas?.median)}, 95th percentile ${String(run.gas?.p95)}. ${describeGas(run, history)}`,
       ),
-    )}`
+    )}${history.tools === undefined ? "" : `\n${note}`}`
   return `### ${label}\n${list(
     rounds.map((run, index) =>
       [
@@ -105,25 +105,6 @@ function headlineText(race: Race) {
   return now === null ? "" : `${now.of} ${now.value} ${now.means}`.trim()
 }
 
-/** One measurement of the node, run by run. */
-function gaugeText(gauge: Gauge) {
-  const { by, label, title, better, on, note, names, runs } = gauge
-  return [
-    `### ${by}, ${label.toLowerCase()}: ${title}`,
-    `${better === "higher" ? "Higher" : "Lower"} is better. ${on}. ${note}`,
-    list(
-      runs.map((run) =>
-        [
-          `${run.name}, ${run.at} UTC: ${inUnit(gauge, run.value[0])}`,
-          rangeOf(run.value) === "" ? "" : ` (${rangeOf(run.value)})`,
-          run.beside === undefined ? "" : `, ${names?.[1] ?? ""} ${inUnit(gauge, run.beside[0])}`,
-          `. ${[changeOf(run), run.state].filter(Boolean).join(", ")}. ${run.words}`,
-        ].join(""),
-      ),
-    ),
-  ].join("\n")
-}
-
 /** Everything an agent needs to start on a station, in one message. */
 export function starknetPrompt(id: string, progress: StationProgress | undefined) {
   const { name, role, input, output, metric, task, repo, implementations, finish } = station(id)
@@ -165,13 +146,13 @@ export function starknetPrompt(id: string, progress: StationProgress | undefined
                 : `Beat the best on the same hardware. All 15 blocks must give a root that the independent verifier accepts.\n${targets(all)}\nThe same 15 blocks are in every run, so compare block by block, by block number. The 95% interval of that paired change must leave out zero.`,
       "Runs so far":
         gauges.length > 0
-          ? `Compare only inside one series. Different machines, loads and settings never share one.\n\n${gauges.map(gaugeText).join("\n\n")}`
+          ? gaugesText(gauges)
           : races.length > 0
             ? `Each value is a median, then the middle half of its samples, or the smallest and largest where there are fewer than six. The ratio is the other side divided by ours, so above 1 ours needs less. Each series says what the interval of its ratios is. Compare only inside one series: machines and builds differ between them.\n\n${races.map(raceText).join("\n\n")}`
             : history === undefined
               ? `Nothing yet. Your first job is a baseline. ${note}`.trim()
               : gas
-                ? `In ${history.unit}. ${note}\n\n${all.map(runsOn).join("\n\n")}`
+                ? `In ${history.unit}.${history.tools === undefined ? ` ${note}` : ""}\n\n${all.map(runsOn).join("\n\n")}`
                 : all.length > 0
                   ? `${history.title}, in ${history.unit}, then the ${history.spread?.label ?? ""}. That interval is about small and large blocks, not run-to-run noise.\n\n${all.map(runsOn).join("\n\n")}`
                   : `${history.title}, in ${history.unit}, by time (UTC):\n${list(
@@ -180,12 +161,7 @@ export function starknetPrompt(id: string, progress: StationProgress | undefined
                           `${String(history.points[index]?.[0])}, ${String(history.points[index]?.[1])} ${history.unit}, ${round.name}: ${round.change}`,
                       ),
                     )}\n${note}${runs === undefined ? "" : `\nThese pull requests are in https://github.com/${runs}, not in the source below.`}`,
-      "What was checked": list(
-        checks.map(
-          (check) =>
-            `${[check.name, check.at, check.size].filter(Boolean).join(", ")}: ${check.result}. ${check.words}`,
-        ),
-      ),
+      "What was checked": checksText(checks),
       "Public source":
         sources.length === 0 ? "None is public yet. Ask before you start." : list(sources),
       Files: list([

@@ -53,7 +53,7 @@ export async function createStage(
     ground: cssColor(host, "--ar-surface-strong"),
   }
   const renderer = new WebGLRenderer({ antialias: true, alpha: true })
-  const subject = await loadScene(id, paint.line, seed).catch((error: unknown) => {
+  const subject = await loadScene(id, seed).catch((error: unknown) => {
     renderer.dispose()
     throw error
   })

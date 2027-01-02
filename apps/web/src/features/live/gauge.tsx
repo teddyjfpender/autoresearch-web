@@ -6,6 +6,7 @@ import type { CSSProperties } from "react"
 import type { Gauge, StationProgress } from "@/lib/stack-manifest"
 import { changeOf, inUnit, rangeOf } from "./gauge-data"
 import { RacePlot } from "./race-plot"
+import "./runs.css"
 import "./race.css"
 import "./gauge.css"
 
@@ -134,7 +135,7 @@ export function GaugeTable({ view }: { view: View }) {
   const heads =
     gauge === undefined
       ? ["Check", "Recorded", "Size", "Result"]
-      : ["What changed", "Recorded", "Value", "Range", "Against before", "In the node"]
+      : ["What changed", "Recorded", "Value", "Range", "Against before", "Status"]
   return (
     <div
       className="runs race-runs gauge-runs"

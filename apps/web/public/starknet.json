@@ -892,7 +892,7 @@
     },
     "math": {
       "id": "all",
-      "label": "Whole library",
+      "label": "Original suite",
       "rounds": [
         {
           "name": "Original library",
@@ -919,6 +919,150 @@
               "of": 1474
             }
           }
+        },
+        {
+          "name": "Byte weights and search",
+          "change": "Streams byte weights and simplifies splits in search.",
+          "at": "2027-01-01T19:55:24",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 0.15952,
+            "p95": 20.955605,
+            "versus": {
+              "percent": -0.786,
+              "cheaper": 50,
+              "dearer": 0,
+              "of": 1474
+            }
+          }
+        },
+        {
+          "name": "RLP decoded in place",
+          "change": "Decodes RLP in place, divides in pairs and merges spans.",
+          "at": "2027-01-01T19:59:28",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 0.15497,
+            "p95": 20.955605,
+            "versus": {
+              "percent": -1.595,
+              "cheaper": 57,
+              "dearer": 0,
+              "of": 1474
+            }
+          }
+        },
+        {
+          "name": "Aligned words copied",
+          "change": "Copies aligned 248-bit words directly.",
+          "at": "2027-01-01T20:58:14",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 0.1525,
+            "p95": 20.955605,
+            "versus": {
+              "percent": -7.032,
+              "cheaper": 16,
+              "dearer": 0,
+              "of": 1474
+            }
+          }
+        },
+        {
+          "name": "Byte spans sliced",
+          "change": "Slices packed byte spans and specialises the smallest bit operations.",
+          "at": "2027-01-01T21:01:24",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 0.14783,
+            "p95": 20.955605,
+            "versus": {
+              "percent": -0.926,
+              "cheaper": 52,
+              "dearer": 0,
+              "of": 1474
+            }
+          }
+        },
+        {
+          "name": "Bits reversed in parallel",
+          "change": "Reverses all bits of a limb at once.",
+          "at": "2027-01-01T21:18:48",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 0.1456,
+            "p95": 20.955405,
+            "versus": {
+              "percent": -5.139,
+              "cheaper": 10,
+              "dearer": 0,
+              "of": 1474
+            }
+          }
+        },
+        {
+          "name": "Fewer JSON lookups",
+          "change": "Reads JSON with fewer lookups and reuses mismatches in search.",
+          "at": "2027-01-01T21:21:14",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 0.14483,
+            "p95": 20.955405,
+            "versus": {
+              "percent": -0.317,
+              "cheaper": 75,
+              "dearer": 0,
+              "of": 1474
+            }
+          }
+        },
+        {
+          "name": "Leaner quicksort",
+          "change": "Drops dictionary work that quicksort repeated.",
+          "at": "2027-01-01T21:22:54",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 0.14483,
+            "p95": 20.955405,
+            "versus": {
+              "percent": -0.004,
+              "cheaper": 8,
+              "dearer": 0,
+              "of": 1474
+            }
+          }
+        },
+        {
+          "name": "Packed 32-byte words",
+          "change": "Reads packed 32-byte words and pads ABI payloads directly.",
+          "at": "2027-01-01T21:32:41",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 0.137456,
+            "p95": 20.955105,
+            "versus": {
+              "percent": -2.551,
+              "cheaper": 54,
+              "dearer": 0,
+              "of": 1474
+            }
+          }
+        },
+        {
+          "name": "Shared Bech32 state",
+          "change": "Shares the Bech32 checksum state and specialises its five generator bits.",
+          "at": "2027-01-01T21:34:15",
+          "by": ["teddyjfpender"],
+          "gas": {
+            "median": 0.136486,
+            "p95": 20.954895,
+            "versus": {
+              "percent": -3.119,
+              "cheaper": 85,
+              "dearer": 0,
+              "of": 1474
+            }
+          }
         }
       ],
       "history": {
@@ -927,16 +1071,37 @@
         "names": ["Mean"],
         "points": [
           ["2027-01-01T19:21:20", 5.985448],
-          ["2027-01-01T19:25:03", 5.97919]
+          ["2027-01-01T19:25:03", 5.97919],
+          ["2027-01-01T19:55:24", 5.932205],
+          ["2027-01-01T19:59:28", 5.837572],
+          ["2027-01-01T20:58:14", 5.427073],
+          ["2027-01-01T21:01:24", 5.376803],
+          ["2027-01-01T21:18:48", 5.10051],
+          ["2027-01-01T21:21:14", 5.084366],
+          ["2027-01-01T21:22:54", 5.084178],
+          ["2027-01-01T21:32:41", 4.954467],
+          ["2027-01-01T21:34:15", 4.799951]
         ],
         "axis": "runs",
         "decimals": 3,
         "each": "test",
         "against": "the code before",
         "start": "Baseline",
-        "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
+        "tools": [
+          "Scarb 2.22, Foundry 0.65",
+          "Scarb 2.22, Foundry 0.65",
+          "Scarb 2.22, Foundry 0.65",
+          "Scarb 2.22, Foundry 0.65",
+          "Scarb 2.22, Foundry 0.65",
+          "Scarb 2.22, Foundry 0.65",
+          "Scarb 2.22, Foundry 0.65",
+          "Scarb 2.22, Foundry 0.65",
+          "Scarb 2.22, Foundry 0.65",
+          "Scarb 2.22, Foundry 0.65",
+          "Scarb 2.22, Foundry 0.65"
+        ]
       },
-      "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So the baseline is the original code on the same tools as the changes, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all.",
+      "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 1,474 tests are measured on every commit, of 1,611 in the library now. 36 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median. One bit array stress test, run in two packages, is 51% of the saving. Without it the suite is down 10.8%.",
       "more": [
         {
           "id": "alexandria_math",
@@ -953,16 +1118,16 @@
               }
             },
             {
-              "name": "Byte operations",
-              "change": "Reverses bytes natively and writes Bitcoin words in fixed-width pieces.",
-              "at": "2027-01-01T19:25:03",
+              "name": "RLP decoded in place",
+              "change": "Decodes RLP in place, divides in pairs and merges spans.",
+              "at": "2027-01-01T19:59:28",
               "by": ["teddyjfpender"],
               "gas": {
-                "median": 0.11728,
+                "median": 0.11271,
                 "p95": 23.92845,
                 "versus": {
-                  "percent": 0,
-                  "cheaper": 0,
+                  "percent": -0.03,
+                  "cheaper": 5,
                   "dearer": 0,
                   "of": 218
                 }
@@ -975,7 +1140,7 @@
             "names": ["Mean"],
             "points": [
               ["2027-01-01T19:21:20", 9.626571],
-              ["2027-01-01T19:25:03", 9.626571]
+              ["2027-01-01T19:59:28", 9.623728]
             ],
             "axis": "runs",
             "decimals": 3,
@@ -984,7 +1149,7 @@
             "start": "Baseline",
             "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
           },
-          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So the baseline is the original code on the same tools as the changes, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 218 tests are measured on every commit, of 1,611 in the library now. 45 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median."
         },
         {
           "id": "alexandria_bytes",
@@ -1015,6 +1180,102 @@
                   "of": 248
                 }
               }
+            },
+            {
+              "name": "Byte weights and search",
+              "change": "Streams byte weights and simplifies splits in search.",
+              "at": "2027-01-01T19:55:24",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.08697,
+                "p95": 5.92201,
+                "versus": {
+                  "percent": -4.463,
+                  "cheaper": 21,
+                  "dearer": 0,
+                  "of": 248
+                }
+              }
+            },
+            {
+              "name": "Aligned words copied",
+              "change": "Copies aligned 248-bit words directly.",
+              "at": "2027-01-01T20:58:14",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.08697,
+                "p95": 5.35564,
+                "versus": {
+                  "percent": -40.887,
+                  "cheaper": 8,
+                  "dearer": 0,
+                  "of": 248
+                }
+              }
+            },
+            {
+              "name": "Byte spans sliced",
+              "change": "Slices packed byte spans and specialises the smallest bit operations.",
+              "at": "2027-01-01T21:01:24",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.08493,
+                "p95": 5.35564,
+                "versus": {
+                  "percent": -0.057,
+                  "cheaper": 7,
+                  "dearer": 0,
+                  "of": 248
+                }
+              }
+            },
+            {
+              "name": "Bits reversed in parallel",
+              "change": "Reverses all bits of a limb at once.",
+              "at": "2027-01-01T21:18:48",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.07374,
+                "p95": 5.00814,
+                "versus": {
+                  "percent": -48.718,
+                  "cheaper": 9,
+                  "dearer": 0,
+                  "of": 248
+                }
+              }
+            },
+            {
+              "name": "Fewer JSON lookups",
+              "change": "Reads JSON with fewer lookups and reuses mismatches in search.",
+              "at": "2027-01-01T21:21:14",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.07374,
+                "p95": 4.81458,
+                "versus": {
+                  "percent": -1.288,
+                  "cheaper": 7,
+                  "dearer": 0,
+                  "of": 248
+                }
+              }
+            },
+            {
+              "name": "Packed 32-byte words",
+              "change": "Reads packed 32-byte words and pads ABI payloads directly.",
+              "at": "2027-01-01T21:32:41",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.07374,
+                "p95": 4.81458,
+                "versus": {
+                  "percent": -1.655,
+                  "cheaper": 3,
+                  "dearer": 0,
+                  "of": 248
+                }
+              }
             }
           ],
           "history": {
@@ -1023,16 +1284,346 @@
             "names": ["Mean"],
             "points": [
               ["2027-01-01T19:21:20", 3.131611],
-              ["2027-01-01T19:25:03", 3.122978]
+              ["2027-01-01T19:25:03", 3.122978],
+              ["2027-01-01T19:55:24", 2.983595],
+              ["2027-01-01T20:58:14", 1.76369],
+              ["2027-01-01T21:01:24", 1.762685],
+              ["2027-01-01T21:18:48", 0.903941],
+              ["2027-01-01T21:21:14", 0.892301],
+              ["2027-01-01T21:32:41", 0.877537]
             ],
             "axis": "runs",
             "decimals": 3,
             "each": "test",
             "against": "the code before",
             "start": "Baseline",
-            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
+            "tools": [
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65"
+            ]
           },
-          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So the baseline is the original code on the same tools as the changes, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 248 tests are measured on every commit, of 1,611 in the library now. 39 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median."
+        },
+        {
+          "id": "alexandria_data_structures",
+          "label": "Data structures",
+          "rounds": [
+            {
+              "name": "Original library",
+              "change": "Alexandria as published, on the tools that every later run uses. On Scarb 2.16 and Foundry 0.56 the same code read 2.597 M.",
+              "at": "2027-01-01T19:21:20",
+              "by": ["keep-starknet-strange"],
+              "gas": {
+                "median": 0.03053,
+                "p95": 3.56328
+              }
+            },
+            {
+              "name": "Byte weights and search",
+              "change": "Streams byte weights and simplifies splits in search.",
+              "at": "2027-01-01T19:55:24",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.03053,
+                "p95": 2.95491,
+                "versus": {
+                  "percent": -4.841,
+                  "cheaper": 21,
+                  "dearer": 0,
+                  "of": 271
+                }
+              }
+            },
+            {
+              "name": "Aligned words copied",
+              "change": "Copies aligned 248-bit words directly.",
+              "at": "2027-01-01T20:58:14",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.03053,
+                "p95": 2.73385,
+                "versus": {
+                  "percent": -44.526,
+                  "cheaper": 8,
+                  "dearer": 0,
+                  "of": 271
+                }
+              }
+            },
+            {
+              "name": "Byte spans sliced",
+              "change": "Slices packed byte spans and specialises the smallest bit operations.",
+              "at": "2027-01-01T21:01:24",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.03053,
+                "p95": 2.73385,
+                "versus": {
+                  "percent": -0.017,
+                  "cheaper": 2,
+                  "dearer": 0,
+                  "of": 271
+                }
+              }
+            },
+            {
+              "name": "Bits reversed in parallel",
+              "change": "Reverses all bits of a limb at once.",
+              "at": "2027-01-01T21:18:48",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.03053,
+                "p95": 2.73385,
+                "versus": {
+                  "percent": -51.554,
+                  "cheaper": 1,
+                  "dearer": 0,
+                  "of": 271
+                }
+              }
+            },
+            {
+              "name": "Fewer JSON lookups",
+              "change": "Reads JSON with fewer lookups and reuses mismatches in search.",
+              "at": "2027-01-01T21:21:14",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.03053,
+                "p95": 2.73385,
+                "versus": {
+                  "percent": -1.581,
+                  "cheaper": 7,
+                  "dearer": 0,
+                  "of": 271
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 271 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T19:21:20", 2.634797],
+              ["2027-01-01T19:55:24", 2.50724],
+              ["2027-01-01T20:58:14", 1.390862],
+              ["2027-01-01T21:01:24", 1.39063],
+              ["2027-01-01T21:18:48", 0.673703],
+              ["2027-01-01T21:21:14", 0.663051]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": [
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65"
+            ]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 271 tests are measured on every commit, of 1,611 in the library now. 41 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median."
+        },
+        {
+          "id": "alexandria_encoding",
+          "label": "Encoding",
+          "rounds": [
+            {
+              "name": "Original library",
+              "change": "Alexandria as published, on the tools that every later run uses. On Scarb 2.16 and Foundry 0.56 the same code read 2.235 M.",
+              "at": "2027-01-01T19:21:20",
+              "by": ["keep-starknet-strange"],
+              "gas": {
+                "median": 0.22451,
+                "p95": 10.866009
+              }
+            },
+            {
+              "name": "RLP decoded in place",
+              "change": "Decodes RLP in place, divides in pairs and merges spans.",
+              "at": "2027-01-01T19:59:28",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.20181,
+                "p95": 10.386462,
+                "versus": {
+                  "percent": -26.557,
+                  "cheaper": 23,
+                  "dearer": 0,
+                  "of": 202
+                }
+              }
+            },
+            {
+              "name": "Byte spans sliced",
+              "change": "Slices packed byte spans and specialises the smallest bit operations.",
+              "at": "2027-01-01T21:01:24",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.18606,
+                "p95": 9.171653,
+                "versus": {
+                  "percent": -11.995,
+                  "cheaper": 23,
+                  "dearer": 0,
+                  "of": 202
+                }
+              }
+            },
+            {
+              "name": "Packed 32-byte words",
+              "change": "Reads packed 32-byte words and pads ABI payloads directly.",
+              "at": "2027-01-01T21:32:41",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.18606,
+                "p95": 9.171653,
+                "versus": {
+                  "percent": -0.632,
+                  "cheaper": 2,
+                  "dearer": 0,
+                  "of": 202
+                }
+              }
+            },
+            {
+              "name": "Shared Bech32 state",
+              "change": "Shares the Bech32 checksum state and specialises its five generator bits.",
+              "at": "2027-01-01T21:34:15",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.18339,
+                "p95": 4.601885,
+                "versus": {
+                  "percent": -39.274,
+                  "cheaper": 53,
+                  "dearer": 0,
+                  "of": 202
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 202 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T19:21:20", 2.241522],
+              ["2027-01-01T19:59:28", 1.646233],
+              ["2027-01-01T21:01:24", 1.44877],
+              ["2027-01-01T21:32:41", 1.439617],
+              ["2027-01-01T21:34:15", 0.874216]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": [
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65"
+            ]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 202 tests are measured on every commit, of 1,611 in the library now. 42 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median."
+        },
+        {
+          "id": "alexandria_evm",
+          "label": "EVM",
+          "rounds": [
+            {
+              "name": "Original library",
+              "change": "Alexandria as published, on the tools that every later run uses. On Scarb 2.16 and Foundry 0.56 the same code read 3.382 M.",
+              "at": "2027-01-01T19:21:20",
+              "by": ["keep-starknet-strange"],
+              "gas": {
+                "median": 1.03616,
+                "p95": 18.827479
+              }
+            },
+            {
+              "name": "RLP decoded in place",
+              "change": "Decodes RLP in place, divides in pairs and merges spans.",
+              "at": "2027-01-01T19:59:28",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 1.03616,
+                "p95": 18.827479,
+                "versus": {
+                  "percent": -0.009,
+                  "cheaper": 3,
+                  "dearer": 0,
+                  "of": 83
+                }
+              }
+            },
+            {
+              "name": "Byte spans sliced",
+              "change": "Slices packed byte spans and specialises the smallest bit operations.",
+              "at": "2027-01-01T21:01:24",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 1.03088,
+                "p95": 18.827479,
+                "versus": {
+                  "percent": -0.319,
+                  "cheaper": 7,
+                  "dearer": 0,
+                  "of": 83
+                }
+              }
+            },
+            {
+              "name": "Packed 32-byte words",
+              "change": "Reads packed 32-byte words and pads ABI payloads directly.",
+              "at": "2027-01-01T21:32:41",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.23959,
+                "p95": 3.756605,
+                "versus": {
+                  "percent": -65.773,
+                  "cheaper": 48,
+                  "dearer": 0,
+                  "of": 83
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 83 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T19:21:20", 3.395515],
+              ["2027-01-01T19:59:28", 3.395208],
+              ["2027-01-01T21:01:24", 3.384364],
+              ["2027-01-01T21:32:41", 1.158371]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": [
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65"
+            ]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 83 tests are measured on every commit, of 1,611 in the library now. 43 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median."
         },
         {
           "id": "alexandria_btc",
@@ -1063,6 +1654,54 @@
                   "of": 228
                 }
               }
+            },
+            {
+              "name": "Byte spans sliced",
+              "change": "Slices packed byte spans and specialises the smallest bit operations.",
+              "at": "2027-01-01T21:01:24",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 9.19042,
+                "p95": 45.902545,
+                "versus": {
+                  "percent": -0.959,
+                  "cheaper": 13,
+                  "dearer": 0,
+                  "of": 228
+                }
+              }
+            },
+            {
+              "name": "Packed 32-byte words",
+              "change": "Reads packed 32-byte words and pads ABI payloads directly.",
+              "at": "2027-01-01T21:32:41",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 9.19042,
+                "p95": 45.902545,
+                "versus": {
+                  "percent": -0.027,
+                  "cheaper": 1,
+                  "dearer": 0,
+                  "of": 228
+                }
+              }
+            },
+            {
+              "name": "Shared Bech32 state",
+              "change": "Shares the Bech32 checksum state and specialises its five generator bits.",
+              "at": "2027-01-01T21:34:15",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 8.75328,
+                "p95": 45.902545,
+                "versus": {
+                  "percent": -3.333,
+                  "cheaper": 32,
+                  "dearer": 0,
+                  "of": 228
+                }
+              }
             }
           ],
           "history": {
@@ -1071,16 +1710,25 @@
             "names": ["Mean"],
             "points": [
               ["2027-01-01T19:21:20", 15.12115],
-              ["2027-01-01T19:25:03", 15.090079]
+              ["2027-01-01T19:25:03", 15.090079],
+              ["2027-01-01T21:01:24", 14.945346],
+              ["2027-01-01T21:32:41", 14.941284],
+              ["2027-01-01T21:34:15", 14.443277]
             ],
             "axis": "runs",
             "decimals": 3,
             "each": "test",
             "against": "the code before",
             "start": "Baseline",
-            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
+            "tools": [
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65"
+            ]
           },
-          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So the baseline is the original code on the same tools as the changes, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 228 tests are measured on every commit, of 1,611 in the library now. 42 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median."
         },
         {
           "id": "alexandria_storage",
@@ -1097,16 +1745,16 @@
               }
             },
             {
-              "name": "Byte operations",
-              "change": "Reverses bytes natively and writes Bitcoin words in fixed-width pieces.",
-              "at": "2027-01-01T19:25:03",
+              "name": "RLP decoded in place",
+              "change": "Decodes RLP in place, divides in pairs and merges spans.",
+              "at": "2027-01-01T19:59:28",
               "by": ["teddyjfpender"],
               "gas": {
-                "median": 2.577394,
-                "p95": 6.541202,
+                "median": 2.562114,
+                "p95": 6.424692,
                 "versus": {
-                  "percent": 0,
-                  "cheaper": 0,
+                  "percent": -2.098,
+                  "cheaper": 21,
                   "dearer": 0,
                   "of": 25
                 }
@@ -1119,7 +1767,7 @@
             "names": ["Mean"],
             "points": [
               ["2027-01-01T19:21:20", 34.930049],
-              ["2027-01-01T19:25:03", 34.930049]
+              ["2027-01-01T19:59:28", 34.197127]
             ],
             "axis": "runs",
             "decimals": 3,
@@ -1128,7 +1776,535 @@
             "start": "Baseline",
             "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
           },
-          "note": "Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So the baseline is the original code on the same tools as the changes, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only 4 of the 15 packages with tests are shown apart, and the whole library holds them all."
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 25 tests are measured on every commit, of 1,611 in the library now. 45 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median."
+        },
+        {
+          "id": "legacy",
+          "label": "Prior CRDT suite",
+          "rounds": [
+            {
+              "name": "Toolkit as recorded",
+              "change": "The collaborative data types as they stood before the newest features.",
+              "at": "2027-01-01T22:50:41",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.8194,
+                "p95": 87.73214
+              }
+            },
+            {
+              "name": "Packed range search",
+              "change": "Searches packed range ends without decoding them.",
+              "at": "2027-01-01T23:11:03",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.8194,
+                "p95": 87.73214,
+                "versus": {
+                  "percent": -0.365,
+                  "cheaper": 7,
+                  "dearer": 0,
+                  "of": 66
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 66 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T22:50:41", 15.299063],
+              ["2027-01-01T23:11:03", 15.243223]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 66 tests are measured on every commit, of 1,611 in the library now. 18 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median. These are the collaborative types as they stood before the newest features."
+        },
+        {
+          "id": "sequences",
+          "label": "Sequences",
+          "rounds": [
+            {
+              "name": "First sequences",
+              "change": "Adds a shared sequence with stable ids and batch edits.",
+              "at": "2027-01-01T20:00:10",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.62039,
+                "p95": 1.56697
+              }
+            },
+            {
+              "name": "Direct sequence replay",
+              "change": "Starts a replay directly and joins leaves of two edits without a temporary log.",
+              "at": "2027-01-01T20:00:36",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.47212,
+                "p95": 1.35811,
+                "versus": {
+                  "percent": -17.661,
+                  "cheaper": 12,
+                  "dearer": 0,
+                  "of": 12
+                }
+              }
+            },
+            {
+              "name": "Compact markers",
+              "change": "Packs the opening markers and skips the replay for a first insertion.",
+              "at": "2027-01-01T21:02:23",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.42341,
+                "p95": 1.21646,
+                "versus": {
+                  "percent": -11.707,
+                  "cheaper": 11,
+                  "dearer": 0,
+                  "of": 12
+                }
+              }
+            },
+            {
+              "name": "Replay position kept",
+              "change": "Keeps the last replay position and moves merge cursors without an index.",
+              "at": "2027-01-01T21:37:29",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.37806,
+                "p95": 1.19666,
+                "versus": {
+                  "percent": -5.624,
+                  "cheaper": 10,
+                  "dearer": 0,
+                  "of": 12
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 12 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T20:00:10", 0.577036],
+              ["2027-01-01T20:00:36", 0.475123],
+              ["2027-01-01T21:02:23", 0.419503],
+              ["2027-01-01T21:37:29", 0.395911]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": [
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65"
+            ]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 12 tests are measured on every commit, of 1,611 in the library now. 39 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median. An indexed sequence renders 64 edits at the front 4.5 times cheaper than a plain replay."
+        },
+        {
+          "id": "terrain",
+          "label": "Terrain",
+          "rounds": [
+            {
+              "name": "First voxel terrain",
+              "change": "Adds sparse voxel ranges and tests with 100 chunks.",
+              "at": "2027-01-01T22:06:44",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.64363,
+                "p95": 77.23172
+              }
+            },
+            {
+              "name": "One interval per step",
+              "change": "Takes one interval in each step of a sweep and skips splits it does not need.",
+              "at": "2027-01-01T22:09:53",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.51506,
+                "p95": 71.82154,
+                "versus": {
+                  "percent": -9.086,
+                  "cheaper": 8,
+                  "dearer": 0,
+                  "of": 8
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 8 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T22:06:44", 14.900626],
+              ["2027-01-01T22:09:53", 13.54681]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 8 tests are measured on every commit, of 1,611 in the library now. 30 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median."
+        },
+        {
+          "id": "workshop",
+          "label": "Workshop",
+          "rounds": [
+            {
+              "name": "First workshop",
+              "change": "Lets several players build directly, with packed plot permits.",
+              "at": "2027-01-01T23:29:57",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 4.03485,
+                "p95": 60.086604
+              }
+            },
+            {
+              "name": "Streamed window encoding",
+              "change": "Encodes sparse windows as a stream, without copies of chunks.",
+              "at": "2027-01-01T23:30:29",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 4.03485,
+                "p95": 58.746574,
+                "versus": {
+                  "percent": -1.356,
+                  "cheaper": 5,
+                  "dearer": 0,
+                  "of": 8
+                }
+              }
+            },
+            {
+              "name": "Builds on palette words",
+              "change": "Sends builds across chunks through shared palette words.",
+              "at": "2027-01-01T23:32:44",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 4.01431,
+                "p95": 24.624351,
+                "versus": {
+                  "percent": -45.058,
+                  "cheaper": 8,
+                  "dearer": 0,
+                  "of": 8
+                }
+              }
+            },
+            {
+              "name": "First packed builds",
+              "change": "Packs four brush strokes into one word and settles each page once.",
+              "at": "2027-01-01T23:46:29",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 4.01431,
+                "p95": 24.626151,
+                "versus": {
+                  "percent": 0.004,
+                  "cheaper": 0,
+                  "dearer": 5,
+                  "of": 8
+                }
+              }
+            },
+            {
+              "name": "Cuboids stamped directly",
+              "change": "Stamps a cuboid with one repeated row instead of an interval for each row.",
+              "at": "2027-01-01T23:49:51",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 4.01431,
+                "p95": 24.620751,
+                "versus": {
+                  "percent": -0.018,
+                  "cheaper": 6,
+                  "dearer": 0,
+                  "of": 8
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 8 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T23:29:57", 17.690056],
+              ["2027-01-01T23:30:29", 17.450171],
+              ["2027-01-01T23:32:44", 9.587417],
+              ["2027-01-01T23:46:29", 9.587792],
+              ["2027-01-01T23:49:51", 9.586112]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": [
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65",
+              "Scarb 2.22, Foundry 0.65"
+            ]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 8 tests are measured on every commit, of 1,611 in the library now. 6 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median. The large step is a move from points to palettes. The two store data differently, and the cost of moving over is not counted."
+        },
+        {
+          "id": "packed",
+          "label": "Packed builds",
+          "rounds": [
+            {
+              "name": "First packed builds",
+              "change": "Packs four brush strokes into one word and settles each page once.",
+              "at": "2027-01-01T23:46:29",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 13.029818,
+                "p95": 27.751942
+              }
+            },
+            {
+              "name": "Cuboids stamped directly",
+              "change": "Stamps a cuboid with one repeated row instead of an interval for each row.",
+              "at": "2027-01-01T23:49:51",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 11.836204,
+                "p95": 27.748342,
+                "versus": {
+                  "percent": -7.642,
+                  "cheaper": 8,
+                  "dearer": 0,
+                  "of": 8
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 8 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T23:46:29", 13.855528],
+              ["2027-01-01T23:49:51", 12.796751]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 8 tests are measured on every commit, of 1,611 in the library now. 1 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median. One packed call in place of single calls takes storage writes from 20 to 11 for a banner and from 26 to 11 for a bridge. Single calls are in this mean too."
+        },
+        {
+          "id": "palettes",
+          "label": "Palettes",
+          "rounds": [
+            {
+              "name": "First palettes",
+              "change": "Stores scattered edits as a bit mask for each colour rank.",
+              "at": "2027-01-01T23:13:04",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 5.020186,
+                "p95": 23.590439
+              }
+            },
+            {
+              "name": "Palette bits looked up",
+              "change": "Joins leaves of two strokes and looks palette bits up by quotient and remainder.",
+              "at": "2027-01-01T23:15:20",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 4.453427,
+                "p95": 13.317705,
+                "versus": {
+                  "percent": -42.388,
+                  "cheaper": 6,
+                  "dearer": 0,
+                  "of": 6
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 6 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T23:13:04", 9.499367],
+              ["2027-01-01T23:15:20", 5.472766]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 6 tests are measured on every commit, of 1,611 in the library now. 16 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median. For a striped layer a palette is 18.4 times cheaper than points. For a uniform layer it costs 43.5% more than ranges."
+        },
+        {
+          "id": "editor",
+          "label": "Editor",
+          "rounds": [
+            {
+              "name": "First indexed editor",
+              "change": "Indexes mixed sequence trees for an editor.",
+              "at": "2027-01-01T23:41:09",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 3.64282,
+                "p95": 62.06697
+              }
+            },
+            {
+              "name": "Ranks indexed later",
+              "change": "Indexes ranks only when a comparison needs them.",
+              "at": "2027-01-01T23:44:14",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 3.59003,
+                "p95": 53.70759,
+                "versus": {
+                  "percent": -10.32,
+                  "cheaper": 5,
+                  "dearer": 0,
+                  "of": 6
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 6 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T23:41:09", 14.591998],
+              ["2027-01-01T23:44:14", 13.086032]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 6 tests are measured on every commit, of 1,611 in the library now. 3 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median. Some histories with edits at the same time still need a full replay."
+        },
+        {
+          "id": "causal",
+          "label": "Causal map",
+          "rounds": [
+            {
+              "name": "First causal map",
+              "change": "Tracks exact intervals of edits, so removed entries can be dropped.",
+              "at": "2027-01-01T23:21:26",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.78056,
+                "p95": 84.78125
+              }
+            },
+            {
+              "name": "Causal writes joined",
+              "change": "Joins causal writes and specialises how intervals merge.",
+              "at": "2027-01-01T23:23:55",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.72758,
+                "p95": 74.41342,
+                "versus": {
+                  "percent": -10.103,
+                  "cheaper": 7,
+                  "dearer": 0,
+                  "of": 8
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 8 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T23:21:26", 15.67033],
+              ["2027-01-01T23:23:55", 14.087131]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 8 tests are measured on every commit, of 1,611 in the library now. 12 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median. A compressed refresh of 64 entries is 4.1 times cheaper than an explicit one."
+        },
+        {
+          "id": "quota",
+          "label": "Quotas",
+          "rounds": [
+            {
+              "name": "First quotas",
+              "change": "Lets a player pass on part of a building quota.",
+              "at": "2027-01-01T23:35:02",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.33937,
+                "p95": 21.70079
+              }
+            },
+            {
+              "name": "Quotas in one pass",
+              "change": "Checks a quota and merges what leaves it in one pass.",
+              "at": "2027-01-01T23:36:43",
+              "by": ["teddyjfpender"],
+              "gas": {
+                "median": 0.33937,
+                "p95": 18.52186,
+                "versus": {
+                  "percent": -14.617,
+                  "cheaper": 4,
+                  "dearer": 0,
+                  "of": 5
+                }
+              }
+            }
+          ],
+          "history": {
+            "title": "Mean gas, 5 tests",
+            "unit": "M gas",
+            "names": ["Mean"],
+            "points": [
+              ["2027-01-01T23:35:02", 4.77858],
+              ["2027-01-01T23:36:43", 4.080078]
+            ],
+            "axis": "runs",
+            "decimals": 3,
+            "each": "test",
+            "against": "the code before",
+            "start": "Baseline",
+            "tools": ["Scarb 2.22, Foundry 0.65", "Scarb 2.22, Foundry 0.65"]
+          },
+          "note": "Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same 5 tests are measured on every commit, of 1,611 in the library now. 5 commits that changed none of them are left out. A few large tests lead the mean, so read it with the median."
         }
       ]
     },

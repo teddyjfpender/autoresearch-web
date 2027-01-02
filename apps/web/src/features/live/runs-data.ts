@@ -35,9 +35,9 @@ const count = (value: number) => value.toLocaleString("en-GB")
 export const codeChange = ({ rounds = [] }: StationProgress) =>
   (rounds.reduce((total, { gas }) => total * (1 + (gas?.versus?.percent ?? 0) / 100), 1) - 1) * 100
 
-/** A small share keeps a second decimal, so it never reads as nothing. */
+/** A small share keeps more decimals, so it never reads as nothing. */
 export const share = (value: number) =>
-  `${value < 0 ? "−" : "+"}${Math.abs(value).toFixed(Math.abs(value) < 0.1 ? 2 : 1)}%`
+  `${value < 0 ? "−" : "+"}${Math.abs(value).toFixed(Math.abs(value) < 0.01 && value !== 0 ? 3 : Math.abs(value) < 0.1 ? 2 : 1)}%`
 
 /** What one change did to the gas, call by call. */
 export function describeGas({ change, gas }: Run, history: StationProgress["history"]) {

@@ -9,10 +9,8 @@
  *        repo-pins.json. Each value is the measured baseline times that candidate's own paired
  *        ratio, as on the mission's page. Rows the source calls a model are never read.
  * clob   every commit in the order book's own bench/history.json, and
- * math   every commit in the Alexandria fork's. Each is read from its public repository at the newest
- *        commit and kept under src/data/content/gas. A new commit needs its words in WORDS below,
- *        unless its entry has a "name" and a "change" of its own. A commit that moves to other tools
- *        must be marked sameCode, and is never counted as a change to the library.
+ * math   Alexandria main, or HEAD of ALEXANDRIA_DIR. Fixed test sets are computed from
+ *        digest-checked snapshots. Each group starts when its tests first appear.
  * hairy  every count of the open obligations in Hairy Cairo, from the page its release gate is recorded
  *        on, at the commits in src/data/content/proof-gate/hairy.json.
  * lean   how many theorems of the Cairo VM the proof atlas holds. What is open there has no public count.
@@ -25,6 +23,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { gunzipSync } from "node:zlib"
 
+import { alexandria, groups } from "./alexandria-runs.mjs"
 import { printKept, refresh, samplesOf, stationRuns } from "./vm-runs.mjs"
 
 const web = new URL("../apps/web/", import.meta.url)
@@ -237,6 +236,114 @@ const WORDS = {
     name: "Byte operations",
     change: "Reverses bytes natively and writes Bitcoin words in fixed-width pieces.",
   },
+  b671b9e: {
+    name: "Byte weights and search",
+    change: "Streams byte weights and simplifies splits in search.",
+  },
+  bd16441: {
+    name: "RLP decoded in place",
+    change: "Decodes RLP in place, divides in pairs and merges spans.",
+  },
+  d6cedae: {
+    name: "First sequences",
+    change: "Adds a shared sequence with stable ids and batch edits.",
+  },
+  "0adad38": {
+    name: "Direct sequence replay",
+    change: "Starts a replay directly and joins leaves of two edits without a temporary log.",
+  },
+  "9040c03": { name: "Aligned words copied", change: "Copies aligned 248-bit words directly." },
+  e193e00: {
+    name: "Byte spans sliced",
+    change: "Slices packed byte spans and specialises the smallest bit operations.",
+  },
+  cce9376: {
+    name: "Compact markers",
+    change: "Packs the opening markers and skips the replay for a first insertion.",
+  },
+  4864459: { name: "Bits reversed in parallel", change: "Reverses all bits of a limb at once." },
+  c352063: {
+    name: "Fewer JSON lookups",
+    change: "Reads JSON with fewer lookups and reuses mismatches in search.",
+  },
+  "786c6c3": { name: "Leaner quicksort", change: "Drops dictionary work that quicksort repeated." },
+  "1a74f5c": {
+    name: "Packed 32-byte words",
+    change: "Reads packed 32-byte words and pads ABI payloads directly.",
+  },
+  b27a204: {
+    name: "Shared Bech32 state",
+    change: "Shares the Bech32 checksum state and specialises its five generator bits.",
+  },
+  d14bb4b: {
+    name: "Replay position kept",
+    change: "Keeps the last replay position and moves merge cursors without an index.",
+  },
+  "0ba49d5": {
+    name: "First voxel terrain",
+    change: "Adds sparse voxel ranges and tests with 100 chunks.",
+  },
+  "0a88aea": {
+    name: "One interval per step",
+    change: "Takes one interval in each step of a sweep and skips splits it does not need.",
+  },
+  "14f7d11": {
+    name: "Toolkit as recorded",
+    change: "The collaborative data types as they stood before the newest features.",
+  },
+  aa08fd2: {
+    name: "Packed range search",
+    change: "Searches packed range ends without decoding them.",
+  },
+  f3ff119: {
+    name: "First palettes",
+    change: "Stores scattered edits as a bit mask for each colour rank.",
+  },
+  e458c63: {
+    name: "Palette bits looked up",
+    change: "Joins leaves of two strokes and looks palette bits up by quotient and remainder.",
+  },
+  "8eb850a": {
+    name: "First causal map",
+    change: "Tracks exact intervals of edits, so removed entries can be dropped.",
+  },
+  cbb42eb: {
+    name: "Causal writes joined",
+    change: "Joins causal writes and specialises how intervals merge.",
+  },
+  a61c5ef: {
+    name: "First workshop",
+    change: "Lets several players build directly, with packed plot permits.",
+  },
+  "1c9b74d": {
+    name: "Streamed window encoding",
+    change: "Encodes sparse windows as a stream, without copies of chunks.",
+  },
+  "1e4f209": {
+    name: "Builds on palette words",
+    change: "Sends builds across chunks through shared palette words.",
+  },
+  "9165ffc": { name: "First quotas", change: "Lets a player pass on part of a building quota." },
+  6697932: {
+    name: "Quotas in one pass",
+    change: "Checks a quota and merges what leaves it in one pass.",
+  },
+  "658c833": {
+    name: "First indexed editor",
+    change: "Indexes mixed sequence trees for an editor.",
+  },
+  "4bc4d27": {
+    name: "Ranks indexed later",
+    change: "Indexes ranks only when a comparison needs them.",
+  },
+  "20fbc62": {
+    name: "First packed builds",
+    change: "Packs four brush strokes into one word and settles each page once.",
+  },
+  ae6af78: {
+    name: "Cuboids stamped directly",
+    change: "Stamps a cuboid with one repeated row instead of an interval for each row.",
+  },
 }
 const wordsFor = (commit, entry) => {
   const key = Object.keys(WORDS).find((item) => commit.startsWith(item))
@@ -368,26 +475,38 @@ export function clobRuns(history) {
   return { ...all, more }
 }
 
-/**
- * Every test in the suite, and four of its packages. Gas depends on the tools as well
- * as on the code, so a run is compared only with one on the same tools, and other tools start a new line.
- */
-export function mathRuns(history) {
+const known = (commit) => Object.keys(WORDS).some((item) => commit.startsWith(item))
+/** A commit that nobody has named yet keeps its own first line. */
+function titled(subject) {
+  const cut = subject.length > 32 ? subject.slice(0, 32).replace(/[,\s]+\S*$/, "") + "…" : subject
+  return { name: cut, change: subject.replace(/\.?$/, ".") }
+}
+/** One stress test, which two packages run, leads the saving of the suite. Without it the rest is told. */
+function stress(live, { stress: of }) {
+  const [then, now] = [live[0], live.at(-1)].map(({ commit }) => of[commit])
+  const rest = (then.all - now.all) / then.all
+  const without = percent(now.all - now.stress, then.all - then.stress)
+  const part = (then.stress - now.stress) / (then.all - now.all)
+  if (!(rest > 0)) return ""
+  return `One bit array stress test, run in two packages, is ${(part * 100).toFixed(0)}% of the saving. Without it the suite is down ${Math.abs(without).toFixed(1)}%.`
+}
+
+/** Keep additions out of existing cohorts, retaining all dates and regressions. */
+export function mathRuns(history, data = read("src/data/content/gas/math-cohorts.json")) {
   const all = commitsOf(history)
-  // The baseline is the original code on the tools that the first change to it was measured with.
-  // A run of that same code on older tools stays in the kept copy, and in the baseline's own words.
-  const first = all.findIndex(({ commit, entry }, index) => {
-    const next = all[index + 1]
-    return next === undefined || wordsFor(next.commit, next.entry).sameCode !== true
-  })
-  const commits = all.slice(first)
-  const parts = ["math", "bytes", "btc", "storage"]
-  const tested = Object.values(commits.at(-1).entry.packages).filter(({ tests }) => tests > 0)
+  const first = all.findIndex(({ commit }) => WORDS[commit]?.sameCode)
+  if (first < 1) throw Error("Missing same-code Alexandria baseline")
+  for (const { commit, entry } of all) {
+    if (data.cohorts[commit]?.sha256 !== entry.sha256)
+      throw Error("Missing Alexandria snapshot " + commit)
+  }
+  const live = all.slice(first)
+  const latest = live.at(-1).entry
   const older = (id, pick) => {
-    const { commit, entry } = commits[0]
+    const { commit, entry } = live[0]
     const old = all[first - 1]?.entry
     if (old === undefined) return ""
-    const [now, before] = [pick(entry), pick(old)]
+    const [now, before] = [pick(live[0]), pick(all[first - 1])]
     if (now.tests !== before.tests)
       throw new Error(`${commit} has other tests than the older tools`)
     const between = wordsFor(commit, entry).oldCompiler?.[id]
@@ -399,63 +518,118 @@ export function mathRuns(history) {
         : ` Starknet prices and test accounting give ${side(percent(between, before.l2_gas))}, the newer compiler ${side(percent(now.l2_gas, between))}.`
     return ` On ${toolsOf(old).replace(", ", " and ")} the same code read ${(before.l2_gas / before.tests / 1e6).toFixed(3)} M.${split}`
   }
-  const series = (id, label, pick) =>
-    gasSeries({
-      id,
-      label,
-      start: "Baseline",
-      title: `Mean gas, ${pick(commits[0].entry).tests.toLocaleString("en-GB")} tests`,
-      names: ["Mean"],
-      each: "test",
-      against: "the code before",
-      tools: commits.map(({ entry }) => toolsOf(entry)),
-      runs: commits.map(({ commit, entry, at }, index) => {
-        const now = pick(entry)
-        const { name, change, by, sameCode, oldCompiler } = wordsFor(commit, entry)
-        const before = index === 0 ? undefined : pick(commits[index - 1].entry)
-        if (before && (now.tests !== before.tests || entry.previous !== commits[index - 1].commit))
-          throw new Error(`${commit} does not follow the run before it`)
-        const retooled = before && toolsOf(entry) !== toolsOf(commits[index - 1].entry)
-        if (retooled && sameCode !== true)
-          throw new Error(`${commit} has other tools, so measure the code before it on them first`)
-        const between = oldCompiler?.[id]
-        return {
-          name,
-          change: index === 0 ? change + older(id, pick) : change,
-          by,
-          at,
-          values: [now.l2_gas / now.tests],
-          median: now.median_low_l2,
-          p95: now.p95_l2,
-          ...(before
-            ? {
-                [retooled ? "retooled" : "versus"]: {
-                  percent: percent(now.l2_gas, before.l2_gas),
-                  cheaper: now.matched.cheaper,
-                  dearer: now.matched.dearer,
-                  of: now.tests,
-                  ...(retooled && between
-                    ? {
-                        prices: percent(between, before.l2_gas),
-                        compiler: percent(now.l2_gas, between),
-                      }
-                    : {}),
-                },
-              }
-            : {}),
-        }
+  const pair = (id, name) => {
+    const rows = data.pairs[live.at(-1).commit][id]
+    return rows[Object.keys(rows).find((key) => key.endsWith(name))]
+  }
+  const times = (id, slow, fast) =>
+    (pair(id, slow).l2_gas / pair(id, fast).l2_gas).toFixed(1) + " times"
+  const writes = (id) =>
+    `from ${pair(id, "_single_calls").writes} to ${pair(id, "_compact").writes}`
+  const dearer = percent(
+    pair("uniform", "_palette").l2_gas,
+    pair("uniform", "_ranges").l2_gas,
+  ).toFixed(1)
+  // Two designs on the same commit are a choice, not progress, so they are told beside the line.
+  const context = {
+    all: stress(live, data),
+    legacy: "These are the collaborative types as they stood before the newest features.",
+    sequences: `An indexed sequence renders 64 edits at the front ${times("reverse", "reference_reverse_64", "indexed_reverse_64")} cheaper than a plain replay.`,
+    palettes: `For a striped layer a palette is ${times("striped", "_points", "_palette")} cheaper than points. For a uniform layer it costs ${dearer}% more than ranges.`,
+    workshop:
+      "The large step is a move from points to palettes. The two store data differently, and the cost of moving over is not counted.",
+    packed: `One packed call in place of single calls takes storage writes ${writes("banner")} for a banner and ${writes("bridge")} for a bridge. Single calls are in this mean too.`,
+    editor: "Some histories with edits at the same time still need a full replay.",
+    causal: `A compressed refresh of 64 entries is ${times("refresh", "_explicit", "_compressed")} cheaper than an explicit one.`,
+  }
+  const series = ([id, label]) => {
+    const pick = ({ commit }) => data.cohorts[commit].groups[id]
+    const start = live.findIndex((row) => pick(row) !== undefined)
+    if (start < 0) return []
+    const commits = live.slice(start)
+    const size = pick(commits[0]).tests
+    for (const [index, { commit, entry }] of commits.entries()) {
+      const last = commits[index - 1]
+      if (last === undefined) continue
+      if (pick({ commit }).tests !== size || entry.previous !== last.commit)
+        throw new Error(`${commit} does not follow the run before it`)
+      if (
+        toolsOf(entry) !== toolsOf(last.entry) &&
+        !(known(commit) && wordsFor(commit, entry).sameCode)
+      )
+        throw new Error(`${commit} has other tools, so measure the code before it on them first`)
+    }
+    const moved = ({ commit }) => {
+      const { cheaper, dearer } = pick({ commit }).matched
+      return cheaper + dearer > 0
+    }
+    // A commit that moved nothing here was not work on this group, so it has no row. The kept copy has
+    // every commit.
+    const shown = commits.filter((row, index) => index === 0 || moved(row))
+    const hidden = commits.length - shown.length
+    return [
+      gasSeries({
+        id,
+        label,
+        start: "Baseline",
+        title: `Mean gas, ${size.toLocaleString("en-GB")} tests`,
+        names: ["Mean"],
+        each: "test",
+        against: "the code before",
+        tools: shown.map(({ entry }) => toolsOf(entry)),
+        runs: shown.map((row) => {
+          const { commit, entry, at } = row
+          const index = commits.indexOf(row)
+          const now = pick({ commit })
+          const subject = data.cohorts[commit].subject
+          const { name, change, by, oldCompiler } = wordsFor(commit, {
+            ...entry,
+            ...(known(commit) ? {} : titled(subject)),
+          })
+          const before = index === 0 ? undefined : pick(commits[index - 1])
+          const retooled = before && toolsOf(entry) !== toolsOf(commits[index - 1].entry)
+          const between = oldCompiler?.[id]
+          return {
+            name,
+            change: index === 0 && start === 0 ? change + older(id, pick) : change,
+            by,
+            at,
+            values: [now.l2_gas / now.tests],
+            median: now.median_low_l2,
+            p95: now.p95_l2,
+            ...(before
+              ? {
+                  [retooled ? "retooled" : "versus"]: {
+                    percent: percent(now.l2_gas, before.l2_gas),
+                    cheaper: now.matched.cheaper,
+                    dearer: now.matched.dearer,
+                    of: now.tests,
+                    ...(retooled && between
+                      ? {
+                          prices: percent(between, before.l2_gas),
+                          compiler: percent(now.l2_gas, between),
+                        }
+                      : {}),
+                  },
+                }
+              : {}),
+          }
+        }),
+        note: `Estimated L2 gas for each Foundry test, setup and checks included, without network fees. The same ${size.toLocaleString("en-GB")} tests are measured on every commit, of ${latest.totals.tests.toLocaleString("en-GB")} in the library now.${hidden > 0 ? ` ${String(hidden)} commits that changed none of them are left out.` : ""} A few large tests lead the mean, so read it with the median. ${context[id] ?? ""}`.trim(),
       }),
-      note: `Estimated L2 gas for each Foundry test, harness included, with fuzzer seed 424242. All 1,474 tests pass in every run. Gas also depends on the tools: the prices of Starknet, how Foundry counts a test, and the compiler. So the baseline is the original code on the same tools as the changes, and a run on other tools starts a new line. The mean leans on a few large stress tests, so read it with the median. Only ${parts.length} of the ${tested.length} packages with tests are shown apart, and the whole library holds them all.`,
-    })
-  const [whole, ...more] = [
-    series("all", "Whole library", (entry) => entry.totals),
-    ...parts.map((name) =>
-      series(`alexandria_${name}`, name === "btc" ? "BTC" : capital(name), (entry) => {
-        return entry.packages[`alexandria_${name}`]
-      }),
-    ),
-  ]
+    ]
+  }
+  const [whole, ...more] = Object.entries(groups).flatMap(series)
   return { ...whole, more }
+}
+
+function refreshMath() {
+  const { raw, data } = alexandria()
+  const result = mathRuns(JSON.parse(raw), data)
+  const dir = new URL("src/data/content/gas/", web)
+  writeFileSync(new URL("math.json", dir), raw)
+  writeFileSync(new URL("math-cohorts.json", dir), JSON.stringify(data, null, 2) + "\n")
+  return result
 }
 
 /** The newest history of a public repository, kept beside the site's other data. */
@@ -564,7 +738,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     rv64: () => ethereumRuns(read("src/data/content/stwo-ethereum/board.json")),
     cairo: cairoRuns,
     clob: async () => clobRuns(await gasHistory("clob", "teddyjfpender/cairo-clob")),
-    math: async () => mathRuns(await gasHistory("math", "teddyjfpender/alexandria")),
+    math: refreshMath,
     node: () => nodeRuns(read("src/data/content/node.json")),
     hairy: gateRuns,
     lean: () => atlasNote(atlasFile()),

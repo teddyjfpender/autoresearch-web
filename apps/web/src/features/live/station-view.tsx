@@ -9,15 +9,12 @@ import { stopOn } from "@/features/console/map-spec"
 import { AgentPanel, Rounds, StationFrame } from "@/features/console/station-frame"
 import type { StationProgress } from "@/lib/stack-manifest"
 import { station } from "@/lib/station"
-import measures from "../../../public/games/measures.json"
 import { agentPrompt } from "./agent-prompt"
 import { GAMES_MAP } from "./games-map"
+import { GaugeChart, GaugeNote, GaugePick, GaugeTable, useGauges } from "./gauge"
 import { firstPoint, History, pointAt } from "./history"
 import type { Settings, Stage } from "./stage"
 import { TimeChart } from "./time-chart"
-
-const REPLAYS: Readonly<Record<string, readonly (readonly (number | null)[])[]>> = measures
-const FIGURES = new Set(Object.keys(measures))
 
 const reading = (value: number | null | undefined, unit: string) =>
   value == null ? "–" : `${value.toLocaleString("en-GB").replace("-", "−")} ${unit}`
@@ -53,13 +50,15 @@ export function StationView({
   const { metric, task } = station(id)
   const { rounds = [], chart, levels, history, note } = progress
   const live = progress.live === true
+  const gauges = useGauges(progress)
+  const measured = gauges.gauges.length > 0
   const rootRef = useRef<HTMLDivElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
-  const linesRef = useRef<readonly (readonly (number | null)[])[]>(REPLAYS[id] ?? [])
+  const linesRef = useRef<readonly (readonly (number | null)[])[]>([])
   const [stage, setStage] = useState<Stage | null>(null)
   const [failed, setFailed] = useState(false)
   const [seed, setSeed] = useState(11)
-  const [lines, setLines] = useState(REPLAYS[id] ?? [])
+  const [lines, setLines] = useState<readonly (readonly (number | null)[])[]>([])
   const [point, setPoint] = useState(() => (history === undefined ? 0 : firstPoint(history)))
   const [settings, setSettings] = useState<Settings>({
     version: Math.max(0, rounds.length - 1),
@@ -196,7 +195,7 @@ export function StationView({
                       change({ inspect: !settings.inspect })
                     }}
                   >
-                    {FIGURES.has(id) ? "Pivots" : "Wireframe"}
+                    Wireframe
                   </button>
                 )}
                 {levels?.map((level, index) => (
@@ -270,12 +269,18 @@ export function StationView({
               }}
             />
           )}
-          {chart !== undefined || history !== undefined ? null : live ? (
+          {measured ? (
+            <>
+              <GaugePick view={gauges} />
+              <GaugeChart view={gauges} />
+              <GaugeTable view={gauges} />
+            </>
+          ) : chart !== undefined || history !== undefined ? null : live ? (
             <p className="note">Nothing measured yet. {metric}</p>
           ) : (
             <EmptyChart metric={metric} task={task} />
           )}
-          {live ? null : <p className="note">{note}</p>}
+          {live || measured ? null : <p className="note">{note}</p>}
         </>
       }
       aside={
@@ -284,6 +289,7 @@ export function StationView({
             summary="The goal, what has been tried, every figure and the rules, in one message."
             prompt={agentPrompt(id, progress)}
           />
+          {measured ? <GaugeNote view={gauges} /> : null}
           {rounds.length === 0 ? null : (
             <Rounds
               rounds={rounds}

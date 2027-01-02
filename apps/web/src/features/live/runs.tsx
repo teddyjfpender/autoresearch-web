@@ -65,18 +65,34 @@ export function RunsChart({ runs: { all, shown, series, point, setPoint, show } 
   return (
     <>
       <div className="stage-tools runs-pick">
-        {all.map(({ label }, index) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={index === shown}
-            onClick={() => {
-              show(index)
+        {all.length > 6 ? (
+          <select
+            aria-label="Benchmark group"
+            value={shown}
+            onChange={(event) => {
+              show(Number(event.target.value))
             }}
           >
-            {label}
-          </button>
-        ))}
+            {all.map(({ id, label }, index) => (
+              <option key={id ?? label} value={index}>
+                {label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          all.map(({ label }, index) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={index === shown}
+              onClick={() => {
+                show(index)
+              }}
+            >
+              {label}
+            </button>
+          ))
+        )}
         <p>
           {history.each === undefined
             ? `Best so far${best.run?.diagnostic === true ? ", diagnostic" : ""}`
@@ -141,6 +157,7 @@ export function RunsTable({ runs: { all, series, point, setPoint } }: { runs: Ru
     <div
       className="runs"
       data-gas={gas ? "" : undefined}
+      data-long={most > 8 ? "" : undefined}
       style={{ "--rows": most } as CSSProperties}
     >
       <table>

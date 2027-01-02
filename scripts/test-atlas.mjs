@@ -217,24 +217,50 @@ test("The VM and Blockifier runs match their kept copy, and name their baseline 
 })
 test("The math library is compared with its original code on the same tools", () => {
   const kept = readFileSync(new URL("../src/data/content/gas/math.json", root), "utf8")
-  const [older, ...commits] = Object.values(JSON.parse(kept))
-  const versions = ({ versions }) => JSON.stringify(versions)
-  const close = (a, b, what) => assert.ok(Math.abs(a - b) < 0.002, what)
+  const [older, ...commits] = Object.entries(JSON.parse(kept))
+  const { cohorts, pairs } = JSON.parse(
+    readFileSync(new URL("../src/data/content/gas/math-cohorts.json", root), "utf8"),
+  )
   const { math } = manifest.progress
-  assert.notEqual(versions(older), versions(commits[0]))
+  const first = commits[0][1]
+  assert.notDeepEqual(older[1].versions, first.versions)
+  for (const [key, entry] of commits) {
+    assert.deepEqual(entry.versions, first.versions)
+    const fixed = cohorts[key].groups.all
+    assert.equal(fixed.tests, first.totals.tests)
+    assert.ok(fixed.l2_gas <= entry.totals.l2_gas)
+    assert.equal(cohorts[key].sha256, entry.sha256)
+  }
+  assert.equal(cohorts[commits[0][0]].groups.all.l2_gas, first.totals.l2_gas)
   for (const series of [math, ...math.more]) {
     const { rounds, history } = series
-    const totals = (entry) => (series.id === "all" ? entry.totals : entry.packages[series.id])
-    const gas = commits.map((entry) => totals(entry).l2_gas)
-    assert.equal(rounds.length, commits.length)
+    const every = commits.map(([k]) => cohorts[k].groups[series.id]).filter(Boolean)
+    // A commit has a row exactly when it moved one of these tests.
+    const moved = ({ matched }) => matched.cheaper + matched.dearer > 0
+    const stats = every.filter((r, i) => i === 0 || moved(r))
+    assert.equal(rounds.length, stats.length)
+    assert.equal(new Set(rounds.map(({ name }) => name)).size, rounds.length)
+    assert.ok(every.every((r) => r.tests === every[0].tests))
     assert.equal(new Set(history.tools).size, 1)
-    assert.equal(new Set(commits.map(versions)).size, 1)
     assert.equal(rounds[0].gas.versus, undefined)
-    close(codeChange(series), (gas.at(-1) / gas[0] - 1) * 100, series.id)
-    // The reading on older tools is not drawn, but it is still told.
-    const before = (totals(older).l2_gas / totals(older).tests / 1e6).toFixed(3)
-    assert.ok(describeGas(rounds[0], history).includes(`the same code read ${before} M`), series.id)
+    for (const [i, r] of stats.entries()) {
+      assert.equal(history.points[i][1], Number((r.l2_gas / r.tests / 1e6).toFixed(6)))
+      if (i > 0) assert.equal(rounds[i].gas.versus.of, r.tests)
+    }
+    const actual = (every.at(-1).l2_gas / every[0].l2_gas - 1) * 100
+    assert.ok(Math.abs(codeChange(series) - actual) < 0.005, series.id)
+    const old = cohorts[older[0]].groups[series.id]
+    if (old)
+      assert.ok(
+        describeGas(rounds[0], history).includes(
+          `the same code read ${(old.l2_gas / old.tests / 1e6).toFixed(3)} M`,
+        ),
+        series.id,
+      )
   }
+  const last = pairs[commits.at(-1)[0]]
+  for (const name of ["striped", "uniform", "bridge", "banner", "reverse", "refresh"])
+    assert.ok(Object.keys(last[name]).length >= 2)
   // A change too small for one decimal is still not nothing.
   assert.equal(share(-0.04), "−0.04%")
   // The importer refuses a commit that changes tools without saying that the code is the same.
@@ -302,9 +328,20 @@ test("Each Ethereum run keeps its 15 block times, and an interval and change tha
 })
 test("Every game station shows what has changed, and every live one has its files", () => {
   assert.deepEqual(Object.keys(games.progress).toSorted(), Object.keys(games.nodes).toSorted())
-  const measures = read("games/measures.json")
-  for (const [id, { rounds, history, live, chart, note }] of Object.entries(games.progress)) {
-    assert.ok(note.length > 0 && (rounds ?? history.points).length > 0, id)
+  for (const [id, { rounds, history, live, gauges, note }] of Object.entries(games.progress)) {
+    assert.ok(note.length > 0 && (gauges ?? rounds ?? history.points).length > 0, id)
+    for (const { runs, title } of gauges ?? []) {
+      assert.ok(runs.length > 1 && runs[0].state === "Starting point", title)
+      assert.ok(
+        runs.every(({ at }, index) => index === 0 || at >= runs[index - 1].at),
+        title,
+      )
+      assert.ok(
+        runs.every(({ against }, index) => (against === undefined) === (index === 0)),
+        title,
+      )
+      assert.equal(new Set(runs.map(({ name }) => name)).size, runs.length, title)
+    }
     assert.ok(live !== true || rounds.length > 1, id)
     for (const { name, change } of rounds ?? []) assert.ok(name.length > 0 && change.length > 0, id)
     if (history !== undefined) {
@@ -319,14 +356,10 @@ test("Every game station shows what has changed, and every live one has its file
       for (const { at } of rounds ?? [])
         assert.ok(at === undefined || points.some(([date]) => date === at), id)
     }
-    if (measures[id] === undefined) continue
-    assert.ok(chart.title.length > 0, id)
-    assert.equal(measures[id].length, rounds.length, id)
-    assert.equal(new Set(measures[id].map((line) => line.length)).size, 1, id)
   }
 })
 test("Packed models open, and their arrays fit", () => {
-  for (const name of ["courier", "pine", "cottage", "debris"]) {
+  for (const name of ["pine", "cottage", "debris"]) {
     const data = gunzipSync(readFileSync(new URL(`games/${name}.bin`, root)))
     const length = data.readUInt32LE(0)
     const { arrays } = JSON.parse(data.subarray(4, 4 + length).toString())

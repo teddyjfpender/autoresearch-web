@@ -9,6 +9,8 @@ const SITES = {
   gaming: Object.keys(games.nodes),
 }
 
+const GONE = "contact|pose|hands|swing|daylight|muzzle|trail"
+
 const config: NextConfig = {
   rewrites() {
     return Promise.resolve({
@@ -48,6 +50,14 @@ const config: NextConfig = {
       // Files keep their place under /games, and each has a dot in its name.
       { source: "/games/:station([a-z0-9-]+)", destination: "/gaming/:station", permanent: true },
       { source: "/games", destination: "/gaming", permanent: true },
+      // Stations that the gaming map no longer has.
+      { source: `/gaming/:station(${GONE})`, destination: "/gaming", permanent: false },
+      {
+        source: `/:station(${GONE})`,
+        has: [{ type: "host", value: "gaming[.]autoresearch[.]fun" }],
+        destination: "/",
+        permanent: false,
+      },
     ]),
 }
 
