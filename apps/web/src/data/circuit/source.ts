@@ -3,6 +3,8 @@ import "server-only"
 import { cache } from "react"
 import { z } from "zod"
 
+import { getRepoHead } from "../repo-head"
+
 import sourcesJson from "../content/circuit-sources.json"
 import { parseLedger } from "./ledger"
 import {
@@ -18,12 +20,7 @@ import {
 } from "./schema"
 
 const REVALIDATE_SECONDS = 300
-const REF_REVALIDATE_SECONDS = 60
 const SOURCES_PATH = "data/site/sources.json"
-const commitSchema = z.object({
-  sha: z.string().regex(/^[0-9a-f]{40}$/),
-  commit: z.object({ committer: z.object({ date: z.iso.datetime() }) }),
-})
 const repositories = z
   .object({ repositories: z.array(z.url()) })
   .parse(sourcesJson)
@@ -38,21 +35,7 @@ async function readRepository(url: string, name: string): Promise<CircuitChallen
   const token = process.env["GITHUB_READ_TOKEN"]
   const auth: Record<string, string> =
     token === undefined || token === "" ? {} : { Authorization: `Bearer ${token}` }
-  const refResponse = await fetch(`https://api.github.com/repos/${name}/commits/main`, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      ...auth,
-    },
-    next: { revalidate: REF_REVALIDATE_SECONDS },
-  })
-  if (!refResponse.ok) throw new Error(`${name} commit API: ${String(refResponse.status)}`)
-  const {
-    sha,
-    commit: {
-      committer: { date: repositoryDate },
-    },
-  } = commitSchema.parse(await refResponse.json())
+  const { sha, date: repositoryDate } = await getRepoHead(name)
   const read = async (path: string): Promise<string> => {
     const response = await fetch(`https://raw.githubusercontent.com/${name}/${sha}/${path}`, {
       headers: auth,

@@ -1,0 +1,84 @@
+/* An address that names a claim opens there, so the map is not shown first. */
+html[data-opening] .proofs .map {
+  visibility: hidden;
+}
+
+/* Nine parts and three tools share one row on a laptop. */
+.proofs .legend {
+  column-gap: 1.1rem;
+}
+@media (width >= 700px) {
+  /* The rings are as tall as the panel, so the drawing is narrower than it. The dots fill it all the
+     same, behind the legend and the caption. */
+  .proofs .map {
+    background: radial-gradient(circle at 2px 2px, var(--ar-line-strong) 1px, transparent 1.5px)
+      1.5rem 1.5rem / 18px 18px content-box;
+  }
+  .proofs .drawing rect {
+    display: none;
+  }
+  .proofs .legend,
+  .proofs .map > p {
+    background: var(--ar-bg-raised);
+  }
+  /* Forty-eight stops share this map, so each is a little smaller than on the others. */
+  .proofs .route a {
+    transform: translate(-50%, -0.8cqw);
+    font-size: clamp(12px, 1.6cqw, 16px);
+  }
+  .proofs .route i {
+    width: 1.6cqw;
+    height: 1.6cqw;
+    border-width: 0.4cqw;
+  }
+  .proofs .route a[data-label] b {
+    top: 0.8cqw;
+    text-shadow:
+      0 0 2px var(--ar-bg-raised),
+      0 0 3px var(--ar-bg-raised),
+      0 0 4px var(--ar-bg-raised);
+  }
+}
+/* The caption stands in the corner beside the rings, which leaves them its height. */
+@media (min-width: 901px) {
+  .proofs .map > p {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    max-width: min(12.5rem, 16vw);
+  }
+  /* Its button stands under the words, clear of the rings. */
+  .proofs .console .map > p:has(> a) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .proofs .console .map > p > a {
+    white-space: nowrap;
+  }
+  .proofs .drawing {
+    width: min(100%, (var(--map-height) - 5.5rem) * var(--ratio));
+  }
+}
+/* Here the tools have a row of their own. */
+@media (min-width: 901px) and (max-width: 1190px) {
+  .proofs .drawing {
+    width: min(100%, (var(--map-height) - 7.25rem) * var(--ratio));
+  }
+}
+
+/* On a tablet the names would run into each other at the usual smallest size. */
+@media (width >= 700px) and (max-width: 900px) {
+  .proofs .route a {
+    font-size: 10.5px;
+  }
+}
+
+/* Where the viewer waits while the map is open. Its dialogs are shown from here. */
+.claim-shelf {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+}

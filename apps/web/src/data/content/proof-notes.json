@@ -1,0 +1,712 @@
+{
+  "hc/HairyCairoSpec.Math.Unsigned.add_spec": {
+    "idea": "The sum either reached the limit m or it did not. In each case the remainder is easy to write down, and simple arithmetic does the rest.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 1,
+        "text": "The statement. If a and b are both below m, then addMod gives a value and a carry that satisfy Sum. That means two things: the value is below m, and the value, plus m if the carry is set, is exactly a + b."
+      },
+      {
+        "from": 2,
+        "to": 2,
+        "text": "Two facts are needed. The first is a library fact: a remainder is below m when m is not zero, and “omega”, which settles whole-number arithmetic, sees that from a < m. The mark ?_ leaves the second fact for the lines below."
+      },
+      {
+        "from": 3,
+        "to": 3,
+        "text": "“simp only” rewrites the goal using just the facts listed. Here it opens addMod, so we can see the remainder (a + b) % m and the test m ≤ a + b."
+      },
+      {
+        "from": 4,
+        "to": 4,
+        "text": "The goal now contains an “if”. “split” makes two cases: the sum reached m, or it did not."
+      },
+      {
+        "from": 5,
+        "to": 7,
+        "text": "The sum reached m. Both inputs are below m, so taking m away once gives the remainder: with bytes, 251 + 6 = 257 leaves 1. “rw” replaces the remainder with a + b − m, and “omega” checks that adding m back gives a + b."
+      },
+      {
+        "from": 8,
+        "to": 8,
+        "text": "The sum stayed below m. Then the remainder is the sum itself and the carry adds 0, so both sides are the same. With bytes, 20 + 30 stays 50."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Math.Unsigned.Sum.unique": {
+    "idea": "Each answer has a carry that is on or off, so there are only four combinations. In each one, arithmetic either makes the two answers equal or shows that they cannot both be right.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 2,
+        "text": "The statement. r and s are two answers for the same m, a and b, and both satisfy Sum. The claim is that r and s are the same answer."
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "text": "“rcases” opens each answer into its two parts. r becomes a value v with a carry f, and s becomes a value w with a carry g."
+      },
+      {
+        "from": 5,
+        "to": 5,
+        "text": "“cases” tries both carries as off and on, and “<;>” runs the next tactic on every case. “simp” opens Sum, and “omega” finishes. If the carries match, then v = w; if they differ, one value would have to be at least m, which Sum forbids."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Source.Addition.possible_iff": {
+    "idea": "The two claims before this one do the work. One says that the computed sum is a right answer, and the other says that there is no second one.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 2,
+        "text": "The statement. An output o is possible for this input exactly when it is the encoded result of unsignedAdd. The model calls an output possible when it encodes some answer that satisfies Sum."
+      },
+      {
+        "from": 3,
+        "to": 3,
+        "text": "Name one fact for later. “law” says that the computed sum satisfies Sum. This is the claim “Carry bit”, used with the fact that both inputs fit in the chosen number of bits."
+      },
+      {
+        "from": 4,
+        "to": 4,
+        "text": "An “exactly when” claim has two directions. “constructor” splits them into two goals."
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "text": "First direction: suppose o is possible. “rintro” takes out the answer r that it encodes. By “Unique sum”, r must be the computed sum, so their encodings are equal too."
+      },
+      {
+        "from": 7,
+        "to": 7,
+        "text": "Second direction. Suppose o is the encoded sum. Then the computed sum is the answer we need, and “law” shows that it is a right one."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Sierra.felt252BinOp_det": {
+    "idea": "Any run of the operation must take branch 0 and give f of its two inputs. Two runs on the same inputs therefore use the same numbers and give the same output.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 1,
+        "text": "The statement. For any function f on two felts, the operation is deterministic: two runs on the same inputs take the same branch and give the same outputs."
+      },
+      {
+        "from": 2,
+        "to": 2,
+        "text": "Take two runs and open what each one says: the first has inputs x and y and output f x y, the second has inputs x' and y'. Each “rfl” uses an equation at once to replace one side by the other. The dash drops a fact about input types that is not needed."
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "text": "Both runs had the same input list, and h records that. “simp” turns this equation between lists into x = x' and y = y'. “obtain” then puts the same names in both runs."
+      },
+      {
+        "from": 5,
+        "to": 5,
+        "text": "Now the two branches are both 0 and the two outputs are both f x y. “rfl” closes a goal whose two sides are the same."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Core.Binding.sound": {
+    "idea": "There are only two kinds of binding: a constant, and an operation on two variables. Check each one by opening its definition. “Field operation” rules out any other result.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 5,
+        "text": "The statement. Suppose e and the operation sem are joined by a checked binding with value v. Then three things hold: the inputs have the right shape, e evaluates to v, and any result of the operation is on branch 0 with v as its only output."
+      },
+      {
+        "from": 6,
+        "to": 6,
+        "text": "h says how the binding was made. There are two ways to make one, so “cases” gives two cases."
+      },
+      {
+        "from": 7,
+        "to": 7,
+        "text": "A constant n. It takes no inputs, and evaluating it gives n as a felt, so the first two facts hold by definition. The third is read straight from the rule of the constant operation."
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "text": "An operation on two variables, whose values are found by hi and hj. The inputs are two single felts, which is the required shape, so the first fact holds. The marks ?_ leave the other two."
+      },
+      {
+        "from": 10,
+        "to": 10,
+        "text": "The source side: go through add, subtract and multiply. In each case “simp” looks up the two variables and works out the expression. The result is the value of the binding."
+      },
+      {
+        "from": 11,
+        "to": 12,
+        "text": "The Sierra side: take any result of the operation, on branch b with outputs outs. We already know one allowed result, which is branch 0 with the right value. “Field operation” says that two results on the same inputs agree, so this one is the same."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Core.Lowered.sound": {
+    "idea": "Follow the program one line at a time, by induction. Each binding can only produce the right value, so the rest of the program starts from the state that the source expects.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 4,
+        "text": "The statement. Lowered joins a Sierra path P, from line i, to a source expression e. Then the run never reaches an operation with badly typed inputs, and if it returns vs, e evaluates to some v and vs holds just that v."
+      },
+      {
+        "from": 5,
+        "to": 5,
+        "text": "“induction” follows the way the path was built. It is either a final return, or one binding and then a shorter path. In the second case we may assume the claim for the shorter path."
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "text": "The final return, first fact. A badly typed run needs an operation or a call at this line, but the line is a return. “simp_all” finds the clash in every case."
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "text": "The final return, second fact. The only run that fits this line is the return itself. The variable it returns holds v, and the source variable also holds v, so the two agree."
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "text": "One binding and then the rest. ih is the assumption about the rest. “One binding” supplies three facts for this line: its inputs are well typed (pre), the source gives v (ev), and no other result is possible (unique)."
+      },
+      {
+        "from": 15,
+        "to": 18,
+        "text": "Could the run be badly typed at this very line? The steps with “rw” and “cases” show that it reads the same operation and the same inputs. Those inputs are well typed, so this is a contradiction."
+      },
+      {
+        "from": 19,
+        "to": 25,
+        "text": "Could it be badly typed later? By “unique”, this line gave v on its only branch, so the run goes on in exactly the state that the shorter path describes. ih.1 says that nothing goes wrong there, and a run that needs a call does not fit this line."
+      },
+      {
+        "from": 26,
+        "to": 32,
+        "text": "Now suppose the run returns vs. In the same way, this line must have given v and moved on to the shorter path."
+      },
+      {
+        "from": 33,
+        "to": 35,
+        "text": "ih.2 gives the value of the rest of the expression and says that vs holds it. The source first computes v for the binding, then the body, which is how a “let” is evaluated. Any other kind of run does not fit this line."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Gas.Sound.credit": {
+    "idea": "There is no proof here. This is one condition in the definition of a sound ledger, Gas.Sound. Anyone who wants to use the gas theorems for a ledger must show that it holds.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 1,
+        "text": "For every line i and every state V, the credit that the ledger L records is at least 0. Credit is gas that was paid in advance. Later proofs use this to drop the credit from a sum, because leaving out a number that is not negative cannot make the sum larger."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Gas.Sound.step": {
+    "idea": "The ledger’s conditions already describe one branch. The proof collects them, then looks at where the gas counter goes: there is none, it is left alone, or the operation gives back a new one.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 7,
+        "text": "What we are given. The ledger meets its conditions, and at line i the operation runs on vals and takes branch b to line t. Four amounts matter: the counter g, a reserve, prepaid credit, and a fixed allowance w for the line; “room” says that together they are below 2^64."
+      },
+      {
+        "from": 8,
+        "to": 15,
+        "text": "What we must show. The next line is still covered by the ledger and keeps its basic facts. And there is a new counter g', not negative, such that everything left after the step plus the cost of the branch is at most what there was before."
+      },
+      {
+        "from": 16,
+        "to": 19,
+        "text": "Read off what the ledger promises for this branch. Four of the facts we need are in that list, and “omega” makes one more: the cost is not negative, because it is the sum of two costs that are not. The mark ?_ leaves the rest."
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "text": "Two small preparations. “inputs” says that the operation read its arguments in an allowed state. “pins'” says that variables which must hold one fixed table value still hold it after the step."
+      },
+      {
+        "from": 22,
+        "to": 28,
+        "text": "“suffices” swaps the goal for a simpler one, without the credit, and shows that it is enough. The ledger promises that credit held after the step, plus credit used by it, is at most the credit before. Adding that gives the full claim."
+      },
+      {
+        "from": 29,
+        "to": 31,
+        "text": "“Moves” is the ledger’s rule for the counter. It depends on which variable, if any, holds the counter at line i. Open the rule and take the cases."
+      },
+      {
+        "from": 32,
+        "to": 38,
+        "text": "No variable holds a counter, so the counter is 0 before and after. The fee has to come out of the allowance, and the ledger promises that it fits. A reserve that is kept does not grow."
+      },
+      {
+        "from": 39,
+        "to": 42,
+        "text": "A variable x holds the counter. The rule allows two ways on. The operation does not touch x, or it takes x as an input and returns a new counter in y."
+      },
+      {
+        "from": 43,
+        "to": 49,
+        "text": "The operation does not touch x. The counter is the same after the step, so g' is g, and it is not negative because it is the value of a felt. The cost again fits in the allowance."
+      },
+      {
+        "from": 50,
+        "to": 58,
+        "text": "The operation takes the counter. Find the cell that x holds, and use “get_at” to show that it is the same cell as the operation’s input in slot a. Now the rule about that input can be used."
+      },
+      {
+        "from": 59,
+        "to": 64,
+        "text": "The rule “delta” gives the new counter and its bound, as long as the amounts are below 2^64, which “room” ensures. “resFlow” accounts for gas that moves into or out of the reserve. Then “omega” adds up the inequalities."
+      },
+      {
+        "from": 65,
+        "to": 65,
+        "text": "One case is left: x does not hold a single cell. Then there would be no counter value at all, but lv says that it is g. This is impossible."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Gas.Costed.of_returns": {
+    "idea": "Follow the run from start to end and add up the cost on the way. Each kind of step has a rule that says what its cost is.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 3,
+        "text": "The statement. If a run from line i returns vs, then there is a cost s for that same run. “Costed” is the same as “Returns”, with the cost written beside it."
+      },
+      {
+        "from": 4,
+        "to": 4,
+        "text": "“induction” goes through the ways a run can be built: a return, an operation, or a call. For the last two, we may assume that the runs inside already have a cost."
+      },
+      {
+        "from": 5,
+        "to": 5,
+        "text": "A return costs 0. The angle brackets give the cost and the reason together."
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "text": "An operation, then the rest of the run, whose cost s comes from ih. The rule adds the cost of the branch taken. The underscore lets Lean fill in that total."
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "text": "A call. There are two assumptions: one gives the cost of the function called, and the other the cost of what follows. The rule adds both of them and the fee of the call."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Gas.Sound.costed": {
+    "idea": "Follow the whole run by induction. “Single step” pays for each operation. For a call, the bound for the function called and the bound for the rest are added together.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 10,
+        "text": "The statement. Take a run that returns, with cost s: then s is not negative, and the counter returned, plus credit returned, plus s, is at most what we started with. The theorem counts credit, which the comment leaves out."
+      },
+      {
+        "from": 11,
+        "to": 11,
+        "text": "“induction” goes through the run. “generalizing g” matters: the counter changes at every step, so the assumption about the rest must hold for any starting counter."
+      },
+      {
+        "from": 12,
+        "to": 17,
+        "text": "A return. The cost is 0, the counter returned is g itself, and the credit returned is at most the credit held, so the bound holds. What is left is to show that g really is the value returned."
+      },
+      {
+        "from": 18,
+        "to": 22,
+        "text": "If no variable holds a counter, both the counter and the returned counter count as 0."
+      },
+      {
+        "from": 23,
+        "to": 30,
+        "text": "If x holds the counter, the ledger says in which position the return gives x back. So the value in that position is the same cell, and its number is g."
+      },
+      {
+        "from": 31,
+        "to": 33,
+        "text": "An operation, then the rest. “Single step” gives the new counter g' at the next line and says that what is left plus the fee fits in what we had."
+      },
+      {
+        "from": 34,
+        "to": 39,
+        "text": "Use the assumption ih for the rest of the run, after “omega” checks that it still has room below 2^64. Add the two bounds: what the first step left is what pays for the rest. The last line shows that the returned counter means the same seen from either line."
+      },
+      {
+        "from": 40,
+        "to": 44,
+        "text": "A call. Read off the ledger’s conditions for it: the caller sets aside k of its credit, and the function called can use the rest. “level_enter” says that the function starts with a counter ge, at most g."
+      },
+      {
+        "from": 45,
+        "to": 50,
+        "text": "Three small facts for the sums. The counter g and the caller’s reserve are not negative. The function called starts with no reserve."
+      },
+      {
+        "from": 51,
+        "to": 53,
+        "text": "Use the first assumption on the function called. Its cost sc, plus the counter and credit it returns, fits in what it was given."
+      },
+      {
+        "from": 54,
+        "to": 62,
+        "text": "Work out the caller’s counter g' after the call: still g if the function uses no counter, and the one it gave back if it does. In both cases the cost of the call is covered. That bound is g'b."
+      },
+      {
+        "from": 63,
+        "to": 69,
+        "text": "Use the second assumption on the rest of the caller. Adding the bounds for the call and for the rest gives the bound for the whole run. As before, the last line matches the returned counter seen from both lines."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Gas.Sound.returns": {
+    "idea": "Join the two claims before this one. The first gives the run a cost, and the second puts a limit on that cost.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 7,
+        "text": "What we are given. The ledger meets its conditions, and a run from line i returns vs, with nothing said about its cost. The other conditions are the same as in “Cost bound”."
+      },
+      {
+        "from": 8,
+        "to": 10,
+        "text": "What we must show. There is a cost s for this run, and it is not negative. There is also a returned counter, and that counter, plus credit returned, plus s, is at most what we started with."
+      },
+      {
+        "from": 11,
+        "to": 11,
+        "text": "“Cost witness” says that every run that returns has a cost. “obtain” takes out that cost s and the fact c that it belongs to this run."
+      },
+      {
+        "from": 12,
+        "to": 12,
+        "text": "Give s and c, and let “Cost bound” supply the rest. The names after S.costed pass on the conditions we were given."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Gas.Sound.reach": {
+    "idea": "Follow the run only as far as it got. Each operation uses “Single step”. A call that has already returned uses “Cost bound”, and a call still open is followed inside.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 11,
+        "text": "The statement. Stop a run at any point, at line j in state W: that line is still covered by the ledger, and the gas left there is at most the gas at the start, even if the run later panics or never ends. The theorem counts credit, which the comment leaves out."
+      },
+      {
+        "from": 12,
+        "to": 16,
+        "text": "A helper for later: a counter value is never negative. It is either 0, when there is no counter, or the number in a felt."
+      },
+      {
+        "from": 17,
+        "to": 18,
+        "text": "“induction” goes through the ways to stop. The first is to stop at once. Nothing has changed, so what we have is what we started with."
+      },
+      {
+        "from": 19,
+        "to": 25,
+        "text": "An operation, then more steps. “Single step” gives the state after it, with at most the gas we had, and the assumption ih covers the steps that follow. “omega” joins the two bounds."
+      },
+      {
+        "from": 26,
+        "to": 31,
+        "text": "We stopped inside a function that has not returned. The ledger’s conditions for a call say that it starts with a counter ge, at most g, and with no reserve."
+      },
+      {
+        "from": 32,
+        "to": 34,
+        "text": "Use ih inside that function. What it holds at the stopping point is at most what it was given, and that is at most what the caller had."
+      },
+      {
+        "from": 35,
+        "to": 41,
+        "text": "The call has returned, and we stopped later in the caller. Read the same conditions for the call. This time “after” also says what credit the caller has when the call is done."
+      },
+      {
+        "from": 42,
+        "to": 45,
+        "text": "That call is a finished run. So “Cost witness” gives it a cost, and “Cost bound” limits the cost and what it gives back."
+      },
+      {
+        "from": 46,
+        "to": 54,
+        "text": "Work out the caller’s counter g' after the call. It is the old one if the function uses no counter, and the returned one if it does. Either way, g'b says that the call spent no more than it was given."
+      },
+      {
+        "from": 55,
+        "to": 59,
+        "text": "Use ih for the steps after the call, then add the bounds. The reserve did not grow, so the total at the stopping point is still at most the total at the start."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Same.equals_sound": {
+    "idea": "Compare the two lists one item at a time. The checker accepted the first pair and the rest, so each pair has equal values and so do the lists.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 2,
+        "text": "The statement. ks is what the checker knows, and h says that it is true. If the checker accepts the lists as and bs as equal, then working out every expression (“map” does this to each item) gives the same list of values."
+      },
+      {
+        "from": 3,
+        "to": 3,
+        "text": "Both lists are empty. Their values are two empty lists, which are equal."
+      },
+      {
+        "from": 4,
+        "to": 6,
+        "text": "Each list has a first item and a rest, and the checker accepted both parts. The first items have equal values by “equal_sound”. For the rest, the theorem uses itself on shorter lists, which is induction written as a recursive function."
+      },
+      {
+        "from": 7,
+        "to": 7,
+        "text": "One list ended before the other. The checker says false here, so the assumption that it said true cannot hold. “cases” closes the goal."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Same.claims_sound": {
+    "idea": "Rewrite each claimed fact in the old names. The checker then either found it among the facts it had, or worked it out from them.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 2,
+        "text": "The statement. The facts in ks hold now, and the checker accepted the list “claimed” for the move g. Then every claimed fact holds when each new name stands for the expression that g gives it; the end of line 2 picks one such fact, x."
+      },
+      {
+        "from": 3,
+        "to": 3,
+        "text": "A fact about new names can be checked in the old ones. Putting the expressions in first and then working out the value gives the same as working it out with the new names."
+      },
+      {
+        "from": 4,
+        "to": 4,
+        "text": "The checker has two ways to say yes, so there are two cases."
+      },
+      {
+        "from": 5,
+        "to": 7,
+        "text": "The quick way. The names did not change, and the claimed facts are all in the list we had. So x is an old fact, and hk says that it holds."
+      },
+      {
+        "from": 8,
+        "to": 10,
+        "text": "The full way. The checker went through every claimed fact, put in the old expressions, and worked out the number. “decide_sound” says that such an answer is right when the facts it used are true."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Same.binds_sound": {
+    "idea": "An operation’s results are either inputs passed on unchanged or values never seen before. Inputs keep their expressions, and each new value gets a new name that stands for it.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 5,
+        "text": "The statement. “binds” gives an expression for each result of an operation, and if the operation can really produce outs, then working out those expressions gives exactly outs. “small” says that the inputs only use old names, and “extend” makes the new names stand for the new values."
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "text": "A helper, “old”. Adding new names does not change what the inputs mean, because they only use names from before."
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "text": "Open the fact that the operation can produce outs. Then take a case for each kind of operation."
+      },
+      {
+        "from": 11,
+        "to": 13,
+        "text": "Three kinds are quick. “binds” never accepts a “sure” operation, so that case cannot occur. For a system call and for a dictionary squash, every result gets a new name, and “news_sound” covers that."
+      },
+      {
+        "from": 14,
+        "to": 19,
+        "text": "A gas withdrawal. Whether there is enough gas or not, it returns its first two inputs as they were. So their old expressions are still right."
+      },
+      {
+        "from": 20,
+        "to": 25,
+        "text": "A refund returns all its inputs unchanged, so the same helper settles it."
+      },
+      {
+        "from": 26,
+        "to": 32,
+        "text": "Any other operation. It has k inputs that are passed through, and “binds” checks that there are at least k inputs. Open the model to see what it allows."
+      },
+      {
+        "from": 33,
+        "to": 40,
+        "text": "Show that the real outputs start with the first k inputs, and call the remaining ones ys. This is true for the reference prover’s result and for any other result that a verifier accepts."
+      },
+      {
+        "from": 41,
+        "to": 43,
+        "text": "Write the list of expressions in the same two parts: first the k inputs, then the new names. To show that two lists are equal, compare them at each position i."
+      },
+      {
+        "from": 44,
+        "to": 46,
+        "text": "Position i is among the first k. Both sides give the same input."
+      },
+      {
+        "from": 47,
+        "to": 54,
+        "text": "Position i is after them but still inside the list. The expression there is the new name for position i, and “extend” makes it stand for output i."
+      },
+      {
+        "from": 55,
+        "to": 56,
+        "text": "Past the end, both lists have nothing. Line 56 is the case with fewer than k inputs, where “binds” gives no answer, so it cannot occur."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Same.fits_sound": {
+    "idea": "The checker’s yes is a list of facts about one node of the graph. Turn each into a fact about the real states, and together they are the relation.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 5,
+        "text": "The statement. “fits” is a check on a move g to a node of the graph. If it passes, and both real states match their symbolic descriptions (open calls in s and s', known facts in hk, variables in v and v'), then the two states are related at that node."
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "text": "Open the check. It first looks up the node, so there are two cases: the node exists or it does not."
+      },
+      {
+        "from": 8,
+        "to": 10,
+        "text": "The node m exists. Its check says that it is about these two lines and these open calls. It also says that what it claims about old variables, new variables and known facts passed: h1, h2 and h3."
+      },
+      {
+        "from": 11,
+        "to": 15,
+        "text": "A helper, “places”, for the variables of either program. If the checker accepted the claims about variables, they are true. This part is the quick way: no names changed, and each claim was already in our list."
+      },
+      {
+        "from": 16,
+        "to": 20,
+        "text": "The full way. For each claim, the checker found what we knew about that variable and accepted the two expressions as equal, so the real value is the claimed one. If the variable was not found, the check would have failed."
+      },
+      {
+        "from": 21,
+        "to": 23,
+        "text": "Now build the relation: the node, what its names stand for, and the facts about both states. “places” is used once for each program, and “Carry facts” covers the known facts."
+      },
+      {
+        "from": 24,
+        "to": 24,
+        "text": "No such node. The check is then false, but we were told that it passed, so this case cannot occur."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Same.steps": {
+    "idea": "Each node of the graph proposes one kind of next move, and there are five kinds. For each kind, turn the passed check into a move of the real programs.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 5,
+        "text": "The statement. If every node passes its check, then from any related pair of states there is a next move, either to another related pair or a return with matching results. The two functions at the end are ranks, which fall when one program moves alone, so that cannot go on for ever. The “True” means that nothing is claimed about gas."
+      },
+      {
+        "from": 6,
+        "to": 12,
+        "text": "Take a related pair at node c. Every node passed, so this one did too. Its tag says which move it proposes, and “split” gives the five cases."
+      },
+      {
+        "from": 13,
+        "to": 26,
+        "text": "Case 1: both programs run the same operation. Read the check, open both states, and work out the operation’s inputs on each side. The checker accepted them as equal, so by “Equal values” both programs pass the same inputs."
+      },
+      {
+        "from": 27,
+        "to": 32,
+        "text": "The two operations mean the same thing: they are the same declaration, or both are gas withdrawals. So one “op” move covers both programs. We still have to treat each branch b and every result outs that it can give."
+      },
+      {
+        "from": 33,
+        "to": 45,
+        "text": "Branch b exists. Pull out its own check, which names the next node and says that both sides bind the same number of results."
+      },
+      {
+        "from": 46,
+        "to": 53,
+        "text": "Show that the states after the branch fit that node. “Bindings” says that the new expressions stand for the real results, and “Match states” then gives the relation. Line 53 is a check that failed, which cannot occur."
+      },
+      {
+        "from": 54,
+        "to": 58,
+        "text": "Branch b does not exist. The programs have the same number of branches, so it is missing on both sides, which the move allows. The last two lines are nodes that do not fit the programs, and those fail the check."
+      },
+      {
+        "from": 59,
+        "to": 76,
+        "text": "Case 2: both programs call a function. Work out the arguments on each side. “Match states” shows that the two functions start as a related pair."
+      },
+      {
+        "from": 77,
+        "to": 87,
+        "text": "Still the call. For each way that the two functions can return, the node names where the callers go on. “resumes_sound” shows that the callers are a related pair again, now with the results in place."
+      },
+      {
+        "from": 88,
+        "to": 102,
+        "text": "Case 3: both programs return. Read the returned values on each side. The check says that neither program has a call open that the other does not, so both go back to callers that they share."
+      },
+      {
+        "from": 103,
+        "to": 114,
+        "text": "Show that the returned values are one of the ways the graph lists for this function. “Equal values” does this for the old and the new results, and “Carry facts” for what is known about them."
+      },
+      {
+        "from": 115,
+        "to": 127,
+        "text": "Case 4: only the old program moves. “alone_sound” says that one of the outcomes the checker listed is what really happens. Take the check for that outcome."
+      },
+      {
+        "from": 128,
+        "to": 136,
+        "text": "The rank of the next node is lower, so these lone moves must stop. The new program stands still, and “Match states” relates its state to the old program’s new one. The move is a plain silent step or a gas refund, and each has its own rule."
+      },
+      {
+        "from": 137,
+        "to": 158,
+        "text": "Case 5: only the new program moves. This is case 4 with the two sides exchanged, and it uses the second rank."
+      }
+    ]
+  },
+  "hc/HairyCairoSpec.Same.accepted": {
+    "idea": "“Paired steps” keeps the two programs together from one related pair to the next. What is left is to show that they start as a related pair and return equal values.",
+    "steps": [
+      {
+        "from": 1,
+        "to": 6,
+        "text": "The statement. If the checker accepts the graph for two functions, and replies from outside have the shapes that were declared, then the two are alike. They can show the same requests, answers, failed withdrawals and endings, and gas is not compared."
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "text": "Open the check. It gives the facts about the start: the same number of parameters, no parameter listed twice, a first node that fits, and equal results. hn says that every node of the graph passed."
+      },
+      {
+        "from": 9,
+        "to": 9,
+        "text": "A general theorem, “Steps.alike”, turns moving in step into being alike. “Paired steps” supplies the moves. It leaves two things to show, one at each end of the run."
+      },
+      {
+        "from": 10,
+        "to": 13,
+        "text": "The end. Every way of returning in the first node lists the same expressions for both programs. The same expressions have the same values, so the results are equal."
+      },
+      {
+        "from": 14,
+        "to": 16,
+        "text": "The start. Each argument gets a new name that stands for its value; both functions get the same arguments, and no calls are open. “Match states” then says that the two start as a related pair."
+      }
+    ]
+  }
+}

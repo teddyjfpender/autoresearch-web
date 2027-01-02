@@ -1,0 +1,5290 @@
+{
+  "a4600c47bece7d35e291d1041d45b802ace5ae44": {
+    "committed_at": "2026-12-31T16:27:20-05:00",
+    "scarb": "scarb 2.22.0",
+    "workloads_sha256": "014201f66bc49fa0caf8ba082b1492e7132eb0a73cc097cc5b742ee72d87edfc",
+    "stages": {
+      "baseline": {
+        "sha256": "4c4e58a31135055be1295ce434f7f6ccd860cdc8b90cda8e57435da17505f7c2",
+        "class_hash": "0x009a2092e56bf000ca9e02db12ca3d0192b4312b38f5cb114cdbf7b5e1e6d6cb",
+        "bytes": 1495585,
+        "sierra_felts": 26288,
+        "stock_words": 65871,
+        "scenarios": {
+          "book": {
+            "calls": 67,
+            "panics": 0,
+            "gas": 43868010,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 197912,
+            "gas_p95": 2754079,
+            "gas_max": 3275363,
+            "cheaper": 0,
+            "tied": 67,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 176163,
+            "memory_holes": 35971,
+            "syscalls": {
+              "EmitEvent": 30,
+              "GetExecutionInfo": 38,
+              "StorageRead": 764,
+              "StorageWrite": 368
+            },
+            "builtins": {
+              "bitwise_builtin": 1181,
+              "pedersen_builtin": 454,
+              "poseidon_builtin": 737,
+              "range_check_builtin": 31797
+            }
+          },
+          "fifo": {
+            "calls": 290,
+            "panics": 0,
+            "gas": 381582218,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 876322,
+            "gas_p95": 2907146,
+            "gas_max": 2966964,
+            "cheaper": 0,
+            "tied": 290,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1532290,
+            "memory_holes": 270754,
+            "syscalls": {
+              "EmitEvent": 281,
+              "GetExecutionInfo": 350,
+              "StorageRead": 6784,
+              "StorageWrite": 3500
+            },
+            "builtins": {
+              "bitwise_builtin": 13436,
+              "pedersen_builtin": 4855,
+              "poseidon_builtin": 7300,
+              "range_check_builtin": 244528
+            }
+          },
+          "levels": {
+            "calls": 130,
+            "panics": 0,
+            "gas": 146685996,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 490422,
+            "gas_p95": 2481581,
+            "gas_max": 2872198,
+            "cheaper": 0,
+            "tied": 130,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 588480,
+            "memory_holes": 125940,
+            "syscalls": {
+              "EmitEvent": 103,
+              "GetExecutionInfo": 141,
+              "StorageRead": 2432,
+              "StorageWrite": 1283
+            },
+            "builtins": {
+              "bitwise_builtin": 3752,
+              "pedersen_builtin": 1647,
+              "poseidon_builtin": 2240,
+              "range_check_builtin": 108818
+            }
+          },
+          "mixed": {
+            "calls": 922,
+            "panics": 0,
+            "gas": 1555277610,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 1817063,
+            "gas_p95": 2857147,
+            "gas_max": 2937445,
+            "cheaper": 0,
+            "tied": 922,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 6407866,
+            "memory_holes": 1395984,
+            "syscalls": {
+              "EmitEvent": 1110,
+              "GetExecutionInfo": 1423,
+              "StorageRead": 25691,
+              "StorageWrite": 12593
+            },
+            "builtins": {
+              "bitwise_builtin": 49763,
+              "pedersen_builtin": 17746,
+              "poseidon_builtin": 24601,
+              "range_check_builtin": 1097152
+            }
+          },
+          "rollback": {
+            "calls": 18,
+            "panics": 3,
+            "gas": 11201966,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 131592,
+            "gas_p95": 2700109,
+            "gas_max": 2700109,
+            "cheaper": 0,
+            "tied": 18,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 28489,
+            "memory_holes": 3392,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 10,
+              "StorageRead": 158,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "bitwise_builtin": 232,
+              "pedersen_builtin": 82,
+              "poseidon_builtin": 164,
+              "range_check_builtin": 4372
+            }
+          },
+          "trade": {
+            "calls": 46,
+            "panics": 0,
+            "gas": 47476780,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 262802,
+            "gas_p95": 2519668,
+            "gas_max": 2879094,
+            "cheaper": 0,
+            "tied": 46,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 190189,
+            "memory_holes": 43138,
+            "syscalls": {
+              "EmitEvent": 33,
+              "GetExecutionInfo": 43,
+              "StorageRead": 766,
+              "StorageWrite": 410
+            },
+            "builtins": {
+              "bitwise_builtin": 1166,
+              "pedersen_builtin": 493,
+              "poseidon_builtin": 712,
+              "range_check_builtin": 35538
+            }
+          }
+        },
+        "total": {
+          "calls": 1473,
+          "panics": 3,
+          "gas": 2186092580,
+          "gas_saved": 0,
+          "saved_pct": 0.0,
+          "gas_min": 18480,
+          "gas_median_low": 1692753,
+          "gas_p95": 2859253,
+          "gas_max": 3275363,
+          "cheaper": 0,
+          "tied": 1473,
+          "dearer": 0,
+          "worst_increase": 0,
+          "steps": 8923477,
+          "memory_holes": 1875179,
+          "syscalls": {
+            "EmitEvent": 1564,
+            "GetExecutionInfo": 2005,
+            "StorageRead": 36595,
+            "StorageWrite": 18238
+          },
+          "builtins": {
+            "bitwise_builtin": 69530,
+            "pedersen_builtin": 25277,
+            "poseidon_builtin": 35754,
+            "range_check_builtin": 1522205
+          }
+        },
+        "entries": {
+          "all_orders_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 526982,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 526982,
+            "gas_median_low": 526982,
+            "gas_p95": 526982,
+            "gas_max": 526982,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 2683,
+            "memory_holes": 87,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "bitwise_builtin": 20,
+              "pedersen_builtin": 5,
+              "poseidon_builtin": 12,
+              "range_check_builtin": 477
+            }
+          },
+          "all_tokens_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 54230,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 54230,
+            "gas_median_low": 54230,
+            "gas_p95": 54230,
+            "gas_max": 54230,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 192,
+            "memory_holes": 23,
+            "syscalls": {
+              "StorageRead": 2
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 13
+            }
+          },
+          "balance_of": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 261840,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 43640,
+            "gas_median_low": 43640,
+            "gas_p95": 43640,
+            "gas_max": 43640,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 534,
+            "memory_holes": 132,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "pedersen_builtin": 6,
+              "range_check_builtin": 54
+            }
+          },
+          "cancel": {
+            "calls": 64,
+            "panics": 1,
+            "gas": 156825953,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 1605564,
+            "gas_median_low": 2700109,
+            "gas_p95": 2933998,
+            "gas_max": 3275363,
+            "cheaper": 0,
+            "tied": 64,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 679605,
+            "memory_holes": 94207,
+            "syscalls": {
+              "EmitEvent": 101,
+              "GetExecutionInfo": 128,
+              "StorageRead": 2861,
+              "StorageWrite": 1281
+            },
+            "builtins": {
+              "bitwise_builtin": 5947,
+              "pedersen_builtin": 1776,
+              "poseidon_builtin": 3307,
+              "range_check_builtin": 113020
+            }
+          },
+          "claim": {
+            "calls": 341,
+            "panics": 0,
+            "gas": 918226463,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 1639511,
+            "gas_median_low": 2760917,
+            "gas_p95": 2899713,
+            "gas_max": 2937445,
+            "cheaper": 0,
+            "tied": 341,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 3173573,
+            "memory_holes": 1109468,
+            "syscalls": {
+              "EmitEvent": 668,
+              "GetExecutionInfo": 682,
+              "StorageRead": 15343,
+              "StorageWrite": 7802
+            },
+            "builtins": {
+              "bitwise_builtin": 25693,
+              "pedersen_builtin": 13640,
+              "poseidon_builtin": 9744,
+              "range_check_builtin": 529412
+            }
+          },
+          "constructor": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 2165904,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 360984,
+            "gas_median_low": 360984,
+            "gas_p95": 360984,
+            "gas_max": 360984,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 5514,
+            "memory_holes": 132,
+            "syscalls": {
+              "EmitEvent": 12,
+              "StorageRead": 6,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "pedersen_builtin": 18,
+              "poseidon_builtin": 24,
+              "range_check_builtin": 306
+            }
+          },
+          "default_provider": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "encode_book_key": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 166746,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 27791,
+            "gas_median_low": 27791,
+            "gas_p95": 27791,
+            "gas_max": 27791,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1278,
+            "memory_holes": 96,
+            "syscalls": {},
+            "builtins": {
+              "bitwise_builtin": 12,
+              "poseidon_builtin": 30,
+              "range_check_builtin": 120
+            }
+          },
+          "get_book_key": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 263224,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 131512,
+            "gas_median_low": 131512,
+            "gas_p95": 131712,
+            "gas_max": 131712,
+            "cheaper": 0,
+            "tied": 2,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1068,
+            "memory_holes": 80,
+            "syscalls": {
+              "StorageRead": 8
+            },
+            "builtins": {
+              "bitwise_builtin": 8,
+              "pedersen_builtin": 2,
+              "range_check_builtin": 202
+            }
+          },
+          "get_currency_delta": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 398320,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 66320,
+            "gas_median_low": 66320,
+            "gas_p95": 66520,
+            "gas_max": 66520,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 748,
+            "memory_holes": 84,
+            "syscalls": {
+              "StorageRead": 18
+            },
+            "builtins": {
+              "pedersen_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_depth": {
+            "calls": 129,
+            "panics": 0,
+            "gas": 26518118,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 197912,
+            "gas_median_low": 197912,
+            "gas_p95": 222822,
+            "gas_max": 222822,
+            "cheaper": 0,
+            "tied": 129,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 162917,
+            "memory_holes": 1161,
+            "syscalls": {
+              "StorageRead": 387
+            },
+            "builtins": {
+              "bitwise_builtin": 2322,
+              "pedersen_builtin": 129,
+              "poseidon_builtin": 1032,
+              "range_check_builtin": 27514
+            }
+          },
+          "get_highest": {
+            "calls": 30,
+            "panics": 0,
+            "gas": 7512270,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 250409,
+            "gas_median_low": 250409,
+            "gas_p95": 250409,
+            "gas_max": 250409,
+            "cheaper": 0,
+            "tied": 30,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 29476,
+            "memory_holes": 3760,
+            "syscalls": {
+              "StorageRead": 240
+            },
+            "builtins": {
+              "bitwise_builtin": 210,
+              "pedersen_builtin": 30,
+              "poseidon_builtin": 240,
+              "range_check_builtin": 5285
+            }
+          },
+          "get_lock": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 254652,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 42442,
+            "gas_median_low": 42442,
+            "gas_p95": 42442,
+            "gas_max": 42442,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 636,
+            "memory_holes": 108,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "poseidon_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_lock_data": {
+            "calls": 16,
+            "panics": 0,
+            "gas": 478016,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 29876,
+            "gas_median_low": 29876,
+            "gas_p95": 29876,
+            "gas_max": 29876,
+            "cheaper": 0,
+            "tied": 16,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1968,
+            "memory_holes": 336,
+            "syscalls": {
+              "StorageRead": 16
+            },
+            "builtins": {
+              "bitwise_builtin": 32,
+              "range_check_builtin": 288
+            }
+          },
+          "get_order": {
+            "calls": 374,
+            "panics": 0,
+            "gas": 300493058,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 410582,
+            "gas_median_low": 827412,
+            "gas_p95": 961030,
+            "gas_max": 1027326,
+            "cheaper": 0,
+            "tied": 374,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1863545,
+            "memory_holes": 53947,
+            "syscalls": {
+              "StorageRead": 4657
+            },
+            "builtins": {
+              "bitwise_builtin": 18400,
+              "pedersen_builtin": 374,
+              "poseidon_builtin": 7818,
+              "range_check_builtin": 344151
+            }
+          },
+          "is_empty": {
+            "calls": 11,
+            "panics": 0,
+            "gas": 565962,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 51442,
+            "gas_median_low": 51452,
+            "gas_p95": 51452,
+            "gas_max": 51452,
+            "cheaper": 0,
+            "tied": 11,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1683,
+            "memory_holes": 241,
+            "syscalls": {
+              "StorageRead": 22
+            },
+            "builtins": {
+              "pedersen_builtin": 11,
+              "poseidon_builtin": 22,
+              "range_check_builtin": 165
+            }
+          },
+          "is_opened": {
+            "calls": 12,
+            "panics": 0,
+            "gas": 1578444,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 131482,
+            "gas_median_low": 131482,
+            "gas_p95": 131592,
+            "gas_max": 131592,
+            "cheaper": 0,
+            "tied": 12,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 6438,
+            "memory_holes": 462,
+            "syscalls": {
+              "StorageRead": 48
+            },
+            "builtins": {
+              "bitwise_builtin": 48,
+              "pedersen_builtin": 12,
+              "range_check_builtin": 1224
+            }
+          },
+          "is_whitelisted": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 26040,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 26040,
+            "gas_median_low": 26040,
+            "gas_p95": 26040,
+            "gas_max": 26040,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 66,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 7
+            }
+          },
+          "make": {
+            "calls": 367,
+            "panics": 2,
+            "gas": 668513371,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 132208,
+            "gas_median_low": 1817063,
+            "gas_p95": 2043245,
+            "gas_max": 2953304,
+            "cheaper": 0,
+            "tied": 367,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 2543883,
+            "memory_holes": 499241,
+            "syscalls": {
+              "EmitEvent": 730,
+              "GetExecutionInfo": 1097,
+              "StorageRead": 11495,
+              "StorageWrite": 8571
+            },
+            "builtins": {
+              "bitwise_builtin": 13855,
+              "pedersen_builtin": 8763,
+              "poseidon_builtin": 12005,
+              "range_check_builtin": 412102
+            }
+          },
+          "max_less_than": {
+            "calls": 26,
+            "panics": 0,
+            "gas": 13566366,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 122570,
+            "gas_median_low": 419970,
+            "gas_p95": 1117868,
+            "gas_max": 1117868,
+            "cheaper": 0,
+            "tied": 26,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 89383,
+            "memory_holes": 4436,
+            "syscalls": {
+              "StorageRead": 156
+            },
+            "builtins": {
+              "bitwise_builtin": 290,
+              "pedersen_builtin": 26,
+              "poseidon_builtin": 156,
+              "range_check_builtin": 21208
+            }
+          },
+          "open": {
+            "calls": 7,
+            "panics": 0,
+            "gas": 2669499,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 381357,
+            "gas_median_low": 381357,
+            "gas_p95": 381357,
+            "gas_max": 381357,
+            "cheaper": 0,
+            "tied": 7,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 9829,
+            "memory_holes": 1148,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 7,
+              "StorageRead": 56,
+              "StorageWrite": 28
+            },
+            "builtins": {
+              "bitwise_builtin": 70,
+              "pedersen_builtin": 14,
+              "poseidon_builtin": 49,
+              "range_check_builtin": 1365
+            }
+          },
+          "owner": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "owner_of": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 32710,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 32710,
+            "gas_median_low": 32710,
+            "gas_p95": 32710,
+            "gas_max": 32710,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 90,
+            "memory_holes": 14,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 2,
+              "range_check_builtin": 9
+            }
+          },
+          "take": {
+            "calls": 45,
+            "panics": 0,
+            "gas": 84601492,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 1514518,
+            "gas_median_low": 1763724,
+            "gas_p95": 2507561,
+            "gas_max": 2605847,
+            "cheaper": 0,
+            "tied": 45,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 347621,
+            "memory_holes": 105919,
+            "syscalls": {
+              "EmitEvent": 45,
+              "GetExecutionInfo": 90,
+              "StorageRead": 1225,
+              "StorageWrite": 471
+            },
+            "builtins": {
+              "bitwise_builtin": 2623,
+              "pedersen_builtin": 450,
+              "poseidon_builtin": 1303,
+              "range_check_builtin": 65057
+            }
+          },
+          "token_owed": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 98800,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 49400,
+            "gas_median_low": 49400,
+            "gas_p95": 49400,
+            "gas_max": 49400,
+            "cheaper": 0,
+            "tied": 2,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 208,
+            "memory_holes": 44,
+            "syscalls": {
+              "StorageRead": 4
+            },
+            "builtins": {
+              "pedersen_builtin": 4,
+              "range_check_builtin": 24
+            }
+          },
+          "whitelist": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 72360,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 72360,
+            "gas_median_low": 72360,
+            "gas_p95": 72360,
+            "gas_max": 72360,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 143,
+            "memory_holes": 35,
+            "syscalls": {
+              "EmitEvent": 1,
+              "GetExecutionInfo": 1,
+              "StorageRead": 1,
+              "StorageWrite": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 10
+            }
+          }
+        }
+      },
+      "source": {
+        "sha256": "9328859994cd633edbeefb62e4cc0cfb5fed3797d6788bcffa02afff2b18489b",
+        "class_hash": "0x00d71b9e2ac51d8452dbaa3e458c1d678615fceba8e21233fd8b49e73f0309ac",
+        "bytes": 1770943,
+        "sierra_felts": 30949,
+        "stock_words": 75888,
+        "scenarios": {
+          "book": {
+            "calls": 67,
+            "panics": 0,
+            "gas": 30600631,
+            "gas_saved": 13267379,
+            "saved_pct": 30.243859,
+            "gas_min": 18480,
+            "gas_median_low": 122985,
+            "gas_p95": 1952727,
+            "gas_max": 2250103,
+            "cheaper": 38,
+            "tied": 29,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 87768,
+            "memory_holes": 39156,
+            "syscalls": {
+              "EmitEvent": 30,
+              "GetExecutionInfo": 38,
+              "StorageRead": 764,
+              "StorageWrite": 368
+            },
+            "builtins": {
+              "bitwise_builtin": 1068,
+              "pedersen_builtin": 454,
+              "poseidon_builtin": 737,
+              "range_check_builtin": 10827
+            }
+          },
+          "fifo": {
+            "calls": 290,
+            "panics": 0,
+            "gas": 292027158,
+            "gas_saved": 89555060,
+            "saved_pct": 23.469401,
+            "gas_min": 18480,
+            "gas_median_low": 548754,
+            "gas_p95": 2204002,
+            "gas_max": 2249415,
+            "cheaper": 281,
+            "tied": 9,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 888307,
+            "memory_holes": 336044,
+            "syscalls": {
+              "EmitEvent": 281,
+              "GetExecutionInfo": 350,
+              "StorageRead": 6784,
+              "StorageWrite": 3500
+            },
+            "builtins": {
+              "bitwise_builtin": 10826,
+              "pedersen_builtin": 4855,
+              "poseidon_builtin": 7300,
+              "range_check_builtin": 115919
+            }
+          },
+          "levels": {
+            "calls": 130,
+            "panics": 0,
+            "gas": 103341129,
+            "gas_saved": 43344867,
+            "saved_pct": 29.549424,
+            "gas_min": 18480,
+            "gas_median_low": 320838,
+            "gas_p95": 1891237,
+            "gas_max": 1997797,
+            "cheaper": 122,
+            "tied": 8,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 302418,
+            "memory_holes": 155762,
+            "syscalls": {
+              "EmitEvent": 103,
+              "GetExecutionInfo": 141,
+              "StorageRead": 2432,
+              "StorageWrite": 1283
+            },
+            "builtins": {
+              "bitwise_builtin": 3443,
+              "pedersen_builtin": 1647,
+              "poseidon_builtin": 2240,
+              "range_check_builtin": 39886
+            }
+          },
+          "mixed": {
+            "calls": 922,
+            "panics": 0,
+            "gas": 1111558107,
+            "gas_saved": 443719503,
+            "saved_pct": 28.529923,
+            "gas_min": 18480,
+            "gas_median_low": 1388607,
+            "gas_p95": 2047797,
+            "gas_max": 2088408,
+            "cheaper": 909,
+            "tied": 13,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 3474426,
+            "memory_holes": 1626596,
+            "syscalls": {
+              "EmitEvent": 1110,
+              "GetExecutionInfo": 1423,
+              "StorageRead": 25691,
+              "StorageWrite": 12593
+            },
+            "builtins": {
+              "bitwise_builtin": 42322,
+              "pedersen_builtin": 17746,
+              "poseidon_builtin": 24601,
+              "range_check_builtin": 465438
+            }
+          },
+          "rollback": {
+            "calls": 18,
+            "panics": 3,
+            "gas": 10129778,
+            "gas_saved": 1072188,
+            "saved_pct": 9.571427,
+            "gas_min": 18480,
+            "gas_median_low": 98768,
+            "gas_p95": 2336676,
+            "gas_max": 2336676,
+            "cheaper": 9,
+            "tied": 8,
+            "dearer": 1,
+            "worst_increase": 92434,
+            "steps": 17860,
+            "memory_holes": 4407,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 10,
+              "StorageRead": 158,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "bitwise_builtin": 218,
+              "pedersen_builtin": 82,
+              "poseidon_builtin": 164,
+              "range_check_builtin": 2084
+            }
+          },
+          "trade": {
+            "calls": 46,
+            "panics": 0,
+            "gas": 32134352,
+            "gas_saved": 15342428,
+            "saved_pct": 32.315646,
+            "gas_min": 18480,
+            "gas_median_low": 211962,
+            "gas_p95": 1891237,
+            "gas_max": 1941637,
+            "cheaper": 38,
+            "tied": 8,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 92228,
+            "memory_holes": 48447,
+            "syscalls": {
+              "EmitEvent": 33,
+              "GetExecutionInfo": 43,
+              "StorageRead": 766,
+              "StorageWrite": 410
+            },
+            "builtins": {
+              "bitwise_builtin": 1080,
+              "pedersen_builtin": 493,
+              "poseidon_builtin": 712,
+              "range_check_builtin": 11593
+            }
+          }
+        },
+        "total": {
+          "calls": 1473,
+          "panics": 3,
+          "gas": 1579791155,
+          "gas_saved": 606301425,
+          "saved_pct": 27.734481,
+          "gas_min": 18480,
+          "gas_median_low": 1379247,
+          "gas_p95": 2083095,
+          "gas_max": 2336676,
+          "cheaper": 1397,
+          "tied": 75,
+          "dearer": 1,
+          "worst_increase": 92434,
+          "steps": 4863007,
+          "memory_holes": 2210412,
+          "syscalls": {
+            "EmitEvent": 1564,
+            "GetExecutionInfo": 2005,
+            "StorageRead": 36595,
+            "StorageWrite": 18238
+          },
+          "builtins": {
+            "bitwise_builtin": 58957,
+            "pedersen_builtin": 25277,
+            "poseidon_builtin": 35754,
+            "range_check_builtin": 645747
+          }
+        },
+        "entries": {
+          "all_orders_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 380446,
+            "gas_saved": 146536,
+            "saved_pct": 27.806642,
+            "gas_min": 380446,
+            "gas_median_low": 380446,
+            "gas_p95": 380446,
+            "gas_max": 380446,
+            "cheaper": 1,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1476,
+            "memory_holes": 168,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "bitwise_builtin": 18,
+              "pedersen_builtin": 5,
+              "poseidon_builtin": 12,
+              "range_check_builtin": 191
+            }
+          },
+          "all_tokens_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 54230,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 54230,
+            "gas_median_low": 54230,
+            "gas_p95": 54230,
+            "gas_max": 54230,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 192,
+            "memory_holes": 23,
+            "syscalls": {
+              "StorageRead": 2
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 13
+            }
+          },
+          "balance_of": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 261840,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 43640,
+            "gas_median_low": 43640,
+            "gas_p95": 43640,
+            "gas_max": 43640,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 534,
+            "memory_holes": 132,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "pedersen_builtin": 6,
+              "range_check_builtin": 54
+            }
+          },
+          "cancel": {
+            "calls": 64,
+            "panics": 1,
+            "gas": 118895421,
+            "gas_saved": 37930532,
+            "saved_pct": 24.186387,
+            "gas_min": 1226889,
+            "gas_median_low": 2105490,
+            "gas_p95": 2239063,
+            "gas_max": 2250103,
+            "cheaper": 64,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 359894,
+            "memory_holes": 125939,
+            "syscalls": {
+              "EmitEvent": 101,
+              "GetExecutionInfo": 128,
+              "StorageRead": 2861,
+              "StorageWrite": 1281
+            },
+            "builtins": {
+              "bitwise_builtin": 4701,
+              "pedersen_builtin": 1776,
+              "poseidon_builtin": 3307,
+              "range_check_builtin": 48959
+            }
+          },
+          "claim": {
+            "calls": 341,
+            "panics": 0,
+            "gas": 670909923,
+            "gas_saved": 247316540,
+            "saved_pct": 26.934155,
+            "gas_min": 1052217,
+            "gas_median_low": 2010487,
+            "gas_p95": 2131864,
+            "gas_max": 2166711,
+            "cheaper": 341,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 2003270,
+            "memory_holes": 1243961,
+            "syscalls": {
+              "EmitEvent": 668,
+              "GetExecutionInfo": 682,
+              "StorageRead": 15343,
+              "StorageWrite": 7802
+            },
+            "builtins": {
+              "bitwise_builtin": 22773,
+              "pedersen_builtin": 13640,
+              "poseidon_builtin": 9744,
+              "range_check_builtin": 275533
+            }
+          },
+          "constructor": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 2165904,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 360984,
+            "gas_median_low": 360984,
+            "gas_p95": 360984,
+            "gas_max": 360984,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 5514,
+            "memory_holes": 132,
+            "syscalls": {
+              "EmitEvent": 12,
+              "StorageRead": 6,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "pedersen_builtin": 18,
+              "poseidon_builtin": 24,
+              "range_check_builtin": 306
+            }
+          },
+          "default_provider": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "encode_book_key": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 166746,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 27791,
+            "gas_median_low": 27791,
+            "gas_p95": 27791,
+            "gas_max": 27791,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1278,
+            "memory_holes": 96,
+            "syscalls": {},
+            "builtins": {
+              "bitwise_builtin": 12,
+              "poseidon_builtin": 30,
+              "range_check_builtin": 120
+            }
+          },
+          "get_book_key": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 196656,
+            "gas_saved": 66568,
+            "saved_pct": 25.289487,
+            "gas_min": 98128,
+            "gas_median_low": 98128,
+            "gas_p95": 98528,
+            "gas_max": 98528,
+            "cheaper": 2,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 562,
+            "memory_holes": 50,
+            "syscalls": {
+              "StorageRead": 8
+            },
+            "builtins": {
+              "bitwise_builtin": 12,
+              "pedersen_builtin": 2,
+              "range_check_builtin": 68
+            }
+          },
+          "get_currency_delta": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 398320,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 66320,
+            "gas_median_low": 66320,
+            "gas_p95": 66520,
+            "gas_max": 66520,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 748,
+            "memory_holes": 84,
+            "syscalls": {
+              "StorageRead": 18
+            },
+            "builtins": {
+              "pedersen_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_depth": {
+            "calls": 129,
+            "panics": 0,
+            "gas": 15990035,
+            "gas_saved": 10528083,
+            "saved_pct": 39.701471,
+            "gas_min": 122985,
+            "gas_median_low": 122985,
+            "gas_p95": 125555,
+            "gas_max": 128955,
+            "cheaper": 129,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 74429,
+            "memory_holes": 12564,
+            "syscalls": {
+              "StorageRead": 387
+            },
+            "builtins": {
+              "bitwise_builtin": 1161,
+              "pedersen_builtin": 129,
+              "poseidon_builtin": 1032,
+              "range_check_builtin": 12039
+            }
+          },
+          "get_highest": {
+            "calls": 30,
+            "panics": 0,
+            "gas": 6105300,
+            "gas_saved": 1406970,
+            "saved_pct": 18.728959,
+            "gas_min": 203510,
+            "gas_median_low": 203510,
+            "gas_p95": 203510,
+            "gas_max": 203510,
+            "cheaper": 30,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 18918,
+            "memory_holes": 3000,
+            "syscalls": {
+              "StorageRead": 240
+            },
+            "builtins": {
+              "bitwise_builtin": 120,
+              "pedersen_builtin": 30,
+              "poseidon_builtin": 240,
+              "range_check_builtin": 2520
+            }
+          },
+          "get_lock": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 254652,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 42442,
+            "gas_median_low": 42442,
+            "gas_p95": 42442,
+            "gas_max": 42442,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 636,
+            "memory_holes": 108,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "poseidon_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_lock_data": {
+            "calls": 16,
+            "panics": 0,
+            "gas": 478016,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 29876,
+            "gas_median_low": 29876,
+            "gas_p95": 29876,
+            "gas_max": 29876,
+            "cheaper": 0,
+            "tied": 16,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1968,
+            "memory_holes": 336,
+            "syscalls": {
+              "StorageRead": 16
+            },
+            "builtins": {
+              "bitwise_builtin": 32,
+              "range_check_builtin": 288
+            }
+          },
+          "get_order": {
+            "calls": 374,
+            "panics": 0,
+            "gas": 183493122,
+            "gas_saved": 116999936,
+            "saved_pct": 38.935986,
+            "gas_min": 262466,
+            "gas_median_low": 513783,
+            "gas_p95": 561339,
+            "gas_max": 595387,
+            "cheaper": 374,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 883564,
+            "memory_holes": 130378,
+            "syscalls": {
+              "StorageRead": 4657
+            },
+            "builtins": {
+              "bitwise_builtin": 13648,
+              "pedersen_builtin": 374,
+              "poseidon_builtin": 7818,
+              "range_check_builtin": 141304
+            }
+          },
+          "is_empty": {
+            "calls": 11,
+            "panics": 0,
+            "gas": 565962,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 51442,
+            "gas_median_low": 51452,
+            "gas_p95": 51452,
+            "gas_max": 51452,
+            "cheaper": 0,
+            "tied": 11,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1683,
+            "memory_holes": 241,
+            "syscalls": {
+              "StorageRead": 22
+            },
+            "builtins": {
+              "pedersen_builtin": 11,
+              "poseidon_builtin": 22,
+              "range_check_builtin": 165
+            }
+          },
+          "is_opened": {
+            "calls": 12,
+            "panics": 0,
+            "gas": 1182396,
+            "gas_saved": 396048,
+            "saved_pct": 25.091039,
+            "gas_min": 98298,
+            "gas_median_low": 98298,
+            "gas_p95": 98768,
+            "gas_max": 98768,
+            "cheaper": 12,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 3390,
+            "memory_holes": 282,
+            "syscalls": {
+              "StorageRead": 48
+            },
+            "builtins": {
+              "bitwise_builtin": 72,
+              "pedersen_builtin": 12,
+              "range_check_builtin": 420
+            }
+          },
+          "is_whitelisted": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 26040,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 26040,
+            "gas_median_low": 26040,
+            "gas_p95": 26040,
+            "gas_max": 26040,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 66,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 7
+            }
+          },
+          "make": {
+            "calls": 367,
+            "panics": 2,
+            "gas": 518309809,
+            "gas_saved": 150203562,
+            "saved_pct": 22.468296,
+            "gas_min": 128098,
+            "gas_median_low": 1393987,
+            "gas_p95": 1630971,
+            "gas_max": 2336676,
+            "cheaper": 366,
+            "tied": 0,
+            "dearer": 1,
+            "worst_increase": 92434,
+            "steps": 1295949,
+            "memory_holes": 565353,
+            "syscalls": {
+              "EmitEvent": 730,
+              "GetExecutionInfo": 1097,
+              "StorageRead": 11495,
+              "StorageWrite": 8571
+            },
+            "builtins": {
+              "bitwise_builtin": 13695,
+              "pedersen_builtin": 8763,
+              "poseidon_builtin": 12005,
+              "range_check_builtin": 134370
+            }
+          },
+          "max_less_than": {
+            "calls": 26,
+            "panics": 0,
+            "gas": 5446996,
+            "gas_saved": 8119370,
+            "saved_pct": 59.849263,
+            "gas_min": 97180,
+            "gas_median_low": 211962,
+            "gas_p95": 320838,
+            "gas_max": 320838,
+            "cheaper": 26,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 23946,
+            "memory_holes": 2107,
+            "syscalls": {
+              "StorageRead": 156
+            },
+            "builtins": {
+              "bitwise_builtin": 290,
+              "pedersen_builtin": 26,
+              "poseidon_builtin": 156,
+              "range_check_builtin": 3690
+            }
+          },
+          "open": {
+            "calls": 7,
+            "panics": 0,
+            "gas": 2380511,
+            "gas_saved": 288988,
+            "saved_pct": 10.825552,
+            "gas_min": 340073,
+            "gas_median_low": 340073,
+            "gas_p95": 340073,
+            "gas_max": 340073,
+            "cheaper": 7,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 7512,
+            "memory_holes": 1036,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 7,
+              "StorageRead": 56,
+              "StorageWrite": 28
+            },
+            "builtins": {
+              "bitwise_builtin": 84,
+              "pedersen_builtin": 14,
+              "poseidon_builtin": 49,
+              "range_check_builtin": 903
+            }
+          },
+          "owner": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "owner_of": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 32710,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 32710,
+            "gas_median_low": 32710,
+            "gas_p95": 32710,
+            "gas_max": 32710,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 90,
+            "memory_holes": 14,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 2,
+              "range_check_builtin": 9
+            }
+          },
+          "take": {
+            "calls": 45,
+            "panics": 0,
+            "gas": 51703200,
+            "gas_saved": 32898292,
+            "saved_pct": 38.886184,
+            "gas_min": 991728,
+            "gas_median_low": 1114467,
+            "gas_p95": 1341696,
+            "gas_max": 1407202,
+            "cheaper": 45,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 176641,
+            "memory_holes": 124311,
+            "syscalls": {
+              "EmitEvent": 45,
+              "GetExecutionInfo": 90,
+              "StorageRead": 1225,
+              "StorageWrite": 471
+            },
+            "builtins": {
+              "bitwise_builtin": 2339,
+              "pedersen_builtin": 450,
+              "poseidon_builtin": 1303,
+              "range_check_builtin": 24562
+            }
+          },
+          "token_owed": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 98800,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 49400,
+            "gas_median_low": 49400,
+            "gas_p95": 49400,
+            "gas_max": 49400,
+            "cheaper": 0,
+            "tied": 2,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 208,
+            "memory_holes": 44,
+            "syscalls": {
+              "StorageRead": 4
+            },
+            "builtins": {
+              "pedersen_builtin": 4,
+              "range_check_builtin": 24
+            }
+          },
+          "whitelist": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 72360,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 72360,
+            "gas_median_low": 72360,
+            "gas_p95": 72360,
+            "gas_max": 72360,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 143,
+            "memory_holes": 35,
+            "syscalls": {
+              "EmitEvent": 1,
+              "GetExecutionInfo": 1,
+              "StorageRead": 1,
+              "StorageWrite": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 10
+            }
+          }
+        }
+      },
+      "selected": {
+        "sha256": "225b65b049dcb26be61189ca495e2c6e85c22ff335626dce37353b4e9ce34af8",
+        "class_hash": "0x01683f10a27017d045fb677fbfca0b0331e05a2272287e86bb938c98a72f9325",
+        "bytes": 1817718,
+        "sierra_felts": 32064,
+        "stock_words": 76276,
+        "scenarios": {
+          "book": {
+            "calls": 67,
+            "panics": 0,
+            "gas": 29713019,
+            "gas_saved": 14154991,
+            "saved_pct": 32.267228,
+            "gas_min": 18480,
+            "gas_median_low": 121975,
+            "gas_p95": 1859417,
+            "gas_max": 2182305,
+            "cheaper": 61,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 83012,
+            "memory_holes": 27829,
+            "syscalls": {
+              "EmitEvent": 30,
+              "GetExecutionInfo": 38,
+              "StorageRead": 764,
+              "StorageWrite": 368
+            },
+            "builtins": {
+              "bitwise_builtin": 1064,
+              "pedersen_builtin": 412,
+              "poseidon_builtin": 677,
+              "range_check_builtin": 9760
+            }
+          },
+          "fifo": {
+            "calls": 290,
+            "panics": 0,
+            "gas": 284537609,
+            "gas_saved": 97044609,
+            "saved_pct": 25.432162,
+            "gas_min": 18480,
+            "gas_median_low": 545454,
+            "gas_p95": 2138404,
+            "gas_max": 2184767,
+            "cheaper": 287,
+            "tied": 3,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 853297,
+            "memory_holes": 272804,
+            "syscalls": {
+              "EmitEvent": 281,
+              "GetExecutionInfo": 350,
+              "StorageRead": 6784,
+              "StorageWrite": 3500
+            },
+            "builtins": {
+              "bitwise_builtin": 10825,
+              "pedersen_builtin": 4269,
+              "poseidon_builtin": 6604,
+              "range_check_builtin": 108382
+            }
+          },
+          "levels": {
+            "calls": 130,
+            "panics": 0,
+            "gas": 99708989,
+            "gas_saved": 46977007,
+            "saved_pct": 32.025557,
+            "gas_min": 18480,
+            "gas_median_low": 301968,
+            "gas_p95": 1797667,
+            "gas_max": 1904227,
+            "cheaper": 127,
+            "tied": 3,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 284409,
+            "memory_holes": 92750,
+            "syscalls": {
+              "EmitEvent": 103,
+              "GetExecutionInfo": 141,
+              "StorageRead": 2432,
+              "StorageWrite": 1283
+            },
+            "builtins": {
+              "bitwise_builtin": 3423,
+              "pedersen_builtin": 1473,
+              "poseidon_builtin": 2080,
+              "range_check_builtin": 35784
+            }
+          },
+          "mixed": {
+            "calls": 922,
+            "panics": 0,
+            "gas": 1078233042,
+            "gas_saved": 477044568,
+            "saved_pct": 30.672631,
+            "gas_min": 18480,
+            "gas_median_low": 1365101,
+            "gas_p95": 1956197,
+            "gas_max": 1997128,
+            "cheaper": 919,
+            "tied": 3,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 3315791,
+            "memory_holes": 1157199,
+            "syscalls": {
+              "EmitEvent": 1110,
+              "GetExecutionInfo": 1423,
+              "StorageRead": 25691,
+              "StorageWrite": 12593
+            },
+            "builtins": {
+              "bitwise_builtin": 42319,
+              "pedersen_builtin": 15634,
+              "poseidon_builtin": 22795,
+              "range_check_builtin": 429256
+            }
+          },
+          "rollback": {
+            "calls": 18,
+            "panics": 3,
+            "gas": 6226931,
+            "gas_saved": 4975035,
+            "saved_pct": 44.412159,
+            "gas_min": 18480,
+            "gas_median_low": 98768,
+            "gas_p95": 2171265,
+            "gas_max": 2171265,
+            "cheaper": 15,
+            "tied": 3,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 17167,
+            "memory_holes": 4272,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 10,
+              "StorageRead": 158,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "bitwise_builtin": 217,
+              "pedersen_builtin": 74,
+              "poseidon_builtin": 150,
+              "range_check_builtin": 1922
+            }
+          },
+          "trade": {
+            "calls": 46,
+            "panics": 0,
+            "gas": 31025686,
+            "gas_saved": 16451094,
+            "saved_pct": 34.650821,
+            "gas_min": 18480,
+            "gas_median_low": 203090,
+            "gas_p95": 1797667,
+            "gas_max": 1848067,
+            "cheaper": 43,
+            "tied": 3,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 86617,
+            "memory_holes": 29597,
+            "syscalls": {
+              "EmitEvent": 33,
+              "GetExecutionInfo": 43,
+              "StorageRead": 766,
+              "StorageWrite": 410
+            },
+            "builtins": {
+              "bitwise_builtin": 1074,
+              "pedersen_builtin": 442,
+              "poseidon_builtin": 664,
+              "range_check_builtin": 10308
+            }
+          }
+        },
+        "total": {
+          "calls": 1473,
+          "panics": 3,
+          "gas": 1529445276,
+          "gas_saved": 656647304,
+          "saved_pct": 30.037488,
+          "gas_min": 18480,
+          "gas_median_low": 1351350,
+          "gas_p95": 1992672,
+          "gas_max": 2184767,
+          "cheaper": 1452,
+          "tied": 21,
+          "dearer": 0,
+          "worst_increase": 0,
+          "steps": 4640293,
+          "memory_holes": 1584451,
+          "syscalls": {
+            "EmitEvent": 1564,
+            "GetExecutionInfo": 2005,
+            "StorageRead": 36595,
+            "StorageWrite": 18238
+          },
+          "builtins": {
+            "bitwise_builtin": 58922,
+            "pedersen_builtin": 22304,
+            "poseidon_builtin": 32970,
+            "range_check_builtin": 595412
+          }
+        },
+        "entries": {
+          "all_orders_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 378936,
+            "gas_saved": 148046,
+            "saved_pct": 28.09318,
+            "gas_min": 378936,
+            "gas_median_low": 378936,
+            "gas_p95": 378936,
+            "gas_max": 378936,
+            "cheaper": 1,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1464,
+            "memory_holes": 158,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "bitwise_builtin": 18,
+              "pedersen_builtin": 5,
+              "poseidon_builtin": 12,
+              "range_check_builtin": 188
+            }
+          },
+          "all_tokens_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 54200,
+            "gas_saved": 30,
+            "saved_pct": 0.05532,
+            "gas_min": 54200,
+            "gas_median_low": 54200,
+            "gas_p95": 54200,
+            "gas_max": 54200,
+            "cheaper": 1,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 192,
+            "memory_holes": 20,
+            "syscalls": {
+              "StorageRead": 2
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 13
+            }
+          },
+          "balance_of": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 261660,
+            "gas_saved": 180,
+            "saved_pct": 0.068744,
+            "gas_min": 43610,
+            "gas_median_low": 43610,
+            "gas_p95": 43610,
+            "gas_max": 43610,
+            "cheaper": 6,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 534,
+            "memory_holes": 114,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "pedersen_builtin": 6,
+              "range_check_builtin": 54
+            }
+          },
+          "cancel": {
+            "calls": 64,
+            "panics": 1,
+            "gas": 114000866,
+            "gas_saved": 42825087,
+            "saved_pct": 27.307398,
+            "gas_min": 532162,
+            "gas_median_low": 2034025,
+            "gas_p95": 2172135,
+            "gas_max": 2184767,
+            "cheaper": 64,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 343884,
+            "memory_holes": 121225,
+            "syscalls": {
+              "EmitEvent": 101,
+              "GetExecutionInfo": 128,
+              "StorageRead": 2861,
+              "StorageWrite": 1281
+            },
+            "builtins": {
+              "bitwise_builtin": 4701,
+              "pedersen_builtin": 1510,
+              "poseidon_builtin": 2803,
+              "range_check_builtin": 45821
+            }
+          },
+          "claim": {
+            "calls": 341,
+            "panics": 0,
+            "gas": 640212293,
+            "gas_saved": 278014170,
+            "saved_pct": 30.277299,
+            "gas_min": 997257,
+            "gas_median_low": 1919327,
+            "gas_p95": 2036334,
+            "gas_max": 2072131,
+            "cheaper": 341,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1874041,
+            "memory_holes": 723519,
+            "syscalls": {
+              "EmitEvent": 668,
+              "GetExecutionInfo": 682,
+              "StorageRead": 15343,
+              "StorageWrite": 7802
+            },
+            "builtins": {
+              "bitwise_builtin": 22773,
+              "pedersen_builtin": 11298,
+              "poseidon_builtin": 9744,
+              "range_check_builtin": 243928
+            }
+          },
+          "constructor": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 2161104,
+            "gas_saved": 4800,
+            "saved_pct": 0.221616,
+            "gas_min": 360184,
+            "gas_median_low": 360184,
+            "gas_p95": 360184,
+            "gas_max": 360184,
+            "cheaper": 6,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 5466,
+            "memory_holes": 132,
+            "syscalls": {
+              "EmitEvent": 12,
+              "StorageRead": 6,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "pedersen_builtin": 18,
+              "poseidon_builtin": 24,
+              "range_check_builtin": 306
+            }
+          },
+          "default_provider": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "encode_book_key": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 166746,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 27791,
+            "gas_median_low": 27791,
+            "gas_p95": 27791,
+            "gas_max": 27791,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1278,
+            "memory_holes": 96,
+            "syscalls": {},
+            "builtins": {
+              "bitwise_builtin": 12,
+              "poseidon_builtin": 30,
+              "range_check_builtin": 120
+            }
+          },
+          "get_book_key": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 194896,
+            "gas_saved": 68328,
+            "saved_pct": 25.958119,
+            "gas_min": 97248,
+            "gas_median_low": 97248,
+            "gas_p95": 97648,
+            "gas_max": 97648,
+            "cheaper": 2,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 546,
+            "memory_holes": 62,
+            "syscalls": {
+              "StorageRead": 8
+            },
+            "builtins": {
+              "bitwise_builtin": 12,
+              "pedersen_builtin": 2,
+              "range_check_builtin": 64
+            }
+          },
+          "get_currency_delta": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 397520,
+            "gas_saved": 800,
+            "saved_pct": 0.200844,
+            "gas_min": 66220,
+            "gas_median_low": 66220,
+            "gas_p95": 66320,
+            "gas_max": 66320,
+            "cheaper": 6,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 740,
+            "memory_holes": 84,
+            "syscalls": {
+              "StorageRead": 18
+            },
+            "builtins": {
+              "pedersen_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_depth": {
+            "calls": 129,
+            "panics": 0,
+            "gas": 15859745,
+            "gas_saved": 10658373,
+            "saved_pct": 40.192796,
+            "gas_min": 121975,
+            "gas_median_low": 121975,
+            "gas_p95": 124545,
+            "gas_max": 127945,
+            "cheaper": 129,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 73397,
+            "memory_holes": 12564,
+            "syscalls": {
+              "StorageRead": 387
+            },
+            "builtins": {
+              "bitwise_builtin": 1161,
+              "pedersen_builtin": 129,
+              "poseidon_builtin": 1032,
+              "range_check_builtin": 11652
+            }
+          },
+          "get_highest": {
+            "calls": 30,
+            "panics": 0,
+            "gas": 6092700,
+            "gas_saved": 1419570,
+            "saved_pct": 18.896685,
+            "gas_min": 203090,
+            "gas_median_low": 203090,
+            "gas_p95": 203090,
+            "gas_max": 203090,
+            "cheaper": 30,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 18892,
+            "memory_holes": 2640,
+            "syscalls": {
+              "StorageRead": 240
+            },
+            "builtins": {
+              "bitwise_builtin": 120,
+              "pedersen_builtin": 30,
+              "poseidon_builtin": 240,
+              "range_check_builtin": 2520
+            }
+          },
+          "get_lock": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 254472,
+            "gas_saved": 180,
+            "saved_pct": 0.070685,
+            "gas_min": 42412,
+            "gas_median_low": 42412,
+            "gas_p95": 42412,
+            "gas_max": 42412,
+            "cheaper": 6,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 636,
+            "memory_holes": 90,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "poseidon_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_lock_data": {
+            "calls": 16,
+            "panics": 0,
+            "gas": 415136,
+            "gas_saved": 62880,
+            "saved_pct": 13.154371,
+            "gas_min": 25946,
+            "gas_median_low": 25946,
+            "gas_p95": 25946,
+            "gas_max": 25946,
+            "cheaper": 16,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1456,
+            "memory_holes": 336,
+            "syscalls": {
+              "StorageRead": 16
+            },
+            "builtins": {
+              "bitwise_builtin": 32,
+              "range_check_builtin": 144
+            }
+          },
+          "get_order": {
+            "calls": 374,
+            "panics": 0,
+            "gas": 182440332,
+            "gas_saved": 118052726,
+            "saved_pct": 39.286341,
+            "gas_min": 261126,
+            "gas_median_low": 510761,
+            "gas_p95": 557129,
+            "gas_max": 592087,
+            "cheaper": 374,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 874901,
+            "memory_holes": 130440,
+            "syscalls": {
+              "StorageRead": 4657
+            },
+            "builtins": {
+              "bitwise_builtin": 13648,
+              "pedersen_builtin": 374,
+              "poseidon_builtin": 7818,
+              "range_check_builtin": 138631
+            }
+          },
+          "is_empty": {
+            "calls": 11,
+            "panics": 0,
+            "gas": 563232,
+            "gas_saved": 2730,
+            "saved_pct": 0.482365,
+            "gas_min": 51112,
+            "gas_median_low": 51212,
+            "gas_p95": 51212,
+            "gas_max": 51212,
+            "cheaper": 11,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1660,
+            "memory_holes": 198,
+            "syscalls": {
+              "StorageRead": 22
+            },
+            "builtins": {
+              "pedersen_builtin": 11,
+              "poseidon_builtin": 22,
+              "range_check_builtin": 165
+            }
+          },
+          "is_opened": {
+            "calls": 12,
+            "panics": 0,
+            "gas": 1177116,
+            "gas_saved": 401328,
+            "saved_pct": 25.425546,
+            "gas_min": 97418,
+            "gas_median_low": 97418,
+            "gas_p95": 98768,
+            "gas_max": 98768,
+            "cheaper": 12,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 3342,
+            "memory_holes": 318,
+            "syscalls": {
+              "StorageRead": 48
+            },
+            "builtins": {
+              "bitwise_builtin": 72,
+              "pedersen_builtin": 12,
+              "range_check_builtin": 408
+            }
+          },
+          "is_whitelisted": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 26040,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 26040,
+            "gas_median_low": 26040,
+            "gas_p95": 26040,
+            "gas_max": 26040,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 66,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 7
+            }
+          },
+          "make": {
+            "calls": 367,
+            "panics": 2,
+            "gas": 507564025,
+            "gas_saved": 160949346,
+            "saved_pct": 24.075711,
+            "gas_min": 124118,
+            "gas_median_low": 1370481,
+            "gas_p95": 1606692,
+            "gas_max": 1713788,
+            "cheaper": 367,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1245124,
+            "memory_holes": 532528,
+            "syscalls": {
+              "EmitEvent": 730,
+              "GetExecutionInfo": 1097,
+              "StorageRead": 11495,
+              "StorageWrite": 8571
+            },
+            "builtins": {
+              "bitwise_builtin": 13660,
+              "pedersen_builtin": 8398,
+              "poseidon_builtin": 9815,
+              "range_check_builtin": 125856
+            }
+          },
+          "max_less_than": {
+            "calls": 26,
+            "panics": 0,
+            "gas": 5118526,
+            "gas_saved": 8447840,
+            "saved_pct": 62.270471,
+            "gas_min": 90700,
+            "gas_median_low": 199392,
+            "gas_p95": 301968,
+            "gas_max": 301968,
+            "cheaper": 26,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 21425,
+            "memory_holes": 1672,
+            "syscalls": {
+              "StorageRead": 156
+            },
+            "builtins": {
+              "bitwise_builtin": 290,
+              "pedersen_builtin": 26,
+              "poseidon_builtin": 156,
+              "range_check_builtin": 3102
+            }
+          },
+          "open": {
+            "calls": 7,
+            "panics": 0,
+            "gas": 2349151,
+            "gas_saved": 320348,
+            "saved_pct": 12.000304,
+            "gas_min": 335593,
+            "gas_median_low": 335593,
+            "gas_p95": 335593,
+            "gas_max": 335593,
+            "cheaper": 7,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 7253,
+            "memory_holes": 1001,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 7,
+              "StorageRead": 56,
+              "StorageWrite": 28
+            },
+            "builtins": {
+              "bitwise_builtin": 84,
+              "pedersen_builtin": 14,
+              "poseidon_builtin": 49,
+              "range_check_builtin": 840
+            }
+          },
+          "owner": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "owner_of": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 32710,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 32710,
+            "gas_median_low": 32710,
+            "gas_p95": 32710,
+            "gas_max": 32710,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 90,
+            "memory_holes": 14,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 2,
+              "range_check_builtin": 9
+            }
+          },
+          "take": {
+            "calls": 45,
+            "panics": 0,
+            "gas": 49331010,
+            "gas_saved": 35270482,
+            "saved_pct": 41.690142,
+            "gas_min": 940136,
+            "gas_median_low": 1062435,
+            "gas_p95": 1289914,
+            "gas_max": 1351350,
+            "cheaper": 45,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 163159,
+            "memory_holes": 57149,
+            "syscalls": {
+              "EmitEvent": 45,
+              "GetExecutionInfo": 90,
+              "StorageRead": 1225,
+              "StorageWrite": 471
+            },
+            "builtins": {
+              "bitwise_builtin": 2339,
+              "pedersen_builtin": 450,
+              "poseidon_builtin": 1213,
+              "range_check_builtin": 21358
+            }
+          },
+          "token_owed": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 98740,
+            "gas_saved": 60,
+            "saved_pct": 0.060729,
+            "gas_min": 49370,
+            "gas_median_low": 49370,
+            "gas_p95": 49370,
+            "gas_max": 49370,
+            "cheaper": 2,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 208,
+            "memory_holes": 38,
+            "syscalls": {
+              "StorageRead": 4
+            },
+            "builtins": {
+              "pedersen_builtin": 4,
+              "range_check_builtin": 24
+            }
+          },
+          "whitelist": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 72360,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 72360,
+            "gas_median_low": 72360,
+            "gas_p95": 72360,
+            "gas_max": 72360,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 143,
+            "memory_holes": 35,
+            "syscalls": {
+              "EmitEvent": 1,
+              "GetExecutionInfo": 1,
+              "StorageRead": 1,
+              "StorageWrite": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 10
+            }
+          }
+        }
+      }
+    }
+  },
+  "d1e33f9aa626b30017e31fb0e4053d15014c24d6": {
+    "committed_at": "2027-01-01T09:24:44-05:00",
+    "scarb": "scarb 2.22.0",
+    "workloads_sha256": "014201f66bc49fa0caf8ba082b1492e7132eb0a73cc097cc5b742ee72d87edfc",
+    "stages": {
+      "baseline": {
+        "sha256": "4c4e58a31135055be1295ce434f7f6ccd860cdc8b90cda8e57435da17505f7c2",
+        "class_hash": "0x009a2092e56bf000ca9e02db12ca3d0192b4312b38f5cb114cdbf7b5e1e6d6cb",
+        "bytes": 1495585,
+        "sierra_felts": 26288,
+        "stock_words": 65871,
+        "scenarios": {
+          "book": {
+            "calls": 67,
+            "panics": 0,
+            "gas": 43868010,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 197912,
+            "gas_p95": 2754079,
+            "gas_max": 3275363,
+            "cheaper": 0,
+            "tied": 67,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 176163,
+            "memory_holes": 35971,
+            "syscalls": {
+              "EmitEvent": 30,
+              "GetExecutionInfo": 38,
+              "StorageRead": 764,
+              "StorageWrite": 368
+            },
+            "builtins": {
+              "bitwise_builtin": 1181,
+              "pedersen_builtin": 454,
+              "poseidon_builtin": 737,
+              "range_check_builtin": 31797
+            }
+          },
+          "fifo": {
+            "calls": 290,
+            "panics": 0,
+            "gas": 381582218,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 876322,
+            "gas_p95": 2907146,
+            "gas_max": 2966964,
+            "cheaper": 0,
+            "tied": 290,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1532290,
+            "memory_holes": 270754,
+            "syscalls": {
+              "EmitEvent": 281,
+              "GetExecutionInfo": 350,
+              "StorageRead": 6784,
+              "StorageWrite": 3500
+            },
+            "builtins": {
+              "bitwise_builtin": 13436,
+              "pedersen_builtin": 4855,
+              "poseidon_builtin": 7300,
+              "range_check_builtin": 244528
+            }
+          },
+          "levels": {
+            "calls": 130,
+            "panics": 0,
+            "gas": 146685996,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 490422,
+            "gas_p95": 2481581,
+            "gas_max": 2872198,
+            "cheaper": 0,
+            "tied": 130,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 588480,
+            "memory_holes": 125940,
+            "syscalls": {
+              "EmitEvent": 103,
+              "GetExecutionInfo": 141,
+              "StorageRead": 2432,
+              "StorageWrite": 1283
+            },
+            "builtins": {
+              "bitwise_builtin": 3752,
+              "pedersen_builtin": 1647,
+              "poseidon_builtin": 2240,
+              "range_check_builtin": 108818
+            }
+          },
+          "mixed": {
+            "calls": 922,
+            "panics": 0,
+            "gas": 1555277610,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 1817063,
+            "gas_p95": 2857147,
+            "gas_max": 2937445,
+            "cheaper": 0,
+            "tied": 922,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 6407866,
+            "memory_holes": 1395984,
+            "syscalls": {
+              "EmitEvent": 1110,
+              "GetExecutionInfo": 1423,
+              "StorageRead": 25691,
+              "StorageWrite": 12593
+            },
+            "builtins": {
+              "bitwise_builtin": 49763,
+              "pedersen_builtin": 17746,
+              "poseidon_builtin": 24601,
+              "range_check_builtin": 1097152
+            }
+          },
+          "rollback": {
+            "calls": 18,
+            "panics": 3,
+            "gas": 11201966,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 131592,
+            "gas_p95": 2700109,
+            "gas_max": 2700109,
+            "cheaper": 0,
+            "tied": 18,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 28489,
+            "memory_holes": 3392,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 10,
+              "StorageRead": 158,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "bitwise_builtin": 232,
+              "pedersen_builtin": 82,
+              "poseidon_builtin": 164,
+              "range_check_builtin": 4372
+            }
+          },
+          "trade": {
+            "calls": 46,
+            "panics": 0,
+            "gas": 47476780,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 262802,
+            "gas_p95": 2519668,
+            "gas_max": 2879094,
+            "cheaper": 0,
+            "tied": 46,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 190189,
+            "memory_holes": 43138,
+            "syscalls": {
+              "EmitEvent": 33,
+              "GetExecutionInfo": 43,
+              "StorageRead": 766,
+              "StorageWrite": 410
+            },
+            "builtins": {
+              "bitwise_builtin": 1166,
+              "pedersen_builtin": 493,
+              "poseidon_builtin": 712,
+              "range_check_builtin": 35538
+            }
+          }
+        },
+        "total": {
+          "calls": 1473,
+          "panics": 3,
+          "gas": 2186092580,
+          "gas_saved": 0,
+          "saved_pct": 0.0,
+          "gas_min": 18480,
+          "gas_median_low": 1692753,
+          "gas_p95": 2859253,
+          "gas_max": 3275363,
+          "cheaper": 0,
+          "tied": 1473,
+          "dearer": 0,
+          "worst_increase": 0,
+          "steps": 8923477,
+          "memory_holes": 1875179,
+          "syscalls": {
+            "EmitEvent": 1564,
+            "GetExecutionInfo": 2005,
+            "StorageRead": 36595,
+            "StorageWrite": 18238
+          },
+          "builtins": {
+            "bitwise_builtin": 69530,
+            "pedersen_builtin": 25277,
+            "poseidon_builtin": 35754,
+            "range_check_builtin": 1522205
+          }
+        },
+        "entries": {
+          "all_orders_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 526982,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 526982,
+            "gas_median_low": 526982,
+            "gas_p95": 526982,
+            "gas_max": 526982,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 2683,
+            "memory_holes": 87,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "bitwise_builtin": 20,
+              "pedersen_builtin": 5,
+              "poseidon_builtin": 12,
+              "range_check_builtin": 477
+            }
+          },
+          "all_tokens_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 54230,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 54230,
+            "gas_median_low": 54230,
+            "gas_p95": 54230,
+            "gas_max": 54230,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 192,
+            "memory_holes": 23,
+            "syscalls": {
+              "StorageRead": 2
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 13
+            }
+          },
+          "balance_of": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 261840,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 43640,
+            "gas_median_low": 43640,
+            "gas_p95": 43640,
+            "gas_max": 43640,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 534,
+            "memory_holes": 132,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "pedersen_builtin": 6,
+              "range_check_builtin": 54
+            }
+          },
+          "cancel": {
+            "calls": 64,
+            "panics": 1,
+            "gas": 156825953,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 1605564,
+            "gas_median_low": 2700109,
+            "gas_p95": 2933998,
+            "gas_max": 3275363,
+            "cheaper": 0,
+            "tied": 64,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 679605,
+            "memory_holes": 94207,
+            "syscalls": {
+              "EmitEvent": 101,
+              "GetExecutionInfo": 128,
+              "StorageRead": 2861,
+              "StorageWrite": 1281
+            },
+            "builtins": {
+              "bitwise_builtin": 5947,
+              "pedersen_builtin": 1776,
+              "poseidon_builtin": 3307,
+              "range_check_builtin": 113020
+            }
+          },
+          "claim": {
+            "calls": 341,
+            "panics": 0,
+            "gas": 918226463,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 1639511,
+            "gas_median_low": 2760917,
+            "gas_p95": 2899713,
+            "gas_max": 2937445,
+            "cheaper": 0,
+            "tied": 341,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 3173573,
+            "memory_holes": 1109468,
+            "syscalls": {
+              "EmitEvent": 668,
+              "GetExecutionInfo": 682,
+              "StorageRead": 15343,
+              "StorageWrite": 7802
+            },
+            "builtins": {
+              "bitwise_builtin": 25693,
+              "pedersen_builtin": 13640,
+              "poseidon_builtin": 9744,
+              "range_check_builtin": 529412
+            }
+          },
+          "constructor": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 2165904,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 360984,
+            "gas_median_low": 360984,
+            "gas_p95": 360984,
+            "gas_max": 360984,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 5514,
+            "memory_holes": 132,
+            "syscalls": {
+              "EmitEvent": 12,
+              "StorageRead": 6,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "pedersen_builtin": 18,
+              "poseidon_builtin": 24,
+              "range_check_builtin": 306
+            }
+          },
+          "default_provider": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "encode_book_key": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 166746,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 27791,
+            "gas_median_low": 27791,
+            "gas_p95": 27791,
+            "gas_max": 27791,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1278,
+            "memory_holes": 96,
+            "syscalls": {},
+            "builtins": {
+              "bitwise_builtin": 12,
+              "poseidon_builtin": 30,
+              "range_check_builtin": 120
+            }
+          },
+          "get_book_key": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 263224,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 131512,
+            "gas_median_low": 131512,
+            "gas_p95": 131712,
+            "gas_max": 131712,
+            "cheaper": 0,
+            "tied": 2,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1068,
+            "memory_holes": 80,
+            "syscalls": {
+              "StorageRead": 8
+            },
+            "builtins": {
+              "bitwise_builtin": 8,
+              "pedersen_builtin": 2,
+              "range_check_builtin": 202
+            }
+          },
+          "get_currency_delta": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 398320,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 66320,
+            "gas_median_low": 66320,
+            "gas_p95": 66520,
+            "gas_max": 66520,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 748,
+            "memory_holes": 84,
+            "syscalls": {
+              "StorageRead": 18
+            },
+            "builtins": {
+              "pedersen_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_depth": {
+            "calls": 129,
+            "panics": 0,
+            "gas": 26518118,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 197912,
+            "gas_median_low": 197912,
+            "gas_p95": 222822,
+            "gas_max": 222822,
+            "cheaper": 0,
+            "tied": 129,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 162917,
+            "memory_holes": 1161,
+            "syscalls": {
+              "StorageRead": 387
+            },
+            "builtins": {
+              "bitwise_builtin": 2322,
+              "pedersen_builtin": 129,
+              "poseidon_builtin": 1032,
+              "range_check_builtin": 27514
+            }
+          },
+          "get_highest": {
+            "calls": 30,
+            "panics": 0,
+            "gas": 7512270,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 250409,
+            "gas_median_low": 250409,
+            "gas_p95": 250409,
+            "gas_max": 250409,
+            "cheaper": 0,
+            "tied": 30,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 29476,
+            "memory_holes": 3760,
+            "syscalls": {
+              "StorageRead": 240
+            },
+            "builtins": {
+              "bitwise_builtin": 210,
+              "pedersen_builtin": 30,
+              "poseidon_builtin": 240,
+              "range_check_builtin": 5285
+            }
+          },
+          "get_lock": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 254652,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 42442,
+            "gas_median_low": 42442,
+            "gas_p95": 42442,
+            "gas_max": 42442,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 636,
+            "memory_holes": 108,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "poseidon_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_lock_data": {
+            "calls": 16,
+            "panics": 0,
+            "gas": 478016,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 29876,
+            "gas_median_low": 29876,
+            "gas_p95": 29876,
+            "gas_max": 29876,
+            "cheaper": 0,
+            "tied": 16,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1968,
+            "memory_holes": 336,
+            "syscalls": {
+              "StorageRead": 16
+            },
+            "builtins": {
+              "bitwise_builtin": 32,
+              "range_check_builtin": 288
+            }
+          },
+          "get_order": {
+            "calls": 374,
+            "panics": 0,
+            "gas": 300493058,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 410582,
+            "gas_median_low": 827412,
+            "gas_p95": 961030,
+            "gas_max": 1027326,
+            "cheaper": 0,
+            "tied": 374,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1863545,
+            "memory_holes": 53947,
+            "syscalls": {
+              "StorageRead": 4657
+            },
+            "builtins": {
+              "bitwise_builtin": 18400,
+              "pedersen_builtin": 374,
+              "poseidon_builtin": 7818,
+              "range_check_builtin": 344151
+            }
+          },
+          "is_empty": {
+            "calls": 11,
+            "panics": 0,
+            "gas": 565962,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 51442,
+            "gas_median_low": 51452,
+            "gas_p95": 51452,
+            "gas_max": 51452,
+            "cheaper": 0,
+            "tied": 11,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1683,
+            "memory_holes": 241,
+            "syscalls": {
+              "StorageRead": 22
+            },
+            "builtins": {
+              "pedersen_builtin": 11,
+              "poseidon_builtin": 22,
+              "range_check_builtin": 165
+            }
+          },
+          "is_opened": {
+            "calls": 12,
+            "panics": 0,
+            "gas": 1578444,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 131482,
+            "gas_median_low": 131482,
+            "gas_p95": 131592,
+            "gas_max": 131592,
+            "cheaper": 0,
+            "tied": 12,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 6438,
+            "memory_holes": 462,
+            "syscalls": {
+              "StorageRead": 48
+            },
+            "builtins": {
+              "bitwise_builtin": 48,
+              "pedersen_builtin": 12,
+              "range_check_builtin": 1224
+            }
+          },
+          "is_whitelisted": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 26040,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 26040,
+            "gas_median_low": 26040,
+            "gas_p95": 26040,
+            "gas_max": 26040,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 66,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 7
+            }
+          },
+          "make": {
+            "calls": 367,
+            "panics": 2,
+            "gas": 668513371,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 132208,
+            "gas_median_low": 1817063,
+            "gas_p95": 2043245,
+            "gas_max": 2953304,
+            "cheaper": 0,
+            "tied": 367,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 2543883,
+            "memory_holes": 499241,
+            "syscalls": {
+              "EmitEvent": 730,
+              "GetExecutionInfo": 1097,
+              "StorageRead": 11495,
+              "StorageWrite": 8571
+            },
+            "builtins": {
+              "bitwise_builtin": 13855,
+              "pedersen_builtin": 8763,
+              "poseidon_builtin": 12005,
+              "range_check_builtin": 412102
+            }
+          },
+          "max_less_than": {
+            "calls": 26,
+            "panics": 0,
+            "gas": 13566366,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 122570,
+            "gas_median_low": 419970,
+            "gas_p95": 1117868,
+            "gas_max": 1117868,
+            "cheaper": 0,
+            "tied": 26,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 89383,
+            "memory_holes": 4436,
+            "syscalls": {
+              "StorageRead": 156
+            },
+            "builtins": {
+              "bitwise_builtin": 290,
+              "pedersen_builtin": 26,
+              "poseidon_builtin": 156,
+              "range_check_builtin": 21208
+            }
+          },
+          "open": {
+            "calls": 7,
+            "panics": 0,
+            "gas": 2669499,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 381357,
+            "gas_median_low": 381357,
+            "gas_p95": 381357,
+            "gas_max": 381357,
+            "cheaper": 0,
+            "tied": 7,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 9829,
+            "memory_holes": 1148,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 7,
+              "StorageRead": 56,
+              "StorageWrite": 28
+            },
+            "builtins": {
+              "bitwise_builtin": 70,
+              "pedersen_builtin": 14,
+              "poseidon_builtin": 49,
+              "range_check_builtin": 1365
+            }
+          },
+          "owner": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "owner_of": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 32710,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 32710,
+            "gas_median_low": 32710,
+            "gas_p95": 32710,
+            "gas_max": 32710,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 90,
+            "memory_holes": 14,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 2,
+              "range_check_builtin": 9
+            }
+          },
+          "take": {
+            "calls": 45,
+            "panics": 0,
+            "gas": 84601492,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 1514518,
+            "gas_median_low": 1763724,
+            "gas_p95": 2507561,
+            "gas_max": 2605847,
+            "cheaper": 0,
+            "tied": 45,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 347621,
+            "memory_holes": 105919,
+            "syscalls": {
+              "EmitEvent": 45,
+              "GetExecutionInfo": 90,
+              "StorageRead": 1225,
+              "StorageWrite": 471
+            },
+            "builtins": {
+              "bitwise_builtin": 2623,
+              "pedersen_builtin": 450,
+              "poseidon_builtin": 1303,
+              "range_check_builtin": 65057
+            }
+          },
+          "token_owed": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 98800,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 49400,
+            "gas_median_low": 49400,
+            "gas_p95": 49400,
+            "gas_max": 49400,
+            "cheaper": 0,
+            "tied": 2,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 208,
+            "memory_holes": 44,
+            "syscalls": {
+              "StorageRead": 4
+            },
+            "builtins": {
+              "pedersen_builtin": 4,
+              "range_check_builtin": 24
+            }
+          },
+          "whitelist": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 72360,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 72360,
+            "gas_median_low": 72360,
+            "gas_p95": 72360,
+            "gas_max": 72360,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 143,
+            "memory_holes": 35,
+            "syscalls": {
+              "EmitEvent": 1,
+              "GetExecutionInfo": 1,
+              "StorageRead": 1,
+              "StorageWrite": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 10
+            }
+          }
+        }
+      },
+      "source": {
+        "sha256": "2e549a0a9ca19ddb22a254215dd96963078de31b26f97002d12c76f5d4439b98",
+        "class_hash": "0x02f66bce2df8beb089c677844b79060c8d62bf5b4b4e171b9f0a1b50e6f51aa3",
+        "bytes": 1779061,
+        "sierra_felts": 31084,
+        "stock_words": 76258,
+        "scenarios": {
+          "book": {
+            "calls": 67,
+            "panics": 0,
+            "gas": 30220709,
+            "gas_saved": 13647301,
+            "saved_pct": 31.109916,
+            "gas_min": 18480,
+            "gas_median_low": 122985,
+            "gas_p95": 1908370,
+            "gas_max": 2250103,
+            "cheaper": 38,
+            "tied": 29,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 86646,
+            "memory_holes": 39043,
+            "syscalls": {
+              "EmitEvent": 30,
+              "GetExecutionInfo": 38,
+              "StorageRead": 748,
+              "StorageWrite": 368
+            },
+            "builtins": {
+              "bitwise_builtin": 1048,
+              "pedersen_builtin": 454,
+              "poseidon_builtin": 725,
+              "range_check_builtin": 10705
+            }
+          },
+          "fifo": {
+            "calls": 290,
+            "panics": 0,
+            "gas": 290374002,
+            "gas_saved": 91208216,
+            "saved_pct": 23.902638,
+            "gas_min": 18480,
+            "gas_median_low": 548754,
+            "gas_p95": 2204002,
+            "gas_max": 2249415,
+            "cheaper": 281,
+            "tied": 9,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 883609,
+            "memory_holes": 335911,
+            "syscalls": {
+              "EmitEvent": 281,
+              "GetExecutionInfo": 350,
+              "StorageRead": 6712,
+              "StorageWrite": 3500
+            },
+            "builtins": {
+              "bitwise_builtin": 10753,
+              "pedersen_builtin": 4855,
+              "poseidon_builtin": 7263,
+              "range_check_builtin": 115379
+            }
+          },
+          "levels": {
+            "calls": 130,
+            "panics": 0,
+            "gas": 101449769,
+            "gas_saved": 45236227,
+            "saved_pct": 30.838818,
+            "gas_min": 18480,
+            "gas_median_low": 320838,
+            "gas_p95": 1846880,
+            "gas_max": 1953440,
+            "cheaper": 122,
+            "tied": 8,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 296884,
+            "memory_holes": 155142,
+            "syscalls": {
+              "EmitEvent": 103,
+              "GetExecutionInfo": 141,
+              "StorageRead": 2352,
+              "StorageWrite": 1283
+            },
+            "builtins": {
+              "bitwise_builtin": 3343,
+              "pedersen_builtin": 1647,
+              "poseidon_builtin": 2180,
+              "range_check_builtin": 39286
+            }
+          },
+          "mixed": {
+            "calls": 922,
+            "panics": 0,
+            "gas": 1098952452,
+            "gas_saved": 456325158,
+            "saved_pct": 29.340431,
+            "gas_min": 18480,
+            "gas_median_low": 1387867,
+            "gas_p95": 2003440,
+            "gas_max": 2044051,
+            "cheaper": 909,
+            "tied": 13,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 3440238,
+            "memory_holes": 1624094,
+            "syscalls": {
+              "EmitEvent": 1110,
+              "GetExecutionInfo": 1423,
+              "StorageRead": 25133,
+              "StorageWrite": 12593
+            },
+            "builtins": {
+              "bitwise_builtin": 41761,
+              "pedersen_builtin": 17746,
+              "poseidon_builtin": 24319,
+              "range_check_builtin": 461205
+            }
+          },
+          "rollback": {
+            "calls": 18,
+            "panics": 3,
+            "gas": 10035656,
+            "gas_saved": 1166310,
+            "saved_pct": 10.411655,
+            "gas_min": 18480,
+            "gas_median_low": 98768,
+            "gas_p95": 2292895,
+            "gas_max": 2292895,
+            "cheaper": 9,
+            "tied": 8,
+            "dearer": 1,
+            "worst_increase": 48653,
+            "steps": 17696,
+            "memory_holes": 4391,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 10,
+              "StorageRead": 156,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "bitwise_builtin": 215,
+              "pedersen_builtin": 82,
+              "poseidon_builtin": 162,
+              "range_check_builtin": 2069
+            }
+          },
+          "trade": {
+            "calls": 46,
+            "panics": 0,
+            "gas": 31566864,
+            "gas_saved": 15909916,
+            "saved_pct": 33.510942,
+            "gas_min": 18480,
+            "gas_median_low": 211962,
+            "gas_p95": 1846880,
+            "gas_max": 1897280,
+            "cheaper": 38,
+            "tied": 8,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 90567,
+            "memory_holes": 48261,
+            "syscalls": {
+              "EmitEvent": 33,
+              "GetExecutionInfo": 43,
+              "StorageRead": 742,
+              "StorageWrite": 410
+            },
+            "builtins": {
+              "bitwise_builtin": 1050,
+              "pedersen_builtin": 493,
+              "poseidon_builtin": 694,
+              "range_check_builtin": 11413
+            }
+          }
+        },
+        "total": {
+          "calls": 1473,
+          "panics": 3,
+          "gas": 1562599452,
+          "gas_saved": 623493128,
+          "saved_pct": 28.520893,
+          "gas_min": 18480,
+          "gas_median_low": 1378507,
+          "gas_p95": 2044051,
+          "gas_max": 2292895,
+          "cheaper": 1397,
+          "tied": 75,
+          "dearer": 1,
+          "worst_increase": 48653,
+          "steps": 4815640,
+          "memory_holes": 2206842,
+          "syscalls": {
+            "EmitEvent": 1564,
+            "GetExecutionInfo": 2005,
+            "StorageRead": 35843,
+            "StorageWrite": 18238
+          },
+          "builtins": {
+            "bitwise_builtin": 58170,
+            "pedersen_builtin": 25277,
+            "poseidon_builtin": 35343,
+            "range_check_builtin": 640057
+          }
+        },
+        "entries": {
+          "all_orders_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 380446,
+            "gas_saved": 146536,
+            "saved_pct": 27.806642,
+            "gas_min": 380446,
+            "gas_median_low": 380446,
+            "gas_p95": 380446,
+            "gas_max": 380446,
+            "cheaper": 1,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1476,
+            "memory_holes": 168,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "bitwise_builtin": 18,
+              "pedersen_builtin": 5,
+              "poseidon_builtin": 12,
+              "range_check_builtin": 191
+            }
+          },
+          "all_tokens_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 54230,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 54230,
+            "gas_median_low": 54230,
+            "gas_p95": 54230,
+            "gas_max": 54230,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 192,
+            "memory_holes": 23,
+            "syscalls": {
+              "StorageRead": 2
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 13
+            }
+          },
+          "balance_of": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 261840,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 43640,
+            "gas_median_low": 43640,
+            "gas_p95": 43640,
+            "gas_max": 43640,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 534,
+            "memory_holes": 132,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "pedersen_builtin": 6,
+              "range_check_builtin": 54
+            }
+          },
+          "cancel": {
+            "calls": 64,
+            "panics": 1,
+            "gas": 118895421,
+            "gas_saved": 37930532,
+            "saved_pct": 24.186387,
+            "gas_min": 1226889,
+            "gas_median_low": 2105490,
+            "gas_p95": 2239063,
+            "gas_max": 2250103,
+            "cheaper": 64,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 359894,
+            "memory_holes": 125939,
+            "syscalls": {
+              "EmitEvent": 101,
+              "GetExecutionInfo": 128,
+              "StorageRead": 2861,
+              "StorageWrite": 1281
+            },
+            "builtins": {
+              "bitwise_builtin": 4701,
+              "pedersen_builtin": 1776,
+              "poseidon_builtin": 3307,
+              "range_check_builtin": 48959
+            }
+          },
+          "claim": {
+            "calls": 341,
+            "panics": 0,
+            "gas": 655764436,
+            "gas_saved": 262462027,
+            "saved_pct": 28.583583,
+            "gas_min": 1007860,
+            "gas_median_low": 1966130,
+            "gas_p95": 2087507,
+            "gas_max": 2122354,
+            "cheaper": 341,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1964246,
+            "memory_holes": 1238971,
+            "syscalls": {
+              "EmitEvent": 668,
+              "GetExecutionInfo": 682,
+              "StorageRead": 14661,
+              "StorageWrite": 7802
+            },
+            "builtins": {
+              "bitwise_builtin": 22091,
+              "pedersen_builtin": 13640,
+              "poseidon_builtin": 9403,
+              "range_check_builtin": 270368
+            }
+          },
+          "constructor": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 2165904,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 360984,
+            "gas_median_low": 360984,
+            "gas_p95": 360984,
+            "gas_max": 360984,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 5514,
+            "memory_holes": 132,
+            "syscalls": {
+              "EmitEvent": 12,
+              "StorageRead": 6,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "pedersen_builtin": 18,
+              "poseidon_builtin": 24,
+              "range_check_builtin": 306
+            }
+          },
+          "default_provider": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "encode_book_key": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 166746,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 27791,
+            "gas_median_low": 27791,
+            "gas_p95": 27791,
+            "gas_max": 27791,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1278,
+            "memory_holes": 96,
+            "syscalls": {},
+            "builtins": {
+              "bitwise_builtin": 12,
+              "poseidon_builtin": 30,
+              "range_check_builtin": 120
+            }
+          },
+          "get_book_key": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 196656,
+            "gas_saved": 66568,
+            "saved_pct": 25.289487,
+            "gas_min": 98128,
+            "gas_median_low": 98128,
+            "gas_p95": 98528,
+            "gas_max": 98528,
+            "cheaper": 2,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 562,
+            "memory_holes": 50,
+            "syscalls": {
+              "StorageRead": 8
+            },
+            "builtins": {
+              "bitwise_builtin": 12,
+              "pedersen_builtin": 2,
+              "range_check_builtin": 68
+            }
+          },
+          "get_currency_delta": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 398320,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 66320,
+            "gas_median_low": 66320,
+            "gas_p95": 66520,
+            "gas_max": 66520,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 748,
+            "memory_holes": 84,
+            "syscalls": {
+              "StorageRead": 18
+            },
+            "builtins": {
+              "pedersen_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_depth": {
+            "calls": 129,
+            "panics": 0,
+            "gas": 15990035,
+            "gas_saved": 10528083,
+            "saved_pct": 39.701471,
+            "gas_min": 122985,
+            "gas_median_low": 122985,
+            "gas_p95": 125555,
+            "gas_max": 128955,
+            "cheaper": 129,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 74429,
+            "memory_holes": 12564,
+            "syscalls": {
+              "StorageRead": 387
+            },
+            "builtins": {
+              "bitwise_builtin": 1161,
+              "pedersen_builtin": 129,
+              "poseidon_builtin": 1032,
+              "range_check_builtin": 12039
+            }
+          },
+          "get_highest": {
+            "calls": 30,
+            "panics": 0,
+            "gas": 6105300,
+            "gas_saved": 1406970,
+            "saved_pct": 18.728959,
+            "gas_min": 203510,
+            "gas_median_low": 203510,
+            "gas_p95": 203510,
+            "gas_max": 203510,
+            "cheaper": 30,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 18918,
+            "memory_holes": 3000,
+            "syscalls": {
+              "StorageRead": 240
+            },
+            "builtins": {
+              "bitwise_builtin": 120,
+              "pedersen_builtin": 30,
+              "poseidon_builtin": 240,
+              "range_check_builtin": 2520
+            }
+          },
+          "get_lock": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 254652,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 42442,
+            "gas_median_low": 42442,
+            "gas_p95": 42442,
+            "gas_max": 42442,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 636,
+            "memory_holes": 108,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "poseidon_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_lock_data": {
+            "calls": 16,
+            "panics": 0,
+            "gas": 478016,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 29876,
+            "gas_median_low": 29876,
+            "gas_p95": 29876,
+            "gas_max": 29876,
+            "cheaper": 0,
+            "tied": 16,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1968,
+            "memory_holes": 336,
+            "syscalls": {
+              "StorageRead": 16
+            },
+            "builtins": {
+              "bitwise_builtin": 32,
+              "range_check_builtin": 288
+            }
+          },
+          "get_order": {
+            "calls": 374,
+            "panics": 0,
+            "gas": 183493122,
+            "gas_saved": 116999936,
+            "saved_pct": 38.935986,
+            "gas_min": 262466,
+            "gas_median_low": 513783,
+            "gas_p95": 561339,
+            "gas_max": 595387,
+            "cheaper": 374,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 883564,
+            "memory_holes": 130378,
+            "syscalls": {
+              "StorageRead": 4657
+            },
+            "builtins": {
+              "bitwise_builtin": 13648,
+              "pedersen_builtin": 374,
+              "poseidon_builtin": 7818,
+              "range_check_builtin": 141304
+            }
+          },
+          "is_empty": {
+            "calls": 11,
+            "panics": 0,
+            "gas": 565962,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 51442,
+            "gas_median_low": 51452,
+            "gas_p95": 51452,
+            "gas_max": 51452,
+            "cheaper": 0,
+            "tied": 11,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1683,
+            "memory_holes": 241,
+            "syscalls": {
+              "StorageRead": 22
+            },
+            "builtins": {
+              "pedersen_builtin": 11,
+              "poseidon_builtin": 22,
+              "range_check_builtin": 165
+            }
+          },
+          "is_opened": {
+            "calls": 12,
+            "panics": 0,
+            "gas": 1182396,
+            "gas_saved": 396048,
+            "saved_pct": 25.091039,
+            "gas_min": 98298,
+            "gas_median_low": 98298,
+            "gas_p95": 98768,
+            "gas_max": 98768,
+            "cheaper": 12,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 3390,
+            "memory_holes": 282,
+            "syscalls": {
+              "StorageRead": 48
+            },
+            "builtins": {
+              "bitwise_builtin": 72,
+              "pedersen_builtin": 12,
+              "range_check_builtin": 420
+            }
+          },
+          "is_whitelisted": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 26040,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 26040,
+            "gas_median_low": 26040,
+            "gas_p95": 26040,
+            "gas_max": 26040,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 66,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 7
+            }
+          },
+          "make": {
+            "calls": 367,
+            "panics": 2,
+            "gas": 516263593,
+            "gas_saved": 152249778,
+            "saved_pct": 22.77438,
+            "gas_min": 128098,
+            "gas_median_low": 1393247,
+            "gas_p95": 1580830,
+            "gas_max": 2292895,
+            "cheaper": 366,
+            "tied": 0,
+            "dearer": 1,
+            "worst_increase": 48653,
+            "steps": 1287606,
+            "memory_holes": 566773,
+            "syscalls": {
+              "EmitEvent": 730,
+              "GetExecutionInfo": 1097,
+              "StorageRead": 11425,
+              "StorageWrite": 8571
+            },
+            "builtins": {
+              "bitwise_builtin": 13590,
+              "pedersen_builtin": 8763,
+              "poseidon_builtin": 11935,
+              "range_check_builtin": 133845
+            }
+          },
+          "max_less_than": {
+            "calls": 26,
+            "panics": 0,
+            "gas": 5446996,
+            "gas_saved": 8119370,
+            "saved_pct": 59.849263,
+            "gas_min": 97180,
+            "gas_median_low": 211962,
+            "gas_p95": 320838,
+            "gas_max": 320838,
+            "cheaper": 26,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 23946,
+            "memory_holes": 2107,
+            "syscalls": {
+              "StorageRead": 156
+            },
+            "builtins": {
+              "bitwise_builtin": 290,
+              "pedersen_builtin": 26,
+              "poseidon_builtin": 156,
+              "range_check_builtin": 3690
+            }
+          },
+          "open": {
+            "calls": 7,
+            "panics": 0,
+            "gas": 2380511,
+            "gas_saved": 288988,
+            "saved_pct": 10.825552,
+            "gas_min": 340073,
+            "gas_median_low": 340073,
+            "gas_p95": 340073,
+            "gas_max": 340073,
+            "cheaper": 7,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 7512,
+            "memory_holes": 1036,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 7,
+              "StorageRead": 56,
+              "StorageWrite": 28
+            },
+            "builtins": {
+              "bitwise_builtin": 84,
+              "pedersen_builtin": 14,
+              "poseidon_builtin": 49,
+              "range_check_builtin": 903
+            }
+          },
+          "owner": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "owner_of": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 32710,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 32710,
+            "gas_median_low": 32710,
+            "gas_p95": 32710,
+            "gas_max": 32710,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 90,
+            "memory_holes": 14,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 2,
+              "range_check_builtin": 9
+            }
+          },
+          "take": {
+            "calls": 45,
+            "panics": 0,
+            "gas": 51703200,
+            "gas_saved": 32898292,
+            "saved_pct": 38.886184,
+            "gas_min": 991728,
+            "gas_median_low": 1114467,
+            "gas_p95": 1341696,
+            "gas_max": 1407202,
+            "cheaper": 45,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 176641,
+            "memory_holes": 124311,
+            "syscalls": {
+              "EmitEvent": 45,
+              "GetExecutionInfo": 90,
+              "StorageRead": 1225,
+              "StorageWrite": 471
+            },
+            "builtins": {
+              "bitwise_builtin": 2339,
+              "pedersen_builtin": 450,
+              "poseidon_builtin": 1303,
+              "range_check_builtin": 24562
+            }
+          },
+          "token_owed": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 98800,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 49400,
+            "gas_median_low": 49400,
+            "gas_p95": 49400,
+            "gas_max": 49400,
+            "cheaper": 0,
+            "tied": 2,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 208,
+            "memory_holes": 44,
+            "syscalls": {
+              "StorageRead": 4
+            },
+            "builtins": {
+              "pedersen_builtin": 4,
+              "range_check_builtin": 24
+            }
+          },
+          "whitelist": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 72360,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 72360,
+            "gas_median_low": 72360,
+            "gas_p95": 72360,
+            "gas_max": 72360,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 143,
+            "memory_holes": 35,
+            "syscalls": {
+              "EmitEvent": 1,
+              "GetExecutionInfo": 1,
+              "StorageRead": 1,
+              "StorageWrite": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 10
+            }
+          }
+        }
+      },
+      "selected": {
+        "sha256": "5bbf904a7a387bdd7bf71b111477fa08eea68957c4be2d5d87631d5133adca96",
+        "class_hash": "0x019834ef3adfabc0a4fd41733ab43b96a179eabaae44f031cf228c56375195ca",
+        "bytes": 1825314,
+        "sierra_felts": 32194,
+        "stock_words": 76556,
+        "scenarios": {
+          "book": {
+            "calls": 67,
+            "panics": 0,
+            "gas": 29327515,
+            "gas_saved": 14540495,
+            "saved_pct": 33.14601,
+            "gas_min": 18480,
+            "gas_median_low": 121975,
+            "gas_p95": 1815060,
+            "gas_max": 2182365,
+            "cheaper": 61,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 81861,
+            "memory_holes": 27716,
+            "syscalls": {
+              "EmitEvent": 30,
+              "GetExecutionInfo": 38,
+              "StorageRead": 748,
+              "StorageWrite": 368
+            },
+            "builtins": {
+              "bitwise_builtin": 1040,
+              "pedersen_builtin": 412,
+              "poseidon_builtin": 665,
+              "range_check_builtin": 9633
+            }
+          },
+          "fifo": {
+            "calls": 290,
+            "panics": 0,
+            "gas": 282853270,
+            "gas_saved": 98728948,
+            "saved_pct": 25.873571,
+            "gas_min": 18480,
+            "gas_median_low": 545454,
+            "gas_p95": 2138464,
+            "gas_max": 2184827,
+            "cheaper": 287,
+            "tied": 3,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 848355,
+            "memory_holes": 272534,
+            "syscalls": {
+              "EmitEvent": 281,
+              "GetExecutionInfo": 350,
+              "StorageRead": 6712,
+              "StorageWrite": 3500
+            },
+            "builtins": {
+              "bitwise_builtin": 10751,
+              "pedersen_builtin": 4269,
+              "poseidon_builtin": 6567,
+              "range_check_builtin": 107773
+            }
+          },
+          "levels": {
+            "calls": 130,
+            "panics": 0,
+            "gas": 97791169,
+            "gas_saved": 48894827,
+            "saved_pct": 33.332989,
+            "gas_min": 18480,
+            "gas_median_low": 301968,
+            "gas_p95": 1753310,
+            "gas_max": 1859870,
+            "cheaper": 127,
+            "tied": 3,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 278735,
+            "memory_holes": 92190,
+            "syscalls": {
+              "EmitEvent": 103,
+              "GetExecutionInfo": 141,
+              "StorageRead": 2352,
+              "StorageWrite": 1283
+            },
+            "builtins": {
+              "bitwise_builtin": 3303,
+              "pedersen_builtin": 1473,
+              "poseidon_builtin": 2020,
+              "range_check_builtin": 35164
+            }
+          },
+          "mixed": {
+            "calls": 922,
+            "panics": 0,
+            "gas": 1065502188,
+            "gas_saved": 489775422,
+            "saved_pct": 31.49119,
+            "gas_min": 18480,
+            "gas_median_low": 1363891,
+            "gas_p95": 1911840,
+            "gas_max": 1952771,
+            "cheaper": 919,
+            "tied": 3,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 3280562,
+            "memory_holes": 1154610,
+            "syscalls": {
+              "EmitEvent": 1110,
+              "GetExecutionInfo": 1423,
+              "StorageRead": 25133,
+              "StorageWrite": 12593
+            },
+            "builtins": {
+              "bitwise_builtin": 41755,
+              "pedersen_builtin": 15634,
+              "poseidon_builtin": 22513,
+              "range_check_builtin": 424759
+            }
+          },
+          "rollback": {
+            "calls": 18,
+            "panics": 3,
+            "gas": 6175327,
+            "gas_saved": 5026639,
+            "saved_pct": 44.872829,
+            "gas_min": 18480,
+            "gas_median_low": 98768,
+            "gas_p95": 2171325,
+            "gas_max": 2171325,
+            "cheaper": 15,
+            "tied": 3,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 16997,
+            "memory_holes": 4255,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 10,
+              "StorageRead": 156,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "bitwise_builtin": 213,
+              "pedersen_builtin": 74,
+              "poseidon_builtin": 148,
+              "range_check_builtin": 1906
+            }
+          },
+          "trade": {
+            "calls": 46,
+            "panics": 0,
+            "gas": 30450260,
+            "gas_saved": 17026520,
+            "saved_pct": 35.862837,
+            "gas_min": 18480,
+            "gas_median_low": 203090,
+            "gas_p95": 1753310,
+            "gas_max": 1803710,
+            "cheaper": 43,
+            "tied": 3,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 84914,
+            "memory_holes": 29429,
+            "syscalls": {
+              "EmitEvent": 33,
+              "GetExecutionInfo": 43,
+              "StorageRead": 742,
+              "StorageWrite": 410
+            },
+            "builtins": {
+              "bitwise_builtin": 1038,
+              "pedersen_builtin": 442,
+              "poseidon_builtin": 646,
+              "range_check_builtin": 10122
+            }
+          }
+        },
+        "total": {
+          "calls": 1473,
+          "panics": 3,
+          "gas": 1512099729,
+          "gas_saved": 673992851,
+          "saved_pct": 30.830938,
+          "gas_min": 18480,
+          "gas_median_low": 1351350,
+          "gas_p95": 1949948,
+          "gas_max": 2184827,
+          "cheaper": 1452,
+          "tied": 21,
+          "dearer": 0,
+          "worst_increase": 0,
+          "steps": 4591424,
+          "memory_holes": 1580734,
+          "syscalls": {
+            "EmitEvent": 1564,
+            "GetExecutionInfo": 2005,
+            "StorageRead": 35843,
+            "StorageWrite": 18238
+          },
+          "builtins": {
+            "bitwise_builtin": 58100,
+            "pedersen_builtin": 22304,
+            "poseidon_builtin": 32559,
+            "range_check_builtin": 589357
+          }
+        },
+        "entries": {
+          "all_orders_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 378936,
+            "gas_saved": 148046,
+            "saved_pct": 28.09318,
+            "gas_min": 378936,
+            "gas_median_low": 378936,
+            "gas_p95": 378936,
+            "gas_max": 378936,
+            "cheaper": 1,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1464,
+            "memory_holes": 158,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "bitwise_builtin": 18,
+              "pedersen_builtin": 5,
+              "poseidon_builtin": 12,
+              "range_check_builtin": 188
+            }
+          },
+          "all_tokens_of_owner": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 54200,
+            "gas_saved": 30,
+            "saved_pct": 0.05532,
+            "gas_min": 54200,
+            "gas_median_low": 54200,
+            "gas_p95": 54200,
+            "gas_max": 54200,
+            "cheaper": 1,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 192,
+            "memory_holes": 20,
+            "syscalls": {
+              "StorageRead": 2
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 13
+            }
+          },
+          "balance_of": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 261660,
+            "gas_saved": 180,
+            "saved_pct": 0.068744,
+            "gas_min": 43610,
+            "gas_median_low": 43610,
+            "gas_p95": 43610,
+            "gas_max": 43610,
+            "cheaper": 6,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 534,
+            "memory_holes": 114,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "pedersen_builtin": 6,
+              "range_check_builtin": 54
+            }
+          },
+          "cancel": {
+            "calls": 64,
+            "panics": 1,
+            "gas": 114004646,
+            "gas_saved": 42821307,
+            "saved_pct": 27.304988,
+            "gas_min": 532162,
+            "gas_median_low": 2034085,
+            "gas_p95": 2172195,
+            "gas_max": 2184827,
+            "cheaper": 64,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 343947,
+            "memory_holes": 120973,
+            "syscalls": {
+              "EmitEvent": 101,
+              "GetExecutionInfo": 128,
+              "StorageRead": 2861,
+              "StorageWrite": 1281
+            },
+            "builtins": {
+              "bitwise_builtin": 4701,
+              "pedersen_builtin": 1510,
+              "poseidon_builtin": 2803,
+              "range_check_builtin": 45821
+            }
+          },
+          "claim": {
+            "calls": 341,
+            "panics": 0,
+            "gas": 625066806,
+            "gas_saved": 293159657,
+            "saved_pct": 31.926727,
+            "gas_min": 952900,
+            "gas_median_low": 1874970,
+            "gas_p95": 1991977,
+            "gas_max": 2027774,
+            "cheaper": 341,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1835017,
+            "memory_holes": 718529,
+            "syscalls": {
+              "EmitEvent": 668,
+              "GetExecutionInfo": 682,
+              "StorageRead": 14661,
+              "StorageWrite": 7802
+            },
+            "builtins": {
+              "bitwise_builtin": 22091,
+              "pedersen_builtin": 11298,
+              "poseidon_builtin": 9403,
+              "range_check_builtin": 238763
+            }
+          },
+          "constructor": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 2161104,
+            "gas_saved": 4800,
+            "saved_pct": 0.221616,
+            "gas_min": 360184,
+            "gas_median_low": 360184,
+            "gas_p95": 360184,
+            "gas_max": 360184,
+            "cheaper": 6,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 5466,
+            "memory_holes": 132,
+            "syscalls": {
+              "EmitEvent": 12,
+              "StorageRead": 6,
+              "StorageWrite": 84
+            },
+            "builtins": {
+              "pedersen_builtin": 18,
+              "poseidon_builtin": 24,
+              "range_check_builtin": 306
+            }
+          },
+          "default_provider": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "encode_book_key": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 166746,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 27791,
+            "gas_median_low": 27791,
+            "gas_p95": 27791,
+            "gas_max": 27791,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1278,
+            "memory_holes": 96,
+            "syscalls": {},
+            "builtins": {
+              "bitwise_builtin": 12,
+              "poseidon_builtin": 30,
+              "range_check_builtin": 120
+            }
+          },
+          "get_book_key": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 194896,
+            "gas_saved": 68328,
+            "saved_pct": 25.958119,
+            "gas_min": 97248,
+            "gas_median_low": 97248,
+            "gas_p95": 97648,
+            "gas_max": 97648,
+            "cheaper": 2,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 546,
+            "memory_holes": 62,
+            "syscalls": {
+              "StorageRead": 8
+            },
+            "builtins": {
+              "bitwise_builtin": 12,
+              "pedersen_builtin": 2,
+              "range_check_builtin": 64
+            }
+          },
+          "get_currency_delta": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 397520,
+            "gas_saved": 800,
+            "saved_pct": 0.200844,
+            "gas_min": 66220,
+            "gas_median_low": 66220,
+            "gas_p95": 66320,
+            "gas_max": 66320,
+            "cheaper": 6,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 740,
+            "memory_holes": 84,
+            "syscalls": {
+              "StorageRead": 18
+            },
+            "builtins": {
+              "pedersen_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_depth": {
+            "calls": 129,
+            "panics": 0,
+            "gas": 15859745,
+            "gas_saved": 10658373,
+            "saved_pct": 40.192796,
+            "gas_min": 121975,
+            "gas_median_low": 121975,
+            "gas_p95": 124545,
+            "gas_max": 127945,
+            "cheaper": 129,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 73397,
+            "memory_holes": 12564,
+            "syscalls": {
+              "StorageRead": 387
+            },
+            "builtins": {
+              "bitwise_builtin": 1161,
+              "pedersen_builtin": 129,
+              "poseidon_builtin": 1032,
+              "range_check_builtin": 11652
+            }
+          },
+          "get_highest": {
+            "calls": 30,
+            "panics": 0,
+            "gas": 6092700,
+            "gas_saved": 1419570,
+            "saved_pct": 18.896685,
+            "gas_min": 203090,
+            "gas_median_low": 203090,
+            "gas_p95": 203090,
+            "gas_max": 203090,
+            "cheaper": 30,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 18892,
+            "memory_holes": 2640,
+            "syscalls": {
+              "StorageRead": 240
+            },
+            "builtins": {
+              "bitwise_builtin": 120,
+              "pedersen_builtin": 30,
+              "poseidon_builtin": 240,
+              "range_check_builtin": 2520
+            }
+          },
+          "get_lock": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 254472,
+            "gas_saved": 180,
+            "saved_pct": 0.070685,
+            "gas_min": 42412,
+            "gas_median_low": 42412,
+            "gas_p95": 42412,
+            "gas_max": 42412,
+            "cheaper": 6,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 636,
+            "memory_holes": 90,
+            "syscalls": {
+              "StorageRead": 12
+            },
+            "builtins": {
+              "poseidon_builtin": 12,
+              "range_check_builtin": 72
+            }
+          },
+          "get_lock_data": {
+            "calls": 16,
+            "panics": 0,
+            "gas": 415136,
+            "gas_saved": 62880,
+            "saved_pct": 13.154371,
+            "gas_min": 25946,
+            "gas_median_low": 25946,
+            "gas_p95": 25946,
+            "gas_max": 25946,
+            "cheaper": 16,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1456,
+            "memory_holes": 336,
+            "syscalls": {
+              "StorageRead": 16
+            },
+            "builtins": {
+              "bitwise_builtin": 32,
+              "range_check_builtin": 144
+            }
+          },
+          "get_order": {
+            "calls": 374,
+            "panics": 0,
+            "gas": 182440332,
+            "gas_saved": 118052726,
+            "saved_pct": 39.286341,
+            "gas_min": 261126,
+            "gas_median_low": 510761,
+            "gas_p95": 557129,
+            "gas_max": 592087,
+            "cheaper": 374,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 874901,
+            "memory_holes": 130440,
+            "syscalls": {
+              "StorageRead": 4657
+            },
+            "builtins": {
+              "bitwise_builtin": 13648,
+              "pedersen_builtin": 374,
+              "poseidon_builtin": 7818,
+              "range_check_builtin": 138631
+            }
+          },
+          "is_empty": {
+            "calls": 11,
+            "panics": 0,
+            "gas": 563232,
+            "gas_saved": 2730,
+            "saved_pct": 0.482365,
+            "gas_min": 51112,
+            "gas_median_low": 51212,
+            "gas_p95": 51212,
+            "gas_max": 51212,
+            "cheaper": 11,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1660,
+            "memory_holes": 198,
+            "syscalls": {
+              "StorageRead": 22
+            },
+            "builtins": {
+              "pedersen_builtin": 11,
+              "poseidon_builtin": 22,
+              "range_check_builtin": 165
+            }
+          },
+          "is_opened": {
+            "calls": 12,
+            "panics": 0,
+            "gas": 1177116,
+            "gas_saved": 401328,
+            "saved_pct": 25.425546,
+            "gas_min": 97418,
+            "gas_median_low": 97418,
+            "gas_p95": 98768,
+            "gas_max": 98768,
+            "cheaper": 12,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 3342,
+            "memory_holes": 318,
+            "syscalls": {
+              "StorageRead": 48
+            },
+            "builtins": {
+              "bitwise_builtin": 72,
+              "pedersen_builtin": 12,
+              "range_check_builtin": 408
+            }
+          },
+          "is_whitelisted": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 26040,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 26040,
+            "gas_median_low": 26040,
+            "gas_p95": 26040,
+            "gas_max": 26040,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 66,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 7
+            }
+          },
+          "make": {
+            "calls": 367,
+            "panics": 2,
+            "gas": 505360185,
+            "gas_saved": 163153186,
+            "saved_pct": 24.405374,
+            "gas_min": 124118,
+            "gas_median_low": 1369271,
+            "gas_p95": 1555228,
+            "gas_max": 1662324,
+            "cheaper": 367,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 1235216,
+            "memory_holes": 534053,
+            "syscalls": {
+              "EmitEvent": 730,
+              "GetExecutionInfo": 1097,
+              "StorageRead": 11425,
+              "StorageWrite": 8571
+            },
+            "builtins": {
+              "bitwise_builtin": 13520,
+              "pedersen_builtin": 8398,
+              "poseidon_builtin": 9745,
+              "range_check_builtin": 124966
+            }
+          },
+          "max_less_than": {
+            "calls": 26,
+            "panics": 0,
+            "gas": 5118526,
+            "gas_saved": 8447840,
+            "saved_pct": 62.270471,
+            "gas_min": 90700,
+            "gas_median_low": 199392,
+            "gas_p95": 301968,
+            "gas_max": 301968,
+            "cheaper": 26,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 21425,
+            "memory_holes": 1672,
+            "syscalls": {
+              "StorageRead": 156
+            },
+            "builtins": {
+              "bitwise_builtin": 290,
+              "pedersen_builtin": 26,
+              "poseidon_builtin": 156,
+              "range_check_builtin": 3102
+            }
+          },
+          "open": {
+            "calls": 7,
+            "panics": 0,
+            "gas": 2349151,
+            "gas_saved": 320348,
+            "saved_pct": 12.000304,
+            "gas_min": 335593,
+            "gas_median_low": 335593,
+            "gas_p95": 335593,
+            "gas_max": 335593,
+            "cheaper": 7,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 7253,
+            "memory_holes": 1001,
+            "syscalls": {
+              "EmitEvent": 7,
+              "GetExecutionInfo": 7,
+              "StorageRead": 56,
+              "StorageWrite": 28
+            },
+            "builtins": {
+              "bitwise_builtin": 84,
+              "pedersen_builtin": 14,
+              "poseidon_builtin": 49,
+              "range_check_builtin": 840
+            }
+          },
+          "owner": {
+            "calls": 6,
+            "panics": 0,
+            "gas": 110880,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 18480,
+            "gas_median_low": 18480,
+            "gas_p95": 18480,
+            "gas_max": 18480,
+            "cheaper": 0,
+            "tied": 6,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 198,
+            "memory_holes": 6,
+            "syscalls": {
+              "StorageRead": 6
+            },
+            "builtins": {
+              "range_check_builtin": 24
+            }
+          },
+          "owner_of": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 32710,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 32710,
+            "gas_median_low": 32710,
+            "gas_p95": 32710,
+            "gas_max": 32710,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 90,
+            "memory_holes": 14,
+            "syscalls": {
+              "StorageRead": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 2,
+              "range_check_builtin": 9
+            }
+          },
+          "take": {
+            "calls": 45,
+            "panics": 0,
+            "gas": 49331010,
+            "gas_saved": 35270482,
+            "saved_pct": 41.690142,
+            "gas_min": 940136,
+            "gas_median_low": 1062435,
+            "gas_p95": 1289914,
+            "gas_max": 1351350,
+            "cheaper": 45,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 163159,
+            "memory_holes": 57149,
+            "syscalls": {
+              "EmitEvent": 45,
+              "GetExecutionInfo": 90,
+              "StorageRead": 1225,
+              "StorageWrite": 471
+            },
+            "builtins": {
+              "bitwise_builtin": 2339,
+              "pedersen_builtin": 450,
+              "poseidon_builtin": 1213,
+              "range_check_builtin": 21358
+            }
+          },
+          "token_owed": {
+            "calls": 2,
+            "panics": 0,
+            "gas": 98740,
+            "gas_saved": 60,
+            "saved_pct": 0.060729,
+            "gas_min": 49370,
+            "gas_median_low": 49370,
+            "gas_p95": 49370,
+            "gas_max": 49370,
+            "cheaper": 2,
+            "tied": 0,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 208,
+            "memory_holes": 38,
+            "syscalls": {
+              "StorageRead": 4
+            },
+            "builtins": {
+              "pedersen_builtin": 4,
+              "range_check_builtin": 24
+            }
+          },
+          "whitelist": {
+            "calls": 1,
+            "panics": 0,
+            "gas": 72360,
+            "gas_saved": 0,
+            "saved_pct": 0.0,
+            "gas_min": 72360,
+            "gas_median_low": 72360,
+            "gas_p95": 72360,
+            "gas_max": 72360,
+            "cheaper": 0,
+            "tied": 1,
+            "dearer": 0,
+            "worst_increase": 0,
+            "steps": 143,
+            "memory_holes": 35,
+            "syscalls": {
+              "EmitEvent": 1,
+              "GetExecutionInfo": 1,
+              "StorageRead": 1,
+              "StorageWrite": 1
+            },
+            "builtins": {
+              "pedersen_builtin": 1,
+              "range_check_builtin": 10
+            }
+          }
+        }
+      }
+    }
+  }
+}

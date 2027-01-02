@@ -227,20 +227,15 @@ export function ProgressChart({
         <svg
           width={width}
           height={HEIGHT}
+          viewBox={`0 0 ${String(width)} ${String(HEIGHT)}`}
           role="img"
           aria-label={
             mode === "pareto"
               ? "Pareto frontier of command-time ratio against device-peak ratio, both relative to the baseline"
               : `${mode} track leader progression over time`
           }
-          className="overflow-visible"
+          className="max-w-full overflow-visible"
         >
-          <defs>
-            <linearGradient id="chart-area" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--ar-accent)" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="var(--ar-accent)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
           <g transform={`translate(${String(MARGIN.left)},${String(MARGIN.top)})`}>
             {model.yTicks.map((tick) => (
               <g key={`y-${String(tick)}`} transform={`translate(0,${String(model.y(tick))})`}>
@@ -331,26 +326,13 @@ export function ProgressChart({
               </g>
             )}
 
-            {model.area === "" ? null : (
-              <motion.path
-                key={`area-${mode}-${scaleKind}`}
-                d={model.area}
-                fill="url(#chart-area)"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 1.2, delay: 0.4 }}
-              />
-            )}
-            <motion.path
-              key={`line-${mode}-${scaleKind}`}
+            {model.area === "" ? null : <path d={model.area} fill="var(--ar-accent-soft)" />}
+            <path
               d={model.path}
               fill="none"
               stroke="var(--ar-accent)"
               strokeWidth={1.5}
               strokeLinejoin="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.6, ease: [0.76, 0, 0.24, 1] }}
             />
 
             {model.points.map((point, index) => (

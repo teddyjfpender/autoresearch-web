@@ -1,5 +1,6 @@
 "use client"
 
+import { ChartLegend } from "../chart/chart-legend"
 import { SegmentedControl } from "@autoresearch/ui/components/segmented-control"
 import { formatNumber } from "@autoresearch/ui/lib/format"
 import { AnimatePresence, motion } from "motion/react"
@@ -23,9 +24,8 @@ const MODES: { value: CircuitChartMode; label: string }[] = [
 
 const DESCRIPTIONS: Record<CircuitChartMode, string> = {
   frontier:
-    "Each dot is a validated circuit. Circuits on the line cannot be beaten on Toffolis and qubits at once. The orange point is the baseline. Lower left is better.",
-  history:
-    "Each dot is a validated circuit, by the date it was first measured. The green line is the track's best score so far, the orange line the baseline. Lower is better.",
+    "Each dot is a validated circuit. Circuits on the line cannot be beaten on Toffolis and qubits at once.  Lower left is better.",
+  history: "Each dot is a validated circuit, by the date it was first measured. Lower is better.",
 }
 
 interface Point {
@@ -231,7 +231,26 @@ export function CircuitChart({
   return (
     <div className="rounded-2xl border border-line p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="max-w-2xl text-sm text-fg-muted">{DESCRIPTIONS[mode]}</p>
+        <div className="space-y-2.5">
+          <p className="max-w-2xl text-sm text-fg-muted">{DESCRIPTIONS[mode]}</p>
+          {mode === "history" ? (
+            <ChartLegend
+              items={[
+                { mark: "line", color: "var(--ar-accent)", label: "Best so far" },
+                { mark: "dash", color: "var(--ar-heat)", label: "Baseline" },
+                { mark: "dot", color: "var(--ar-fg-faint)", label: "Validated circuit" },
+              ]}
+            />
+          ) : (
+            <ChartLegend
+              items={[
+                { mark: "ring", color: "var(--ar-accent)", label: "On the front" },
+                { mark: "point", color: "var(--ar-heat)", label: "Baseline" },
+                { mark: "dot", color: "var(--ar-fg-faint)", label: "Validated circuit" },
+              ]}
+            />
+          )}
+        </div>
         <SegmentedControl
           aria-label="Chart"
           size="sm"
@@ -248,13 +267,14 @@ export function CircuitChart({
         <svg
           width={width}
           height={HEIGHT}
+          viewBox={`0 0 ${String(width)} ${String(HEIGHT)}`}
           role="img"
           aria-label={
             mode === "frontier"
               ? "Validated circuits by peak qubits and Toffolis per step, with the Pareto front"
               : "Validated circuits by date and score, with the running best"
           }
-          className="overflow-visible"
+          className="max-w-full overflow-visible"
         >
           {model === null ? null : (
             <g transform={`translate(${String(MARGIN.left)},${String(MARGIN.top)})`}>
@@ -271,17 +291,20 @@ export function CircuitChart({
                   </text>
                 </g>
               ))}
-              {model.xTicks.map((tick) => (
-                <text
-                  key={`x-${tick.label}`}
-                  x={tick.at}
-                  y={innerHeight + 26}
-                  textAnchor="middle"
-                  className="fill-fg-faint font-mono text-[10px]"
-                >
-                  {tick.label}
-                </text>
-              ))}
+              {/* One label per date: short ranges can land two ticks on the same day. */}
+              {model.xTicks
+                .filter((tick, i, all) => all.findIndex((t) => t.label === tick.label) === i)
+                .map((tick) => (
+                  <text
+                    key={`x-${tick.label}`}
+                    x={tick.at}
+                    y={innerHeight + 26}
+                    textAnchor="middle"
+                    className="fill-fg-faint font-mono text-[10px]"
+                  >
+                    {tick.label}
+                  </text>
+                ))}
               <text
                 transform={`translate(${String(-MARGIN.left + 14)},${String(innerHeight / 2)}) rotate(-90)`}
                 textAnchor="middle"
@@ -337,16 +360,12 @@ export function CircuitChart({
                 </g>
               ))}
 
-              <motion.path
-                key={`line-${mode}`}
+              <path
                 d={model.path}
                 fill="none"
                 stroke="var(--ar-accent)"
                 strokeWidth={1.5}
                 strokeLinejoin="round"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1] }}
               />
 
               {model.points.map((point) => {

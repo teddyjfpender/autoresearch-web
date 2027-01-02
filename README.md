@@ -8,9 +8,6 @@ Leaderboard site for open research races. It hosts two kinds of challenge:
 - **Quantum-circuit challenges** (the FeMoco walk step, Reiher and Li tracks): validated
   circuits from `quantum-autoresearch-challenge`, ranked by architecture first. See
   [Circuit challenges](#circuit-challenges).
-- **Bitcoin Script challenges** (Binohash, standard and high tracks): validated scripts from
-  `binohash-autoresearch-challenge`, scored by bytes, opcodes and honest grinding work at a
-  fixed security level. See [Script challenges](#script-challenges).
 
 > Measured values come from the public `stwo-cuda-challenge` repository at one
 > immutable commit per refresh. No ranked submission exists yet. Future rank
@@ -22,8 +19,8 @@ Leaderboard site for open research races. It hosts two kinds of challenge:
 apps/web          Next.js 16 app (App Router, RSC, automatic GitHub data refresh)
   src/app         routes:
                     /                                      landing (hero, challenges, how, participate, faq)
-                    /challenges/[slug]                     challenge (chart hero, leaderboard, workload, scoring, judging)
-                    /challenges/[slug]/submissions/[id]    scorecard detail (track scores, per-case ratios)
+                    /missions/[slug]                       challenge (chart hero, leaderboard, workload, scoring, judging)
+                    /missions/[slug]/submissions/[id]      scorecard detail (track scores, per-case ratios)
   src/data        schema.ts (zod), source.ts (content + GitHub data adapter)
                   content/   authored copy: site.json, challenges/<slug>/challenge.json
                   challenge-parser.ts (contract, baseline and research TSV parsing)
@@ -37,7 +34,7 @@ packages/ui       design system, framework-agnostic (no Next imports, lint-enfor
   src/styles      tokens.css (every color/radius/font/ease) + globals.css (Tailwind v4 theme)
   src/components  shadcn-style primitives on Radix + cva: button, badge, card, table, tooltip,
                   segmented-control, accordion, avatar, copy-command, theme-toggle, layout…
-  src/motion      reveal, split-text, number-ticker, magnetic, marquee, spotlight, scramble-text
+  src/motion      reveal, magnetic, marquee, spotlight
   src/hooks       use-theme, use-copy, use-pointer
 ```
 
@@ -87,6 +84,12 @@ Reviewed measurements and promotion states come from the challenge repository's
 current `data/site/sources.json` manifest. Every direct H200 highlight is
 explicitly unranked; only signed judge receipts can create leaderboard scores.
 
+### People on the Starknet stack
+
+Each stop on the home page and the Starknet map drafts a GitHub issue in this repository, titled
+`[station] …`. To show its author on that stop, give the open issue the label `on the map`. Nothing
+appears without the label, and closing the issue takes the name down.
+
 ## Circuit challenges
 
 Quantum-circuit challenges come from a second kind of repository and have their own data path,
@@ -108,28 +111,6 @@ the metric's formula are not hard-coded here; its format is documented in that r
 - A repository that cannot be read (not yet public, or GitHub is unavailable) is skipped with a
   warning and the rest of the site still builds. While a repository is private, set
   `GITHUB_READ_TOKEN` to a token that can read it.
-
-## Script challenges
-
-Bitcoin Script challenges follow the circuit pattern with their own data path,
-`apps/web/src/data/script/`, and their own feature directory, `features/script/`.
-`content/script-sources.json` lists the repositories (today
-[binohash-autoresearch-challenge](https://github.com/teddyjfpender/binohash-autoresearch-challenge)).
-The feed has the same shape as a circuit repository's (`data/site/sources.json` at one pinned
-commit of `main`, then the files it names) with `bac-` schemas; its format is that
-repository's `spec/WEBSITE.md`.
-
-- A script has three counts, not two: bytes, opcodes and honest work (log2 SHA-256
-  compressions). The score is their product; the security level is held at a per-track floor
-  and is shown, never ranked.
-- The board's views (architecture rows, the three-way front, the running best) are computed
-  here from the instances, in `lib/script.ts`. The chart's trade-off view plots work against
-  bytes and rings the instances no other beats on all three counts.
-- **Starting board.** While a track has no ledger rows, the site shows the repository's
-  `starting-board.json` in their place: instances measured by the challenge's evaluator on
-  public lanes that the judge has not recorded. They are labelled as such in the hero, above
-  the chart and in the tooltip, and only the trade-off view is offered, since they share one
-  date. As soon as a track has a row, the rows are shown and the starting board is not.
 
 ## Connecting the live challenge
 
@@ -220,7 +201,8 @@ then lands on the `#section` below the header (`SCROLL_OFFSET` in `features/site
 ## Re-theming
 
 Edit `packages/ui/src/styles/tokens.css`. Components only reference semantic tokens
-(`bg`, `surface`, `fg-muted`, `accent`, `heat`, …), with dark and light (`data-theme`) sets.
+(`bg`, `surface`, `fg-muted`, `accent`, `heat`, …), with dark and light (`data-theme`) sets. The device's
+theme is the default until a visitor presses the button.
 Fonts are injected by the app through `--ar-font-sans|mono|display`.
 
 ## Tooling
@@ -231,3 +213,129 @@ Fonts are injected by the app through `--ar-font-sans|mono|display`.
   `strict-boolean-expressions`, unused-disable directives are errors.
 - Prettier + `prettier-plugin-tailwindcss` (class sorting, also inside `cva`/`cn`).
 - Motion respects `prefers-reduced-motion` throughout.
+
+## Starknet programme
+
+Open `/starknet` locally. A station opens in the place of the map and has its own address, such as
+`/starknet/cairo`. Older `/starknet#cairo` links still open it. The hub and race pages share
+typography and theme, and only the race layout depends on GitHub feeds. On
+`starknet.autoresearch.fun` the same pages are `/`, `/cairo` and `/proofs`. The rewrites in
+`next.config.ts` name each station from the manifest, so files keep their own addresses. Attach that hostname to the same Vercel
+project and verify DNS and TLS before announcing it. Check the apex still serves
+the race index, then check the subdomain returns 200 and serves the map without changing the URL.
+
+The public manifest is `apps/web/public/starknet.json`. Its node tuples contain
+name, status, public GitHub path (empty when unavailable), responsibility,
+local metric and experiment. IDs are permalinks, and `proofs` is reserved. Keep private links and runner
+data out of this file. The proposed handoffs describe a target architecture.
+The signed challenge records remain independent.
+
+A station with recorded runs has a `progress` entry, drawn as a chart over time. The others say that
+nothing has been measured. Never type a run by hand: `node scripts/import-starknet-runs.mjs` reads
+them from the Ethereum mission's board and the CUDA mission's public repository. Gas depends on the
+tools as well as on the code, so the math library's baseline is its original code on the same tools as
+the changes. Before a change of tools, measure the same code on both sets and mark that run `sameCode`.
+
+### One map library
+
+`features/console/` draws every map and opens every station, so they look and move alike:
+
+- `MapConsole` owns the address, title, focus, Escape, scroll and the movement in `flight.ts`.
+- `StationFrame`, `AgentPanel`, `Rounds`, `WaysIn` and `EmptyChart` are the parts of a station.
+- `TopBar` and `Jump` are the bar and the search. `prompt.ts` holds what every prompt shares.
+
+A site supplies a `MapSpec`, its addresses and what goes inside a station. See
+`features/live/games-console.tsx` and `features/atlas/starknet-console.tsx`.
+
+### Gaming
+
+`/gaming` uses the same map for work with the game studio Unstable Release, and is served at the root
+of `gaming.autoresearch.fun`. Attach that hostname to the Vercel project too. A station has its own
+address, such as `/gaming/contact`, or `/contact` on the subdomain.
+
+Its manifest, `apps/web/public/games.json`, adds a `progress` entry to each station: the rounds of
+improvement, oldest first, and what was measured. Stations marked `live` are drawn in the page with
+three.js, by the scene that `features/live/scenes.ts` names for them. Nothing is a picture:
+
+- `public/games/*.bin` holds the character and props: gzip, a 32-bit length, a JSON header, then the
+  arrays it names.
+- `public/games/replays/` holds the same recorded inputs played through each version of the movement
+  code. Without these files the page still charts `measures.json`, one line per round.
+- `public/games/kernels.wasm` is the game's own rubble and planting code, written in Blood.
+
+To add a round, append it to `rounds`, then add its version to the replay and its line to
+`measures.json`. The "Give this to your agent" prompt is built from the same manifest.
+
+### Proof atlas
+
+`/starknet/proofs`, also served at `starknet.autoresearch.fun/proofs`, lets a reader follow claims
+about the Cairo VM and Hairy Cairo through the Lean proofs behind them. It needs two things:
+
+- `apps/web/src/vendor/proof-atlas/` is a built copy of the viewer (Apache-2.0). Its README says how
+  to rebuild it. `features/proofs/skin.ts` gives it the site's type and colours.
+- `apps/web/public/proofs/atlas.json.gz` is the data: names, statements, docstrings, dependencies and
+  the written guide, with Lean source for the public project only. The diagram, search and tours
+  load it. Without the file the page says that the data is not available. The Hairy Cairo part is under that project's MIT
+  licence, and is pinned to the commit the guide was checked against.
+
+To update the data, build the viewer's joint example in a Cairo VM Lean checkout, save its JSON from
+the help dialog, then run `node scripts/pack-proofs.mjs <file>` and `node --test scripts/test-atlas.mjs`.
+
+A claim opens to its proof. `public/proofs/names.json`, made by the same script, holds the names that
+a proof links to. The order of the claims, their plain words and the notes beside each proof are in
+`src/data/content/proof-course.json`, `proof-guide.json` and `proof-notes.json`. Each claim, and each
+step of a public proof, also has its formula in `proof-maths.json`, in LaTeX with the macros at the top
+of that file. KaTeX draws them when the site is built, into one file for each claim, so the browser gets
+no maths library. A claim whose proof is private has the formula of its statement and no steps, and the
+test keeps it so.
+
+The Cairo VM repository is private, so its source and notes stay out of the site. When it is public,
+run `node scripts/pack-proofs.mjs <file> --with-source vm --notes <its notes>`. To check that no
+private proof is in the site, set `PROOF_EXPORT` to the export and run the test above.
+
+### Interaction and rendering
+
+The hub uses the original site theme. Control/Command + K opens its route
+finder. Arrow keys move among focused stations and Tab visits each station in
+document order. Enter opens a station and Escape returns to the map.
+
+Only the hub loads the Blood navigation module. It scores directional moves and
+search matches. Without WebAssembly, keyboard navigation and substring search
+still work. Rebuild the checked-in module with Blood 0.0.25.
+
+```sh
+cd optics
+blood check
+blood test --engine vm
+blood build optics.distance --release --opt s --emit cdylib --target wasm32-unknown-unknown -o ../apps/web/public/optics.wasm
+cd ..
+node --test scripts/test-optics.mjs scripts/test-atlas.mjs
+```
+
+### Acceptance for a ranked stack run
+
+1. Publish a licensed replay bundle and a versioned manifest with block hashes,
+   parent snapshots, expected outputs, protocol configuration, toolchain, exact
+   commits, machine and accelerator profile. A clean runner must work offline
+   after fetching the pinned dependencies and inputs.
+2. Record block ID, run ID, cold/warm mode, monotonic start and stop, stage spans,
+   peak RSS and VRAM, fallback counts, output references and verifier decision.
+   Compare the receipts, state diff, root and public inputs with the fixture.
+   Exclude network fetch time. Include all adaptation and transfer time.
+3. Run the same frozen basket on both revisions with interleaved order.
+   Publish every attempt. Any missing case, unapproved fallback or incorrect
+   output makes the batch ineligible. For each mode report the observation at
+   rank ceil(0.95 × N) of the sorted end-to-end samples, never a sum of stage
+   percentiles. Publish N and the sampling schedule before accepting submissions.
+4. Require independent reproduction and a judge-signed receipt before promotion.
+   Keep the prior baseline immutable. Link each accepted result to its parent,
+   author, reproducer, source diff and raw observations. Open the next experiment
+   against the largest remaining measured cost on the critical path.
+
+### Visual system and checks
+
+The SVG map uses a 900 × 450 coordinate system. Each node has a station position
+in `network.tsx` and a proposed input and output in the manifest. The lines
+illustrate possible routes, never live measurements. To review a change, test
+the station permalink, back navigation, brief download, pause control, reduced
+motion and the compact mobile list. Check both themes.

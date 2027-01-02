@@ -1,0 +1,962 @@
+/* The page around a map. */
+.stack {
+  max-width: 1600px;
+  margin: auto;
+  padding: 0 4vw 6rem;
+}
+.stack > nav,
+.stack > header,
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.top-bar {
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--ar-line-strong);
+  font: 14px var(--ar-font-mono);
+}
+.top-bar a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.top-bar > div {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.stack .top-bar h1 {
+  font: 620 1.15rem/1 var(--ar-font-sans);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.stack > header {
+  align-items: end;
+  padding: 2.35rem 0;
+}
+.stack > header p {
+  max-width: 445px;
+  margin-top: 0.4rem;
+  font-size: 1.12rem;
+}
+.stack > header small a,
+.stack .note a {
+  color: var(--ar-fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.stack h1 {
+  font-size: clamp(4rem, 7vw, 8rem);
+  font-weight: 640;
+  letter-spacing: -0.052em;
+  line-height: 1;
+}
+.stack h1 span,
+.stack > section a {
+  color: var(--ar-accent);
+}
+.stack small {
+  color: var(--ar-fg-muted);
+  font: 12px var(--ar-font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.stack h2 {
+  margin: 0.5rem 0 0.85rem;
+  font-size: clamp(2rem, 3vw, 3.5rem);
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+.stack h3 {
+  margin: 0.3rem 0 1.25rem;
+  font-size: 1.18rem;
+}
+.stack a:hover {
+  text-decoration: underline;
+}
+.stack > section {
+  margin-top: 5rem;
+}
+.protocol,
+.stages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin: 2rem 0;
+  color: var(--ar-fg-muted);
+}
+.protocol b,
+.stages b {
+  display: block;
+  margin: 1rem 0;
+  color: var(--ar-fg);
+}
+.stages {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.stages details {
+  border-top: 1px solid var(--ar-line-strong);
+}
+.stages summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  color: var(--ar-fg);
+  font-size: 1.12rem;
+  cursor: pointer;
+}
+/* A plus drawn as two strokes. The upright one shortens to leave a minus. */
+.stages summary:after {
+  content: "";
+  flex: none;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-left: auto;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+}
+.stages details[open] summary:after {
+  background-size:
+    100% 1.5px,
+    1.5px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stages summary:after {
+    transition: background-size var(--fold);
+  }
+}
+.stack > section > .note {
+  max-width: 70ch;
+  margin-top: 1.75rem;
+  color: var(--ar-fg-muted);
+  font-size: 15px;
+}
+
+/* The console places the page itself. Safari would take the slide of the page for a change in its
+   layout, and scroll to make up for it. */
+.stack:has(> .console) {
+  overflow-anchor: none;
+}
+/* While one gives way to the other, the frame ends this far above the end of the taller one. */
+@property --cut {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.console[data-moving] {
+  clip-path: inset(0 0 var(--cut) 0 round 5px);
+}
+.console[data-moving]:after {
+  --cut: inherit;
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 var(--cut);
+  height: 5px;
+  border: solid var(--ar-line-strong);
+  border-width: 0 0 1px;
+  border-radius: 0 0 5px 5px;
+  pointer-events: none;
+}
+/* The map has no panel beside it: a station opens in its place, in the same frame. */
+.console {
+  --bar: 0rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  scroll-margin-top: calc(var(--bar) + 0.6rem);
+  overflow: clip;
+  border: 1px solid var(--ar-line-strong);
+  border-radius: 5px;
+  background: var(--ar-bg-raised);
+  color: var(--ar-fg);
+}
+.console > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.console > .station {
+  z-index: 1;
+}
+/* flight.ts sets data-moving while one gives way to the other. Otherwise only one is there. */
+.console[data-open]:not([data-moving]) > .map,
+.console:not([data-open], [data-moving]) > .station {
+  visibility: hidden;
+}
+/* The chosen stop and the station's title are one object, so the map never shows a second. */
+.console[data-open] .route a[aria-current]:not(.again) > *,
+.console[data-moving] .route a[aria-current]:not(.again) > * {
+  visibility: hidden;
+}
+/* A station that is not on the map has a name of its own, so the stop keeps the one it has. */
+.console[data-off][data-moving] .route a[aria-current]:not(.again) > b {
+  visibility: inherit;
+}
+.console[data-open]:not([data-moving]) .route a:after {
+  visibility: hidden;
+}
+.console p {
+  margin: 0.45rem 0 1.2rem;
+  color: var(--ar-fg-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.map {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+.console .map > p {
+  margin: 1rem 0 0;
+  font-size: 13px;
+}
+.legend {
+  justify-content: flex-start;
+  gap: 0.6rem 1.8rem;
+  padding-bottom: 1rem;
+  font-size: 13px;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  color: var(--ar-fg-muted);
+}
+.legend span:before {
+  content: "";
+  width: 18px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 1px;
+  background: var(--line);
+}
+.legend > div {
+  display: flex;
+  gap: 1.4rem;
+  margin: -0.35rem 0 -0.35rem auto;
+  font-size: 14px;
+}
+.legend > div > * {
+  padding-block: 0.35rem;
+  text-decoration: underline;
+  text-decoration-color: var(--ar-line-strong);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.legend > div > :hover {
+  text-decoration-color: currentcolor;
+}
+.drawing {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  margin-block: auto;
+}
+.route strong {
+  display: none;
+  font: 12px var(--ar-font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.route strong:before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 6px;
+  margin: 0 7px 1px 0;
+  border-radius: 1px;
+  background: var(--line);
+}
+.route a {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: grid;
+  justify-items: center;
+  gap: 0.8cqw;
+  transform: translate(-50%, -1.1cqw);
+  font-size: max(12px, 1.65cqw);
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+.route i {
+  display: block;
+  width: 2.2cqw;
+  height: 2.2cqw;
+  border: solid 0.5cqw var(--line);
+  border-radius: 50%;
+  background: var(--ar-bg-raised);
+  transition: box-shadow 0.3s;
+}
+.route b {
+  font-weight: 500;
+}
+.route a[data-interchange] i {
+  border-color: var(--ar-fg);
+}
+.route a[aria-current] {
+  --line: var(--at);
+}
+.route a[aria-current] i,
+.route a:hover i {
+  box-shadow:
+    0 0 0 0.45cqw var(--ar-bg-raised),
+    0 0 0 0.75cqw var(--line);
+}
+.route a[aria-current] i {
+  background: var(--line);
+}
+.route a[aria-current] b {
+  color: var(--ar-fg);
+  font-weight: 620;
+  letter-spacing: -0.035em;
+}
+.console .route a:hover {
+  text-decoration: none;
+}
+.console .route a:hover b {
+  color: var(--ar-accent);
+}
+.route a:focus-visible {
+  outline: 2px solid var(--ar-accent);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+/* An interchange is a stop on each of its lines, and is drawn once. */
+.route a.again,
+.drawing > .phone {
+  display: none;
+}
+@media (width >= 700px) {
+  .route a[data-interchange] i {
+    width: 2.9cqw;
+    height: 2.9cqw;
+    margin: -0.35cqw 0;
+  }
+  .route a[data-label] b {
+    position: relative;
+    padding: 1px 5px;
+  }
+  .route a[data-label="left"] b {
+    transform: translateX(-55%);
+  }
+  .route a[data-label="right"] b {
+    transform: translateX(55%);
+  }
+  .route a[data-label="wrap"] b {
+    width: 12cqw;
+    transform: translate(-62%, -20%);
+    white-space: normal;
+  }
+  /* A label set by hand is measured from the middle of its dot. */
+  .route a:is([data-label="start"], [data-label="middle"], [data-label="end"]) b {
+    position: absolute;
+    top: 1.1cqw;
+    left: 50%;
+    padding: 0;
+    transform: translate(calc(var(--dx) + var(--hold)), calc(var(--dy) - 50%));
+  }
+  .route a[data-label="start"] {
+    --hold: 0%;
+  }
+  .route a[data-label="middle"] {
+    --hold: -50%;
+  }
+  .route a[data-label="end"] {
+    --hold: -100%;
+  }
+}
+.rail-muted .pulse {
+  display: none;
+}
+@keyframes run-rail {
+  to {
+    stroke-dashoffset: -180;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse {
+    animation: run-rail 2.8s linear infinite;
+  }
+}
+
+.station {
+  display: flex;
+  flex-direction: column;
+}
+/* The next stop is uncovered over the last one, which then has no say in the height. */
+.station + .station {
+  background: var(--ar-bg-raised);
+}
+.station:has(+ .station) {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.station-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 1.25rem;
+}
+.station-bar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ar-line-strong);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.station-bar button:hover {
+  background: var(--ar-surface);
+}
+.station-bar button svg {
+  transition: translate 0.25s var(--ar-ease-out-expo);
+}
+.station-bar button:hover svg {
+  translate: -3px;
+}
+.station-bar > i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-left: 0.5rem;
+  border: 5px solid var(--line);
+  border-radius: 50%;
+  background: var(--line);
+  box-shadow:
+    0 0 0 4px var(--ar-bg-raised),
+    0 0 0 7px var(--line);
+}
+.station-bar > i[data-interchange] {
+  border-color: var(--ar-fg);
+}
+.console .station-bar h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.station-bar h2 b {
+  display: inline-block;
+  transform-origin: left;
+  font-weight: inherit;
+}
+.console[data-moving] .station-bar h2 span {
+  display: inline-block;
+  transform-origin: left;
+}
+.console .station-bar p {
+  flex: 1;
+  margin: 0 0 0 0.75rem;
+  text-wrap: pretty;
+}
+.station-bar > a {
+  font-size: 15px;
+  text-align: right;
+  white-space: nowrap;
+}
+.station-bar > a small {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.station-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 360px);
+  min-height: 0;
+}
+.station-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--ar-line-strong);
+  background: var(--ar-bg-raised);
+}
+.station-main span {
+  color: var(--ar-fg-muted);
+}
+.console .station-main .note {
+  max-width: 90ch;
+  margin: 0.7rem 0 0;
+  font-size: 14px;
+}
+.station-body > aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--ar-line-strong);
+  border-left: 1px solid var(--ar-line);
+  background: var(--ar-surface);
+}
+.agent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.agent h3 {
+  margin: 0;
+}
+.console .agent p {
+  margin: 0.2rem 0 0.7rem;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.agent pre {
+  flex: 1 1 0;
+  min-height: 70px;
+  padding: 0.7rem 0.9rem;
+  overflow: hidden;
+  border: 1px solid var(--ar-line-strong);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background: var(--ar-bg-raised);
+  color: var(--ar-fg-muted);
+  font: 12px/1.5 var(--ar-font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  mask-image: linear-gradient(#000 45%, #0004);
+}
+.agent button,
+.ways a:first-child {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 46px;
+  background: var(--ar-accent);
+  color: var(--ar-accent-fg);
+  font-size: 14px;
+  font-weight: 560;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.agent button {
+  border-radius: 0 0 5px 5px;
+}
+.agent button:hover,
+.ways a:first-child:hover {
+  background: var(--ar-accent-strong);
+}
+.ways {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  font-size: 14px;
+}
+.ways a:first-child {
+  min-height: 42px;
+  margin-bottom: 0.25rem;
+  border-radius: 5px;
+}
+.ways a + a {
+  text-decoration: underline;
+  text-decoration-color: var(--ar-line-strong);
+  text-underline-offset: 4px;
+}
+.ways a + a:hover {
+  text-decoration-color: currentcolor;
+}
+.rounds {
+  flex: none;
+}
+.rounds button {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0;
+  padding: 0.28rem 0 0.28rem 0.9rem;
+  border-left: 3px solid var(--ar-line-strong);
+  color: var(--ar-accent);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+.rounds button:hover {
+  border-color: var(--ar-fg-muted);
+  color: var(--ar-fg);
+}
+.rounds button[aria-pressed="true"] {
+  border-color: var(--line);
+  color: var(--ar-fg);
+  font-weight: 560;
+}
+.rounds > div {
+  display: grid;
+  margin-top: 0.6rem;
+}
+.console .rounds p {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  margin: 0;
+  color: var(--ar-fg);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.console .rounds p[data-shown] {
+  visibility: visible;
+}
+
+.station-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 3rem;
+  margin-top: 1.75rem;
+  font-size: 14px;
+}
+.station-foot p {
+  flex: 1 1 30rem;
+  max-width: 80ch;
+  color: var(--ar-fg-muted);
+  line-height: 1.5;
+}
+.station-foot div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+/* On a laptop the whole map fits under the page's title, and a station fills the window under the
+   page's own bar. The bar stays, and the title passes beneath it. */
+@media (min-width: 901px) {
+  .stack:has(> .console) > nav {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    height: 3.25rem;
+    padding-block: 0;
+    background: var(--ar-bg);
+  }
+  .console {
+    --bar: 3.25rem;
+    --frame: clamp(35rem, 100dvh - 4.5rem, 62rem);
+    --map-height: clamp(27rem, 100dvh - 11.75rem, 56rem);
+  }
+  .stack:has(> .console) > header {
+    height: 7.5rem;
+    padding: 0 0 1.25rem;
+  }
+  .stack:has(> .console) > header h1 {
+    font-size: clamp(3rem, 8.5dvh, 4.75rem);
+  }
+  /* A page that opens with its map gives it the room that the title would have had. */
+  .stack > nav + .console {
+    --map-height: var(--frame);
+    margin-top: 0.6rem;
+  }
+  .console > .station {
+    height: var(--frame);
+  }
+  .console > .map {
+    height: var(--map-height);
+  }
+  /* The legend, the caption and the edges take 8rem of the height, and the drawing has the rest. */
+  .drawing {
+    width: min(100%, (var(--map-height) - 8rem) * var(--ratio));
+    margin-inline: auto;
+  }
+}
+@media (max-width: 1090px) {
+  .stages {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .console > :is(.map, .station) {
+    align-self: start;
+  }
+  /* The station is often the shorter of the two here, and sets the height while it is open. */
+  .console[data-open] > .map {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  .station-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .station-body > aside {
+    border-left: 0;
+  }
+  .agent pre {
+    flex: none;
+    height: 148px;
+  }
+}
+/* A phone has a drawing of its own, upright, where a unit is about a pixel. map-spec.ts asks for
+   the same width. */
+@media (width < 700px) {
+  .map {
+    padding: 1rem 0.75rem;
+  }
+  .legend span,
+  .legend:not(:has(> :not(span))),
+  .drawing > svg {
+    display: none;
+  }
+  .drawing > .phone {
+    display: block;
+  }
+  .drawing {
+    max-width: 27rem;
+    margin-inline: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .route strong {
+    position: absolute;
+    top: var(--phone-y);
+    left: var(--phone-x);
+    display: block;
+    transform: translateY(-50%);
+    color: var(--ar-fg-muted);
+    font-size: max(10.5px, 3.2cqw);
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .route strong:before {
+    display: none;
+  }
+  .drawing > .phone > g:last-child {
+    font-size: 12px;
+  }
+  .route a {
+    top: var(--phone-y);
+    left: var(--phone-x);
+    display: block;
+    transform: translate(-50%, -50%);
+    font-size: max(11.5px, 3.9cqw);
+  }
+  .route i {
+    width: 4.7cqw;
+    height: 4.7cqw;
+    border-width: 1.1cqw;
+  }
+  .route a[data-interchange] i {
+    width: 5.9cqw;
+    height: 5.9cqw;
+  }
+  .route a[aria-current] i,
+  .route a:hover i {
+    box-shadow:
+      0 0 0 0.9cqw var(--ar-bg-raised),
+      0 0 0 1.5cqw var(--line);
+  }
+  .route b {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(
+      calc(var(--phone-dx, 4.1cqw) + var(--hold, 0%)),
+      calc(var(--phone-dy, 0cqw) - 50%)
+    );
+    width: var(--phone-wrap, max-content);
+    text-align: left;
+    white-space: normal;
+  }
+  /* The ring of the marked stop needs room beside it. */
+  .route a[aria-current]:not([data-phone="middle"]) b {
+    margin-left: 1.2cqw;
+  }
+  .route a[data-phone="middle"] {
+    --hold: -50%;
+  }
+  .route a[data-phone="end"] {
+    --hold: -100%;
+  }
+  /* The rings fit a phone held on its side. */
+  .drawing[data-hub] {
+    max-width: min(27rem, max(18rem, 100svh - 1rem));
+  }
+  /* The middle of the rings names the marked stop and its line, and opens it. */
+  .drawing[data-hub] .route:not(:has([aria-current])) strong {
+    display: none;
+  }
+  .drawing[data-hub] .route strong {
+    transform: translate(-50%, -50%);
+  }
+  .drawing[data-hub] .route a:not([aria-current]) b {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .drawing[data-hub] .route a[aria-current] b {
+    font-size: max(13px, 4.4cqw);
+  }
+  .drawing[data-hub] .route a[aria-current]:after {
+    content: "Open →";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    padding: 0.5rem 1.25rem;
+    transform: translate(calc(var(--phone-dx) - 50%), calc(var(--phone-dy) + 7.6cqw - 50%));
+    color: var(--ar-fg-muted);
+    font-size: max(12px, 3.8cqw);
+    text-decoration: underline;
+    text-decoration-color: var(--ar-line-strong);
+    text-underline-offset: 4px;
+  }
+}
+@media (max-width: 740px) {
+  /* The title gives way, so that the map is there as the page opens. */
+  .stack:has(> .console) > header {
+    gap: 0.5rem;
+    padding: 1rem 0;
+  }
+  .stack:has(> .console) > header h1 {
+    font-size: 3.25rem;
+  }
+  .stack:has(> .console) > header div + div small {
+    display: none;
+  }
+  .stack:has(> .console) > header p {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .stack > nav {
+    gap: 0;
+    font-size: 12px;
+  }
+  .stack > header {
+    padding: 1.5rem 0;
+  }
+  .protocol,
+  .stages {
+    grid-template-columns: 1fr;
+  }
+  .station-bar {
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    padding: 0.9rem 1rem;
+  }
+  .console .station-bar p {
+    flex-basis: 100%;
+    order: 1;
+    margin: 0;
+  }
+  .station-bar > i {
+    margin-left: 0.4rem;
+  }
+  .station-bar > a {
+    margin-left: auto;
+    font-size: 14px;
+  }
+  .station-bar > a small {
+    display: none;
+  }
+  .station-main,
+  .station-body > aside {
+    padding: 1rem;
+  }
+  /* The figures over a chart turn to a second line before they reach the edge. */
+  .console .series figcaption div {
+    flex-wrap: wrap;
+    gap: 0.2rem 1.1rem;
+  }
+  .console .series figcaption :is(time, b) {
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+/* A phone on its side is short, so the title stands on one line with what it says. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stack:has(> .console) > header {
+    flex-wrap: nowrap;
+    align-items: baseline;
+    height: auto;
+    padding: 0.6rem 0;
+  }
+  .stack:has(> .console) > header h1 {
+    font-size: 1.9rem;
+  }
+  .stack:has(> .console) > header p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+  .stack:has(> .console) > header small {
+    display: none;
+  }
+  .stack:has(> .console) > .top-bar {
+    padding-block: 0.25rem;
+  }
+  .console > .map {
+    padding-top: 0.6rem;
+  }
+  .console .legend {
+    padding-bottom: 0.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    display: none;
+  }
+  /* The site shortens every transition here, which would hide the map a moment late and lose the focus. */
+  .console * {
+    transition-property: none;
+  }
+}
+
+/* A chart before its first run: the frame, and what would fill it. */
+.time-chart[data-empty] .plot {
+  display: grid;
+  place-items: center;
+  border-bottom: 1px solid var(--ar-fg-muted);
+  border-left: 1px solid var(--ar-line-strong);
+}
+.time-chart[data-empty] .plot > div {
+  max-width: 46ch;
+  padding: 1rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.time-chart[data-empty] b {
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.time-chart[data-empty] small {
+  display: block;
+  margin-top: 1.1rem;
+}
+.time-chart[data-empty] p {
+  margin: 0.3rem 0 0;
+  color: var(--ar-fg);
+}
+.time-chart[data-empty] .time-axis {
+  justify-content: center;
+}
+@media (max-width: 900px) {
+  .time-chart[data-empty] .plot {
+    height: auto;
+    min-height: 180px;
+  }
+}

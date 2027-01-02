@@ -21,7 +21,7 @@ import {
   type CaseBaseline,
   type HistoryMilestone,
 } from "@/lib/candidates"
-import { formatDate, formatDateTime } from "@/lib/dates"
+import { formatClock, formatDate, formatDateTime } from "@/lib/dates"
 import { METRICS } from "@/lib/metrics"
 
 import { createScale, extent } from "../chart/scales"
@@ -92,14 +92,8 @@ const tickDigits = (ticks: readonly number[]) => {
   return step < 0.01 ? 3 : 2
 }
 
-const dateTimeShort = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: "UTC",
-})
+const labelAt = (iso: string, timed: boolean) =>
+  timed ? `${formatDate(iso)}, ${formatClock(iso)}` : formatDate(iso)
 
 interface Point {
   candidate: Candidate
@@ -342,10 +336,7 @@ export function PerformanceChart({
         ).map((value) => ({
           value,
           px: timeScale(value),
-          label:
-            span <= 3 * 86_400_000
-              ? dateTimeShort.format(new Date(value))
-              : formatDate(new Date(value).toISOString()),
+          label: labelAt(new Date(value).toISOString(), span <= 3 * 86_400_000),
         }))
       : []
 
@@ -495,20 +486,15 @@ export function PerformanceChart({
         <svg
           width={width}
           height={HEIGHT}
+          viewBox={`0 0 ${String(width)} ${String(HEIGHT)}`}
           role="img"
           aria-label={
             mode === "pareto"
               ? `Proof time ratio against memory ratio for ${bucketLabel}`
               : `${track?.name ?? ""} speedup per candidate for ${bucketLabel}`
           }
-          className="overflow-visible"
+          className="max-w-full overflow-visible"
         >
-          <defs>
-            <linearGradient id="perf-area" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--ar-accent)" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="var(--ar-accent)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
           <g transform={`translate(${String(MARGIN.left)},${String(MARGIN.top)})`}>
             {model.missingBaseline ? null : (
               <>
@@ -572,23 +558,12 @@ export function PerformanceChart({
                 {/* Earlier milestones lead into the baseline: the same line, hollow modeled points. */}
                 {model.history.length === 0 ? null : (
                   <g>
-                    <motion.path
-                      key={`history-area-${unit}-${bucket}`}
-                      d={model.historyArea}
-                      fill="url(#perf-area)"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.8 }}
-                    />
-                    <motion.path
-                      key={`history-${unit}-${bucket}`}
+                    <path d={model.historyArea} fill="var(--ar-accent-soft)" />
+                    <path
                       d={model.historyPath}
                       fill="none"
                       stroke="var(--ar-accent)"
                       strokeWidth={1.5}
-                      initial={{ pathLength: 0 }}
-                      animate={{ pathLength: 1 }}
-                      transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1] }}
                     />
                     {model.history.map((point) => (
                       <g key={point.milestone.label}>
@@ -645,26 +620,13 @@ export function PerformanceChart({
                   {model.baselineLabel}
                 </text>
 
-                {model.area === "" ? null : (
-                  <motion.path
-                    key={`area-${mode}-${unit}-${bucket}`}
-                    d={model.area}
-                    fill="url(#perf-area)"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 1, delay: 0.3 }}
-                  />
-                )}
-                <motion.path
-                  key={`line-${mode}-${unit}-${bucket}`}
+                {model.area === "" ? null : <path d={model.area} fill="var(--ar-accent-soft)" />}
+                <path
                   d={model.path}
                   fill="none"
                   stroke="var(--ar-accent)"
                   strokeWidth={1.5}
                   strokeLinejoin="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1] }}
                 />
 
                 {model.points.map((point) => {

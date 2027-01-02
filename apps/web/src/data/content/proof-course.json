@@ -1,0 +1,276 @@
+{
+  "parts": [
+    {
+      "id": "first-proofs",
+      "title": "Your first proofs",
+      "short": "First proofs",
+      "question": "Can a sum that wraps around lose anything?",
+      "claims": [
+        "hc/HairyCairoSpec.Math.Unsigned.add_spec",
+        "hc/HairyCairoSpec.Math.Unsigned.Sum.unique",
+        "hc/HairyCairoSpec.Source.Addition.possible_iff"
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "Memory you write once",
+      "short": "Memory",
+      "question": "What can change when a program writes to memory?",
+      "claims": [
+        "vm/CairoVM.Store.read_empty",
+        "vm/CairoVM.Store.read_write",
+        "vm/CairoVM.Store.write_conflict",
+        "vm/CairoVM.Store.write_extends",
+        "vm/CairoVM.Store.writeMany_sound",
+        "vm/CairoVM.Store.writeMany_complete"
+      ]
+    },
+    {
+      "id": "hints",
+      "title": "Hints",
+      "short": "Hints",
+      "question": "Can a hint cheat?",
+      "claims": [
+        "vm/CairoVM.Hints.supply_ok_iff",
+        "vm/CairoVM.Hints.supply_sound",
+        "vm/CairoVM.Hints.checkSquare_ok_iff",
+        "vm/CairoVM.Hints.wrongSquare_cannot_pass"
+      ]
+    },
+    {
+      "id": "instructions",
+      "title": "Numbers as instructions",
+      "short": "Decoder",
+      "question": "Can one number mean two instructions?",
+      "claims": [
+        "vm/CairoVM.Decode.Fields.pack_unpack",
+        "vm/CairoVM.Decode.Fields.extension_unpack",
+        "vm/CairoVM.Decode.Fields.firstError_eq_none_iff",
+        "vm/CairoVM.decode_encode",
+        "vm/CairoVM.decodeInstruction_ok_iff",
+        "vm/CairoVM.decodeInstruction_rejects_iff"
+      ]
+    },
+    {
+      "id": "builtins",
+      "title": "Builtins",
+      "short": "Builtins",
+      "question": "What may a builtin change, and who checks it?",
+      "claims": [
+        "vm/CairoVM.Builtin.Binding.deduction_frame",
+        "vm/CairoVM.Builtin.Binding.deduction_other_segment",
+        "vm/CairoVM.Builtin.Binding.validate_iff",
+        "vm/CairoVM.Builtin.validateAll_iff"
+      ]
+    },
+    {
+      "id": "execution",
+      "title": "Running a program",
+      "short": "Execution",
+      "question": "What makes a recorded run valid?",
+      "claims": [
+        "vm/CairoVM.Execution.Base.readOperands_ok_iff",
+        "vm/CairoVM.Execution.Base.finish_ok_iff",
+        "vm/CairoVM.Execution.Base.step_ok_iff",
+        "vm/CairoVM.Trace.edge_sound",
+        "vm/CairoVM.Trace.checkSteps_sound",
+        "vm/CairoVM.Trace.checkWith_sound"
+      ]
+    },
+    {
+      "id": "lowering",
+      "title": "From source to Sierra",
+      "short": "Lowering",
+      "question": "Does compiling change the answer?",
+      "claims": [
+        "hc/HairyCairoSpec.Sierra.felt252BinOp_det",
+        "hc/HairyCairoSpec.Core.Binding.sound",
+        "hc/HairyCairoSpec.Core.Lowered.sound"
+      ]
+    },
+    {
+      "id": "gas",
+      "title": "Gas",
+      "short": "Gas ledger",
+      "question": "What limits the gas bill?",
+      "claims": [
+        "hc/HairyCairoSpec.Gas.Sound.credit",
+        "hc/HairyCairoSpec.Gas.Sound.step",
+        "hc/HairyCairoSpec.Gas.Costed.of_returns",
+        "hc/HairyCairoSpec.Gas.Sound.costed",
+        "hc/HairyCairoSpec.Gas.Sound.returns",
+        "hc/HairyCairoSpec.Gas.Sound.reach"
+      ]
+    },
+    {
+      "id": "equivalence",
+      "title": "Comparing two programs",
+      "short": "Equivalence",
+      "question": "How can we tell that two programs do the same thing?",
+      "claims": [
+        "hc/HairyCairoSpec.Same.equals_sound",
+        "hc/HairyCairoSpec.Same.claims_sound",
+        "hc/HairyCairoSpec.Same.fits_sound",
+        "hc/HairyCairoSpec.Same.binds_sound",
+        "hc/HairyCairoSpec.Same.steps",
+        "hc/HairyCairoSpec.Same.accepted"
+      ]
+    }
+  ],
+  "further": [
+    {
+      "id": "vm/CairoVM.Hints.supply_frame",
+      "why": "The same fact as “Read after write”, said for a hint. Read it after “Hint safety”."
+    },
+    {
+      "id": "vm/CairoVM.Hints.supply_complete",
+      "why": "The same fact as “Consistent batches”, said for a hint. Read it after “Hint safety”."
+    },
+    {
+      "id": "vm/CairoVM.Builtin.Output.validate_iff",
+      "why": "What “One builtin” means for one real builtin, the program’s output. Read it after “One builtin”."
+    },
+    {
+      "id": "vm/CairoVM.Builtin.Output.accepted_stop_cell",
+      "why": "A consequence of “Output size”: where the end of the output is recorded."
+    }
+  ],
+  "ideas": {
+    "hc/HairyCairoSpec.Math.Unsigned.add_spec": {
+      "term": "Theorem, hypothesis, proof",
+      "text": "A theorem is a statement that Lean has checked. (ha : a < m) and (hb : b < m) are its hypotheses: it only speaks when both are true. Names in curly brackets, such as {m a b : Nat}, are values that Lean works out by itself. What follows the colon after all the brackets is the conclusion. What follows := is the proof."
+    },
+    "hc/HairyCairoSpec.Math.Unsigned.Sum.unique": {
+      "term": "Tactic",
+      "text": "The word “by” starts a proof written in steps. Each step is a tactic. It changes what is left to prove until nothing is. Here “cases” splits the work into separate cases, and “omega” settles facts about whole numbers."
+    },
+    "hc/HairyCairoSpec.Source.Addition.possible_iff": {
+      "term": "If and only if (↔)",
+      "text": "A ↔ B says that A and B are true together or false together. Its proof has two halves, one for each direction. This proof also uses the two claims before it, by name."
+    },
+    "vm/CairoVM.Store.read_empty": {
+      "term": "The VM’s memory",
+      "text": "Memory is a table. An address picks a cell, and a cell is either empty or holds one value. In Lean, reading gives “none” for an empty cell and “some v” for a cell that holds v."
+    },
+    "vm/CairoVM.Store.read_write": {
+      "term": "Success as a hypothesis",
+      "text": "A write returns either “ok” with the new memory, or an error. The hypothesis says that it returned “ok t”. If the write failed, there is no t, and the theorem says nothing."
+    },
+    "vm/CairoVM.Store.write_conflict": {
+      "term": "Write once",
+      "text": "A cell never changes its value. Writing the same value again is allowed, and a different one is an error. This lets a later check treat the whole run as facts about one fixed memory."
+    },
+    "vm/CairoVM.Store.write_extends": {
+      "term": "Extends",
+      "text": "A later memory extends an earlier one when every value in the earlier one is still there. Empty cells may have been filled. Many claims about memory are built from this one idea."
+    },
+    "vm/CairoVM.Store.writeMany_sound": {
+      "term": "Induction",
+      "text": "To prove something for a list of any length, prove it for the empty list. Then show that one more item does not break it. Those two facts cover every list."
+    },
+    "vm/CairoVM.Store.writeMany_complete": {
+      "term": "Sound and complete",
+      "text": "Sound means that whenever it succeeds, the result is right. Complete means that whenever a right result exists, it succeeds. The claim before this one is the sound half."
+    },
+    "vm/CairoVM.Hints.supply_ok_iff": {
+      "term": "Hint",
+      "text": "Some values are hard to compute and easy to check. A hint is outside code that suggests them. In this model a hint is a list of cells to write. The registers, which track where the program is, stay as they were."
+    },
+    "vm/CairoVM.Hints.checkSquare_ok_iff": {
+      "term": "Felt",
+      "text": "A felt is a whole number below one fixed, very large prime P. Arithmetic wraps around at P. So 16 has two square roots, 4 and P − 4, and this check accepts either."
+    },
+    "vm/CairoVM.Hints.wrongSquare_cannot_pass": {
+      "term": "Proof by contradiction",
+      "text": "The sign ¬ means “not”. To prove that something cannot happen, suppose that it did, and show that two facts then clash."
+    },
+    "vm/CairoVM.Decode.Fields.pack_unpack": {
+      "term": "Instruction word",
+      "text": "The VM stores each instruction as one number. Its digits in base two are cut into fields: three offsets, several small choices and an extension. Unpacking cuts the number up, and packing joins it again."
+    },
+    "vm/CairoVM.Decode.Fields.firstError_eq_none_iff": {
+      "term": "Checker and rule",
+      "text": "A checker is a program that gives an answer. A rule is a statement of what the right answer is. Many claims here have this shape: the checker says yes exactly when the rule holds."
+    },
+    "vm/CairoVM.decode_encode": {
+      "term": "Valid",
+      "text": "Some combinations of fields mean nothing, such as two different jumps at once. An instruction is valid when it follows every rule on its fields. The claim needs this as a hypothesis."
+    },
+    "vm/CairoVM.Builtin.Binding.deduction_frame": {
+      "term": "Builtin and deduction",
+      "text": "A builtin is a stretch of memory with a rule of its own, such as “each cell is in range”. From cells already filled, some builtins can work out a missing one. That is a deduction."
+    },
+    "vm/CairoVM.Builtin.Binding.deduction_other_segment": {
+      "term": "Segment",
+      "text": "An address has two parts: a segment, and a position inside it. Code, the stack and each builtin have segments of their own."
+    },
+    "vm/CairoVM.Builtin.Binding.validate_iff": {
+      "term": "Binding",
+      "text": "Here a binding is a builtin’s rule together with the stretch of memory it was given and the number of cells used."
+    },
+    "vm/CairoVM.Execution.Base.readOperands_ok_iff": {
+      "term": "Registers and operands",
+      "text": "Three registers point into memory. pc is the current instruction, ap is the next free cell and fp is the current function’s frame. An instruction reads three cells found from them. Those are its operands."
+    },
+    "vm/CairoVM.Execution.Base.step_ok_iff": {
+      "term": "Model",
+      "text": "Lean does not check the Rust VM itself. It checks a description of the VM written in Lean, called a model. That the model matches the Rust code needs separate evidence."
+    },
+    "vm/CairoVM.Trace.edge_sound": {
+      "term": "Trace",
+      "text": "A trace is the list of register states that a run went through. Memory does not change along it: one finished memory has to fit every step."
+    },
+    "vm/CairoVM.Trace.checkWith_sound": {
+      "term": "Fixture",
+      "text": "A fixture is the record of one run: its program, its memory, its public values and its trace. The checker reads the record and answers yes or no."
+    },
+    "hc/HairyCairoSpec.Sierra.felt252BinOp_det": {
+      "term": "Sierra",
+      "text": "Cairo code is first compiled to Sierra, a simpler language, and then to CASM, which the VM runs. An operation is deterministic when the same inputs cannot give two different results."
+    },
+    "hc/HairyCairoSpec.Core.Binding.sound": {
+      "term": "Core",
+      "text": "Core is the small language in which Hairy Cairo writes down what the source means. A binding here is one line of it, such as “let x = a + b”. This is a different use of the word from the builtins part."
+    },
+    "hc/HairyCairoSpec.Core.Lowered.sound": {
+      "term": "If it returns",
+      "text": "This kind of claim says that any result is the right one. It does not say that there will be a result. Showing that a program finishes is a separate job."
+    },
+    "hc/HairyCairoSpec.Gas.Sound.credit": {
+      "term": "An assumption with a name",
+      "text": "Nothing is proved here. Gas.Sound is a list of conditions that a ledger must meet, and this is one of them. Every bound in this part begins by assuming the whole list."
+    },
+    "hc/HairyCairoSpec.Gas.Sound.step": {
+      "term": "Invariant",
+      "text": "An invariant is a fact that every step keeps true. Here it is the balance: what is left plus what was spent is never more than there was before the step."
+    },
+    "hc/HairyCairoSpec.Gas.Costed.of_returns": {
+      "term": "There is (∃)",
+      "text": "The sign ∃ means “there is”. To prove it, give one example that works. Here the proof builds a cost by going through the run step by step."
+    },
+    "hc/HairyCairoSpec.Gas.Sound.reach": {
+      "term": "Prefix",
+      "text": "A prefix is the part of a run up to some point. A run that panics or never ends still has prefixes, so a claim about every prefix covers those runs too."
+    },
+    "hc/HairyCairoSpec.Same.equals_sound": {
+      "term": "Symbolic value",
+      "text": "The checker does not run the programs on numbers. It works with expressions, such as “x + 1” for any x. One check then covers every input."
+    },
+    "hc/HairyCairoSpec.Same.claims_sound": {
+      "term": "Substitution",
+      "text": "The same value can have one name before a step and another name after it. A substitution is the list that says what each new name stands for."
+    },
+    "hc/HairyCairoSpec.Same.fits_sound": {
+      "term": "Relation",
+      "text": "A relation says which pairs belong together. Here it pairs a moment in the old program with a moment in the new one that should mean the same."
+    },
+    "hc/HairyCairoSpec.Same.steps": {
+      "term": "Simulation",
+      "text": "Pair up the two programs at the start. Show that from any pair, each allowed move leads to another pair. They then stay together for the whole run."
+    },
+    "hc/HairyCairoSpec.Same.accepted": {
+      "term": "Alike",
+      "text": "Two programs are alike when everything that can be seen of one can be seen of the other: results, panics and calls to the outside. Gas may differ."
+    }
+  }
+}

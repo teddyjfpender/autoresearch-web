@@ -1,5 +1,6 @@
 import type { CircuitChallenge } from "@/data/circuit/schema"
 import { getResearchActivity } from "@/lib/github-research"
+import { getMissionProgram } from "@/lib/mission-program"
 
 import { DiscussionPanel } from "../board/discussion-panel"
 import { CircuitDetails } from "./circuit-details"
@@ -7,7 +8,10 @@ import { CircuitView } from "./circuit-view"
 
 /** A circuit challenge: one route, every track rendered and switched in place. */
 export async function CircuitPage({ challenge }: { challenge: CircuitChallenge }) {
-  const activity = await getResearchActivity(challenge.links.repo)
+  const [activity, program] = await Promise.all([
+    getResearchActivity(challenge.links.repo),
+    getMissionProgram(challenge.slug),
+  ])
   const panels = Object.fromEntries(
     challenge.tracks.map((track) => [
       track.id,
@@ -19,6 +23,7 @@ export async function CircuitPage({ challenge }: { challenge: CircuitChallenge }
   return (
     <CircuitView
       challenge={challenge}
+      program={program}
       panels={panels}
       discussionCount={activity.discussions?.length ?? null}
       discussion={

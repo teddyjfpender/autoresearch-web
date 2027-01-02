@@ -2,20 +2,36 @@
 
 import Lenis from "lenis"
 import { usePathname } from "next/navigation"
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 
 import { registerLenis, SCROLL_OFFSET, scrollToHash } from "./scroll"
 
 /**
  * Inertial scrolling (skipped under reduced motion), plus route-change scrolling: a new
- * route opens at the top, or exactly on its `#section` below the fixed header.
+ * route opens at the top, or exactly on its `#section` below the fixed header. A page that is
+ * loaded, or returned to, stays where the browser puts it, so that "back" finds the same place.
  */
 export function SmoothScroll() {
   const pathname = usePathname()
+  /** The route the page last settled on, and the one the back or forward button asked for. */
+  const settledRef = useRef<string | null>(null)
+  const returnedRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    const onReturn = () => {
+      returnedRef.current = window.location.pathname
+    }
+    window.addEventListener("popstate", onReturn)
+    return () => {
+      window.removeEventListener("popstate", onReturn)
+    }
+  }, [])
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const lenis = new Lenis({ lerp: 0.11 })
+    // Responsive inertia: the page tracks the wheel closely (higher lerp) and a touch further per
+    // notch, so it feels quick, with just enough easing to stay smooth.
+    const lenis = new Lenis({ lerp: 0.2, wheelMultiplier: 1.15 })
     registerLenis(lenis)
     let frame = 0
     const raf = (time: number) => {
@@ -31,6 +47,13 @@ export function SmoothScroll() {
   }, [])
 
   useEffect(() => {
+    const browserPlaces =
+      settledRef.current === null ||
+      settledRef.current === pathname ||
+      returnedRef.current === window.location.pathname
+    settledRef.current = pathname
+    returnedRef.current = null
+    if (browserPlaces && window.location.hash === "") return
     // A new route opens at the very top, or on its #section. The target can mount a few
     // frames after the pathname changes (e.g. leaving a not-found boundary), so retry for a
     // short window before falling back to the top.

@@ -1,0 +1,12 @@
+{
+  "name": "ibex-pcb",
+  "private": true,
+  "type": "module",
+  "description": "Builds the Ibex board artwork with tscircuit; the site reads the JSON it writes.",
+  "scripts": {
+    "build": "bun build-board.tsx"
+  },
+  "dependencies": {
+    "tscircuit": "0.0.3033"
+  }
+}

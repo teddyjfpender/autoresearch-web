@@ -1,0 +1,844 @@
+/* ── The row under the map: one clear way to begin ── */
+.console .map > p:has(> a) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin: 0;
+  font-size: 14px;
+}
+.console .map > p > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+.console .map > p > a,
+.course-next {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 1.15rem;
+  border-radius: 5px;
+  background: var(--ar-accent);
+  color: var(--ar-accent-fg);
+  font-size: 14px;
+  font-weight: 560;
+  transition: background 0.2s;
+}
+.console .map > p > a:hover,
+.course-next:hover {
+  background: var(--ar-accent-strong);
+  text-decoration: none;
+}
+
+/* The parts of the course in order, each in the colour of its line on the map. */
+.part-key {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0.2rem;
+  color: var(--ar-fg-muted);
+  cursor: pointer;
+}
+.part-key:hover,
+.part-key[aria-current] {
+  color: var(--ar-fg);
+}
+.part-key[aria-current] {
+  font-weight: 620;
+}
+.part-key i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid var(--line);
+  border-radius: 50%;
+  color: var(--ar-fg);
+  font: 620 11px/1 var(--ar-font-sans);
+}
+.part-key[data-done] i {
+  background: var(--line);
+  color: var(--ar-bg-raised);
+}
+/* A stop that was opened before is filled. The ring around it belongs to the one to go on from. */
+.proofs .route a[data-seen] i {
+  background: var(--line);
+}
+
+/* ── A claim: two ways to see it, and where its source is ── */
+.station-main:has(> .claim-tabs) {
+  justify-content: flex-start;
+  padding: 0;
+}
+.station-main:has(> .claim-tabs) span {
+  color: inherit;
+}
+.claim-tabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 42px;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid var(--ar-line);
+}
+.claim-tabs > div {
+  display: flex;
+  align-self: stretch;
+  gap: 1.4rem;
+}
+.claim-tabs button {
+  border-bottom: 2px solid transparent;
+  color: var(--ar-fg-muted);
+  font-size: 15px;
+  cursor: pointer;
+}
+.claim-tabs button:hover {
+  color: var(--ar-fg);
+}
+.claim-tabs button[aria-pressed="true"] {
+  border-color: var(--line);
+  color: var(--ar-fg);
+  font-weight: 560;
+}
+.console .claim-tabs p {
+  margin: 0;
+  font-size: 13px;
+}
+.claim-tabs p a,
+.station-bar p button,
+.reading p a,
+.reading li a,
+.guide a,
+.name-card a,
+.course-steps > div > *,
+.guide button,
+.reading-all,
+.map > p > span a,
+.proof-dialog a {
+  text-decoration: underline;
+  text-decoration-color: var(--ar-line-strong);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+:is(
+  .claim-tabs p a,
+  .station-bar p button,
+  .reading p a,
+  .reading li a,
+  .guide a,
+  .name-card a,
+  .course-steps > div > *,
+  .guide button,
+  .reading-all,
+  .map > p > span a,
+  .proof-dialog a
+):hover {
+  text-decoration-color: currentcolor;
+}
+.station-bar p button {
+  display: inline;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+}
+.station-bar p button:hover {
+  background: none;
+}
+
+/* ── The claim, to read ── */
+.reading {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0.9rem 1.25rem 2rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.console .reading p,
+.reading li {
+  max-width: 78ch;
+  margin: 0 0 0.5rem;
+  color: var(--ar-fg);
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.console .reading-term {
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--line);
+}
+.stack .reading h3,
+.stack .guide h3 {
+  margin: 1.1rem 0 0.3rem;
+  font-size: 15px;
+  font-weight: 620;
+}
+.stack .reading > h3:first-child,
+.stack .guide > h3:first-child {
+  margin-top: 0;
+}
+.stack .reading h3 small {
+  margin-left: 0.7rem;
+  font: 400 13px var(--ar-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.reading p code,
+.reading button code,
+.proof-dialog code {
+  font: 0.89em var(--ar-font-mono);
+}
+.reading p code,
+.reading button code {
+  padding: 0.05em 0.3em;
+  border-radius: 3px;
+  background: var(--ar-surface);
+}
+.reading dl {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.reading dl > div {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 74ch);
+}
+.reading dl[data-exact] > div {
+  grid-template-columns: 6.6rem minmax(0, 72ch);
+}
+.reading dt {
+  color: var(--ar-fg-muted);
+}
+.reading ul {
+  display: grid;
+  gap: 0.15rem;
+}
+.reading ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  margin-inline: -1.25rem;
+}
+.reading ol > li {
+  max-width: none;
+  margin: 0;
+  padding: 0.3rem 1.25rem 0.3rem calc(1.25rem - 3px);
+  border-left: 3px solid transparent;
+}
+.reading ol > li:hover {
+  border-color: var(--ar-line-strong);
+}
+.reading ol > li[data-chosen] {
+  border-color: var(--line);
+  background: var(--ar-surface);
+}
+.reading ol > li > button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.reading ol > li > button > span {
+  max-width: 78ch;
+}
+.reading ol small {
+  flex: none;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.reading li[data-chosen] button code {
+  background: var(--ar-surface-strong);
+}
+.reading-all {
+  margin-bottom: 0.5rem;
+  font-size: 14px;
+}
+
+/* ── The maths ── */
+.formula {
+  /* Keeps the words for a screen reader inside, so that they never widen the page. */
+  position: relative;
+  padding-block: 1px 3px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+}
+.formula .katex {
+  font-size: 1.08em;
+}
+/* The second step down in size would be half of the text, too small for the names and marks we put there. */
+.formula .katex .katex-html .reset-size3.size1 {
+  font-size: 0.86em;
+}
+/* Until the formulas come, their place is kept. */
+.maths dd,
+.step-maths {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0;
+  min-height: calc(var(--lines) * 1.65rem);
+}
+.stack .reading .maths {
+  margin: 0.35rem 0 0.5rem;
+}
+.reading .maths > div {
+  grid-template-columns: 3.6rem minmax(0, 1fr);
+}
+.step-maths {
+  margin-block: 0.15rem 0.35rem;
+  font-size: 15px;
+}
+.signs {
+  margin-block: 0.35rem 0.6rem;
+  font-size: 14px;
+}
+.signs summary {
+  width: fit-content;
+  color: var(--ar-fg-muted);
+  cursor: pointer;
+}
+.signs summary:hover {
+  color: var(--ar-fg);
+}
+.signs dl {
+  gap: 0;
+  min-height: calc(var(--lines) * 1.9rem);
+  margin-top: 0.25rem;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.reading .signs dl > div {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.1rem 1.25rem;
+  align-items: start;
+  padding-block: 0.3rem;
+  border-top: 1px solid var(--ar-line);
+}
+.reading .signs dt {
+  color: var(--ar-fg);
+}
+.name-card .formula {
+  margin-block: 0.2rem 0.4rem;
+  font-size: 14px;
+}
+
+/* ── Lean ── */
+.lean {
+  margin: 0.25rem 0;
+  overflow-x: auto;
+  color: var(--ar-fg);
+  font: 12.5px/1.65 var(--lean-font);
+  font-variant-ligatures: none;
+  tab-size: 2;
+}
+.lean-line {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+.lean[data-numbered] .lean-line:before {
+  content: attr(data-line);
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  width: 2.1rem;
+  margin-right: 0.9rem;
+  color: var(--ar-fg-faint);
+  text-align: right;
+}
+/* Each kind of word in the hue of a line of the site, toned down to read on its paper. */
+.reading,
+.claim-view {
+  /* The site's own list goes on to a font of uneven width, which breaks the columns at each φ and ↔. */
+  --lean-font: "Geist Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --lean-keyword: #003688;
+  --lean-tactic: #614a99;
+  --lean-type: #006322;
+  --lean-def: #9b0056;
+  --lean-ctor: #005c63;
+  --lean-number: #854200;
+  --lean-ink: #3d3b36;
+  --lean-comment: #56544e;
+}
+[data-theme="dark"] :is(.reading, .claim-view) {
+  --lean-keyword: #6fa3fa;
+  --lean-tactic: #c3a6ec;
+  --lean-type: #7cc77c;
+  --lean-def: #ee82b8;
+  --lean-ctor: #45c0cf;
+  --lean-number: #eda35c;
+  --lean-ink: #d3cfc6;
+  --lean-comment: #a5a29a;
+}
+.lean .lean-line [data-kind="keyword"] {
+  color: var(--lean-keyword);
+  font-weight: 650;
+}
+.lean .lean-line [data-kind="tactic"] {
+  color: var(--lean-tactic);
+}
+.lean .lean-line [data-kind="type"] {
+  color: var(--lean-type);
+}
+.lean .lean-line [data-kind="def"] {
+  color: var(--lean-def);
+  font-weight: 650;
+}
+.lean .lean-line [data-kind="ctor"] {
+  color: var(--lean-ctor);
+}
+.lean .lean-line [data-kind="number"] {
+  color: var(--lean-number);
+}
+.lean .lean-line :is([data-kind="bound"], [data-kind="sign"]) {
+  color: var(--lean-ink);
+}
+.lean .lean-line [data-kind="comment"] {
+  color: var(--lean-comment);
+}
+.lean code {
+  font: inherit;
+}
+.lean button {
+  font: inherit;
+  user-select: text;
+}
+.lean [data-word] {
+  cursor: help;
+}
+.lean [data-word]:hover {
+  background: var(--ar-accent-soft);
+}
+.lean a {
+  text-decoration: underline;
+  text-decoration-color: var(--ar-fg-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.lean a:hover,
+.lean a[aria-expanded="true"] {
+  background: var(--ar-accent-soft);
+  text-decoration-color: currentcolor;
+}
+.lean-tip {
+  position: fixed;
+  inset: auto;
+  max-width: min(21rem, calc(100vw - 16px));
+  margin: 0;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--ar-line-strong);
+  border-radius: 5px;
+  background: var(--ar-fg);
+  color: var(--ar-bg);
+  font: 14px/1.4 var(--ar-font-sans);
+  pointer-events: none;
+}
+
+/* What a name stands for, under the line that uses it. */
+.name-card {
+  max-width: 50rem;
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--ar-line-strong);
+  border-radius: 5px;
+  background: var(--ar-bg-raised);
+}
+.name-card > div {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 14px;
+}
+.name-card > div > button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -0.2rem -0.4rem -0.2rem 0;
+  cursor: pointer;
+}
+.name-card > div > a {
+  margin-left: auto;
+}
+.console .name-card p {
+  margin: 0.3rem 0 0.4rem;
+  font-size: 14px;
+  white-space: pre-line;
+}
+.name-card .lean {
+  max-height: 15rem;
+}
+
+/* A small recorded case. */
+.example {
+  margin-top: 0.9rem;
+}
+.example > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 14px;
+}
+.example > div > b {
+  margin-right: 0.5rem;
+  font-size: 15px;
+  font-weight: 620;
+}
+.example button {
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--ar-line-strong);
+  border-radius: 5px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.example button:hover {
+  background: var(--ar-surface);
+}
+.example button[aria-pressed="true"] {
+  border-color: var(--ar-fg);
+  background: var(--ar-surface-strong);
+}
+.console .example p {
+  margin: 0.45rem 0 0;
+}
+.example p b {
+  margin-right: 0.35rem;
+  font-weight: 560;
+}
+
+/* ── The words at the side ── */
+.proofs .station-body > aside {
+  gap: 0;
+  padding: 0;
+}
+.guide {
+  flex: 1;
+  min-height: 0;
+  padding: 0.9rem 1.25rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.console .guide p,
+.guide li {
+  margin: 0;
+  color: var(--ar-fg);
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.stack .guide h3 {
+  margin: 0.75rem 0 0.1rem;
+  font-size: 14.5px;
+}
+.console .guide .guide-place {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+  color: var(--ar-fg-muted);
+  font-size: 13px;
+}
+.guide-place > span {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+}
+.guide-place i {
+  flex: 1;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--ar-line-strong);
+}
+.guide-place i[data-done] {
+  background: var(--line);
+}
+.guide button {
+  margin-top: 0.15rem;
+  font-size: 14px;
+}
+.console .guide .guide-answer {
+  margin-top: 0.25rem;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--line);
+}
+.guide-answer:focus {
+  outline: none;
+}
+.console .guide .guide-why {
+  margin-bottom: 0.9rem;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--line);
+}
+.guide li + li {
+  margin-top: 0.3rem;
+}
+.course-steps {
+  flex: none;
+  padding: 0.75rem 1.25rem 0.85rem;
+  border-top: 1px solid var(--ar-line);
+}
+.course-next {
+  min-height: 44px;
+}
+.course-steps > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  margin-top: 0.6rem;
+  font-size: 13.5px;
+}
+.course-steps > div > * {
+  white-space: nowrap;
+}
+.course-steps > div > span {
+  cursor: default;
+}
+.course-steps button {
+  color: var(--ar-fg-muted);
+}
+.console .course-steps > p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ── The diagram ── */
+.claim-diagram {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+}
+.claim-slot {
+  grid-area: 1 / 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.claim-view {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+.claim-wait {
+  grid-area: 1 / 1;
+  place-self: center;
+  margin: auto;
+}
+.claim-slot:has(> :is([data-ready], [data-still])) + .claim-wait {
+  visibility: hidden;
+}
+
+/* ── Contents and help ── */
+.proof-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(760px, 94vw);
+  max-height: 92dvh;
+  margin: auto;
+  padding: 1.1rem 1.5rem 1.4rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--ar-line-strong);
+  border-radius: 5px;
+  background: var(--ar-bg-raised);
+  color: var(--ar-fg);
+  font: 15px/1.5 var(--ar-font-sans);
+}
+.proof-dialog::backdrop {
+  background: #0009;
+}
+.proof-dialog > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.stack .proof-dialog h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 620;
+  letter-spacing: -0.035em;
+}
+.proof-dialog > div > button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -0.6rem;
+  cursor: pointer;
+}
+.proof-dialog > p {
+  margin-bottom: 0.6rem;
+  color: var(--ar-fg-muted);
+  font-size: 14px;
+}
+.proof-dialog details {
+  border-top: 1px solid var(--ar-line);
+}
+.proof-dialog summary {
+  display: grid;
+  grid-template-columns: 1.1rem 13.5rem minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.42rem 0;
+  list-style: none;
+  cursor: pointer;
+}
+.proof-dialog summary::-webkit-details-marker {
+  display: none;
+}
+.proof-dialog summary:hover b {
+  text-decoration: underline;
+  text-decoration-color: var(--ar-line-strong);
+  text-underline-offset: 4px;
+}
+.proof-dialog summary b {
+  font-weight: 560;
+}
+.proof-dialog summary span {
+  color: var(--ar-fg-muted);
+}
+.proof-dialog details > :is(ol, ul) {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.1rem 0 0.7rem 1.7rem;
+  font-size: 14.5px;
+}
+.proof-dialog details > ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.4rem;
+}
+.proof-dialog details > ul[data-short] {
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+}
+.proof-dialog li[aria-current] {
+  font-weight: 620;
+}
+.proof-dialog dl {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.6rem 0 1rem;
+}
+.proof-dialog dl > div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+}
+.proof-dialog dt {
+  font-weight: 560;
+}
+
+@media (max-width: 900px) {
+  /* No room for a whole line, so it goes on below, set in from where it starts. */
+  .lean-line {
+    width: auto;
+    padding-left: 1rem;
+    text-indent: -1rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .lean[data-numbered] .lean-line {
+    padding-left: 4rem;
+    text-indent: -4rem;
+  }
+  .lean-line:before,
+  .lean-line * {
+    text-indent: 0;
+  }
+  .claim-slot {
+    height: 80dvh;
+    min-height: 30rem;
+  }
+  /* One column: the words first, then the proof, and the way on at the end. */
+  .proofs .station-body {
+    display: flex;
+    flex-direction: column;
+  }
+  .proofs .station-body > aside {
+    display: contents;
+  }
+  .guide {
+    flex: none;
+    order: -1;
+    background: var(--ar-surface);
+  }
+  .course-steps {
+    order: 1;
+  }
+  .reading {
+    flex: none;
+  }
+}
+/* The rings come first on a phone, then one way to begin, and then the parts in order. */
+@media (width < 700px) {
+  .part-key {
+    width: calc((100% - 1.2rem) / 3);
+    min-height: 40px;
+    white-space: nowrap;
+  }
+  .proofs .legend {
+    order: 2;
+    gap: 0 0.6rem;
+    padding: 0.5rem 0 0;
+  }
+  .console .map > p:has(> a) {
+    display: grid;
+    justify-content: stretch;
+    margin: 0.9rem 0 0;
+  }
+  .console .map > p > a {
+    min-height: 44px;
+  }
+}
+@media (max-width: 740px) {
+  .reading .signs dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide,
+  .reading,
+  .claim-tabs,
+  .course-steps {
+    padding-inline: 1rem;
+  }
+  .reading ol {
+    margin-inline: -1rem;
+  }
+  .reading ol > li {
+    padding-inline: calc(1rem - 3px) 1rem;
+  }
+  .claim-tabs {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    padding-bottom: 0.4rem;
+  }
+  .claim-tabs > div {
+    min-height: 42px;
+  }
+  .proof-dialog {
+    padding-inline: 1rem;
+  }
+  .proof-dialog summary {
+    grid-template-columns: 1.1rem minmax(0, 1fr) auto;
+  }
+  .proof-dialog summary span:nth-of-type(2) {
+    grid-row: 2;
+    grid-column: 2;
+    font-size: 14px;
+  }
+  .proof-dialog dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

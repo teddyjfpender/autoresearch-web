@@ -1,0 +1,310 @@
+/* Two implementations on the same work. Whose it is stands apart from what was measured. */
+.race-pick {
+  column-gap: 0.6rem;
+}
+.race-pick > div,
+.race-pick > div + div {
+  margin-left: 0;
+}
+.race-pick > div + div {
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--ar-line-strong);
+}
+.race-pick button {
+  padding: 0 0.5rem;
+}
+.race-pick p,
+.console .race-pick p {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.race-pick p b {
+  margin: 0 0.2rem;
+}
+
+.race-body {
+  display: flex;
+  flex: 1 1 0;
+  gap: 1.25rem;
+  min-height: 0;
+}
+.series[data-race] {
+  min-height: 170px;
+}
+.race-pick ~ .series[data-race] {
+  margin-top: 0.6rem;
+}
+/* Two lines in every view, so the chart stays still when another takes its place. */
+.series[data-race] figcaption {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.series[data-race] figcaption div:first-child {
+  display: block;
+  font-weight: 560;
+}
+.series[data-race] figcaption em {
+  margin-left: 0.5rem;
+  color: var(--ar-fg-muted);
+  font-style: normal;
+  font-weight: 400;
+}
+.series[data-race] figcaption div {
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+}
+.series[data-race] figcaption strong {
+  font-weight: 560;
+}
+.series[data-race] figcaption b {
+  min-width: 0;
+  white-space: nowrap;
+}
+.series[data-race] .time-chart {
+  min-width: 0;
+  padding-right: 0.5rem;
+}
+
+/* The baseline is a whole grey line. Another implementation is a broken one in ink. */
+:where([data-race]) .plot path[data-kind="peer"] {
+  stroke: var(--ar-fg);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.series:where([data-race]) figcaption span[data-kind="peer"]:before {
+  background: repeating-linear-gradient(90deg, var(--ar-fg) 0 5px, transparent 5px 9px);
+}
+:where([data-race]) [data-history] .plot i[data-kind="peer"] {
+  background: var(--ar-fg);
+}
+:where([data-race]) .plot path[data-kind="each"] {
+  stroke: var(--line);
+  stroke-width: 1.25;
+  stroke-opacity: 0.45;
+}
+:where([data-race]) .plot path[data-hot] {
+  stroke-width: 3;
+  stroke-opacity: 1;
+}
+:where([data-race]) .plot path[data-of="original"] {
+  fill: var(--ar-fg-muted);
+  fill-opacity: 0.25;
+}
+:where([data-race]) .plot path[data-of="peer"] {
+  fill: var(--ar-fg);
+  fill-opacity: 0.1;
+}
+:where([data-race]) [data-history] .plot i[data-kind="sample"][data-of="original"] {
+  background: var(--ar-fg-muted);
+}
+
+/* Many runs stand close together. */
+:where([data-race]) .time-chart[data-many] .plot i:not([data-kind="sample"]) {
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  box-shadow: 0 0 0 1px var(--ar-bg-raised);
+}
+
+/* One run has no line: each workload is a point with its own spread. */
+:where([data-race]) .time-chart:not([data-joined]) .plot path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+  stroke-opacity: 0.35;
+}
+:where([data-race]) .time-chart:not([data-joined]) .plot path[data-of="original"] {
+  stroke: var(--ar-fg-muted);
+}
+:where([data-race]) .time-chart:not([data-joined]) .plot path[data-of="peer"] {
+  stroke: var(--ar-fg);
+}
+:where([data-race]) .time-chart:not([data-joined]) .plot i {
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  box-shadow: none;
+}
+.series:where([data-race]) figcaption span[data-kind="reach"]:before {
+  width: 4px;
+  height: 14px;
+  background: color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+/* Every workload by name, in the place of a legend. Choosing one opens it in its own unit. */
+.race-names {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  width: 12.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.race-names button {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  color: var(--ar-fg-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.race-names b {
+  font-weight: 560;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.race-names :is(b, button:hover, button[aria-pressed="true"]) {
+  color: var(--ar-fg);
+}
+.race-names button:hover {
+  background: var(--ar-surface);
+}
+.race-names button[aria-pressed="true"] {
+  background: var(--ar-surface);
+  box-shadow: inset 3px 0 var(--line);
+  font-weight: 560;
+}
+
+/* Six runs are in sight, and a longer list moves inside its own frame. */
+.race-runs {
+  position: relative;
+  min-height: 0;
+  height: calc((var(--rows) + 1) * var(--row) + 1px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.race-runs table {
+  table-layout: fixed;
+}
+.race-runs thead th {
+  position: sticky;
+  top: 0;
+  background: var(--ar-bg-raised);
+}
+.race-runs :is(th, td) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.race-runs :is(th, td):nth-child(2) {
+  width: 7.6rem;
+}
+.race-runs :is(th, td):nth-child(3) {
+  width: 7.1rem;
+}
+.race-runs :is(th, td):nth-child(4) {
+  width: 5.6rem;
+}
+.race-runs :is(th, td):nth-child(5) {
+  width: 9rem;
+}
+.race-runs :is(th, td):last-child {
+  width: 9.8rem;
+}
+.race-runs[data-one] :is(th, td):nth-child(6) {
+  width: 6.5rem;
+}
+.race-runs td:first-child button {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+.race-runs td:last-child:before {
+  content: none;
+}
+/* Each workload of a single run: two sides with their middle halves, then the two compared. */
+.race-runs[data-single] :is(th, td):is(:nth-child(2), :nth-child(4)) {
+  width: 6rem;
+  text-align: right;
+}
+.race-runs[data-single] :is(th, td):is(:nth-child(3), :nth-child(5)) {
+  width: 8.6rem;
+  padding-left: 0.9rem;
+  text-align: left;
+}
+.race-runs[data-single] td:nth-child(2) {
+  color: var(--ar-fg);
+}
+.race-runs[data-single] :is(th, td):last-child {
+  width: 11.9rem;
+  padding-left: 0.9rem;
+}
+.race-note a {
+  color: var(--ar-fg);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--ar-line-strong);
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 901px) and (max-height: 760px) {
+  .race-runs {
+    height: calc((min(var(--rows), 5) + 1) * var(--row) + 1px);
+    margin-top: 0.4rem;
+  }
+}
+@media (max-width: 900px) {
+  .race-body {
+    flex: none;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .race-names {
+    width: auto;
+  }
+}
+@media (max-width: 740px) {
+  .race-pick > div + div {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .race-pick > div {
+    flex-wrap: wrap;
+  }
+}
+
+/* The figures need the room of the author, whose name the page of the commit has too. */
+@container (max-width: 1000px) {
+  .race-runs[data-one] :is(th, td):nth-child(2),
+  .race-runs[data-single] :is(th, td):nth-child(5) {
+    display: none;
+  }
+}
+@container (max-width: 880px) {
+  .race-runs:not([data-single]) :is(th, td):nth-child(2) {
+    display: none;
+  }
+}
+@container (max-width: 760px) {
+  /* There is room for one name under the chart, the one that is chosen. */
+  [data-race] .time-axis span:not([data-chosen]) {
+    display: none;
+  }
+}
+@container (min-width: 601px) and (max-width: 760px) {
+  .race-runs[data-one] :is(th, td):nth-child(5),
+  .race-runs[data-single] :is(th, td):nth-child(3) {
+    display: none;
+  }
+  /* The interval stands under its ratio here. */
+  .race-runs:is([data-one], [data-single]) :is(th, td):last-child {
+    width: 7.5rem;
+  }
+}
+/* Here a run is a few lines of text, so every figure is as wide as it needs. */
+@container (max-width: 600px) {
+  .console .race-runs tr > td:nth-child(n):nth-child(n) {
+    width: auto;
+    padding: 0;
+  }
+}

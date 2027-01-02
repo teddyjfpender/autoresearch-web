@@ -16,7 +16,7 @@ export function TrackSwitcher({
   return (
     <SegmentedControl
       aria-label="Track"
-      size="sm"
+      tone="accent"
       value={value}
       onValueChange={onValueChange}
       options={tracks.map((track) => ({ value: track.id, label: track.name }))}

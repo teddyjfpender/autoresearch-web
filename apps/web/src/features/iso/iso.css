@@ -1,0 +1,188 @@
+/*
+ * The walk-step figure. Solid, line and dot rules come from the Anatomy skill kit (ISO_CSS,
+ * MIT License, Copyright (c) 2026 Ryan); the tokens are mapped onto the site's own palette.
+ */
+.iso-fig {
+  --anatomy-paper: var(--ar-bg);
+  --anatomy-face: color-mix(in oklab, var(--ar-bg) 88%, white);
+  --anatomy-top: color-mix(in oklab, var(--ar-bg) 93%, white);
+  --anatomy-shade-0: color-mix(in oklab, var(--ar-bg) 82%, black);
+  --anatomy-shade-1: color-mix(in oklab, var(--ar-bg) 90%, black);
+  --anatomy-shade-2: color-mix(in oklab, var(--ar-bg) 97%, black);
+  --anatomy-shade-3: color-mix(in oklab, var(--ar-bg) 97%, white);
+  --anatomy-lit-top: color-mix(in oklab, var(--ar-bg) 82%, white);
+  --anatomy-lit-shade: color-mix(in oklab, var(--ar-bg) 90%, white);
+  --anatomy-hi: color-mix(in oklab, var(--ar-fg) 82%, var(--ar-bg));
+  --anatomy-mid: color-mix(in oklab, var(--ar-fg-muted) 75%, var(--ar-bg));
+  --anatomy-lo: color-mix(in oklab, var(--ar-fg-faint) 70%, var(--ar-bg));
+  --anatomy-faint: color-mix(in oklab, var(--ar-fg-faint) 42%, var(--ar-bg));
+  --anatomy-lit: var(--ar-fg);
+  --anatomy-halo: black;
+  --anatomy-halo-opacity: 0.7;
+  --anatomy-dot: var(--ar-fg);
+  --anatomy-weight: 0.75px;
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+}
+[data-theme="light"] .iso-fig {
+  --anatomy-face: white;
+  --anatomy-top: color-mix(in oklab, var(--ar-bg) 40%, white);
+  --anatomy-shade-0: color-mix(in oklab, var(--ar-bg) 88%, black);
+  --anatomy-shade-1: color-mix(in oklab, var(--ar-bg) 93%, black);
+  --anatomy-shade-2: color-mix(in oklab, var(--ar-bg) 97%, black);
+  --anatomy-shade-3: var(--ar-bg);
+  --anatomy-lit-top: white;
+  --anatomy-lit-shade: color-mix(in oklab, var(--ar-bg) 70%, white);
+  --anatomy-halo: #8a8a80;
+  --anatomy-halo-opacity: 0.32;
+}
+.iso-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.iso-fig svg :is(path, circle) {
+  vector-effect: non-scaling-stroke;
+}
+.iso-fig .iso-fill {
+  fill: var(--anatomy-paper);
+  stroke: none;
+}
+.iso-fig .iso-solid[data-lit] > .iso-fill {
+  fill: var(--anatomy-face);
+}
+.iso-fig :is(.iso-shade, .iso-top) {
+  stroke: none;
+}
+.iso-fig .iso-shade[data-shade="0"] {
+  fill: var(--anatomy-shade-0);
+}
+.iso-fig .iso-shade[data-shade="1"] {
+  fill: var(--anatomy-shade-1);
+}
+.iso-fig .iso-shade[data-shade="2"] {
+  fill: var(--anatomy-shade-2);
+}
+.iso-fig .iso-shade[data-shade="3"] {
+  fill: var(--anatomy-shade-3);
+}
+.iso-fig .iso-top {
+  fill: var(--anatomy-top);
+}
+.iso-fig .iso-solid[data-lit] > .iso-top {
+  fill: var(--anatomy-lit-top);
+}
+.iso-fig .iso-solid[data-lit] > .iso-shade {
+  fill: var(--anatomy-lit-shade);
+}
+.iso-fig .iso-solid[data-lit] > .iso-line[data-tone="hi"],
+.iso-fig .iso-solid[data-lit] > .iso-line[data-tone="mid"] {
+  stroke: var(--anatomy-lit);
+}
+.iso-fig .iso-halo {
+  fill: var(--anatomy-halo);
+  stroke: none;
+  filter: blur(9px);
+  opacity: var(--anatomy-halo-opacity);
+  transform: translateY(3px);
+}
+.iso-fig .iso-line {
+  fill: none;
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.iso-fig .iso-line[data-tone="hi"] {
+  stroke: var(--anatomy-hi);
+}
+.iso-fig .iso-line[data-tone="mid"] {
+  stroke: var(--anatomy-mid);
+}
+.iso-fig .iso-line[data-tone="faint"] {
+  stroke: var(--anatomy-faint);
+}
+.iso-fig .iso-line[data-tone="lit"] {
+  stroke: var(--anatomy-lit);
+}
+.iso-fig .iso-needle {
+  stroke-width: 1.1px;
+}
+.iso-fig .iso-dots circle {
+  fill: var(--anatomy-dot);
+  stroke: none;
+  opacity: 0.32;
+}
+.iso-fig .iso-dots[data-tone="hi"] circle {
+  opacity: 0.85;
+}
+.iso-fig .iso-dots[data-tone="mid"] circle {
+  opacity: 0.45;
+}
+.iso-fig .iso-dots[data-tone="lo"] circle {
+  opacity: 0.22;
+}
+.iso-fig {
+  --anatomy-paper: var(--iso-paper, var(--ar-bg));
+  touch-action: auto;
+  user-select: none;
+}
+/* One accent detail per figure. */
+.iso-fig [data-accent] .iso-line[data-tone] {
+  stroke: var(--ar-accent);
+}
+.iso-fig [data-accent] .iso-top {
+  fill: color-mix(in oklab, var(--ar-accent) 30%, var(--anatomy-paper));
+}
+.iso-fig [data-accent] .iso-shade {
+  fill: color-mix(in oklab, var(--ar-accent) 18%, var(--anatomy-paper));
+}
+.iso-fig .iso-atom-body {
+  stroke: var(--anatomy-hi);
+  stroke-width: 0.75px;
+  vector-effect: non-scaling-stroke;
+}
+.iso-fig .iso-atom-shine {
+  fill: var(--anatomy-lit-top);
+  stroke: none;
+}
+.iso-fig .iso-bond {
+  stroke: var(--anatomy-mid);
+  stroke-linecap: round;
+}
+/* Calm hover: the subject lifts a little. */
+.iso-fig [data-float] {
+  transition: transform 700ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.iso-fig:hover [data-float],
+a:hover .iso-fig [data-float] {
+  transform: translateY(-4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .iso-fig [data-float] {
+    transition: none;
+  }
+  .iso-fig:hover [data-float],
+  a:hover .iso-fig [data-float] {
+    transform: none;
+  }
+}
+.iso-fig .iso-bond-core {
+  stroke: var(--anatomy-top);
+  stroke-linecap: round;
+}
+.iso-fig .iso-atom-body {
+  fill: color-mix(in oklab, var(--anatomy-mid) 55%, var(--anatomy-paper));
+}
+.iso-fig [data-el="S"] .iso-atom-body {
+  fill: color-mix(in oklab, var(--anatomy-hi) 55%, var(--anatomy-paper));
+}
+.iso-fig [data-el="Mo"] .iso-atom-body {
+  fill: var(--anatomy-shade-0);
+}
+.iso-fig [data-el="C"] .iso-atom-body {
+  fill: color-mix(in oklab, var(--ar-accent) 35%, var(--anatomy-paper));
+  stroke: var(--ar-accent);
+}

@@ -18,12 +18,6 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 450ms;
-  animation-timing-function: var(--ar-ease-out-expo);
-}
-
 /*
  * Line figures (features/hairline). Plates are filled with the page colour and painted back to
  * front; the stroke is the only highlight. After Hairline by Lucas Marques (MIT).
@@ -78,4 +72,97 @@ html.lenis body {
 }
 [data-hairline] > svg .dot.m {
   fill: var(--hl-edge);
+}
+
+/* Season board bars fill from the left. */
+@keyframes bar-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The rodeo sketch is drawn in blue on a transparent page. It prints black, and cream at night. */
+.rodeo {
+  filter: grayscale(1) brightness(0.42);
+}
+[data-theme="dark"] .rodeo {
+  filter: grayscale(1) brightness(2.5) sepia(0.1) contrast(1.05);
+}
+
+/* The result in a mission title: a highlighter band sweeps in behind the figure. */
+.result-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0.18em -0.02em 0.06em;
+  z-index: -1;
+  border-radius: 0.12em;
+  background: var(--ar-accent-soft);
+  transform-origin: left;
+  animation: result-mark-in 1.1s var(--ar-ease-out-expo) 0.3s both;
+}
+.result-mark {
+  isolation: isolate;
+}
+@keyframes result-mark-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .result-mark::before {
+    animation: none;
+  }
+}
+
+/*
+ * A heading that opens in place (features/fold). Its track goes between 0fr and 1fr, which every
+ * browser with ::details-content can animate. An older one opens the fold at once. The mark turns
+ * in the same movement.
+ */
+.fold {
+  --fold-ease: cubic-bezier(0.3, 0.6, 0.1, 1);
+  --fold: 450ms var(--fold-ease);
+}
+.fold::details-content {
+  display: grid;
+  grid-template: 0fr / minmax(0, 1fr);
+  align-items: start;
+  overflow-y: clip;
+}
+.fold[open]::details-content {
+  grid-template-rows: 1fr;
+}
+.fold-body {
+  min-height: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Safari holds still anything that moves inside this box while it closes, so the box moves. */
+  .fold::details-content {
+    transition:
+      grid-template-rows var(--fold),
+      content-visibility var(--fold) allow-discrete;
+  }
+  .fold-mark {
+    transition:
+      rotate var(--fold),
+      color 200ms;
+  }
+}
+
+/* The trains on the home page's two small maps. */
+@keyframes mini-train {
+  to {
+    stroke-dashoffset: -180;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mini-train {
+    animation: mini-train 2.8s linear infinite;
+  }
 }

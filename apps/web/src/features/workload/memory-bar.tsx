@@ -1,10 +1,5 @@
-"use client"
-
-import { motion } from "motion/react"
-
 /**
  * Proving memory against the device, with the judge's reserve shaded at the right edge.
- * Animates its fill once when scrolled into view.
  */
 export function MemoryBar({
   peakBytes,
@@ -31,16 +26,13 @@ export function MemoryBar({
         aria-valuenow={peakBytes}
         aria-valuetext={label}
       >
-        <motion.span
+        <span
           className={
             tight
               ? "absolute inset-y-0 left-0 rounded-full bg-heat"
               : "absolute inset-y-0 left-0 rounded-full bg-fg-muted"
           }
-          initial={{ width: 0 }}
-          whileInView={{ width: `${String(fill * 100)}%` }}
-          viewport={{ once: true, amount: 0.8 }}
-          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+          style={{ width: `${String(fill * 100)}%` }}
         />
         <span
           aria-hidden
