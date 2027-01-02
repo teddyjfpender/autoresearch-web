@@ -174,7 +174,7 @@ export function claimPrompt(id: string, claim: Claim) {
         `${SITE}/proofs/atlas.json.gz (this claim is "${id}")`,
       ]),
       Rules: `1. Read the conditions before you use the conclusion. It says nothing when they fail.
-2. Do not use sorry, and add no axiom beyond those listed.
+2. A proof is finished or it does not count. Leave no sorry, admit or native_decide, and add no axiom beyond those listed.
 3. Keep the statement as it is. If you must weaken it, say so first.
 4. Let Lean check the result. If you find a case that breaks the claim, report that instead.`,
       "Hand in":

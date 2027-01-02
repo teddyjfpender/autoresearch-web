@@ -174,5 +174,7 @@ export interface StackManifest {
   implementations?: Readonly<Record<string, Readonly<Record<string, string>>>>
   /** A page on this site that explains a station: what to call the link, and its address. */
   guides?: Readonly<Record<string, { label: string; href: string }>>
+  /** What has to hold before a proof station is done. Each of these stations is measured by what is open. */
+  finish?: Readonly<Record<string, readonly string[]>>
   progress?: Readonly<Record<string, StationProgress>>
 }

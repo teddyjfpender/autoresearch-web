@@ -56,6 +56,13 @@ const COLORS = {
 
 const atlas = JSON.parse(readFileSync(input, "utf8"))
 
+// A proof with a hole in it does not go out. Lean marks one with the axiom sorryAx, through every use.
+const STANDARD = new Set(["propext", "Classical.choice", "Quot.sound"])
+for (const { id, axioms } of atlas.nodes) {
+  const other = axioms.find((name) => !STANDARD.has(name))
+  if (other !== undefined) throw new Error(`${id} rests on ${other}, so its proof is not finished`)
+}
+
 // Only these fields go out, so a field added by a later exporter stays behind until someone adds it.
 const FIELDS =
   "id name module kind start end signature doc logic claim clauses binders axioms body type via external url"

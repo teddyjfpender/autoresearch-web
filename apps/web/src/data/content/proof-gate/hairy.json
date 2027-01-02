@@ -1,0 +1,47 @@
+{
+  "repository": "teddyjfpender/hairy-cairo",
+  "page": "docs/spec/release-status.md",
+  "runs": [
+    {
+      "commit": "a7f40aea",
+      "page": "34ba5681",
+      "section": "Baseline",
+      "name": "First count",
+      "change": "The first count over these 100 programs, each compiled in two ways.",
+      "at": "2026-12-21T22:36:29",
+      "open": 1283,
+      "clean": 22,
+      "programs": 100
+    },
+    {
+      "commit": "876cd738",
+      "page": "34ba5681",
+      "name": "Signed integers",
+      "change": "Proves one program for every input, the one with signed integers. The gate got stricter too, so the total fell by only two. No log of its full check was kept.",
+      "at": "2026-12-22T06:16:32",
+      "open": 1281,
+      "clean": 24,
+      "programs": 100
+    },
+    {
+      "commit": "f6a51feb",
+      "page": "2018e09e",
+      "name": "Loops and bridges",
+      "change": "Adds rules for all but four kinds of operation, and covers more loops and recursion.",
+      "at": "2026-12-22T15:14:57",
+      "open": 1156,
+      "clean": 24,
+      "programs": 100
+    },
+    {
+      "commit": "cf3f6b4b",
+      "page": "f8db54b5",
+      "name": "Calls that return",
+      "change": "Counts a direct call as closed once the called function is proved to return. The newest count, and its full check passed.",
+      "at": "2026-12-23T17:57:23",
+      "open": 1102,
+      "clean": 24,
+      "programs": 100
+    }
+  ]
+}

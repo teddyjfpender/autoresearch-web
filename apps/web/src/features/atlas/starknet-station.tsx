@@ -33,7 +33,7 @@ export function StarknetStation({
   progress,
 }: StationSlot & { pathOf: (id: string) => string; progress: StationProgress | undefined }) {
   const { next, ...stop } = stopOn(STARKNET_MAP, id)
-  const { input, output, metric, task, status, repo, implementations } = station(id)
+  const { input, output, metric, task, status, repo, implementations, finish } = station(id)
   const { rounds = [], history, note, label, runs: home } = progress ?? {}
   /** Runs on named hardware have a table, which then stands in for the list beside the chart. */
   const race = useRace(progress ?? NOTHING)
@@ -86,16 +86,30 @@ export function StarknetStation({
           )}
           {note === undefined || table ? null : <p className="note">{note}</p>}
           {/* An empty chart already says both, and a table needs the room. */}
-          {history === undefined || table ? null : (
+          {(history === undefined && finish.length === 0) || table ? null : (
             <div className="brief">
-              <div>
-                <small>Metric</small>
-                <b>{metric}</b>
-              </div>
-              <div>
-                <small>First experiment</small>
-                <p>{task}</p>
-              </div>
+              {finish.length > 0 ? null : (
+                <div>
+                  <small>Metric</small>
+                  <b>{metric}</b>
+                </div>
+              )}
+              {history === undefined ? null : (
+                <div>
+                  <small>First experiment</small>
+                  <p>{task}</p>
+                </div>
+              )}
+              {finish.length === 0 ? null : (
+                <div>
+                  <small>Finished means</small>
+                  <ul>
+                    {finish.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
           {table ? null : (

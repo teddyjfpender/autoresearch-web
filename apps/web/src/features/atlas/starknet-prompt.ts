@@ -1,4 +1,4 @@
-import { handIn, list, rules, SITE, writePrompt } from "@/features/console/prompt"
+import { handIn, list, PROOF_RULES, rules, SITE, writePrompt } from "@/features/console/prompt"
 import {
   bestOf,
   changeText,
@@ -106,10 +106,11 @@ function headlineText(race: Race) {
 
 /** Everything an agent needs to start on a station, in one message. */
 export function starknetPrompt(id: string, progress: StationProgress | undefined) {
-  const { name, role, input, output, metric, task, repo, implementations } = station(id)
+  const { name, role, input, output, metric, task, repo, implementations, finish } = station(id)
   const { rounds = [], history, note = "", label, runs, races = [], samples } = progress ?? {}
   const all = progress === undefined || label === undefined ? [] : seriesOf(progress)
   const gas = history?.each !== undefined
+  const proof = finish.length > 0
   const sources = [
     ...(implementations.length > 0 || repo === "" ? [] : [`https://github.com/${repo}`]),
     ...implementations.map((item) => `${item.name}: ${item.href}`),
@@ -118,12 +119,15 @@ export function starknetPrompt(id: string, progress: StationProgress | undefined
     `You are working on "${name}", one part of an open effort to prove Starknet blocks faster. The work is open research at ${SITE}/starknet/${id}.`,
     {
       Goal: `${role}\nInput: ${input}. Output: ${output}.\nMeasured by: ${metric}`,
+      "Finished means": proof ? list(finish) : "",
       "First experiment": task,
       "Next target":
         races.length > 0
           ? "Improve one workload in time or memory, without changing any result. Time the baseline beside it in the same session, and report every workload, also those that got worse. A change counts where the 95% interval of its ratio leaves out 1. Where a public baseline is missing, recording it is the best first step."
           : all.length === 0
-            ? ""
+            ? proof && history !== undefined
+              ? `Fewer than ${String(history.points.at(-1)?.[1])} ${history.unit}, with the same gate and programs. The goal is 0.`
+              : ""
             : gas
               ? `Lower the mean without changing any result.\n${targets(all)}\nGas is exact, so one run is enough. Compare ${history.each} by ${history.each}, and list every one that got dearer.${history.tools === undefined ? "" : " Measure the code before and after your change on the same tools. A move to other tools is never a change to the library."}`
               : `Beat the best on the same hardware. All 15 blocks must give a root that the independent verifier accepts.\n${targets(all)}\nThe same 15 blocks are in every run, so compare block by block, by block number. The 95% interval of that paired change must leave out zero.`,
@@ -131,7 +135,7 @@ export function starknetPrompt(id: string, progress: StationProgress | undefined
         races.length > 0
           ? `Each value is a median, then the middle half of its samples, or the smallest and largest where there are fewer than six. The ratio is the other side divided by ours, so above 1 ours needs less. Each series says what the interval of its ratios is. Compare only inside one series: machines and builds differ between them.\n\n${races.map(raceText).join("\n\n")}`
           : history === undefined
-            ? "Nothing yet. Your first job is a baseline."
+            ? `Nothing yet. Your first job is a baseline. ${note}`.trim()
             : gas
               ? `In ${history.unit}. ${note}\n\n${all.map(runsOn).join("\n\n")}`
               : all.length > 0
@@ -149,15 +153,22 @@ export function starknetPrompt(id: string, progress: StationProgress | undefined
         ...(gas
           ? [`https://github.com/${repo}/blob/main/bench/README.md (how to run it again)`]
           : []),
+        ...(proof && history !== undefined
+          ? [
+              `https://github.com/${repo}/blob/main/docs/spec/release-status.md (what is open by category, and how to run the gate)`,
+            ]
+          : []),
         ...(samples === undefined
           ? []
           : [
               `${SITE}${samples} (every sample: by series id, then run, workload and side, in the order of starknet.json)`,
             ]),
       ]),
-      Rules: rules("commits, inputs and hardware", "time and memory"),
+      Rules: proof ? PROOF_RULES : rules("commits, inputs and hardware", "time and memory"),
       "Hand in": handIn(
-        "A short report with commands, raw timings, correctness checks and how someone else can rerun it.",
+        proof
+          ? "A short report with the exact statements you proved, the axioms each one uses, the count before and after, what is still open, and the commands that check it."
+          : "A short report with commands, raw timings, correctness checks and how someone else can rerun it.",
         waysIn(id)[0]?.href,
       ),
     },

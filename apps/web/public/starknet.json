@@ -87,16 +87,16 @@
       "Research",
       "teddyjfpender/hairy-cairo",
       "Check contract behaviour across compilation and execution.",
-      "Closed entry points / total",
-      "Publish assumptions and separate conditional results from closed proofs."
+      "Open proof obligations · done at 0",
+      "Pick a program with no source proof and prove it for every input. Then run the gate again."
     ],
     "lean": [
       "Cairo VM Lean",
       "Restricted",
       "",
-      "Specify Cairo execution and check traces.",
-      "Matched traces / total",
-      "Pin the reference VM version and account for every excluded fixture."
+      "Specify Cairo execution, prove it and check traces against it.",
+      "Open proof obligations · done at 0",
+      "List every obligation for the pinned VM version, with each fixture that is left out. Then prove one in full."
     ],
     "oracle": [
       "Receipt oracle",
@@ -190,7 +190,7 @@
     },
     "hairy": {
       "input": "Contract + claims",
-      "output": "Proof obligations"
+      "output": "Finished proofs"
     },
     "lean": {
       "input": "Steps + memory",
@@ -234,6 +234,18 @@
       "label": "Explore the proof atlas",
       "href": "/starknet/proofs"
     }
+  },
+  "finish": {
+    "hairy": [
+      "Every obligation proved: 0 lines open.",
+      "No sorry, which is Lean's mark for a missing proof.",
+      "Only Lean's standard axioms. Other assumptions count as open."
+    ],
+    "lean": [
+      "Every obligation proved, for every input it allows.",
+      "No sorry, which is Lean's mark for a missing proof.",
+      "Only Lean's standard axioms. Other assumptions count as open."
+    ]
   },
   "implementations": {
     "executor": {
@@ -3929,6 +3941,46 @@
           ]
         }
       ]
+    },
+    "hairy": {
+      "rounds": [
+        {
+          "name": "First count",
+          "change": "The first count over these 100 programs, each compiled in two ways.",
+          "at": "2026-12-21T22:36:29"
+        },
+        {
+          "name": "Signed integers",
+          "change": "Proves one program for every input, the one with signed integers. The gate got stricter too, so the total fell by only two. No log of its full check was kept.",
+          "at": "2026-12-22T06:16:32"
+        },
+        {
+          "name": "Loops and bridges",
+          "change": "Adds rules for all but four kinds of operation, and covers more loops and recursion.",
+          "at": "2026-12-22T15:14:57"
+        },
+        {
+          "name": "Calls that return",
+          "change": "Counts a direct call as closed once the called function is proved to return. The newest count, and its full check passed.",
+          "at": "2026-12-23T17:57:23"
+        }
+      ],
+      "history": {
+        "title": "Open proof obligations",
+        "unit": "lines",
+        "names": ["Open"],
+        "decimals": 0,
+        "points": [
+          ["2026-12-21T22:36:29", 1283],
+          ["2026-12-22T06:16:32", 1281],
+          ["2026-12-22T15:14:57", 1156],
+          ["2026-12-23T17:57:23", 1102]
+        ]
+      },
+      "note": "Counted by the release gate over 100 programs, each compiled in two ways, with nothing assumed. A line can hold many statements. Not finished: 24 of 200 program routes have nothing open. Last counted on 23 December."
+    },
+    "lean": {
+      "note": "The proof atlas holds 240 of its theorems, and none has a sorry. How much is still open has no public count yet, so this is not a claim that the VM is fully proved."
     }
   }
 }

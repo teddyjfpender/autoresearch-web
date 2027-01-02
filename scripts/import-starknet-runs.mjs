@@ -13,11 +13,15 @@
  *        commit and kept under src/data/content/gas. A new commit needs its words in WORDS below,
  *        unless its entry has a "name" and a "change" of its own. A commit that moves to other tools
  *        must be marked sameCode, and is never counted as a change to the library.
+ * hairy  every count of the open obligations in Hairy Cairo, from the page its release gate is recorded
+ *        on, at the commits in src/data/content/proof-gate/hairy.json.
+ * lean   how many theorems of the Cairo VM the proof atlas holds. What is open there has no public count.
  * vm, executor  every run listed in src/data/content/vm, read again by commit and path, or from its
  *        CI job. See vm-runs.mjs. It needs the gh command, signed in.
  */
 import { readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+import { gunzipSync } from "node:zlib"
 
 import { printKept, refresh, samplesOf, stationRuns } from "./vm-runs.mjs"
 
@@ -462,6 +466,72 @@ async function gasHistory(id, repository) {
   return JSON.parse(text)
 }
 
+/** What the release gate found open, run by run, with nothing assumed. */
+export const proofRuns = ({ runs }) => {
+  const { programs, clean, open } = runs.at(-1)
+  return {
+    rounds: runs.map(({ name, change, at }) => ({ name, change, at })),
+    history: {
+      title: "Open proof obligations",
+      unit: "lines",
+      names: ["Open"],
+      decimals: 0,
+      points: runs.map((run) => [run.at, run.open]),
+    },
+    note: `Counted by the release gate over ${programs} programs, each compiled in two ways, with nothing assumed. A line can hold many statements. Not finished: ${clean} of ${programs * 2} program routes have nothing open. Last counted on ${new Date(`${runs.at(-1).at}Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}.`,
+  }
+}
+
+async function gateRuns() {
+  const path = "src/data/content/proof-gate/hairy.json"
+  const kept = read(path)
+  const fetched = async (url) => {
+    const response = await fetch(url)
+    if (!response.ok) throw new Error(`${url}: ${String(response.status)}`)
+    return response
+  }
+  const runs = await Promise.all(
+    kept.runs.map(async (run) => {
+      const [text, { commit }] = await Promise.all([
+        fetched(
+          `https://raw.githubusercontent.com/${kept.repository}/${run.page}/${kept.page}`,
+        ).then((response) => response.text()),
+        fetched(`https://api.github.com/repos/${kept.repository}/commits/${run.commit}`).then(
+          (response) => response.json(),
+        ),
+      ])
+      // The page has the newest count first, and the one it started from under its own heading.
+      const from = run.section === undefined ? 0 : text.indexOf(`\n## ${run.section}`)
+      const part = text.slice(from)
+      if (from < 0 || !text.includes(run.commit)) throw new Error(`${run.page} lacks ${run.commit}`)
+      const first = (row) => Number(new RegExp(`${row}[^|]*\\| \\**([\\d,]+)`).exec(part)[1])
+      return {
+        ...run,
+        at: utc(commit.committer.date),
+        open: first("\\*\\*Open lines"),
+        clean: first("\\*\\*Clean routes"),
+        programs: Number(/Corpus: (\d+) programs on two routes/.exec(text)[1]),
+      }
+    }),
+  )
+  writeFileSync(
+    fileURLToPath(new URL(path, web)),
+    `${JSON.stringify({ ...kept, runs }, null, 2)}\n`,
+  )
+  return proofRuns({ runs })
+}
+
+/** What the atlas can say about the Cairo VM: the theorems it holds are whole. */
+export function atlasNote(atlas) {
+  const held = atlas.nodes.filter(({ id, kind }) => id.startsWith("vm/") && kind === "theorem")
+  if (held.some(({ axioms }) => axioms.includes("sorryAx"))) throw new Error("A proof has a sorry")
+  return {
+    note: `The proof atlas holds ${held.length} of its theorems, and none has a sorry. How much is still open has no public count yet, so this is not a claim that the VM is fully proved.`,
+  }
+}
+const atlasFile = () =>
+  JSON.parse(gunzipSync(readFileSync(new URL("public/proofs/atlas.json.gz", web))))
+
 /** The Cairo VM and the Blockifier: the copy is the list of runs, and it holds every sample. */
 async function vmRuns(id) {
   const path = `src/data/content/vm/${id}.json`
@@ -479,6 +549,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     cairo: cairoRuns,
     clob: async () => clobRuns(await gasHistory("clob", "teddyjfpender/cairo-clob")),
     math: async () => mathRuns(await gasHistory("math", "teddyjfpender/alexandria")),
+    hairy: gateRuns,
+    lean: () => atlasNote(atlasFile()),
     vm: () => vmRuns("vm"),
     executor: () => vmRuns("executor"),
   }

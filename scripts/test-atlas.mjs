@@ -9,7 +9,7 @@ import { codeChange, describeGas, share } from "../apps/web/src/features/live/ru
 import { meaningOf, readLean } from "../apps/web/src/features/proofs/lean.ts"
 import { drawTex, sayTex } from "../apps/web/src/features/proofs/tex.ts"
 import { themeInitScript } from "../packages/ui/src/lib/theme.ts"
-import { clobRuns, ethereumRuns, mathRuns } from "./import-starknet-runs.mjs"
+import { atlasNote, clobRuns, ethereumRuns, mathRuns, proofRuns } from "./import-starknet-runs.mjs"
 import { samplesOf, stationRuns } from "./vm-runs.mjs"
 
 const root = new URL("../apps/web/public/", import.meta.url)
@@ -77,9 +77,10 @@ test("No station takes an address that a page has", () => {
   for (const map of maps) assert.ok(!Object.hasOwn(map.nodes, "proofs"))
 })
 test("The runs on the Starknet map match their source, and none of them is a model", () => {
-  const { rv64, cairo, clob, math, vm, executor, ...others } = manifest.progress
+  const { rv64, cairo, clob, math, vm, executor, hairy, lean, ...others } = manifest.progress
   assert.ok(vm.races.length > 0 && executor.races.length > 0)
   assert.deepEqual(others, {})
+  assert.ok(hairy.rounds.length > 0 && lean.note.length > 0)
   const kept = (id) => {
     const file = new URL(`../src/data/content/gas/${id}.json`, root)
     return JSON.parse(readFileSync(file, "utf8"))
@@ -107,6 +108,26 @@ test("The runs on the Starknet map match their source, and none of them is a mod
   assert.notEqual(cairo.runs, manifest.nodes.cairo[2])
   // The source also holds modelled versions, which are named v33 to v18 and have no dates.
   for (const { name } of cairo.rounds) assert.match(name, /^PR #\d+$/)
+})
+test("A proof station is measured by what is open, and says when it is finished", () => {
+  const { finish, nodes, progress } = manifest
+  assert.deepEqual(Object.keys(finish), ["hairy", "lean"])
+  for (const [id, conditions] of Object.entries(finish)) {
+    assert.match(nodes[id][4], /^Open proof obligations/)
+    assert.match(conditions.join(" "), /Every obligation .* No sorry.* axioms/)
+  }
+  const file = new URL("../src/data/content/proof-gate/hairy.json", root)
+  const kept = JSON.parse(readFileSync(file, "utf8"))
+  assert.deepEqual(progress.hairy, proofRuns(kept))
+  // They share a line only while they count the same programs.
+  assert.equal(new Set(kept.runs.map(({ programs }) => programs)).size, 1)
+  const { open, clean, programs } = kept.runs.at(-1)
+  assert.equal(progress.hairy.note.includes("Not finished"), open > 0 || clean < programs * 2)
+  const atlas = JSON.parse(gunzipSync(readFileSync(new URL("proofs/atlas.json.gz", root))))
+  assert.deepEqual(progress.lean, atlasNote(atlas))
+  const standard = new Set(["propext", "Classical.choice", "Quot.sound"])
+  for (const { id, axioms } of atlas.nodes)
+    for (const name of axioms) assert.ok(standard.has(name), `${id} rests on ${name}`)
 })
 test("The VM and Blockifier runs match their kept copy, and name their baseline and machine", () => {
   for (const id of ["vm", "executor"]) {

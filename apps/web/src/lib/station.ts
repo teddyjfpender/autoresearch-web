@@ -19,7 +19,9 @@ export function station(id: string) {
     href: github(path),
   }))
   const guide = map?.guides?.[id]
-  const started = map?.progress?.[id] !== undefined
+  const finish = map?.finish?.[id] ?? []
+  // A note alone says what is known, and not that anything was measured.
+  const started = Object.keys(map?.progress?.[id] ?? {}).some((key) => key !== "note")
   return {
     id,
     name,
@@ -32,20 +34,23 @@ export function station(id: string) {
     output,
     implementations,
     guide,
+    finish,
     started,
   }
 }
 
 /** The station as a plain-text brief, for a person or an agent to work from. */
 export function stationBrief(id: string): string {
-  const { name, role, input, output, metric, task, repo, implementations } = station(id)
+  const { name, role, input, output, metric, task, repo, implementations, finish } = station(id)
   return [
     name,
     role,
     `${input} → ${output}`,
     `Measured by: ${metric}`,
     `First experiment: ${task}`,
-    "Pin commits, inputs and hardware. Attach commands, raw timings, correctness checks and an independent rerun.",
+    finish.length > 0
+      ? `Finished means: ${finish.join(" ")}`
+      : "Pin commits, inputs and hardware. Attach commands, raw timings, correctness checks and an independent rerun.",
     repo === "" ? "" : `Source: ${github(repo)}`,
     implementations.map((item) => `${item.name}: ${item.href}`).join("\n"),
     `See who else is on it before you start: ${ISSUES}?q=${encodeURIComponent(`is:issue "[${id}]" in:title`)}`,
