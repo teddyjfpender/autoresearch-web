@@ -75,11 +75,23 @@ const ELSEWHERE: Readonly<Record<string, string>> = {
   "← bind":
     "Takes the value out of the result at the right. With no value there, the answer is none.",
 }
-const KEYWORDS = new Set(
-  "theorem def structure inductive where fun match with if then else let by do deriving".split(" "),
+const list = (words: string) => new Set(words.split(" "))
+const KEYWORDS = list(
+  "theorem def abbrev structure inductive where fun match with if then else let by do deriving private protected instance",
 )
-/** Explained, but they look like any other name. */
-const PLAIN = new Set(["Prop", "Nat", "ℕ", "Int", "this", "ih", "rfl"])
+/** Words that change what is left to prove. */
+const TACTICS = list(
+  "intro rintro obtain rcases cases induction exact refine apply constructor left right have show suffices from simp simpa simp_all dsimp rw rwa subst unfold split by_cases rename_i revert generalize generalizing change congr funext case all_goals omega decide contradiction at using only",
+)
+/** Of these, the ones that Lean also uses as names, so they count only at the start of a step. */
+const AT_START = list("from change case congr funext generalize revert")
+/** The names after one of these are new: they are what it defines. */
+const DEFINES = list("theorem def abbrev structure inductive")
+const TYPES = list("Nat ℕ Int ℤ Bool Prop Type List Option Array String Fin")
+/** What a value can be made with. Lean also writes the others with a dot before them. */
+const CTORS = list("some none true false ok error rfl nil cons")
+/** These are names that the proof gives by itself. */
+const GIVEN = list("this ih")
 
 /** What a word means, by the key that `readLean` gives it. */
 export const meaningOf = (key: string): string | undefined => {
@@ -122,35 +134,145 @@ function patterns() {
 /** A name in the source that the atlas knows: its line from 0, where it starts and ends, and whose it is. */
 export type Link = readonly [line: number, start: number, end: number, id: string]
 
+/** What a piece of Lean is, which gives it its colour. */
+export type Kind =
+  "comment" | "keyword" | "tactic" | "type" | "def" | "ctor" | "number" | "bound" | "sign"
+
 export interface Token {
   /** Where it starts in its line. */
   at: number
   text: string
-  kind?: "comment" | "word" | "plain" | "sign" | "link"
+  kind?: Kind
   /** The key of its meaning, where it has one. */
   word?: string
   /** The declaration that a link names. */
   id?: string
 }
 
-const PIECE =
-  /--.*|<;>|:=|\?_|[∀∃∧∨¬→↔∈≤≠×⟨⟩▸←·]|[\p{L}_][\p{L}\p{N}_'!?]*(?:\.[\p{L}\p{N}_][\p{L}\p{N}_'!?]*)*/gu
+const NAME = String.raw`[\p{L}_][\p{L}\p{N}_'!?]*`
+const PIECE = new RegExp(
+  String.raw`--.*|"(?:[^"\\]|\\.)*"|<;>|:=|\?_|[∀∃∧∨¬→↔∈≤≠×⟨⟩▸←·]|${NAME}(?:\.[\p{L}\p{N}_][\p{L}\p{N}_'!?]*)*|\d+(?![\p{L}\p{N}_])`,
+  "gu",
+)
+/** A name that stands by itself, and is not the part of another that follows a dot. */
+const LONE = new RegExp(String.raw`(?<![\p{L}\p{N}_'!?.])${NAME}(?!\.[\p{L}\p{N}_])`, "gu")
+
+/** Where a name for a value or a fact is first given. The first group of each holds the new names. */
+const GIVES = [
+  // (a b : T), {a b : T} and [inst : T].
+  String.raw`[({⦃[]\s*((?:${NAME}\s+)+):(?!=)`,
+  String.raw`[∀∃]\s*([^,:∈<≤≠=]*)`,
+  String.raw`\bfun\b([^\n]*?)(?:=>|↦)`,
+  String.raw`\b(?:intro|rename_i)\b([^\n;<)|]*)`,
+  String.raw`\b(?:rintro|rcases[^\n]*?\bwith|obtain)\b((?:[^\n;:<]|\n(?=[^⟨]*⟩))*)`,
+  String.raw`\b(?:have|let|suffices|set)\b([^\n:←=]*)(?::|←|=)`,
+  String.raw`\b(?:by_cases|cases|induction|generalize|match|if)\s+(${NAME})\s*:(?!=)`,
+].map((pattern) => new RegExp(pattern, "gu"))
+/** A case, with what it gives names to. The name of its form comes first after cases and induction. */
+const CASE = new RegExp(String.raw`\|\s*([^|\n]*?)=>`, "gu")
+const FORM = new RegExp(String.raw`^@?(${NAME})(?=\s|$)`, "u")
+const WITH = /\b(match|cases|induction)\b[^|]*?\bwith\b|\bfun(?=\s*\|)/gu
+/** A single capital letter is a value that the file names once for all its claims, and not a type. */
+const LETTER = /^\p{Lu}['\d]*$/u
+
+/** Goes through a source once for what its words cannot say one by one. */
+function survey(source: string) {
+  // Comments and text in quotes give no names. They keep their room, so that every place stays true.
+  const code = source.replaceAll(/\/-[\s\S]*?-\/|--.*|"(?:[^"\\\n]|\\.)*"/g, (text) =>
+    text.replaceAll(/[^\n]/g, " "),
+  )
+  const bound = new Set(GIVEN)
+  /** Where the name of a form stands in a case or in a definition. */
+  const forms = new Set<number>()
+  const give = (names: string) => {
+    for (const { 0: name, index } of names.matchAll(LONE)) {
+      if (name === "_" || KEYWORDS.has(name) || TYPES.has(name)) continue
+      // A fact is often called ok as well. It is a form only when a value comes after it.
+      const isFact = name === "ok" && /^\s*(?:[,⟩|:;)]|$)/u.test(names.slice(index + name.length))
+      if (isFact || !CTORS.has(name)) bound.add(name)
+    }
+  }
+  for (const pattern of GIVES) for (const [, names = ""] of code.matchAll(pattern)) give(names)
+  /** How far the line of a place is set in. */
+  const depthAt = (index: number) =>
+    /^[ ·]*/.exec(code.slice(code.lastIndexOf("\n", index - 1) + 1))?.[0].length ?? 0
+  const openers = [...code.matchAll(WITH)].map(({ index, 1: word }) => ({
+    index,
+    word,
+    depth: depthAt(index),
+  }))
+  for (const { index, 0: whole, 1: names = "" } of code.matchAll(CASE)) {
+    const depth = depthAt(index)
+    const opener = openers.findLast((item) => item.index < index && item.depth <= depth)?.word
+    const form = FORM.exec(names)?.[1]
+    const isForm =
+      form !== undefined &&
+      form !== "_" &&
+      (opener === "cases" || opener === "induction"
+        ? true
+        : // In a match, a lone name stands for whatever comes. One with more after it is a form.
+          CTORS.has(form) || /^\s+[\p{L}_⟨(]/u.test(names.slice(names.indexOf(form) + form.length)))
+    if (isForm) forms.add(index + whole.indexOf(names) + names.indexOf(form))
+    // A type may follow a name here, as in (h : a = b), and it gives nothing.
+    give((isForm ? names.replace(form, "") : names).replaceAll(/(?<!:):(?!:)[^)]*/g, ""))
+  }
+  if (/^\s*(?:(?:private|protected)\s+)?inductive\b/u.test(code.replace(/^\s*@\[[^\]]*\]/u, "")))
+    for (const { index, 0: whole, 1: name = "" } of code.matchAll(
+      new RegExp(String.raw`\|\s*(${NAME})`, "gu"),
+    ))
+      forms.add(index + whole.length - name.length)
+  return { bound, forms }
+}
 
 /** Cuts Lean source into lines, and each line into the pieces that are shown in a way of their own. */
 export function readLean(source: string, links: readonly Link[]): Token[][] {
   let inComment = false
+  let lineStart = 0
   const pattern = patterns()
+  const { bound, forms } = survey(source)
   return source.split("\n").map((line, row) => {
+    const offset = lineStart
+    lineStart += line.length + 1
     if (inComment || line.trimStart().startsWith("/-")) {
       inComment = !line.includes("-/")
       return [{ at: 0, text: line, kind: "comment" }]
     }
     const tokens: Token[] = []
+    /** What a name is, by the code around it. */
+    const kindOf = (text: string, start: number): Kind | undefined => {
+      const before = line.slice(0, start)
+      const last = text.split(".").at(-1) ?? text
+      if (DEFINES.has(/(\S+)\s+$/u.exec(before)?.[1] ?? "")) return "def"
+      if (forms.has(offset + start)) return "ctor"
+      if (before.endsWith("."))
+        // After a name or a closed bracket, a dot leads to a part of it. By itself, it makes a value.
+        return /(?:^|[\s([{⟨,@!])\.$/u.test(before) && /^\p{Ll}/u.test(text) ? "ctor" : undefined
+      if (bound.has(text) || LETTER.test(text)) return "bound"
+      if (TYPES.has(text)) return "type"
+      // Other names can end in ok too, such as Node.ok, which is a check.
+      if (CTORS.has(last) && (last !== "ok" || /^(?:Except\.)?ok$/.test(text))) return "ctor"
+      return /^\p{Lu}/u.test(last) ? "type" : undefined
+    }
     const plain = (from: number, to: number) => {
       let at = from
+      const push = (start: number, token: Omit<Token, "at">) => {
+        if (start > at) tokens.push({ at, text: line.slice(at, start) })
+        tokens.push({ at: start, ...token })
+        at = start + token.text.length
+      }
       for (const piece of line.slice(from, to).matchAll(PIECE)) {
         const [text] = piece
         const start = from + piece.index
+        if (text.startsWith("--")) {
+          push(start, { text, kind: "comment" })
+          continue
+        }
+        if (/^["\d]/.test(text)) {
+          // The number in h.1 is a part of h.
+          if (!/[\p{L}\p{N}_.'⟩)\]]$/u.test(line.slice(0, start)) || text.startsWith('"'))
+            push(start, { text, kind: "number" })
+          continue
+        }
         const key = keyOf(
           text,
           line.slice(0, start),
@@ -158,21 +280,26 @@ export function readLean(source: string, links: readonly Link[]): Token[][] {
           pattern.isOpen(),
         )
         pattern.pass(text)
-        const isExplained = meaningOf(key) !== undefined
-        const isWord = isExplained || KEYWORDS.has(text)
-        const kind = text.startsWith("--")
-          ? "comment"
-          : Object.hasOwn(SIGNS, text)
-            ? "sign"
-            : isWord && line[start - 1] !== "."
-              ? PLAIN.has(text)
-                ? "plain"
-                : "word"
-              : undefined
-        if (kind === undefined) continue
-        if (start > at) tokens.push({ at, text: line.slice(at, start) })
-        tokens.push({ at: start, text, kind, ...(isExplained ? { word: key } : {}) })
-        at = start + text.length
+        const word = meaningOf(key) === undefined ? {} : { word: key }
+        if (Object.hasOwn(SIGNS, text)) {
+          push(start, { text, kind: "sign", ...word })
+          continue
+        }
+        const isPart = line[start - 1] === "."
+        const isStep = /(?:^|by|·|;|>|\()\s*$/u.test(line.slice(0, start))
+        const isTactic = TACTICS.has(text) && key !== "" && (isStep || !AT_START.has(text))
+        if (!isPart && (KEYWORDS.has(text) || isTactic)) {
+          push(start, { text, kind: KEYWORDS.has(text) ? "keyword" : "tactic", ...word })
+          continue
+        }
+        const [first = text] = text.split(".")
+        // Of V.get, only V is the name that was given here.
+        if (!isPart && first !== text && (bound.has(first) || LETTER.test(first))) {
+          push(start, { text: first, kind: "bound" })
+          continue
+        }
+        const kind = kindOf(text, start)
+        if (kind !== undefined) push(start, { text, kind, ...(isPart ? {} : word) })
       }
       if (to > at) tokens.push({ at, text: line.slice(at, to) })
     }
@@ -182,7 +309,9 @@ export function readLean(source: string, links: readonly Link[]): Token[][] {
       .toSorted((a, b) => a[1] - b[1])) {
       if (start < at) continue
       plain(at, start)
-      tokens.push({ at: start, text: line.slice(start, end), kind: "link", id })
+      const text = line.slice(start, end)
+      const kind = kindOf(text, start)
+      tokens.push({ at: start, text, ...(kind === undefined ? {} : { kind }), id })
       at = end
     }
     plain(at, line.length)

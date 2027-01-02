@@ -1,6 +1,7 @@
 import "@/features/console/console.css"
 import "@/features/proofs/proofs.css"
 import "@/features/proofs/reading.css"
+import "katex/dist/katex.min.css"
 
 import { ThemeToggle } from "@autoresearch/ui/components/theme-toggle"
 import type { Metadata } from "next"

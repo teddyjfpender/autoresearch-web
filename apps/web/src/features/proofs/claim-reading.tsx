@@ -4,6 +4,8 @@ import { X } from "lucide-react"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 
 import { fragmentOf } from "./claim"
+import { Formula, roomOf, Signs, Statement } from "./formula"
+import { useFormulas, type Line } from "./formulas"
 import { readLean } from "./lean"
 import { firstPlaces, LeanLines, useTip, Words } from "./lean-code"
 import { useNames, type Meaning } from "./names"
@@ -11,6 +13,8 @@ import type { Reading, Step } from "./reading"
 
 /** From this many lines, a proof shows its steps first and the lines of one step at a time. */
 const LONG = 30
+/** Up to this many signs are explained without being asked. */
+const FEW = 3
 
 /** How a claim was left, so that it looks the same when the reader comes back to it. */
 interface Left {
@@ -18,9 +22,11 @@ interface Left {
   isAll: boolean
   chosen: number | null
   open: { id: string; row: number } | null
+  /** Whether the signs are explained. Null until the reader has said so. */
+  signs: boolean | null
 }
 const left = new Map<string, Left>()
-const UNREAD: Left = { top: 0, isAll: false, chosen: null, open: null }
+const UNREAD: Left = { top: 0, isAll: false, chosen: null, open: null, signs: null }
 
 type Part = Pick<Reading, "code" | "isPublic" | "statement" | "start"> &
   Partial<Reading> & { isDefinition?: boolean }
@@ -29,6 +35,7 @@ type Part = Pick<Reading, "code" | "isPublic" | "statement" | "start"> &
 export function ClaimReading({
   id,
   reading,
+  next,
   labelOf,
   saysOf,
   isOnMap,
@@ -36,6 +43,8 @@ export function ClaimReading({
 }: {
   id: string
   reading: Part
+  /** The claim that comes after it, whose formulas are made ready. */
+  next: string | undefined
   labelOf: (id: string) => string
   /** The plain words for a claim on the map. */
   saysOf: (id: string) => string | undefined
@@ -54,23 +63,26 @@ export function ClaimReading({
     within,
     isPublic,
     isDefinition = false,
+    maths: room,
   } = reading
   const lines = useMemo(() => readLean(code.text, code.links), [code])
   const first = useMemo(() => firstPlaces(lines), [lines])
   const { rootRef, tip, id: tipId } = useTip()
   const { names, hasFailed } = useNames(true)
+  const maths = useFormulas(room === undefined ? undefined : id, next)
   const [was] = useState(() => left.get(id) ?? UNREAD)
   const [chosen, setChosen] = useState(was.chosen)
   const [isAll, setIsAll] = useState(was.isAll)
   const [open, setOpen] = useState(was.open)
+  const [signs, setSigns] = useState(was.signs)
   const stepsRef = useRef<HTMLOListElement>(null)
 
   useLayoutEffect(() => {
     rootRef.current?.scrollTo({ top: was.top, behavior: "instant" })
   }, [rootRef, was])
   useEffect(() => {
-    left.set(id, { top: left.get(id)?.top ?? was.top, isAll, chosen, open })
-  }, [id, was, isAll, chosen, open])
+    left.set(id, { top: left.get(id)?.top ?? was.top, isAll, chosen, open, signs })
+  }, [id, was, isAll, chosen, open, signs])
   useEffect(() => {
     const word = () => rootRef.current?.querySelector<HTMLElement>('a[aria-expanded="true"]')
     if (open === null) return
@@ -139,6 +151,7 @@ export function ClaimReading({
             state={names !== null ? "ready" : hasFailed ? "failed" : "loading"}
             label={isOnMap(open.id) ? labelOf(open.id) : undefined}
             says={saysOf(open.id)}
+            formula={maths?.where.find(({ names: about }) => about.includes(open.id))}
             onClose={() => {
               setOpen(null)
             }}
@@ -172,12 +185,30 @@ export function ClaimReading({
             ? "The definition"
             : "The statement"}
       </h3>
-      {states.map((step) => (
+      {states.map((step, index) => (
         <div key={step.from}>
           {step.text === "" ? null : (
             <p>
               <Words>{numbered(step.text.replace(/^The statement[.:] /, ""))}</Words>
             </p>
+          )}
+          {room === undefined ? null : (
+            <>
+              <Statement
+                room={room}
+                lines={maths === null ? null : maths?.statement}
+                isFirst={index === 0}
+                isLast={index === states.length - 1}
+              />
+              {index < states.length - 1 || maths === null ? null : (
+                <Signs
+                  count={room.signs}
+                  signs={maths?.where}
+                  isOpen={signs ?? room.signs <= FEW}
+                  onToggle={setSigns}
+                />
+              )}
+            </>
           )}
           {codeOf(step)}
         </div>
@@ -225,7 +256,9 @@ export function ClaimReading({
             The proof
             <small>
               Lean checked this code.
-              {note === undefined ? "" : " The notes are a guide written for this site."}
+              {note === undefined
+                ? ""
+                : " The notes and formulas are a guide written for this site."}
             </small>
           </h3>
           {note === undefined ? null : (
@@ -282,6 +315,13 @@ export function ClaimReading({
                         </small>
                       )}
                     </button>
+                  )}
+                  {(room?.steps[step.from] ?? 0) === 0 || maths === null ? null : (
+                    <div className="step-maths" style={roomOf(room?.steps[step.from])}>
+                      {maths?.steps[step.from]?.map((line) => (
+                        <Formula key={line.say} {...line} />
+                      ))}
+                    </div>
                   )}
                   {isShown ? (
                     // The step's own button does the same for the keyboard.
@@ -356,6 +396,9 @@ export const intoView = (element: HTMLElement | null) => {
 /** The comment above a declaration, which the card shows as words. */
 const COMMENT = /^\/--[\s\S]*?-\/\s*/
 
+/** A formula that only repeats the name of the card tells nothing. */
+const isName = ({ say }: Line) => /^[\w']+(?:, [\w']+)*$/.test(say)
+
 /** What a name stands for, right under the line that uses it. */
 function NameCard({
   id,
@@ -363,6 +406,7 @@ function NameCard({
   state,
   label,
   says,
+  formula,
   onClose,
   onOpen,
 }: {
@@ -372,6 +416,8 @@ function NameCard({
   /** Its own name on the map, for a claim that is there. */
   label: string | undefined
   says: string | undefined
+  /** What it says in signs, where the claim explains it. */
+  formula: Line | undefined
   onClose: () => void
   onOpen: (id: string) => void
 }) {
@@ -392,6 +438,9 @@ function NameCard({
         <p>
           <Words>{words}</Words>
         </p>
+      )}
+      {formula === undefined || isName(formula) ? null : (
+        <Formula html={formula.html} say={formula.say} />
       )}
       {state === "loading" ? <p role="status">Loading…</p> : null}
       {state === "failed" ? <p role="alert">This name is not available right now.</p> : null}

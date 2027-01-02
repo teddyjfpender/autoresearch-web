@@ -184,6 +184,13 @@ export function Help({ onClose }: { onClose: () => void }) {
           </dd>
         </div>
         <div>
+          <dt>The formula</dt>
+          <dd>
+            The same statement as a mathematician would write it. It was written for this site. Lean
+            checked the code, and not the formula.
+          </dd>
+        </div>
+        <div>
           <dt>Words and signs</dt>
           <dd>
             Point at a word such as <code>intro</code>, or a sign such as <code>∀</code>, to see
@@ -197,8 +204,8 @@ export function Help({ onClose }: { onClose: () => void }) {
         <div>
           <dt>What Lean checked</dt>
           <dd>
-            Every step of the code. It did not check the notes, which are a guide written for this
-            site, and it cannot tell whether a statement is the one you care about.
+            Every step of the code. It did not check the notes or the formulas, which are a guide
+            written for this site, and it cannot tell whether a statement is the one you care about.
           </dd>
         </div>
         <div>

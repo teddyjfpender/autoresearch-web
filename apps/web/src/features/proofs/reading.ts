@@ -9,6 +9,7 @@ import notes from "@/data/content/proof-notes.json"
 import type { Atlas, Declaration, Exercise } from "@/vendor/proof-atlas/index"
 
 import { linkNames, statementEnd, type Link } from "./lean"
+import { roomFor, type Room } from "./maths"
 
 const unpack = promisify(gunzip)
 
@@ -49,6 +50,8 @@ export interface Reading {
   place: string
   url?: string | undefined
   note?: Note | undefined
+  /** How much room its formulas take, which come after the page. */
+  maths: Room
   given?: string | undefined
   then: readonly string[]
   /** It is an “if and only if”, and `then` holds its two sides. */
@@ -156,6 +159,7 @@ export async function proofReadings(): Promise<Readings> {
       place: `${node.module.split(".").at(-1) ?? node.module}.lean`,
       url: node.url,
       note: source === undefined ? undefined : noteOf[id],
+      maths: roomFor(id),
       given: stop?.reading?.given,
       then: stop?.reading?.parts ?? [],
       // Lean's own way to name them.

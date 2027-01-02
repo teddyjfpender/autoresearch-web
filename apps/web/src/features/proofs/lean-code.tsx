@@ -100,10 +100,11 @@ export function LeanLines({
   onName?: ((id: string, row: number) => void) | undefined
 }) {
   const piece = ({ kind, text, word, id, at }: Token, row: number): ReactNode => {
-    if (kind === "link" && id !== undefined && onName !== undefined)
+    if (id !== undefined && onName !== undefined)
       return (
         <a
           href={fragmentOf(id)}
+          data-kind={kind}
           aria-expanded={open === `${String(row)}:${id}`}
           onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey) return
@@ -115,9 +116,8 @@ export function LeanLines({
           {text}
         </a>
       )
-    if (kind === undefined || kind === "link") return text
-    if (kind === "comment") return <i>{text}</i>
-    if (word === undefined) return <b>{text}</b>
+    if (kind === undefined) return text
+    if (word === undefined) return <span data-kind={kind}>{text}</span>
     // Each word takes the focus once, where it is first used, so Tab does not stop at every sign.
     return first?.get(word) === `${String(row)}:${String(at)}` ? (
       <button type="button" data-kind={kind} data-word={word} aria-describedby={tip}>

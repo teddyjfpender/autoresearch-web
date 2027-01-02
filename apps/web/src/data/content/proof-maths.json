@@ -1,0 +1,3303 @@
+{
+  "macros": {
+    "\\fn": "\\mathsf{#1}",
+    "\\type": "\\mathsf{#1}",
+    "\\var": "\\mathit{#1}",
+    "\\none": "\\bot",
+    "\\opt": "{#1}_{\\bot}",
+    "\\listof": "{#1}^{*}",
+    "\\ok": "\\mathsf{ok}(#1)",
+    "\\err": "\\mathsf{error}(#1)",
+    "\\true": "\\mathsf{true}",
+    "\\false": "\\mathsf{false}",
+    "\\len": "\\lvert #1\\rvert",
+    "\\Felt": "\\mathbb{F}",
+    "\\Nat": "\\mathbb{N}",
+    "\\Int": "\\mathbb{Z}",
+    "\\evalc": "\\llbracket #1\\rrbracket_{#2}",
+    "\\evalx": "\\llbracket #1\\rrbracket^{o}_{#2}",
+    "\\after": "(#1\\setminus #2)[#3\\mapsto #4]",
+    "\\runs": "\\mathrel{\\xrightarrow{\\;#1\\;}}"
+  },
+  "definitions": {
+    "none": {
+      "tex": "x=\\none",
+      "text": "There is no value. A value that is there is written as itself, with no mark.",
+      "names": []
+    },
+    "ok": {
+      "tex": "\\ok{t},\\;\\err{e}",
+      "text": "Success with the result t, or failure with the error e.",
+      "names": []
+    },
+    "list": {
+      "tex": "\\listof{A},\\;\\len{\\var{xs}},\\;\\var{xs}_n",
+      "text": "Lists of things from A, the length of a list, and its item n, counted from 0. Past the end there is none.",
+      "names": []
+    },
+    "felt": {
+      "tex": "\\Felt",
+      "text": "The felts: the whole numbers below one fixed prime. Their sums and products wrap around at it.",
+      "names": ["hc/HairyCairoSpec.Felt", "vm/CairoVM.Felt"]
+    },
+    "read": {
+      "tex": "s[a]",
+      "text": "What the memory s, a Store, holds in the cell at the address a: a value, or ⊥ if the cell is empty.",
+      "names": ["vm/CairoVM.Store.read"]
+    },
+    "extends": {
+      "tex": "s\\sqsubseteq t",
+      "text": "The memory t extends s: every value in s is still there in t. Empty cells may have been filled.",
+      "names": ["vm/CairoVM.MemoryView.Extends"]
+    },
+    "write": {
+      "tex": "\\fn{write}(s,a,v)",
+      "text": "Writes v in cell a of s. It gives the new memory, or an error.",
+      "names": ["vm/CairoVM.Store.write"]
+    },
+    "writeMany": {
+      "tex": "\\fn{writeMany}(s,\\var{xs})",
+      "text": "Writes a list of addresses and values in order. It gives the new memory, or an error and no memory.",
+      "names": ["vm/CairoVM.Store.writeMany"]
+    },
+    "valid64": {
+      "tex": "\\fn{Valid64}(x)",
+      "text": "The address or value x passes the size check of a 64-bit machine.",
+      "names": ["vm/CairoVM.Address.Valid64", "vm/CairoVM.Value.Valid64"]
+    },
+    "machine": {
+      "tex": "s.\\fn{regs},\\;s.\\fn{memory}",
+      "text": "The registers and the memory of the machine state s.",
+      "names": [
+        "vm/CairoVM.MachineState",
+        "vm/CairoVM.MachineState.regs",
+        "vm/CairoVM.MachineState.memory"
+      ]
+    },
+    "supply": {
+      "tex": "\\fn{supply}(s,w)",
+      "text": "Writes the cells w that a hint suggests. It gives the new state, or an error.",
+      "names": ["vm/CairoVM.Hints.supply"]
+    },
+    "checkSquare": {
+      "tex": "\\fn{checkSquare}(\\var{input},\\var{root},\\var{mem})",
+      "text": "The check on the memory mem: does the felt in cell root, times itself, give the felt in cell input?",
+      "names": ["vm/CairoVM.Hints.checkSquare"]
+    },
+    "sum": {
+      "tex": "\\fn{Sum}_m(a,b,r) \\iff r.\\fn{value}<m\\;\\land\\; a+b=r.\\fn{value}+\\begin{cases}m&\\text{if }r.\\fn{overflow}\\\\0&\\text{otherwise}\\end{cases}",
+      "text": "The answer r is right: its value is below m, and the value and the carry give back the full sum.",
+      "names": ["hc/HairyCairoSpec.Math.Unsigned.Sum"]
+    },
+    "addMod": {
+      "tex": "\\fn{addMod}_m(a,b)=\\bigl((a+b)\\bmod m,\\;\\; m\\le a+b\\bigr)",
+      "text": "The computed answer: a value, and a carry that is true when the sum reached m.",
+      "names": ["hc/HairyCairoSpec.Math.Unsigned.addMod"]
+    },
+    "unsignedAdd": {
+      "tex": "\\fn{unsignedAdd}_{\\var{bits}}(a,b)=\\fn{addMod}_{2^{\\var{bits}}}(a,b)",
+      "text": "Addition of numbers with this many bits.",
+      "names": ["hc/HairyCairoSpec.Math.Unsigned.unsignedAdd"]
+    },
+    "result": {
+      "tex": "\\type{Result}=\\Nat\\times\\{\\true,\\false\\}",
+      "text": "An answer r has two parts: r.value and r.overflow, the carry.",
+      "names": ["hc/HairyCairoSpec.Math.Unsigned.Result"]
+    },
+    "value": {
+      "tex": "\\type{Value}=\\listof{\\Felt}",
+      "text": "A value: a list of felts, one for each cell.",
+      "names": ["hc/HairyCairoSpec.Refine.Value", "hc/HairyCairoSpec.Sierra.Value"]
+    },
+    "rel": {
+      "tex": "\\sigma:\\var{ins}\\runs{b}\\var{outs}",
+      "text": "The operation σ may take branch b on the inputs ins and give the outputs outs.",
+      "names": ["hc/HairyCairoSpec.Sierra.LibfuncSem.rel"]
+    },
+    "relH": {
+      "tex": "\\sigma_H:\\var{vals}\\runs{b}\\var{outs}",
+      "text": "In the run context H, the operation σ may take branch b on vals and give outs.",
+      "names": ["hc/HairyCairoSpec.Sierra.LibfuncSem.rel"]
+    },
+    "pre": {
+      "tex": "\\fn{pre}_\\sigma(\\var{ins})",
+      "text": "The inputs have the kind that the operation σ accepts.",
+      "names": ["hc/HairyCairoSpec.Sierra.LibfuncSem.pre"]
+    },
+    "envGet": {
+      "tex": "V[\\var{args}]",
+      "text": "The values that the variables args have in the state V, in order. It is ⊥ if one of them has none. V[x] is the value of the one variable x.",
+      "names": ["hc/HairyCairoSpec.Refine.Env.get"]
+    },
+    "envAfter": {
+      "tex": "\\after{V}{\\var{args}}{\\var{xs}}{\\var{outs}}",
+      "text": "The state V without the variables args, and then with each of the variables xs set to its value in outs.",
+      "names": ["hc/HairyCairoSpec.Refine.Env.drop", "hc/HairyCairoSpec.Refine.Env.setAll"]
+    },
+    "invoke": {
+      "tex": "\\fn{invoke}(\\sigma,\\var{args},\\var{brs})",
+      "text": "A line that runs the operation σ on args. Item b of brs is the line that branch b goes to, with the variables for its results.",
+      "names": ["hc/HairyCairoSpec.Refine.PStmt"]
+    },
+    "returns": {
+      "tex": "P,H\\vdash(i,V)\\Downarrow\\var{vs}",
+      "text": "The program P can run from line i in the state V and return vs. H is the run context: the memory, and where the code ends.",
+      "names": ["hc/HairyCairoSpec.Refine.Returns"]
+    },
+    "prefix": {
+      "tex": "P,H\\vdash(i,V)\\rightsquigarrow(j,W)",
+      "text": "After some number of steps, a run from line i in the state V can stand at line j in the state W.",
+      "names": ["hc/HairyCairoSpec.Refine.Prefix"]
+    },
+    "illTyped": {
+      "tex": "\\fn{IllTyped}_{P,H}(i,V)",
+      "text": "A run from line i in the state V can reach an operation with inputs that it does not accept.",
+      "names": ["hc/HairyCairoSpec.Refine.IllTyped"]
+    },
+    "evalCore": {
+      "tex": "\\evalc{e}{\\var{env}}",
+      "text": "The value of the Core expression e, where env lists the values of its variables. It is ⊥ if e has none.",
+      "names": ["hc/HairyCairoSpec.Core.evalFelt"]
+    },
+    "ledger": {
+      "tex": "L",
+      "text": "A ledger. It gives the program P, the lines it covers (dom) and all the amounts below.",
+      "names": [
+        "hc/HairyCairoSpec.Gas.Layout",
+        "hc/HairyCairoSpec.Gas.Layout.P",
+        "hc/HairyCairoSpec.Gas.Layout.dom"
+      ]
+    },
+    "sound": {
+      "tex": "\\fn{Sound}(L,H,R)",
+      "text": "The ledger L meets its conditions: its credit is never below zero, and each line that it covers keeps its rules, for the states that R allows.",
+      "names": ["hc/HairyCairoSpec.Gas.Sound"]
+    },
+    "closed": {
+      "tex": "\\fn{Closed}(P,H,R) \\iff \\forall i\\,j\\,V\\,W,\\; R(i,V)\\;\\land\\; \\bigl(P,H\\vdash(i,V)\\rightsquigarrow(j,W)\\bigr)\\implies R(j,W)",
+      "text": "Every state that a run can reach from an allowed state is allowed too.",
+      "names": ["hc/HairyCairoSpec.Gas.Closed"]
+    },
+    "level": {
+      "tex": "\\fn{level}(i,V)",
+      "text": "The gas counter at line i in the state V. It is 0 in a function without gas, and ⊥ if the variable for it does not hold one cell.",
+      "names": ["hc/HairyCairoSpec.Gas.level"]
+    },
+    "outLevel": {
+      "tex": "\\fn{outLevel}(i,\\var{vs})",
+      "text": "The gas counter among the returned values vs, for the function that line i is in. It is 0 in a function without gas, and ⊥ if that place does not hold one cell.",
+      "names": ["hc/HairyCairoSpec.Gas.outLevel"]
+    },
+    "total": {
+      "tex": "\\fn{total}_g(i,V)=g+\\fn{resVal}(i,V)+\\fn{cred}(i,V)+w(i)",
+      "text": "All that is held at line i: the counter g, the reserve, the credit and the allowance. This short name is ours.",
+      "names": [
+        "hc/HairyCairoSpec.Gas.resVal",
+        "hc/HairyCairoSpec.Gas.Layout.cred",
+        "hc/HairyCairoSpec.Gas.Layout.w"
+      ]
+    },
+    "cost": {
+      "tex": "\\fn{fee}(i,b)+\\fn{dyn}(i,b,\\var{vals},\\var{outs})",
+      "text": "The cost of branch b at line i: a fixed fee, and a part that depends on the values.",
+      "names": ["hc/HairyCairoSpec.Gas.Layout.fee", "hc/HairyCairoSpec.Gas.Layout.dyn"]
+    },
+    "credOut": {
+      "tex": "\\fn{credOut}(i,\\var{vs})",
+      "text": "The credit that the returned values vs hand back. credOut(i) alone is the whole rule for line i.",
+      "names": ["hc/HairyCairoSpec.Gas.Layout.credOut"]
+    },
+    "pins": {
+      "tex": "\\fn{PinsHold}(i,V) \\iff \\forall x\\in\\fn{pin}(i),\\; V[x]=[\\fn{table}]",
+      "text": "Each variable that the ledger pins at line i holds one fixed table value.",
+      "names": ["hc/HairyCairoSpec.Gas.PinsHold"]
+    },
+    "costed": {
+      "tex": "L,H\\vdash(i,V)\\Downarrow^{s}\\var{vs}",
+      "text": "The run from line i in the state V returns vs, and s is its cost by the ledger L.",
+      "names": ["hc/HairyCairoSpec.Gas.Costed"]
+    },
+    "owner": {
+      "tex": "\\fn{owner}(i),\\;\\fn{retPos}(i)",
+      "text": "The variable that holds the gas counter at line i, and the place of the counter among the returned values. Each can be ⊥.",
+      "names": ["hc/HairyCairoSpec.Gas.Layout.owner", "hc/HairyCairoSpec.Gas.Layout.retPos"]
+    },
+    "evalSym": {
+      "tex": "\\evalx{x}{\\varphi}",
+      "text": "The value of the expression x, when φ gives the value of each name in it. For a list, the list of values. o gives the meaning of operations that the checker does not know.",
+      "names": ["hc/HairyCairoSpec.Same.Ex.val"]
+    },
+    "holds": {
+      "tex": "o,\\varphi\\models\\var{ks} \\iff \\forall (x,n)\\in\\var{ks},\\; \\evalx{x}{\\varphi}=\\fn{word}(n)",
+      "text": "Everything in the list ks of known facts is true.",
+      "names": ["hc/HairyCairoSpec.Same.Known.Hold"]
+    },
+    "goEx": {
+      "tex": "\\fn{ex}_g(c)",
+      "text": "The expression that the move g puts in for the name c. Without a list each name stands for itself, and past the end of the list the expression is the empty one.",
+      "names": ["hc/HairyCairoSpec.Same.Go.ex"]
+    },
+    "extend": {
+      "tex": "\\fn{extend}(\\varphi,\\var{fresh},\\var{outs})(c)=\\begin{cases}\\varphi(c)&\\text{if }c<\\var{fresh}\\\\\\var{outs}_{c-\\var{fresh}}&\\text{otherwise}\\end{cases}",
+      "text": "The old names keep their values, and the new names stand for outs. Past the end of outs the value is a fixed mark, token.",
+      "names": ["hc/HairyCairoSpec.Improve.extend"]
+    },
+    "side": {
+      "tex": "\\fn{Side}(\\var{held},e,k,r,\\var{es})",
+      "text": "One program’s open calls k are those in held, above the calls r that both share. es lists the variables e and then those of each caller in held.",
+      "names": ["hc/HairyCairoSpec.Improve.Side"]
+    },
+    "valued": {
+      "tex": "\\fn{Valued}^{o}_{\\varphi}(\\var{ps},\\var{es})",
+      "text": "Each variable in the description ps has the value of its expression.",
+      "names": ["hc/HairyCairoSpec.Same.Valued"]
+    },
+    "related": {
+      "tex": "(i,e,k)\\sim_c^{r,r'}(j,e',k')",
+      "text": "At node c of the graph, line i of the old program and line j of the new one belong together, with these variables and open calls. r lists the callers of the old program that both lines share, and r′ those of the new one.",
+      "names": ["hc/HairyCairoSpec.Same.related"]
+    },
+    "model": {
+      "tex": "\\fn{model}(\\var{lib})",
+      "text": "What the operation number lib does, by its declaration. It is ⊥ if it has none.",
+      "names": ["hc/HairyCairoSpec.Same.model"]
+    },
+    "may": {
+      "tex": "\\fn{May}(\\var{act},\\var{vs},b,\\var{outs})",
+      "text": "Some run of act on the values vs can take branch b and give outs.",
+      "names": ["hc/HairyCairoSpec.Improve.May"]
+    },
+    "shaped": {
+      "tex": "\\fn{Shaped}_{o}(\\var{decl})",
+      "text": "Every readable reply from outside has the shape that its declaration gives.",
+      "names": ["hc/HairyCairoSpec.Same.Others.Shaped"]
+    },
+    "rank": {
+      "tex": "\\var{rank}(c),\\;\\var{rank}'(c)",
+      "text": "Limits on how long the old program, or the new one, can move alone from node c. They are 0 if there is no such node.",
+      "names": ["hc/HairyCairoSpec.Same.Node.rank", "hc/HairyCairoSpec.Same.Node.rank'"]
+    },
+    "gives": {
+      "tex": "\\fn{gives}_c(\\var{vs},\\var{vs}')",
+      "text": "Returning vs from the old function and vs′ from the new one is one of the ways that the graph lists for node c.",
+      "names": ["hc/HairyCairoSpec.Same.gives"]
+    },
+    "steps": {
+      "tex": "\\fn{Steps}",
+      "text": "From every pair that the relation allows, the two programs have a next move. It leads to another such pair, or to returns that gives allows.",
+      "names": ["hc/HairyCairoSpec.Improve.Steps"]
+    },
+    "alike": {
+      "tex": "A\\approx_{\\var{decode}}B",
+      "text": "The two functions take as many arguments, and all that one can show the other can too: requests, answers, failed withdrawals, endings and data. One gets stuck exactly when the other does. Gas is not compared.",
+      "names": ["hc/HairyCairoSpec.Improve.Alike"]
+    },
+    "additionPossible": {
+      "tex": "\\fn{possible}_{\\fn{model}(\\var{bits})}(\\var{bytes},i,o)\\iff\\exists r\\in\\type{Result},\\; \\fn{Sum}_{2^{\\var{bits}}}(x,y,r)\\;\\land\\; o=\\fn{encode}(r)",
+      "text": "The model allows the output o for the input i: some right answer r, written as felts, is o. The program text, bytes, plays no part in this rule.",
+      "names": [
+        "hc/HairyCairoSpec.Source.Addition.model",
+        "hc/HairyCairoSpec.Source.Semantics.possible"
+      ]
+    },
+    "additionEncode": {
+      "tex": "\\fn{encode}(r)=\\left[\\,[129],\\;\\left[r.\\fn{value}\\bmod p,\\;\\begin{cases}1&\\text{if }r.\\fn{overflow}\\\\0&\\text{otherwise}\\end{cases}\\right]\\,\\right]",
+      "text": "The answer as felts: first a pointer, here 129, and then a pair of the value and the carry. p is the prime of the felts.",
+      "names": ["hc/HairyCairoSpec.Source.Addition.encode"]
+    },
+    "emptyStore": {
+      "tex": "\\fn{empty}",
+      "text": "The blank memory, with no value in any cell.",
+      "names": ["vm/CairoVM.Store.empty"]
+    },
+    "conflictingWrite": {
+      "tex": "\\fn{conflictingWrite}(a)",
+      "text": "The error for a cell that already holds a different value. It names the cell a.",
+      "names": ["vm/CairoVM.StepError"]
+    },
+    "memoryView": {
+      "tex": "\\type{MemoryView}",
+      "text": "What every cell holds, given for each address: a value, or ⊥ if the cell is empty. No machine has to have built it.",
+      "names": ["vm/CairoVM.MemoryView"]
+    },
+    "proposal": {
+      "tex": "w\\in\\type{Proposal}",
+      "text": "What a hint suggests: a list of pairs, each an address a and the value v to write there.",
+      "names": ["vm/CairoVM.Hints.Proposal"]
+    },
+    "feltValue": {
+      "tex": "\\fn{felt}(x)",
+      "text": "The value that holds the felt x. A cell can also hold an address, which is another kind of value.",
+      "names": ["vm/CairoVM.Value"]
+    },
+    "stateMemory": {
+      "tex": "s.\\fn{memory}",
+      "text": "The memory of the machine state s.",
+      "names": ["vm/CairoVM.MachineState", "vm/CairoVM.MachineState.memory"]
+    },
+    "unpack": {
+      "tex": "\\fn{unpack}(w)",
+      "text": "Cuts the number w into the fields of an instruction.",
+      "names": ["vm/CairoVM.Decode.Fields.unpack"]
+    },
+    "pack": {
+      "tex": "\\fn{pack}(f)",
+      "text": "Joins the fields f into one number again.",
+      "names": ["vm/CairoVM.Decode.Fields.pack"]
+    },
+    "extension": {
+      "tex": "f.\\fn{extension}",
+      "text": "The extension in the fields f: what is left over after the offsets and the flags.",
+      "names": ["vm/CairoVM.Decode.Fields.extension"]
+    },
+    "floor": {
+      "tex": "\\lfloor a/n\\rfloor",
+      "text": "Division without the remainder. Dividing by 2⁶³ drops the lowest 63 bits.",
+      "names": []
+    },
+    "firstError": {
+      "tex": "\\fn{firstError}(f)",
+      "text": "The checker for fields. It gives an error, or ⊥ if it finds none.",
+      "names": ["vm/CairoVM.Decode.Fields.firstError"]
+    },
+    "wellFormed": {
+      "tex": "\\fn{WellFormed}(f)",
+      "text": "The fields f follow every rule.",
+      "names": ["vm/CairoVM.Decode.Fields.WellFormed"]
+    },
+    "fields": {
+      "tex": "\\type{Fields}",
+      "text": "The parts of an instruction number: three offsets, several small choices and an extension.",
+      "names": ["vm/CairoVM.Decode.Fields"]
+    },
+    "valid": {
+      "tex": "\\fn{Valid}(i)",
+      "text": "The instruction i follows every rule on its fields.",
+      "names": ["vm/CairoVM.DecodedInstruction.Valid"]
+    },
+    "encode": {
+      "tex": "\\fn{encode}(i)",
+      "text": "The number that the instruction i is turned into.",
+      "names": ["vm/CairoVM.DecodedInstruction.encode"]
+    },
+    "decodeInstruction": {
+      "tex": "\\fn{decodeInstruction}(w)",
+      "text": "Reads the number w as an instruction. It gives the instruction, or an error.",
+      "names": ["vm/CairoVM.decodeInstruction"]
+    },
+    "instruction": {
+      "tex": "\\type{DecodedInstruction}",
+      "text": "The instructions, each with its parts already read.",
+      "names": ["vm/CairoVM.DecodedInstruction"]
+    },
+    "decodeError": {
+      "tex": "\\type{DecodeError}",
+      "text": "The errors that the decoder can give.",
+      "names": ["vm/CairoVM.DecodeError"]
+    },
+    "validEncoding": {
+      "tex": "\\fn{ValidEncoding}(w)",
+      "text": "The number w follows the rules for a valid encoding. They are stated without the decoder.",
+      "names": ["vm/CairoVM.ValidEncoding"]
+    },
+    "deduction": {
+      "tex": "\\fn{applyDeduction}_b(s,\\var{row},\\var{col})",
+      "text": "The builtin b works out the value in this row and column from the memory s. It gives the new memory, or an error. If there is nothing to work out, the memory stays as it was.",
+      "names": ["vm/CairoVM.Builtin.Binding.applyDeduction"]
+    },
+    "targetCell": {
+      "tex": "\\fn{cellAt}\\bigl(b.\\fn{base}(\\var{row}),\\,\\var{col}\\bigr)",
+      "text": "The address of the one cell that can change: the one for this row and column.",
+      "names": ["vm/CairoVM.Builtin.cellAt", "vm/CairoVM.Builtin.Binding.base"]
+    },
+    "builtinBinding": {
+      "tex": "b\\in\\type{Binding}",
+      "text": "One builtin: its rule, the stretch of memory it was given, and the number of cells used.",
+      "names": ["vm/CairoVM.Builtin.Binding", "vm/CairoVM.Builtin.Binding.allocation"]
+    },
+    "rowWidth": {
+      "tex": "b.\\fn{contract}.\\fn{width}",
+      "text": "The number of columns in a row of the builtin b. Columns are counted from 0.",
+      "names": ["vm/CairoVM.Builtin.Binding.contract", "vm/CairoVM.Builtin.Contract.width"]
+    },
+    "segment": {
+      "tex": "k.\\fn{segment},\\; b.\\fn{allocation}.\\fn{segment}",
+      "text": "The segment that the address k is in, and the segment that the builtin b was given. An address is a segment and a position inside it.",
+      "names": ["vm/CairoVM.Address.segment", "vm/CairoVM.Builtin.Allocation.segment"]
+    },
+    "builtinValidate": {
+      "tex": "\\fn{validate}_b(s)",
+      "text": "The answer of the check on the builtin b and the memory s: true or false.",
+      "names": ["vm/CairoVM.Builtin.Binding.validate"]
+    },
+    "builtinValid": {
+      "tex": "\\fn{Valid}_b(s)",
+      "text": "The written rules of the builtin b hold on the memory s: its space, its rows, its stop pointer and its last check.",
+      "names": ["vm/CairoVM.Builtin.Binding.Valid"]
+    },
+    "validateAll": {
+      "tex": "\\fn{validateAll}(\\var{bindings},s)",
+      "text": "The answer of the check on the whole list of builtins and the memory s: true or false.",
+      "names": ["vm/CairoVM.Builtin.validateAll"]
+    },
+    "segmentList": {
+      "tex": "[\\,b.\\fn{allocation}.\\fn{segment}\\mid b\\in\\var{bindings}\\,]",
+      "text": "The list of the segments that the builtins were given, in order.",
+      "names": ["vm/CairoVM.Builtin.Allocation.segment"]
+    },
+    "readOperands": {
+      "tex": "\\fn{readOperands}(\\var{mem},r,i)",
+      "text": "Reads the operands of the instruction i from the memory mem, at cells found from the registers r. It gives their values, or an error.",
+      "names": ["vm/CairoVM.Execution.Base.readOperands"]
+    },
+    "operandsIn": {
+      "tex": "\\fn{OperandsIn}(\\var{mem},r,i,o)",
+      "text": "By the written rules, the operands that i reads, with the registers r and the memory mem, are o.",
+      "names": ["vm/CairoVM.Execution.Base.OperandsIn"]
+    },
+    "operands": {
+      "tex": "o\\in\\type{Operands}",
+      "text": "The values of the three cells that an instruction reads.",
+      "names": ["vm/CairoVM.Execution.Base.Operands"]
+    },
+    "registers": {
+      "tex": "r\\in\\type{Registers}",
+      "text": "The three registers: pc is the current instruction, ap is the next free cell and fp is the current function’s frame.",
+      "names": ["vm/CairoVM.Registers"]
+    },
+    "decodedInstruction": {
+      "tex": "i\\in\\type{DecodedInstruction}",
+      "text": "An instruction, already decoded from its number.",
+      "names": ["vm/CairoVM.DecodedInstruction"]
+    },
+    "finish": {
+      "tex": "\\fn{finish}(r,i,o)",
+      "text": "Ends the instruction i, whose operands o were already read. It gives the new registers, or an error.",
+      "names": ["vm/CairoVM.Execution.Base.finish"]
+    },
+    "resultRule": {
+      "tex": "\\fn{ResultRule}(i,o,\\var{res})",
+      "text": "The result res fits the arithmetic of the instruction. res is a value, or ⊥.",
+      "names": ["vm/CairoVM.Execution.Base.ResultRule"]
+    },
+    "asserts": {
+      "tex": "\\fn{Asserts}(r,i,o,\\var{res})",
+      "text": "The rule for the instruction’s assertion holds.",
+      "names": ["vm/CairoVM.Execution.Base.Asserts"]
+    },
+    "registerRules": {
+      "tex": "\\fn{FpRule},\\;\\fn{ApRule},\\;\\fn{PcRule}",
+      "text": "The rules for the new values of the registers fp, ap and pc.",
+      "names": [
+        "vm/CairoVM.Execution.Base.FpRule",
+        "vm/CairoVM.Execution.Base.ApRule",
+        "vm/CairoVM.Execution.Base.PcRule"
+      ]
+    },
+    "dst": {
+      "tex": "o.\\fn{dst}",
+      "text": "One of the three operands in o, named dst.",
+      "names": ["vm/CairoVM.Execution.Base.Operands.dst"]
+    },
+    "registerParts": {
+      "tex": "t.\\fn{fp},\\; t.\\fn{ap},\\; t.\\fn{pc}",
+      "text": "The three registers in t: the current function’s frame, the next free cell and the current instruction.",
+      "names": [
+        "vm/CairoVM.Registers",
+        "vm/CairoVM.Registers.fp",
+        "vm/CairoVM.Registers.ap",
+        "vm/CairoVM.Registers.pc"
+      ]
+    },
+    "step": {
+      "tex": "\\fn{step}(p,s)",
+      "text": "The machine does one step from the state s. It gives the new state, or an error.",
+      "names": ["vm/CairoVM.Execution.Base.step"]
+    },
+    "transition": {
+      "tex": "\\fn{Transition}(p,s,t)",
+      "text": "The written rules allow one step from the state s to the state t, with the profile p.",
+      "names": ["vm/CairoVM.Execution.Base.Transition"]
+    },
+    "machineState": {
+      "tex": "\\type{MachineState}(\\type{Store})",
+      "text": "A state of the machine: its registers and its memory.",
+      "names": ["vm/CairoVM.MachineState"]
+    },
+    "executionProfile": {
+      "tex": "p\\in\\type{ExecutionProfile}",
+      "text": "The instructions that are allowed: the ordinary ones always, and each further one only if it is chosen.",
+      "names": ["vm/CairoVM.ExecutionProfile"]
+    },
+    "edge": {
+      "tex": "\\fn{edge}(c,\\var{mem},r,\\var{next})",
+      "text": "The answer of the check on two neighbouring states, r and next, with the memory mem: true or false.",
+      "names": ["vm/CairoVM.Trace.edge"]
+    },
+    "fetch": {
+      "tex": "\\fn{fetch}(\\var{mem},r)",
+      "text": "Gets the instruction that the registers r point at, already decoded. It gives the instruction, or an error.",
+      "names": ["vm/CairoVM.Execution.Base.fetch"]
+    },
+    "covers": {
+      "tex": "\\fn{Covers}(c,r,i)",
+      "text": "The instruction i, at the place that the registers r point at, lies inside the program that c gives. So does the extra number that follows it, if it has one.",
+      "names": ["vm/CairoVM.Trace.Statement.Covers"]
+    },
+    "baseTransition": {
+      "tex": "\\fn{Transition}\\bigl(\\fn{base},\\,(r,\\var{mem}),\\,(\\var{next},\\var{mem})\\bigr)",
+      "text": "The written rules allow one step from registers r to registers next, on one and the same memory. base is the profile for the ordinary instructions.",
+      "names": [
+        "vm/CairoVM.Execution.Base.Transition",
+        "vm/CairoVM.ExecutionProfile.base",
+        "vm/CairoVM.MachineState"
+      ]
+    },
+    "traceStatement": {
+      "tex": "c\\in\\type{Statement}",
+      "text": "What is claimed about the run from outside: the program and all the public data.",
+      "names": ["vm/CairoVM.Trace.Statement"]
+    },
+    "checkSteps": {
+      "tex": "\\fn{checkSteps}(c,\\var{mem},r,\\var{rs})",
+      "text": "The answer of the check on a run that starts at r and goes through the states rs, with the memory mem: true or false.",
+      "names": ["vm/CairoVM.Trace.checkSteps"]
+    },
+    "executionTrace": {
+      "tex": "\\fn{ExecutionTrace}(c,\\var{mem},r,\\var{rs})",
+      "text": "From r on, each state leads to the next by the rules, on the one memory mem and inside the program that c gives. The last state is the one that c requires.",
+      "names": ["vm/CairoVM.Trace.ExecutionTrace"]
+    },
+    "checkWith": {
+      "tex": "\\fn{checkWith}(\\var{extra},c,f)",
+      "text": "The answer of the check on the recorded run f, together with one more check of your choice, extra: true or false.",
+      "names": ["vm/CairoVM.Trace.checkWith"]
+    },
+    "accepted": {
+      "tex": "\\fn{Accepted}(c,f,\\var{mem})",
+      "text": "The one memory mem explains the whole recorded run f: the program, the public cells, the builtins and every step.",
+      "names": ["vm/CairoVM.Trace.Accepted"]
+    },
+    "fixture": {
+      "tex": "f\\in\\type{Fixture}",
+      "text": "The record of one run: its program, its memory, its public values and its trace.",
+      "names": ["vm/CairoVM.Trace.Fixture"]
+    },
+    "deterministic": {
+      "tex": "\\fn{Deterministic}(\\sigma)\\iff\\forall\\var{ins},b,b',\\var{outs},\\var{outs}',\\; \\fn{pre}_\\sigma(\\var{ins})\\;\\land\\; \\bigl(\\sigma:\\var{ins}\\runs{b}\\var{outs}\\bigr)\\;\\land\\; \\bigl(\\sigma:\\var{ins}\\runs{b'}\\var{outs}'\\bigr)\\implies b=b'\\;\\land\\; \\var{outs}=\\var{outs}'",
+      "text": "Two runs of the operation σ on the same accepted inputs take the same branch and give the same outputs.",
+      "names": ["hc/HairyCairoSpec.Sierra.LibfuncSem.Deterministic"]
+    },
+    "felt252BinOp": {
+      "tex": "\\fn{felt252BinOp}(f):\\var{ins}\\runs{b}\\var{outs}\\iff b=0\\;\\land\\; \\exists x,y\\in\\Felt,\\; \\var{ins}=[[x],[y]]\\;\\land\\; \\var{outs}=[[f(x,y)]]",
+      "text": "The Sierra operation that works out f on two felts. It accepts any two values of one felt each, and its only branch is 0.",
+      "names": ["hc/HairyCairoSpec.Sierra.felt252BinOp"]
+    },
+    "coreBinding": {
+      "tex": "\\fn{Binding}(\\var{env},e,\\sigma,\\var{ins},v)",
+      "text": "e is a constant, or adds, subtracts or multiplies two variables. σ is the Sierra operation for it, ins are the inputs it gets, and v is the right value. env lists the values of the variables.",
+      "names": ["hc/HairyCairoSpec.Core.Binding"]
+    },
+    "coreLine": {
+      "tex": "\\fn{lit}(n),\\;\\fn{prim}(\\var{op},[i,j])",
+      "text": "The two kinds of e in the proof: the constant n, whose value is n as a felt, and the operation op on the variables i and j. op is add, subtract or multiply. x and y are the values of i and j, and op(x, y) is the result.",
+      "names": ["hc/HairyCairoSpec.Core.Bin.apply", "hc/HairyCairoSpec.Core.Bin.name"]
+    },
+    "lowered": {
+      "tex": "\\fn{Lowered}(P,i,V,\\var{env},e)",
+      "text": "From line i, the code P is a straight path of checked bindings and then a return, and e is the source expression for it. V gives the values of its variables on the Sierra side, and env on the source side.",
+      "names": ["hc/HairyCairoSpec.Core.Lowered"]
+    },
+    "loweredExpr": {
+      "tex": "\\fn{var}(j),\\;\\fn{letIn}(\\type{felt252},\\var{bound},\\var{body})",
+      "text": "The two kinds of e in the proof: the variable j, and a let. The let works out bound, puts its value at the front of env, and then works out body.",
+      "names": ["hc/HairyCairoSpec.Core.Expr"]
+    },
+    "loweredNext": {
+      "tex": "V'=\\after{V}{\\var{args}}{[x]}{[[v]]}",
+      "text": "In the proof, line i runs the operation σ for bound, and then goes to line t. V′ is the state there: the variables args are used up, and x holds v, the value of bound.",
+      "names": []
+    },
+    "returnLine": {
+      "tex": "\\fn{ret}([x])",
+      "text": "A line that returns the variable x and ends the function.",
+      "names": []
+    },
+    "credit": {
+      "tex": "\\fn{cred}(i,V)",
+      "text": "The credit that the ledger holds at line i in the state V: gas that was paid in advance.",
+      "names": ["hc/HairyCairoSpec.Gas.Layout.cred"]
+    },
+    "state": {
+      "tex": "V\\in\\type{Env}",
+      "text": "A state of a run: a list of variables, each with its value.",
+      "names": ["hc/HairyCairoSpec.Refine.Env"]
+    },
+    "runContext": {
+      "tex": "H\\in\\type{RunContext}",
+      "text": "What a run takes place in: its memory, and the address where the code ends.",
+      "names": ["hc/HairyCairoSpec.Sierra.RunContext"]
+    },
+    "stepAfter": {
+      "tex": "V'=\\after{V}{\\var{args}}{\\var{xs}}{\\var{outs}}",
+      "text": "The state after the step, at the next line t: the inputs are used up, and the results outs are set.",
+      "names": ["hc/HairyCairoSpec.Refine.Env.drop", "hc/HairyCairoSpec.Refine.Env.setAll"]
+    },
+    "net": {
+      "tex": "\\fn{net}(i,b,\\var{vals},\\var{outs})=\\fn{dyn}(i,b,\\var{vals},\\var{outs})-\\fn{draw}(i,b,\\var{vals},\\var{outs})",
+      "text": "The part of the cost that depends on the values, less the credit that the branch uses (draw).",
+      "names": ["hc/HairyCairoSpec.Gas.Layout.net"]
+    },
+    "reserveFlow": {
+      "tex": "r_{\\var{in}},\\;r_{\\var{out}}",
+      "text": "The gas that the step takes in from the reserve, and the gas that it puts out into a reserve. Each is 0 if there is none. These short names are ours.",
+      "names": []
+    },
+    "callLine": {
+      "tex": "\\fn{ret}(\\var{args}),\\;\\fn{call}(e,\\var{ps},\\var{args},\\var{xs})",
+      "text": "A line that returns args, and a line that calls the function at line e. The function finds its inputs in the variables ps, and its results go into xs.",
+      "names": []
+    },
+    "callStart": {
+      "tex": "V_e=\\varnothing[\\var{ps}\\mapsto\\var{vals}]",
+      "text": "The state that a called function starts in, at its first line e: only its own variables ps, set to the inputs vals.",
+      "names": ["hc/HairyCairoSpec.Refine.Env.ofList"]
+    },
+    "callAfter": {
+      "tex": "V''=\\after{V}{\\var{args}}{\\var{xs}}{\\var{rets}}",
+      "text": "The caller’s state after a call: the inputs are used up, and the results rets are set.",
+      "names": []
+    },
+    "costParts": {
+      "tex": "s_r,\\;s_c",
+      "text": "The cost of the rest of the run, and the cost of the work inside a called function.",
+      "names": []
+    },
+    "callParts": {
+      "tex": "g_e,\\;\\var{out}_c,\\;k",
+      "text": "The counter that a called function starts with, the counter that it gives back, and the credit that the caller sets aside.",
+      "names": []
+    },
+    "equals": {
+      "tex": "\\fn{equals}(\\var{ks},\\var{as},\\var{bs})",
+      "text": "The checker’s answer for two lists of expressions. It is true exactly when they are equally long and it accepts each pair as equal, by the facts in ks.",
+      "names": ["hc/HairyCairoSpec.Same.Known.equals"]
+    },
+    "val": {
+      "tex": "\\type{Val},\\;\\fn{word}(n)",
+      "text": "The values. word(n) is the value that holds the number n. Other kinds are built from values, such as a list or a choice.",
+      "names": ["hc/HairyCairoSpec.Improve.Val"]
+    },
+    "equal": {
+      "tex": "\\fn{equal}(\\var{ks},a,b)",
+      "text": "The checker’s answer for one pair: does it accept the expressions a and b as equal, by the facts in ks?",
+      "names": []
+    },
+    "move": {
+      "tex": "g\\in\\type{Go}",
+      "text": "A move to a node of the graph: the number of that node, and an expression for each of its names. Without expressions, every name keeps its meaning.",
+      "names": ["hc/HairyCairoSpec.Same.Go"]
+    },
+    "claims": {
+      "tex": "\\fn{claims}(\\var{ks},g,\\var{claimed})",
+      "text": "The checker’s answer: do the claimed facts hold after the move g? Yes if g changes no names and ks lists them all in the same order, or if it works out each number from ks.",
+      "names": ["hc/HairyCairoSpec.Same.Known.claims"]
+    },
+    "put": {
+      "tex": "\\fn{put}_g(x)",
+      "text": "The expression x, with the expression that g gives put in for each name.",
+      "names": ["hc/HairyCairoSpec.Same.Go.put"]
+    },
+    "goSub": {
+      "tex": "g.\\fn{sub}=\\none",
+      "text": "The move g changes no names: every name keeps its meaning.",
+      "names": []
+    },
+    "decide": {
+      "tex": "\\fn{decide}(\\var{ks},x)",
+      "text": "The number that the checker works out for the expression x from the facts ks. It is ⊥ if it finds none.",
+      "names": []
+    },
+    "fits": {
+      "tex": "\\fn{fits}(\\var{nodes},g,i,j,\\ldots)",
+      "text": "The checker’s answer: is there a node where g goes, is it about the lines i and j and these open calls, and does all that it claims about variables and facts pass?",
+      "names": ["hc/HairyCairoSpec.Same.fits"]
+    },
+    "goTo": {
+      "tex": "g.\\fn{to}",
+      "text": "The number of the node that the move g goes to.",
+      "names": ["hc/HairyCairoSpec.Same.Go.to"]
+    },
+    "places": {
+      "tex": "\\type{Places}",
+      "text": "A description of a program’s variables: a list that pairs each one with an expression.",
+      "names": ["hc/HairyCairoSpec.Same.Places"]
+    },
+    "node": {
+      "tex": "\\var{nodes}_c",
+      "text": "Node c of the graph. It has a line of each program (src, tgt), what their variables hold (old, new), the calls that only one has open (held, held′) and the known facts.",
+      "names": ["hc/HairyCairoSpec.Same.Node"]
+    },
+    "env": {
+      "tex": "\\type{Env},\\;\\type{Frame},\\;\\type{Opened}",
+      "text": "A state of the variables, a caller that waits for a call to return, and a list of where such callers go on.",
+      "names": [
+        "hc/HairyCairoSpec.Refine.Env",
+        "hc/HairyCairoSpec.Improve.Frame",
+        "hc/HairyCairoSpec.Improve.Opened"
+      ]
+    },
+    "psi": {
+      "tex": "\\psi(c)=\\evalx{\\fn{ex}_g(c)}{\\varphi}",
+      "text": "What each name stands for after the move g: the value of the expression that g puts in for it.",
+      "names": []
+    },
+    "placesClaims": {
+      "tex": "\\fn{claims}(\\var{ps},\\var{ks},g,\\var{claimed})",
+      "text": "The checker’s answer for variables: by the description ps and the facts ks, is all that claimed says about them right after the move g?",
+      "names": ["hc/HairyCairoSpec.Same.Places.claims"]
+    },
+    "look": {
+      "tex": "\\fn{look}(\\var{es},x)",
+      "text": "The value that the variable x has in the states es. It is ⊥ if it has none.",
+      "names": []
+    },
+    "lookup": {
+      "tex": "\\fn{lookup}(\\var{ps},x)",
+      "text": "The expression that the description ps gives for the variable x. It is ⊥ if x is not in it.",
+      "names": []
+    },
+    "binds": {
+      "tex": "\\fn{binds}(d,\\var{es},\\var{fresh},n)",
+      "text": "Expressions for the results of an operation of kind d on the inputs es. New results get new names, from fresh on. It is ⊥ if d is sure or has too few inputs.",
+      "names": ["hc/HairyCairoSpec.Same.Decl.binds"]
+    },
+    "decl": {
+      "tex": "\\var{decl}(\\var{lib})",
+      "text": "What kind of operation number lib is. The kinds: sure (the checker knows its result), other, syscall, withdraw and refund (both of gas), and squash (of a dictionary).",
+      "names": ["hc/HairyCairoSpec.Same.Decl"]
+    },
+    "top": {
+      "tex": "\\fn{top}(x)",
+      "text": "One more than the largest name in the expression x. Names are numbers. It is 0 if x has none.",
+      "names": ["hc/HairyCairoSpec.Same.Ex.top"]
+    },
+    "atom": {
+      "tex": "\\fn{atom}(c)",
+      "text": "The expression that is only the name c. Its value is what c stands for.",
+      "names": []
+    },
+    "take": {
+      "tex": "\\fn{take}_k(\\var{xs})",
+      "text": "The first k items of the list xs, or all of them if there are fewer.",
+      "names": []
+    },
+    "append": {
+      "tex": "\\var{xs}\\mathbin{+\\!\\!+}\\var{ys}",
+      "text": "The list xs, and then the list ys.",
+      "names": []
+    },
+    "noGas": {
+      "tex": "\\top",
+      "text": "Nothing is asked about gas: every move is allowed.",
+      "names": []
+    },
+    "nodesOk": {
+      "tex": "\\fn{nodesOk}(\\var{decl},p,q,\\var{posts},\\var{nodes})",
+      "text": "The checker accepts every node of the graph.",
+      "names": ["hc/HairyCairoSpec.Same.nodesOk"]
+    },
+    "listing": {
+      "tex": "\\type{Listing},\\;p.\\fn{rows}_i",
+      "text": "A program, as numbered lines. Line i of the program p is its row i. It is ⊥ if there is no such line.",
+      "names": ["hc/HairyCairoSpec.Simulation.Listing"]
+    },
+    "posts": {
+      "tex": "\\var{posts}\\in\\listof{(\\listof{\\type{Deal}})}",
+      "text": "The ways to return that the graph lists. Each way has the results of both functions, and the facts known about them. Each node points to one of these lists.",
+      "names": ["hc/HairyCairoSpec.Same.Deal"]
+    },
+    "ending": {
+      "tex": "\\var{decode}:\\listof{\\type{Val}}\\to\\type{Ending}",
+      "text": "How to read returned values as an ending, such as a normal return or a panic, with its data.",
+      "names": ["hc/HairyCairoSpec.EndToEnd.Ending"]
+    },
+    "fresh": {
+      "tex": "\\fn{fresh}(n)",
+      "text": "One more than the largest name that node n uses.",
+      "names": ["hc/HairyCairoSpec.Same.Node.fresh"]
+    },
+    "params": {
+      "tex": "[\\var{ps}\\mapsto\\var{vs}]",
+      "text": "A new state of the variables, with each of ps set to its value in vs.",
+      "names": ["hc/HairyCairoSpec.Refine.Env.ofList"]
+    },
+    "accepts": {
+      "tex": "\\fn{accepts}(\\var{decl},p,q,\\var{posts},\\var{nodes},\\var{first},f,f')",
+      "text": "The checker’s answer for two functions: they have as many parameters, none listed twice, their starts fit the node first, they return the same there, and every node of the graph passes.",
+      "names": ["hc/HairyCairoSpec.Same.accepts"]
+    },
+    "entry": {
+      "tex": "\\langle\\fn{model},p,f\\rangle",
+      "text": "A function of the program p. f gives the line where it starts and the list of its parameters. model says what the operations do.",
+      "names": ["hc/HairyCairoSpec.Improve.Entry"]
+    },
+    "deals": {
+      "tex": "\\fn{deals}(c)",
+      "text": "The ways to return that the graph lists for node c.",
+      "names": ["hc/HairyCairoSpec.Same.deals"]
+    },
+    "outputBinding": {
+      "tex": "\\fn{binding}(a)",
+      "text": "The output builtin, with the stretch of memory that a describes.",
+      "names": ["vm/CairoVM.Builtin.Output.binding"]
+    },
+    "outputValidate": {
+      "tex": "\\fn{validate}_{\\fn{binding}(a)}(s)",
+      "text": "The answer of the check on the output builtin and the memory s: true or false.",
+      "names": ["vm/CairoVM.Builtin.Binding.validate"]
+    },
+    "builtinFits": {
+      "tex": "\\fn{Fits}_{\\fn{binding}(a)}",
+      "text": "The cells used, and the end of the last row, fit in the space set aside. That space also fits a 64-bit machine.",
+      "names": ["vm/CairoVM.Builtin.Binding.Fits"]
+    },
+    "exactExtent": {
+      "tex": "\\fn{ExactExtent}_{\\fn{binding}(a)}(s)",
+      "text": "The number of cells used is right: it is one past the last filled cell, or 0 if the segment is empty.",
+      "names": ["vm/CairoVM.Builtin.Binding.ExactExtent"]
+    },
+    "stopMatches": {
+      "tex": "\\fn{StopMatches}_{\\fn{binding}(a)}(s)",
+      "text": "The rule for the stop pointer holds on the memory s.",
+      "names": ["vm/CairoVM.Builtin.Binding.StopMatches"]
+    },
+    "capacity": {
+      "tex": "a.\\fn{capacity},\\; a.\\fn{usedCells}",
+      "text": "The number of cells set aside, and the number of cells used.",
+      "names": [
+        "vm/CairoVM.Builtin.Allocation",
+        "vm/CairoVM.Builtin.Allocation.capacity",
+        "vm/CairoVM.Builtin.Allocation.usedCells"
+      ]
+    },
+    "stopCell": {
+      "tex": "a.\\fn{stopCell}",
+      "text": "The address of the stop cell. It is ⊥ if none was named, and then this claim says nothing.",
+      "names": ["vm/CairoVM.Builtin.Allocation.stopCell"]
+    },
+    "afterUsed": {
+      "tex": "\\fn{relocatable}\\bigl(a.\\fn{addr}(a.\\fn{usedCells})\\bigr)",
+      "text": "The address just after the last cell used, as a value that a cell can hold.",
+      "names": [
+        "vm/CairoVM.Builtin.Allocation.addr",
+        "vm/CairoVM.Builtin.Allocation.usedCells",
+        "vm/CairoVM.Value"
+      ]
+    }
+  },
+  "claims": {
+    "hc/HairyCairoSpec.Math.Unsigned.add_spec": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "m,a,b\\in\\Nat",
+          "of": ["m", "a", "b"]
+        },
+        {
+          "part": "given",
+          "tex": "a<m",
+          "of": ["ha"]
+        },
+        {
+          "part": "given",
+          "tex": "b<m",
+          "of": ["hb"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{Sum}_m\\bigl(a,\\,b,\\,\\fn{addMod}_m(a,b)\\bigr)"
+        }
+      ],
+      "where": ["sum", "addMod"],
+      "steps": [
+        {
+          "from": 2,
+          "to": 2,
+          "lines": ["(a+b)\\bmod m<m"]
+        },
+        {
+          "from": 3,
+          "to": 3,
+          "lines": [
+            "\\text{To show:}\\quad a+b=(a+b)\\bmod m+\\begin{cases}m&\\text{if }m\\le a+b\\\\0&\\text{otherwise}\\end{cases}"
+          ]
+        },
+        {
+          "from": 4,
+          "to": 4,
+          "lines": ["m\\le a+b\\quad\\text{or}\\quad a+b<m"]
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "lines": ["m\\le a+b \\implies (a+b)\\bmod m=a+b-m", "m\\le a+b \\implies a+b=(a+b-m)+m"]
+        },
+        {
+          "from": 8,
+          "to": 8,
+          "lines": ["a+b<m \\implies (a+b)\\bmod m=a+b=a+b+0"]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Math.Unsigned.Sum.unique": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "m,a,b\\in\\Nat",
+          "of": ["m", "a", "b"]
+        },
+        {
+          "part": "let",
+          "tex": "r,s\\in\\type{Result}",
+          "of": ["r", "s"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Sum}_m(a,b,r)",
+          "of": ["x"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Sum}_m(a,b,s)",
+          "of": ["y"]
+        },
+        {
+          "part": "then",
+          "tex": "r=s"
+        }
+      ],
+      "where": ["sum", "result"],
+      "steps": [
+        {
+          "from": 3,
+          "to": 4,
+          "lines": ["r=(v,f),\\quad s=(w,g)"]
+        },
+        {
+          "from": 5,
+          "to": 5,
+          "lines": [
+            "f=g\\implies v=w",
+            "f=\\true,\\;g=\\false\\implies w=v+m\\;\\text{ and }\\;w<m\\text{, a contradiction}",
+            "f=\\false,\\;g=\\true\\implies v=w+m\\;\\text{ and }\\;v<m\\text{, a contradiction}"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Source.Addition.possible_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "\\var{bits}\\in\\Nat,\\; \\var{bytes}\\in\\type{ByteArray}",
+          "of": ["bits", "bytes"]
+        },
+        {
+          "part": "let",
+          "tex": "i=(x,y)\\in\\Nat\\times\\Nat,\\; x<2^{\\var{bits}},\\; y<2^{\\var{bits}}",
+          "of": ["i"]
+        },
+        {
+          "part": "let",
+          "tex": "o\\in\\listof{(\\listof{\\Felt})}",
+          "of": ["o"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{possible}_{\\fn{model}(\\var{bits})}(\\var{bytes},i,o)\\iff o=\\fn{encode}\\bigl(\\fn{unsignedAdd}_{\\var{bits}}(x,y)\\bigr)"
+        }
+      ],
+      "where": [
+        "additionPossible",
+        "additionEncode",
+        "unsignedAdd",
+        "addMod",
+        "sum",
+        "result",
+        "list",
+        "felt"
+      ],
+      "steps": [
+        {
+          "from": 3,
+          "to": 3,
+          "lines": [
+            "\\fn{Sum}_{2^{\\var{bits}}}\\bigl(x,\\,y,\\,\\fn{unsignedAdd}_{\\var{bits}}(x,y)\\bigr)"
+          ]
+        },
+        {
+          "from": 4,
+          "to": 4,
+          "lines": [
+            "\\text{To show:}\\quad \\fn{possible}_{\\fn{model}(\\var{bits})}(\\var{bytes},i,o)\\implies o=\\fn{encode}\\bigl(\\fn{unsignedAdd}_{\\var{bits}}(x,y)\\bigr)",
+            "\\text{To show:}\\quad o=\\fn{encode}\\bigl(\\fn{unsignedAdd}_{\\var{bits}}(x,y)\\bigr)\\implies \\fn{possible}_{\\fn{model}(\\var{bits})}(\\var{bytes},i,o)"
+          ]
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "lines": [
+            "\\fn{Sum}_{2^{\\var{bits}}}(x,y,r)\\implies r=\\fn{unsignedAdd}_{\\var{bits}}(x,y)",
+            "\\fn{Sum}_{2^{\\var{bits}}}(x,y,r)\\;\\land\\; o=\\fn{encode}(r)\\implies o=\\fn{encode}\\bigl(\\fn{unsignedAdd}_{\\var{bits}}(x,y)\\bigr)"
+          ]
+        },
+        {
+          "from": 7,
+          "to": 7,
+          "lines": [
+            "o=\\fn{encode}\\bigl(\\fn{unsignedAdd}_{\\var{bits}}(x,y)\\bigr)\\implies\\exists r\\in\\type{Result},\\; \\fn{Sum}_{2^{\\var{bits}}}(x,y,r)\\;\\land\\; o=\\fn{encode}(r)"
+          ]
+        }
+      ]
+    },
+    "vm/CairoVM.Store.read_empty": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "a\\in\\type{Address}",
+          "of": ["a"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{empty}[a]=\\none"
+        }
+      ],
+      "where": ["emptyStore", "read", "none"]
+    },
+    "vm/CairoVM.Store.read_write": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "s,t\\in\\type{Store}",
+          "of": ["s", "t"]
+        },
+        {
+          "part": "let",
+          "tex": "a,k\\in\\type{Address}",
+          "of": ["a", "k"]
+        },
+        {
+          "part": "let",
+          "tex": "v\\in\\type{Value}",
+          "of": ["v"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{write}(s,a,v)=\\ok{t}",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "t[k]=\\begin{cases}v&\\text{if }a=k\\\\s[k]&\\text{otherwise}\\end{cases}"
+        }
+      ],
+      "where": ["read", "write", "ok"]
+    },
+    "vm/CairoVM.Store.write_conflict": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "s\\in\\type{Store},\\; a\\in\\type{Address}",
+          "of": ["s", "a"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{old},v\\in\\type{Value}",
+          "of": ["old", "v"]
+        },
+        {
+          "part": "given",
+          "tex": "s[a]=\\var{old}",
+          "of": ["h"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Valid64}(v)",
+          "of": ["hv"]
+        },
+        {
+          "part": "given",
+          "tex": "\\var{old}\\ne v",
+          "of": ["hne"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{write}(s,a,v)=\\err{\\fn{conflictingWrite}(a)}"
+        }
+      ],
+      "where": ["read", "write", "valid64", "conflictingWrite", "ok"]
+    },
+    "vm/CairoVM.Store.write_extends": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "s,t\\in\\type{Store}",
+          "of": ["s", "t"]
+        },
+        {
+          "part": "let",
+          "tex": "a\\in\\type{Address},\\; v\\in\\type{Value}",
+          "of": ["a", "v"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{write}(s,a,v)=\\ok{t}",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "s\\sqsubseteq t"
+        }
+      ],
+      "where": ["extends", "write", "read", "ok"]
+    },
+    "vm/CairoVM.Store.writeMany_sound": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "s,t\\in\\type{Store}",
+          "of": ["s", "t"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{xs}\\in\\listof{(\\type{Address}\\times\\type{Value})}",
+          "of": ["xs"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{writeMany}(s,\\var{xs})=\\ok{t}",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "s\\sqsubseteq t"
+        },
+        {
+          "part": "then",
+          "tex": "\\forall(a,v)\\in\\var{xs},\\; t[a]=v"
+        }
+      ],
+      "where": ["extends", "writeMany", "read", "ok", "list"]
+    },
+    "vm/CairoVM.Store.writeMany_complete": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "s\\in\\type{Store}",
+          "of": ["s"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{xs}\\in\\listof{(\\type{Address}\\times\\type{Value})}",
+          "of": ["xs"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{model}\\in\\type{MemoryView}",
+          "of": ["model"]
+        },
+        {
+          "part": "given",
+          "tex": "s\\sqsubseteq\\var{model}",
+          "of": ["hext"]
+        },
+        {
+          "part": "given",
+          "tex": "\\forall(a,v)\\in\\var{xs},\\; \\fn{Valid64}(a)\\;\\land\\; \\fn{Valid64}(v)\\;\\land\\; \\var{model}[a]=v",
+          "of": ["hxs"]
+        },
+        {
+          "part": "then",
+          "tex": "\\exists t\\in\\type{Store},\\;\\fn{writeMany}(s,\\var{xs})=\\ok{t}\\;\\land\\; t\\sqsubseteq\\var{model}"
+        }
+      ],
+      "where": ["read", "extends", "writeMany", "valid64", "ok", "memoryView", "list"]
+    },
+    "vm/CairoVM.Hints.supply_ok_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "s,t\\in\\type{MachineState}(\\type{Store})",
+          "of": ["s", "t"]
+        },
+        {
+          "part": "let",
+          "tex": "w\\in\\type{Proposal}",
+          "of": ["w"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{supply}(s,w)=\\ok{t}\\iff t.\\fn{regs}=s.\\fn{regs}\\;\\land\\; \\fn{writeMany}(s.\\fn{memory},w)=\\ok{t.\\fn{memory}}"
+        }
+      ],
+      "where": ["supply", "proposal", "machine", "writeMany", "ok"]
+    },
+    "vm/CairoVM.Hints.supply_sound": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "s,t\\in\\type{MachineState}(\\type{Store})",
+          "of": ["s", "t"]
+        },
+        {
+          "part": "let",
+          "tex": "w\\in\\type{Proposal}",
+          "of": ["w"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{supply}(s,w)=\\ok{t}",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "t.\\fn{regs}=s.\\fn{regs}"
+        },
+        {
+          "part": "then",
+          "tex": "s.\\fn{memory}\\sqsubseteq t.\\fn{memory}"
+        },
+        {
+          "part": "then",
+          "tex": "\\forall(a,v)\\in w,\\;t.\\fn{memory}[a]=v"
+        }
+      ],
+      "where": ["supply", "proposal", "extends", "machine", "read", "ok"]
+    },
+    "vm/CairoVM.Hints.checkSquare_ok_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "\\var{input},\\var{root}\\in\\type{Address}",
+          "of": ["input", "root"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{mem}\\in\\type{MemoryView}",
+          "of": ["mem"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{checkSquare}(\\var{input},\\var{root},\\var{mem})=\\true\\iff\\exists x,r\\in\\Felt,\\;\\var{mem}[\\var{input}]=\\fn{felt}(x)\\;\\land\\; \\var{mem}[\\var{root}]=\\fn{felt}(r)\\;\\land\\; r\\cdot r=x"
+        }
+      ],
+      "where": ["checkSquare", "felt", "feltValue", "read", "memoryView"]
+    },
+    "vm/CairoVM.Hints.wrongSquare_cannot_pass": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "\\var{input},\\var{root}\\in\\type{Address},\\; x,r\\in\\Felt",
+          "of": ["input", "root", "x", "r"]
+        },
+        {
+          "part": "let",
+          "tex": "s,t\\in\\type{MachineState}(\\type{Store})",
+          "of": ["s", "t"]
+        },
+        {
+          "part": "let",
+          "tex": "w\\in\\type{Proposal}",
+          "of": ["w"]
+        },
+        {
+          "part": "given",
+          "tex": "s.\\fn{memory}[\\var{input}]=\\fn{felt}(x)",
+          "of": ["fixedInput"]
+        },
+        {
+          "part": "given",
+          "tex": "(\\var{root},\\fn{felt}(r))\\in w",
+          "of": ["proposed"]
+        },
+        {
+          "part": "given",
+          "tex": "r\\cdot r\\ne x",
+          "of": ["wrong"]
+        },
+        {
+          "part": "then",
+          "tex": "\\lnot\\bigl(\\fn{supply}(s,w)=\\ok{t}\\;\\land\\; \\fn{checkSquare}(\\var{input},\\var{root},t.\\fn{memory})=\\true\\bigr)"
+        }
+      ],
+      "where": [
+        "supply",
+        "proposal",
+        "checkSquare",
+        "felt",
+        "feltValue",
+        "stateMemory",
+        "read",
+        "ok"
+      ]
+    },
+    "vm/CairoVM.Decode.Fields.pack_unpack": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "w\\in\\Nat",
+          "of": ["w"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{pack}(\\fn{unpack}(w))=w"
+        }
+      ],
+      "where": ["unpack", "pack"]
+    },
+    "vm/CairoVM.Decode.Fields.extension_unpack": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "w\\in\\Nat",
+          "of": ["w"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{unpack}(w).\\fn{extension}=\\lfloor w/2^{63}\\rfloor"
+        }
+      ],
+      "where": ["unpack", "extension", "floor"]
+    },
+    "vm/CairoVM.Decode.Fields.firstError_eq_none_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "f\\in\\type{Fields}",
+          "of": ["f"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{firstError}(f)=\\none\\iff\\fn{WellFormed}(f)"
+        }
+      ],
+      "where": ["firstError", "wellFormed", "fields"]
+    },
+    "vm/CairoVM.decode_encode": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "i\\in\\type{DecodedInstruction}",
+          "of": ["i"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Valid}(i)",
+          "of": ["hi"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{decodeInstruction}(\\fn{encode}(i))=\\ok{i}"
+        }
+      ],
+      "where": ["valid", "encode", "decodeInstruction", "ok", "instruction"]
+    },
+    "vm/CairoVM.decodeInstruction_ok_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "w\\in\\Nat,\\; i\\in\\type{DecodedInstruction}",
+          "of": ["w", "i"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{decodeInstruction}(w)=\\ok{i}\\iff\\fn{Valid}(i)\\;\\land\\; \\fn{encode}(i)=w"
+        }
+      ],
+      "where": ["decodeInstruction", "ok", "valid", "encode", "instruction"]
+    },
+    "vm/CairoVM.decodeInstruction_rejects_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "w\\in\\Nat",
+          "of": ["w"]
+        },
+        {
+          "part": "then",
+          "tex": "\\bigl(\\exists\\,\\var{err}\\in\\type{DecodeError},\\;\\fn{decodeInstruction}(w)=\\err{\\var{err}}\\bigr)\\iff\\lnot\\,\\fn{ValidEncoding}(w)"
+        }
+      ],
+      "where": ["decodeInstruction", "ok", "decodeError", "validEncoding"]
+    },
+    "vm/CairoVM.Builtin.Binding.deduction_frame": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "b\\in\\type{Binding}",
+          "of": ["b"]
+        },
+        {
+          "part": "let",
+          "tex": "s,t\\in\\type{Store}",
+          "of": ["s", "t"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{row},\\var{col}\\in\\Nat,\\; \\var{col}<b.\\fn{contract}.\\fn{width}",
+          "of": ["row", "col"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{applyDeduction}_b(s,\\var{row},\\var{col})=\\ok{t}",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "s\\sqsubseteq t"
+        },
+        {
+          "part": "then",
+          "tex": "\\forall k\\in\\type{Address},\\; k\\ne\\fn{cellAt}\\bigl(b.\\fn{base}(\\var{row}),\\,\\var{col}\\bigr)\\implies t[k]=s[k]"
+        }
+      ],
+      "where": ["deduction", "targetCell", "builtinBinding", "rowWidth", "extends", "read", "ok"]
+    },
+    "vm/CairoVM.Builtin.Binding.deduction_other_segment": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "b\\in\\type{Binding}",
+          "of": ["b"]
+        },
+        {
+          "part": "let",
+          "tex": "s,t\\in\\type{Store}",
+          "of": ["s", "t"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{row},\\var{col}\\in\\Nat,\\; \\var{col}<b.\\fn{contract}.\\fn{width}",
+          "of": ["row", "col"]
+        },
+        {
+          "part": "let",
+          "tex": "k\\in\\type{Address}",
+          "of": ["k"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{applyDeduction}_b(s,\\var{row},\\var{col})=\\ok{t}",
+          "of": ["h"]
+        },
+        {
+          "part": "given",
+          "tex": "k.\\fn{segment}\\ne b.\\fn{allocation}.\\fn{segment}",
+          "of": ["hk"]
+        },
+        {
+          "part": "then",
+          "tex": "t[k]=s[k]"
+        }
+      ],
+      "where": ["deduction", "segment", "builtinBinding", "rowWidth", "read", "ok"]
+    },
+    "vm/CairoVM.Builtin.Binding.validate_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "b\\in\\type{Binding}",
+          "of": ["b"]
+        },
+        {
+          "part": "let",
+          "tex": "s\\in\\type{Store}",
+          "of": ["s"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{validate}_b(s)=\\true\\iff\\fn{Valid}_b(s)"
+        }
+      ],
+      "where": ["builtinValidate", "builtinValid", "builtinBinding"]
+    },
+    "vm/CairoVM.Builtin.validateAll_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "\\var{bindings}\\in\\listof{\\type{Binding}}",
+          "of": ["bindings"]
+        },
+        {
+          "part": "let",
+          "tex": "s\\in\\type{Store}",
+          "of": ["s"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{validateAll}(\\var{bindings},s)=\\true\\iff\\bigl(\\text{no two }\\allowbreak\\text{items of }\\allowbreak [\\,b.\\fn{allocation}.\\fn{segment}\\mid b\\in\\var{bindings}\\,]\\allowbreak\\text{ are equal}\\bigr)\\;\\land\\; \\forall b\\in\\var{bindings},\\;\\fn{Valid}_b(s)"
+        }
+      ],
+      "where": ["validateAll", "segmentList", "builtinValid", "builtinBinding", "list"]
+    },
+    "vm/CairoVM.Execution.Base.readOperands_ok_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "\\var{mem}\\in\\type{Store},\\; r\\in\\type{Registers}",
+          "of": ["mem", "r"]
+        },
+        {
+          "part": "let",
+          "tex": "i\\in\\type{DecodedInstruction},\\; o\\in\\type{Operands}",
+          "of": ["i", "o"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{readOperands}(\\var{mem},r,i)=\\ok{o}\\iff\\fn{OperandsIn}(\\var{mem},r,i,o)"
+        }
+      ],
+      "where": ["readOperands", "operandsIn", "operands", "registers", "decodedInstruction", "ok"]
+    },
+    "vm/CairoVM.Execution.Base.finish_ok_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "r,t\\in\\type{Registers}",
+          "of": ["r", "t"]
+        },
+        {
+          "part": "let",
+          "tex": "i\\in\\type{DecodedInstruction},\\; o\\in\\type{Operands}",
+          "of": ["i", "o"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{finish}(r,i,o)=\\ok{t}\\iff\\exists\\var{res}\\in\\opt{\\type{Value}},\\;\\fn{ResultRule}(i,o,\\var{res})\\;\\land\\; \\fn{Asserts}(r,i,o,\\var{res})\\;\\land\\; \\fn{FpRule}(r,i,o.\\fn{dst},t.\\fn{fp})\\;\\land\\; \\fn{ApRule}(r,i,\\var{res},t.\\fn{ap})\\;\\land\\; \\fn{PcRule}(r,i,o,\\var{res},t.\\fn{pc})"
+        }
+      ],
+      "where": [
+        "finish",
+        "resultRule",
+        "asserts",
+        "registerRules",
+        "dst",
+        "registerParts",
+        "operands",
+        "decodedInstruction",
+        "none",
+        "ok"
+      ]
+    },
+    "vm/CairoVM.Execution.Base.step_ok_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "p\\in\\type{ExecutionProfile}",
+          "of": ["p"]
+        },
+        {
+          "part": "let",
+          "tex": "s,t\\in\\type{MachineState}(\\type{Store})",
+          "of": ["s", "t"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{step}(p,s)=\\ok{t}\\iff\\fn{Transition}(p,s,t)"
+        }
+      ],
+      "where": ["step", "transition", "machineState", "executionProfile", "ok"]
+    },
+    "vm/CairoVM.Trace.edge_sound": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "c\\in\\type{Statement},\\; \\var{mem}\\in\\type{Store}",
+          "of": ["c", "mem"]
+        },
+        {
+          "part": "let",
+          "tex": "r,\\var{next}\\in\\type{Registers}",
+          "of": ["r", "next"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{edge}(c,\\var{mem},r,\\var{next})=\\true",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "\\exists i\\in\\type{DecodedInstruction},\\;\\fn{fetch}(\\var{mem},r)=\\ok{i}\\;\\land\\; \\fn{Covers}(c,r,i)"
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{Transition}\\bigl(\\fn{base},\\,\\allowbreak(r,\\var{mem}),\\,\\allowbreak(\\var{next},\\var{mem})\\bigr)"
+        }
+      ],
+      "where": ["edge", "fetch", "covers", "baseTransition", "traceStatement", "registers", "ok"]
+    },
+    "vm/CairoVM.Trace.checkSteps_sound": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "c\\in\\type{Statement},\\; \\var{mem}\\in\\type{Store}",
+          "of": ["c", "mem"]
+        },
+        {
+          "part": "let",
+          "tex": "r\\in\\type{Registers},\\; \\var{rs}\\in\\listof{\\type{Registers}}",
+          "of": ["r", "rs"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{checkSteps}(c,\\var{mem},r,\\var{rs})=\\true",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{ExecutionTrace}(c,\\var{mem},r,\\var{rs})"
+        }
+      ],
+      "where": ["checkSteps", "executionTrace", "traceStatement", "registers", "list"]
+    },
+    "vm/CairoVM.Trace.checkWith_sound": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "\\var{extra}:\\type{Store}\\to\\{\\true,\\false\\}",
+          "of": ["extra"]
+        },
+        {
+          "part": "let",
+          "tex": "c\\in\\type{Statement},\\; f\\in\\type{Fixture}",
+          "of": ["c", "f"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{checkWith}(\\var{extra},c,f)=\\true",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "\\exists\\var{mem}\\in\\type{Store},\\;\\fn{Accepted}(c,f,\\var{mem})\\;\\land\\; \\var{extra}(\\var{mem})=\\true"
+        }
+      ],
+      "where": ["checkWith", "accepted", "fixture", "traceStatement"]
+    },
+    "hc/HairyCairoSpec.Sierra.felt252BinOp_det": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "f:\\Felt\\times\\Felt\\to\\Felt",
+          "of": ["f"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{Deterministic}\\bigl(\\fn{felt252BinOp}(f)\\bigr)"
+        }
+      ],
+      "where": ["deterministic", "felt252BinOp", "rel", "pre", "value", "felt"],
+      "steps": [
+        {
+          "from": 2,
+          "to": 2,
+          "lines": [
+            "\\var{ins}=[[x],[y]],\\quad b=0,\\quad\\var{outs}=[[f(x,y)]]",
+            "\\var{ins}=[[x'],[y']],\\quad b'=0,\\quad\\var{outs}'=[[f(x',y')]]"
+          ]
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "lines": ["[[x],[y]]=[[x'],[y']]\\implies x=x'\\;\\land\\; y=y'"]
+        },
+        {
+          "from": 5,
+          "to": 5,
+          "lines": ["b=b'=0", "\\var{outs}=\\var{outs}'=[[f(x,y)]]"]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Core.Binding.sound": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "\\var{env}\\in\\listof{\\Felt},\\; e\\in\\type{Expr}",
+          "of": ["env", "e"]
+        },
+        {
+          "part": "let",
+          "tex": "\\sigma\\in\\type{LibfuncSem},\\; \\var{ins}\\in\\listof{\\type{Value}},\\; v\\in\\Felt",
+          "of": ["sem", "ins", "v"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Binding}(\\var{env},e,\\sigma,\\var{ins},v)",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{pre}_\\sigma(\\var{ins})"
+        },
+        {
+          "part": "then",
+          "tex": "\\evalc{e}{\\var{env}}=v"
+        },
+        {
+          "part": "then",
+          "tex": "\\forall b\\in\\Nat,\\;\\forall\\var{outs}\\in\\listof{\\type{Value}},\\;\\bigl(\\sigma:\\var{ins}\\runs{b}\\var{outs}\\bigr)\\implies b=0\\;\\land\\; \\var{outs}=[[v]]"
+        }
+      ],
+      "where": [
+        "coreBinding",
+        "pre",
+        "evalCore",
+        "rel",
+        "value",
+        "felt",
+        "list",
+        "none",
+        "coreLine"
+      ],
+      "steps": [
+        {
+          "from": 6,
+          "to": 6,
+          "lines": ["e=\\fn{lit}(n)\\quad\\text{or}\\quad e=\\fn{prim}(\\var{op},[i,j])"]
+        },
+        {
+          "from": 7,
+          "to": 7,
+          "lines": [
+            "e=\\fn{lit}(n)\\implies\\var{ins}=[\\,]\\;\\land\\; \\fn{pre}_\\sigma(\\var{ins})\\;\\land\\; \\evalc{e}{\\var{env}}=v",
+            "\\bigl(\\sigma:[\\,]\\runs{b}\\var{outs}\\bigr)\\implies b=0\\;\\land\\; \\var{outs}=[[v]]"
+          ]
+        },
+        {
+          "from": 8,
+          "to": 9,
+          "lines": [
+            "e=\\fn{prim}(\\var{op},[i,j])\\implies\\var{env}_i=x\\;\\land\\; \\var{env}_j=y\\;\\land\\; v=\\var{op}(x,y)\\;\\land\\; \\var{ins}=[[x],[y]]",
+            "\\fn{pre}_\\sigma\\bigl([[x],[y]]\\bigr)"
+          ]
+        },
+        {
+          "from": 10,
+          "to": 10,
+          "lines": ["\\evalc{\\fn{prim}(\\var{op},[i,j])}{\\var{env}}=\\var{op}(x,y)=v"]
+        },
+        {
+          "from": 11,
+          "to": 12,
+          "lines": [
+            "\\sigma:[[x],[y]]\\runs{0}[[v]]",
+            "\\bigl(\\sigma:[[x],[y]]\\runs{b}\\var{outs}\\bigr)\\implies b=0\\;\\land\\; \\var{outs}=[[v]]"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Core.Lowered.sound": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "P:\\Nat\\to\\opt{\\type{PStmt}},\\; i\\in\\Nat,\\; V\\in\\type{Env}",
+          "of": ["P", "i", "V"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{env}\\in\\listof{\\Felt},\\; e\\in\\type{Expr},\\; H\\in\\type{RunContext}",
+          "of": ["env", "e", "H"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Lowered}(P,i,V,\\var{env},e)",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "\\lnot\\fn{IllTyped}_{P,H}(i,V)"
+        },
+        {
+          "part": "then",
+          "tex": "\\forall\\var{vs}\\in\\listof{\\type{Value}},\\;\\bigl(P,H\\vdash(i,V)\\Downarrow\\var{vs}\\bigr)\\implies\\exists v\\in\\Felt,\\;\\evalc{e}{\\var{env}}=v\\;\\land\\; \\var{vs}=[[v]]"
+        }
+      ],
+      "where": [
+        "lowered",
+        "illTyped",
+        "returns",
+        "evalCore",
+        "value",
+        "none",
+        "felt",
+        "loweredExpr",
+        "loweredNext",
+        "returnLine",
+        "invoke",
+        "envGet",
+        "pre",
+        "rel",
+        "list"
+      ],
+      "steps": [
+        {
+          "from": 5,
+          "to": 5,
+          "lines": [
+            "e=\\fn{var}(j)\\quad\\text{or}\\quad e=\\fn{letIn}(\\type{felt252},\\var{bound},\\var{body})",
+            "\\text{Assume:}\\quad\\lnot\\fn{IllTyped}_{P,H}(t,V')",
+            "\\text{Assume:}\\quad\\forall\\var{vs},\\;\\bigl(P,H\\vdash(t,V')\\Downarrow\\var{vs}\\bigr)\\implies\\exists v',\\;\\evalc{\\var{body}}{v::\\var{env}}=v'\\;\\land\\; \\var{vs}=[[v']]"
+          ]
+        },
+        {
+          "from": 6,
+          "to": 8,
+          "lines": [
+            "P(i)=\\fn{ret}([x])",
+            "\\fn{IllTyped}_{P,H}(i,V)\\implies\\text{line }i\\text{ is not a return, a contradiction}"
+          ]
+        },
+        {
+          "from": 9,
+          "to": 12,
+          "lines": [
+            "\\bigl(P,H\\vdash(i,V)\\Downarrow\\var{vs}\\bigr)\\implies\\var{vs}=V\\bigl[[x]\\bigr]=[[v]]",
+            "\\evalc{\\fn{var}(j)}{\\var{env}}=\\var{env}_j=v"
+          ]
+        },
+        {
+          "from": 13,
+          "to": 14,
+          "lines": [
+            "\\fn{pre}_\\sigma(\\var{ins})",
+            "\\evalc{\\var{bound}}{\\var{env}}=v",
+            "\\bigl(\\sigma:\\var{ins}\\runs{b}\\var{outs}\\bigr)\\implies b=0\\;\\land\\; \\var{outs}=[[v]]"
+          ]
+        },
+        {
+          "from": 15,
+          "to": 18,
+          "lines": [
+            "P(i)=\\fn{invoke}\\bigl(\\sigma,\\var{args},[(t,[x])]\\bigr),\\quad V[\\var{args}]=\\var{ins}",
+            "\\lnot\\fn{pre}_\\sigma(\\var{ins})\\;\\text{ and }\\;\\fn{pre}_\\sigma(\\var{ins})\\text{, a contradiction}"
+          ]
+        },
+        {
+          "from": 19,
+          "to": 25,
+          "lines": [
+            "b=0,\\quad\\var{outs}=[[v]]",
+            "\\fn{IllTyped}_{P,H}(t,V')",
+            "\\lnot\\fn{IllTyped}_{P,H}(t,V')\\text{, a contradiction}"
+          ]
+        },
+        {
+          "from": 26,
+          "to": 32,
+          "lines": [
+            "\\bigl(P,H\\vdash(i,V)\\Downarrow\\var{vs}\\bigr)\\implies\\bigl(P,H\\vdash(t,V')\\Downarrow\\var{vs}\\bigr)"
+          ]
+        },
+        {
+          "from": 33,
+          "to": 35,
+          "lines": [
+            "\\evalc{\\var{body}}{v::\\var{env}}=v',\\quad\\var{vs}=[[v']]",
+            "\\evalc{\\fn{letIn}(\\type{felt252},\\var{bound},\\var{body})}{\\var{env}}=\\evalc{\\var{body}}{v::\\var{env}}=v'"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Gas.Sound.credit": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "L\\in\\type{Layout},\\; H\\in\\type{RunContext},\\; R\\subseteq\\Nat\\times\\type{Env}",
+          "of": ["L", "H", "R"]
+        },
+        {
+          "part": "let",
+          "tex": "i\\in\\Nat,\\; V\\in\\type{Env}",
+          "of": ["i", "V"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Sound}(L,H,R)",
+          "of": ["self"]
+        },
+        {
+          "part": "then",
+          "tex": "0\\le\\fn{cred}(i,V)"
+        }
+      ],
+      "where": ["credit", "sound", "ledger", "state", "runContext"],
+      "steps": []
+    },
+    "hc/HairyCairoSpec.Gas.Sound.step": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "L\\in\\type{Layout},\\; H\\in\\type{RunContext},\\; R\\subseteq\\Nat\\times\\type{Env}",
+          "of": ["L", "H", "R"]
+        },
+        {
+          "part": "let",
+          "tex": "i,b,t\\in\\Nat,\\; g\\in\\Int,\\; V\\in\\type{Env},\\; \\sigma\\in\\type{ExecSem}",
+          "of": ["i", "b", "t", "g", "V", "sem"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{args},\\var{xs}\\in\\listof{\\Nat},\\; \\var{brs}\\in\\listof{(\\Nat\\times\\listof{\\Nat})},\\; \\var{vals},\\var{outs}\\in\\listof{\\type{Value}}",
+          "of": ["args", "xs", "brs", "vals", "outs"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Sound}(L,H,R),\\quad R(i,V),\\quad i\\in\\fn{dom}",
+          "of": ["S", "rch", "dom"]
+        },
+        {
+          "part": "given",
+          "tex": "P(i)=\\fn{invoke}(\\sigma,\\var{args},\\var{brs}),\\quad \\var{brs}_b=(t,\\var{xs})",
+          "of": ["hp", "br"]
+        },
+        {
+          "part": "given",
+          "tex": "V[\\var{args}]=\\var{vals},\\quad \\sigma_H:\\var{vals}\\runs{b}\\var{outs},\\quad \\len{\\var{outs}}=\\len{\\var{xs}}",
+          "of": ["hv", "rel", "len"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{level}(i,V)=g,\\quad \\fn{total}_g(i,V)<2^{64},\\quad \\fn{PinsHold}(i,V)",
+          "of": ["lv", "room", "pins"]
+        },
+        {
+          "part": "then",
+          "tex": "t\\in\\fn{dom},\\quad 0\\le w(t),\\quad \\fn{PinsHold}(t,V')"
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{retPos}(t)=\\fn{retPos}(i),\\quad \\fn{credOut}(t)=\\fn{credOut}(i)"
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{owner}(t)=\\none\\iff\\fn{owner}(i)=\\none"
+        },
+        {
+          "part": "then",
+          "tex": "0\\le\\fn{fee}(i,b)+\\fn{dyn}(i,b,\\var{vals},\\var{outs})"
+        },
+        {
+          "part": "then",
+          "tex": "\\exists g'\\in\\Int,\\;\\fn{level}(t,V')=g'\\;\\land\\; 0\\le g'\\;\\land\\; \\fn{total}_{g'}(t,V')+\\fn{fee}(i,b)+\\fn{dyn}(i,b,\\var{vals},\\var{outs})\\le\\fn{total}_g(i,V)"
+        }
+      ],
+      "where": [
+        "stepAfter",
+        "total",
+        "level",
+        "cost",
+        "pins",
+        "envGet",
+        "relH",
+        "invoke",
+        "sound",
+        "ledger",
+        "owner",
+        "credOut",
+        "none",
+        "net",
+        "reserveFlow"
+      ],
+      "steps": [
+        {
+          "from": 16,
+          "to": 19,
+          "lines": [
+            "t\\in\\fn{dom},\\quad 0\\le w(t),\\quad \\fn{retPos}(t)=\\fn{retPos}(i),\\quad \\fn{credOut}(t)=\\fn{credOut}(i)",
+            "0\\le\\fn{fee}(i,b),\\quad 0\\le\\fn{dyn}(i,b,\\var{vals},\\var{outs})",
+            "0\\le\\fn{fee}(i,b)+\\fn{dyn}(i,b,\\var{vals},\\var{outs})"
+          ]
+        },
+        {
+          "from": 20,
+          "to": 21,
+          "lines": ["R(i,V),\\quad V[\\var{args}]=\\var{vals}", "\\fn{PinsHold}(t,V')"]
+        },
+        {
+          "from": 22,
+          "to": 28,
+          "lines": [
+            "\\text{To show:}\\quad\\fn{owner}(t)=\\none\\iff\\fn{owner}(i)=\\none",
+            "\\text{To show:}\\quad\\exists g',\\;\\fn{level}(t,V')=g'\\;\\land\\; 0\\le g'\\;\\land\\; g'+\\fn{resVal}(t,V')+w(t)+\\fn{fee}(i,b)+\\fn{net}(i,b,\\var{vals},\\var{outs})\\le g+\\fn{resVal}(i,V)+w(i)",
+            "\\fn{cred}(t,V')+\\fn{draw}(i,b,\\var{vals},\\var{outs})\\le\\fn{cred}(i,V)"
+          ]
+        },
+        {
+          "from": 29,
+          "to": 31,
+          "lines": [
+            "\\fn{owner}(i)=\\none\\quad\\text{or}\\quad\\fn{owner}(i)=x\\;\\text{ for a variable }x"
+          ]
+        },
+        {
+          "from": 32,
+          "to": 38,
+          "lines": [
+            "\\fn{owner}(i)=\\none\\implies g=0\\;\\land\\; \\fn{owner}(t)=\\none\\;\\land\\; \\fn{level}(t,V')=0",
+            "\\fn{owner}(i)=\\none\\implies \\fn{fee}(i,b)+\\fn{net}(i,b,\\var{vals},\\var{outs})+w(t)\\le w(i)\\;\\land\\; \\fn{resVal}(t,V')\\le\\fn{resVal}(i,V)"
+          ]
+        },
+        {
+          "from": 39,
+          "to": 42,
+          "lines": [
+            "x\\notin\\var{args}\\;\\land\\; x\\notin\\var{xs}\\;\\land\\; \\fn{owner}(t)=x",
+            "\\text{or}\\quad\\exists a\\,o\\,y,\\;\\var{args}_a=x\\;\\land\\; \\var{xs}_o=y\\;\\land\\; \\fn{owner}(t)=y"
+          ]
+        },
+        {
+          "from": 43,
+          "to": 49,
+          "lines": [
+            "x\\notin\\var{args}\\;\\land\\; x\\notin\\var{xs}\\;\\land\\; \\fn{owner}(t)=x\\implies\\fn{level}(t,V')=\\fn{level}(i,V)=g",
+            "0\\le g",
+            "x\\notin\\var{args}\\implies \\fn{fee}(i,b)+\\fn{net}(i,b,\\var{vals},\\var{outs})+w(t)\\le w(i)\\;\\land\\; \\fn{resVal}(t,V')\\le\\fn{resVal}(i,V)"
+          ]
+        },
+        {
+          "from": 50,
+          "to": 58,
+          "lines": ["V[x]=[g]", "\\var{args}_a=x\\implies\\var{vals}_a=V[x]=[g]"]
+        },
+        {
+          "from": 59,
+          "to": 64,
+          "lines": [
+            "g+r_{\\var{in}}+w(i)<2^{64}",
+            "\\exists g',\\;\\var{outs}_o=[g']\\;\\land\\; \\fn{level}(t,V')=g'\\;\\land\\; g'+r_{\\var{out}}+w(t)+\\fn{fee}(i,b)+\\fn{net}(i,b,\\var{vals},\\var{outs})\\le g+r_{\\var{in}}+w(i)",
+            "\\fn{resVal}(t,V')+r_{\\var{in}}\\le\\fn{resVal}(i,V)+r_{\\var{out}}"
+          ]
+        },
+        {
+          "from": 65,
+          "to": 65,
+          "lines": [
+            "\\fn{level}(i,V)=\\none\\quad\\text{and}\\quad\\fn{level}(i,V)=g\\text{, a contradiction}"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Gas.Costed.of_returns": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "L\\in\\type{Layout},\\; H\\in\\type{RunContext}",
+          "of": ["L", "H"]
+        },
+        {
+          "part": "let",
+          "tex": "i\\in\\Nat,\\; V\\in\\type{Env},\\; \\var{vs}\\in\\listof{\\type{Value}}",
+          "of": ["i", "V", "vs"]
+        },
+        {
+          "part": "given",
+          "tex": "P,H\\vdash(i,V)\\Downarrow\\var{vs}",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "\\exists s\\in\\Int,\\;L,H\\vdash(i,V)\\Downarrow^{s}\\var{vs}"
+        }
+      ],
+      "where": [
+        "costed",
+        "returns",
+        "ledger",
+        "callLine",
+        "invoke",
+        "stepAfter",
+        "callStart",
+        "callAfter",
+        "costParts",
+        "cost",
+        "envGet"
+      ],
+      "steps": [
+        {
+          "from": 4,
+          "to": 4,
+          "lines": [
+            "P(i)=\\fn{ret}(\\var{args})\\quad\\text{or}\\quad P(i)=\\fn{invoke}(\\sigma,\\var{args},\\var{brs})\\quad\\text{or}\\quad P(i)=\\fn{call}(e,\\var{ps},\\var{args},\\var{xs})",
+            "\\text{Assume:}\\quad\\text{each run inside, }P,H\\vdash(j,W)\\Downarrow\\var{us},\\text{ has a cost }s\\text{ with }L,H\\vdash(j,W)\\Downarrow^{s}\\var{us}"
+          ]
+        },
+        {
+          "from": 5,
+          "to": 5,
+          "lines": [
+            "P(i)=\\fn{ret}(\\var{args})\\;\\land\\; V[\\var{args}]=\\var{vs}\\implies\\bigl(L,H\\vdash(i,V)\\Downarrow^{0}\\var{vs}\\bigr)"
+          ]
+        },
+        {
+          "from": 6,
+          "to": 8,
+          "lines": [
+            "L,H\\vdash(t,V')\\Downarrow^{s_r}\\var{vs}",
+            "L,H\\vdash(i,V)\\Downarrow^{s}\\var{vs}\\quad\\text{with}\\quad s=\\fn{fee}(i,b)+\\fn{dyn}(i,b,\\var{vals},\\var{outs})+s_r"
+          ]
+        },
+        {
+          "from": 9,
+          "to": 12,
+          "lines": [
+            "L,H\\vdash(e,V_e)\\Downarrow^{s_c}\\var{rets}",
+            "L,H\\vdash(i+1,V'')\\Downarrow^{s_r}\\var{vs}",
+            "L,H\\vdash(i,V)\\Downarrow^{s}\\var{vs}\\quad\\text{with}\\quad s=s_c+\\fn{fee}(i,0)+s_r"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Gas.Sound.costed": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "L\\in\\type{Layout},\\; H\\in\\type{RunContext},\\; R\\subseteq\\Nat\\times\\type{Env}",
+          "of": ["L", "H", "R"]
+        },
+        {
+          "part": "let",
+          "tex": "i\\in\\Nat,\\; V\\in\\type{Env},\\; \\var{vs}\\in\\listof{\\type{Value}},\\; s,g\\in\\Int",
+          "of": ["i", "V", "vs", "s", "g"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Sound}(L,H,R),\\quad \\fn{Closed}(P,H,R)",
+          "of": ["S", "cl"]
+        },
+        {
+          "part": "given",
+          "tex": "L,H\\vdash(i,V)\\Downarrow^{s}\\var{vs}",
+          "of": ["h"]
+        },
+        {
+          "part": "given",
+          "tex": "i\\in\\fn{dom},\\quad R(i,V),\\quad \\fn{PinsHold}(i,V)",
+          "of": ["dom", "rch", "pins"]
+        },
+        {
+          "part": "given",
+          "tex": "0\\le w(i),\\quad \\fn{level}(i,V)=g,\\quad \\fn{total}_g(i,V)<2^{64}",
+          "of": ["wi", "lv", "room"]
+        },
+        {
+          "part": "then",
+          "tex": "0\\le s"
+        },
+        {
+          "part": "then",
+          "tex": "\\exists \\var{out}\\in\\Int,\\;\\fn{outLevel}(i,\\var{vs})=\\var{out}\\;\\land\\; 0\\le\\var{out}\\;\\land\\; \\var{out}+\\fn{credOut}(i,\\var{vs})+s\\le\\fn{total}_g(i,V)"
+        }
+      ],
+      "where": [
+        "costed",
+        "total",
+        "level",
+        "outLevel",
+        "credOut",
+        "sound",
+        "closed",
+        "pins",
+        "ledger",
+        "runContext",
+        "owner",
+        "none",
+        "cost",
+        "envGet",
+        "callLine",
+        "stepAfter",
+        "callStart",
+        "callAfter",
+        "costParts",
+        "callParts"
+      ],
+      "steps": [
+        {
+          "from": 11,
+          "to": 11,
+          "lines": [
+            "\\text{Assume:}\\quad\\text{for each run inside, }L,H\\vdash(j,W)\\Downarrow^{s}\\var{us},\\text{ and every }g,",
+            "j\\in\\fn{dom}\\;\\land\\; R(j,W)\\;\\land\\; \\fn{PinsHold}(j,W)\\;\\land\\; 0\\le w(j)\\;\\land\\; \\fn{level}(j,W)=g\\;\\land\\; \\fn{total}_g(j,W)<2^{64}",
+            "\\implies 0\\le s\\;\\land\\; \\exists\\var{out},\\;\\fn{outLevel}(j,\\var{us})=\\var{out}\\;\\land\\; 0\\le\\var{out}\\;\\land\\; \\var{out}+\\fn{credOut}(j,\\var{us})+s\\le\\fn{total}_g(j,W)"
+          ]
+        },
+        {
+          "from": 12,
+          "to": 17,
+          "lines": [
+            "P(i)=\\fn{ret}(\\var{args})\\;\\land\\; V[\\var{args}]=\\var{vs}\\implies s=0\\;\\land\\; \\fn{credOut}(i,\\var{vs})\\le\\fn{cred}(i,V)",
+            "\\text{Take }\\var{out}=g,\\quad 0\\le g",
+            "\\text{To show:}\\quad\\fn{outLevel}(i,\\var{vs})=g"
+          ]
+        },
+        {
+          "from": 18,
+          "to": 22,
+          "lines": ["\\fn{owner}(i)=\\none\\implies g=0\\;\\land\\; \\fn{outLevel}(i,\\var{vs})=0"]
+        },
+        {
+          "from": 23,
+          "to": 30,
+          "lines": [
+            "\\fn{owner}(i)=x\\implies\\fn{retPos}(i)=o\\;\\land\\; \\var{args}_o=x",
+            "\\var{vs}_o=V[x]=[g]",
+            "\\fn{outLevel}(i,\\var{vs})=g"
+          ]
+        },
+        {
+          "from": 31,
+          "to": 33,
+          "lines": [
+            "\\fn{level}(t,V')=g'",
+            "\\fn{total}_{g'}(t,V')+\\fn{fee}(i,b)+\\fn{dyn}(i,b,\\var{vals},\\var{outs})\\le\\fn{total}_g(i,V)"
+          ]
+        },
+        {
+          "from": 34,
+          "to": 39,
+          "lines": [
+            "\\var{out}+\\fn{credOut}(t,\\var{vs})+s_r\\le\\fn{total}_{g'}(t,V')",
+            "s=\\fn{fee}(i,b)+\\fn{dyn}(i,b,\\var{vals},\\var{outs})+s_r,\\quad 0\\le s",
+            "\\var{out}+\\fn{credOut}(i,\\var{vs})+s\\le\\fn{total}_g(i,V),\\quad\\fn{outLevel}(i,\\var{vs})=\\fn{outLevel}(t,\\var{vs})=\\var{out}"
+          ]
+        },
+        {
+          "from": 40,
+          "to": 44,
+          "lines": [
+            "P(i)=\\fn{call}(e,\\var{ps},\\var{args},\\var{xs})\\implies w(e)+\\fn{fee}(i,0)+w(i+1)\\le w(i)",
+            "0\\le k,\\quad\\fn{cred}(e,V_e)+k\\le\\fn{cred}(i,V),\\quad\\fn{cred}(i+1,V'')\\le k+\\fn{credOut}(e,\\var{rets})",
+            "\\fn{level}(e,V_e)=g_e,\\quad 0\\le g_e\\le g"
+          ]
+        },
+        {
+          "from": 45,
+          "to": 50,
+          "lines": ["0\\le g,\\quad 0\\le\\fn{resVal}(i,V)", "\\fn{resVal}(e,V_e)=0"]
+        },
+        {
+          "from": 51,
+          "to": 53,
+          "lines": [
+            "0\\le s_c,\\quad\\fn{outLevel}(e,\\var{rets})=\\var{out}_c,\\quad 0\\le\\var{out}_c",
+            "\\var{out}_c+\\fn{credOut}(e,\\var{rets})+s_c\\le g_e+\\fn{cred}(e,V_e)+w(e)"
+          ]
+        },
+        {
+          "from": 54,
+          "to": 62,
+          "lines": [
+            "\\fn{level}(i+1,V'')=g',\\quad 0\\le g'",
+            "g'=\\begin{cases}g&\\text{if }\\fn{owner}(e)=\\none\\\\\\var{out}_c&\\text{otherwise}\\end{cases}",
+            "g'+\\fn{credOut}(e,\\var{rets})+s_c\\le g+\\fn{cred}(e,V_e)+w(e)"
+          ]
+        },
+        {
+          "from": 63,
+          "to": 69,
+          "lines": [
+            "\\fn{resVal}(i+1,V'')\\le\\fn{resVal}(i,V),\\quad\\var{out}+\\fn{credOut}(i+1,\\var{vs})+s_r\\le\\fn{total}_{g'}(i+1,V'')",
+            "s=s_c+\\fn{fee}(i,0)+s_r,\\quad 0\\le s",
+            "\\var{out}+\\fn{credOut}(i,\\var{vs})+s\\le\\fn{total}_g(i,V),\\quad\\fn{outLevel}(i,\\var{vs})=\\fn{outLevel}(i+1,\\var{vs})=\\var{out}"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Gas.Sound.returns": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "L\\in\\type{Layout},\\; H\\in\\type{RunContext},\\; R\\subseteq\\Nat\\times\\type{Env}",
+          "of": ["L", "H", "R"]
+        },
+        {
+          "part": "let",
+          "tex": "i\\in\\Nat,\\; V\\in\\type{Env},\\; \\var{vs}\\in\\listof{\\type{Value}},\\; g\\in\\Int",
+          "of": ["i", "V", "vs", "g"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Sound}(L,H,R),\\quad \\fn{Closed}(P,H,R)",
+          "of": ["S", "cl"]
+        },
+        {
+          "part": "given",
+          "tex": "P,H\\vdash(i,V)\\Downarrow\\var{vs}",
+          "of": ["h"]
+        },
+        {
+          "part": "given",
+          "tex": "i\\in\\fn{dom},\\quad R(i,V),\\quad \\fn{PinsHold}(i,V)",
+          "of": ["dom", "rch", "pins"]
+        },
+        {
+          "part": "given",
+          "tex": "0\\le w(i),\\quad \\fn{level}(i,V)=g,\\quad \\fn{total}_g(i,V)<2^{64}",
+          "of": ["wi", "lv", "room"]
+        },
+        {
+          "part": "then",
+          "tex": "\\exists s\\in\\Int,\\;\\bigl(L,H\\vdash(i,V)\\Downarrow^{s}\\var{vs}\\bigr)\\;\\land\\; 0\\le s\\;\\land\\; \\exists \\var{out}\\in\\Int,\\;\\fn{outLevel}(i,\\var{vs})=\\var{out}\\;\\land\\; 0\\le\\var{out}\\;\\land\\; \\var{out}+\\fn{credOut}(i,\\var{vs})+s\\le\\fn{total}_g(i,V)"
+        }
+      ],
+      "where": [
+        "returns",
+        "costed",
+        "total",
+        "level",
+        "outLevel",
+        "credOut",
+        "sound",
+        "closed",
+        "pins",
+        "ledger"
+      ],
+      "steps": [
+        {
+          "from": 11,
+          "to": 11,
+          "lines": ["L,H\\vdash(i,V)\\Downarrow^{s}\\var{vs}"]
+        },
+        {
+          "from": 12,
+          "to": 12,
+          "lines": [
+            "0\\le s",
+            "\\exists \\var{out}\\in\\Int,\\;\\fn{outLevel}(i,\\var{vs})=\\var{out}\\;\\land\\; 0\\le\\var{out}\\;\\land\\; \\var{out}+\\fn{credOut}(i,\\var{vs})+s\\le\\fn{total}_g(i,V)"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Gas.Sound.reach": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "L\\in\\type{Layout},\\; H\\in\\type{RunContext},\\; R\\subseteq\\Nat\\times\\type{Env}",
+          "of": ["L", "H", "R"]
+        },
+        {
+          "part": "let",
+          "tex": "i,j\\in\\Nat,\\; V,W\\in\\type{Env},\\; g\\in\\Int",
+          "of": ["i", "j", "V", "W", "g"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Sound}(L,H,R),\\quad \\fn{Closed}(P,H,R)",
+          "of": ["S", "cl"]
+        },
+        {
+          "part": "given",
+          "tex": "P,H\\vdash(i,V)\\rightsquigarrow(j,W)",
+          "of": ["h"]
+        },
+        {
+          "part": "given",
+          "tex": "i\\in\\fn{dom},\\quad R(i,V),\\quad \\fn{PinsHold}(i,V)",
+          "of": ["dom", "rch", "pins"]
+        },
+        {
+          "part": "given",
+          "tex": "0\\le w(i),\\quad \\fn{level}(i,V)=g,\\quad \\fn{total}_g(i,V)<2^{64}",
+          "of": ["wi", "lv", "room"]
+        },
+        {
+          "part": "then",
+          "tex": "j\\in\\fn{dom},\\quad 0\\le w(j),\\quad \\fn{PinsHold}(j,W)"
+        },
+        {
+          "part": "then",
+          "tex": "\\exists g'\\in\\Int,\\;\\fn{level}(j,W)=g'\\;\\land\\; 0\\le g'\\;\\land\\; \\fn{total}_{g'}(j,W)\\le\\fn{total}_g(i,V)"
+        }
+      ],
+      "where": [
+        "prefix",
+        "total",
+        "level",
+        "sound",
+        "closed",
+        "pins",
+        "ledger",
+        "owner",
+        "cost",
+        "costed",
+        "outLevel",
+        "credOut",
+        "none",
+        "callLine",
+        "stepAfter",
+        "callStart",
+        "callAfter",
+        "costParts",
+        "callParts"
+      ],
+      "steps": [
+        {
+          "from": 12,
+          "to": 16,
+          "lines": ["\\forall k\\,U\\,g,\\;\\fn{level}(k,U)=g\\implies 0\\le g"]
+        },
+        {
+          "from": 17,
+          "to": 18,
+          "lines": [
+            "\\text{Assume:}\\quad\\text{for each shorter part, }P,H\\vdash(k,U)\\rightsquigarrow(j,W),\\text{ and every }g,",
+            "k\\in\\fn{dom}\\;\\land\\; R(k,U)\\;\\land\\; \\fn{PinsHold}(k,U)\\;\\land\\; 0\\le w(k)\\;\\land\\; \\fn{level}(k,U)=g\\;\\land\\; \\fn{total}_g(k,U)<2^{64}\\implies j\\in\\fn{dom}\\;\\land\\; 0\\le w(j)\\;\\land\\; \\fn{PinsHold}(j,W)\\;\\land\\; \\exists g',\\;\\fn{level}(j,W)=g'\\;\\land\\; 0\\le g'\\;\\land\\; \\fn{total}_{g'}(j,W)\\le\\fn{total}_g(k,U)",
+            "j=i\\;\\land\\; W=V\\implies\\fn{total}_g(j,W)=\\fn{total}_g(i,V)"
+          ]
+        },
+        {
+          "from": 19,
+          "to": 25,
+          "lines": [
+            "\\fn{level}(t,V')=g',\\quad\\fn{total}_{g'}(t,V')+\\fn{fee}(i,b)+\\fn{dyn}(i,b,\\var{vals},\\var{outs})\\le\\fn{total}_g(i,V)",
+            "\\fn{level}(j,W)=g'',\\quad\\fn{total}_{g''}(j,W)\\le\\fn{total}_{g'}(t,V')",
+            "\\fn{total}_{g''}(j,W)\\le\\fn{total}_g(i,V)"
+          ]
+        },
+        {
+          "from": 26,
+          "to": 31,
+          "lines": [
+            "P(i)=\\fn{call}(e,\\var{ps},\\var{args},\\var{xs})\\implies w(e)+\\fn{fee}(i,0)+w(i+1)\\le w(i)",
+            "0\\le k,\\quad\\fn{cred}(e,V_e)+k\\le\\fn{cred}(i,V)",
+            "\\fn{level}(e,V_e)=g_e,\\quad 0\\le g_e\\le g,\\quad\\fn{resVal}(e,V_e)=0"
+          ]
+        },
+        {
+          "from": 32,
+          "to": 34,
+          "lines": [
+            "\\fn{level}(j,W)=g''",
+            "\\fn{total}_{g''}(j,W)\\le\\fn{total}_{g_e}(e,V_e)\\le\\fn{total}_g(i,V)"
+          ]
+        },
+        {
+          "from": 35,
+          "to": 41,
+          "lines": [
+            "0\\le k,\\quad\\fn{cred}(e,V_e)+k\\le\\fn{cred}(i,V)",
+            "\\fn{cred}(i+1,V'')\\le k+\\fn{credOut}(e,\\var{rets})",
+            "\\fn{level}(e,V_e)=g_e,\\quad 0\\le g_e\\le g,\\quad\\fn{resVal}(e,V_e)=0"
+          ]
+        },
+        {
+          "from": 42,
+          "to": 45,
+          "lines": [
+            "L,H\\vdash(e,V_e)\\Downarrow^{s_c}\\var{rets},\\quad 0\\le s_c",
+            "\\fn{outLevel}(e,\\var{rets})=\\var{out}_c,\\quad 0\\le\\var{out}_c",
+            "\\var{out}_c+\\fn{credOut}(e,\\var{rets})+s_c\\le g_e+\\fn{cred}(e,V_e)+w(e)"
+          ]
+        },
+        {
+          "from": 46,
+          "to": 54,
+          "lines": [
+            "\\fn{level}(i+1,V'')=g',\\quad 0\\le g'",
+            "g'=\\begin{cases}g&\\text{if }\\fn{owner}(e)=\\none\\\\\\var{out}_c&\\text{otherwise}\\end{cases}",
+            "g'+\\fn{credOut}(e,\\var{rets})+s_c\\le g+\\fn{cred}(e,V_e)+w(e)"
+          ]
+        },
+        {
+          "from": 55,
+          "to": 59,
+          "lines": [
+            "\\fn{resVal}(i+1,V'')\\le\\fn{resVal}(i,V)",
+            "\\fn{level}(j,W)=g''",
+            "\\fn{total}_{g''}(j,W)\\le\\fn{total}_{g'}(i+1,V'')\\le\\fn{total}_g(i,V)"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Same.equals_sound": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "o\\in\\type{Others},\\; \\varphi:\\Nat\\to\\type{Val},\\; \\var{ks}\\in\\type{Known}",
+          "of": ["o", "φ", "ks"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{as},\\var{bs}\\in\\listof{\\type{Ex}}",
+          "of": ["as", "bs"]
+        },
+        {
+          "part": "given",
+          "tex": "o,\\varphi\\models\\var{ks}",
+          "of": ["h"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{equals}(\\var{ks},\\var{as},\\var{bs})=\\true",
+          "of": ["a✝"]
+        },
+        {
+          "part": "then",
+          "tex": "\\evalx{\\var{as}}{\\varphi}=\\evalx{\\var{bs}}{\\varphi}"
+        }
+      ],
+      "where": ["evalSym", "holds", "equals", "val", "equal"],
+      "steps": [
+        {
+          "from": 3,
+          "to": 3,
+          "lines": [
+            "\\var{as}=\\var{bs}=[\\,]\\implies \\evalx{\\var{as}}{\\varphi}=[\\,]=\\evalx{\\var{bs}}{\\varphi}"
+          ]
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "lines": [
+            "\\fn{equal}(\\var{ks},a,b)=\\true\\implies \\evalx{a}{\\varphi}=\\evalx{b}{\\varphi}",
+            "\\text{Assume:}\\quad\\allowbreak\\fn{equals}(\\var{ks},\\var{as},\\var{bs})=\\true\\implies \\evalx{\\var{as}}{\\varphi}=\\evalx{\\var{bs}}{\\varphi}",
+            "\\fn{equals}(\\var{ks},a::\\var{as},b::\\var{bs})=\\true\\implies \\evalx{a::\\var{as}}{\\varphi}=\\evalx{b::\\var{bs}}{\\varphi}"
+          ]
+        },
+        {
+          "from": 7,
+          "to": 7,
+          "lines": [
+            "\\fn{equals}(\\var{ks},[\\,],b::\\var{bs})=\\false,\\quad\\allowbreak \\fn{equals}(\\var{ks},a::\\var{as},[\\,])=\\false",
+            "\\text{but }\\allowbreak\\text{the }\\allowbreak\\text{answer }\\allowbreak\\text{was }\\true\\text{, }\\allowbreak\\text{a }\\allowbreak\\text{contradiction}"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Same.claims_sound": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "o\\in\\type{Others},\\; \\varphi:\\Nat\\to\\type{Val}",
+          "of": ["o", "φ"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{ks},\\var{claimed}\\in\\type{Known},\\; g\\in\\type{Go}",
+          "of": ["ks", "claimed", "g"]
+        },
+        {
+          "part": "given",
+          "tex": "o,\\varphi\\models\\var{ks}",
+          "of": ["hk"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{claims}(\\var{ks},g,\\var{claimed})=\\true",
+          "of": ["h"]
+        },
+        {
+          "part": "then",
+          "tex": "o,\\psi\\models\\var{claimed},\\quad\\allowbreak\\text{where }\\psi(c)=\\evalx{\\fn{ex}_g(c)}{\\varphi}\\allowbreak\\text{ for }\\allowbreak\\text{every }c\\in\\Nat"
+        }
+      ],
+      "where": ["holds", "evalSym", "move", "goEx", "claims", "val", "put", "goSub", "decide"],
+      "steps": [
+        {
+          "from": 3,
+          "to": 3,
+          "lines": [
+            "\\evalx{\\fn{put}_g(x)}{\\varphi}=\\evalx{x}{\\psi}",
+            "\\text{To show:}\\quad\\allowbreak \\evalx{\\fn{put}_g(x)}{\\varphi}=\\fn{word}(n)\\quad\\allowbreak\\text{for each }(x,n)\\in\\var{claimed}"
+          ]
+        },
+        {
+          "from": 4,
+          "to": 4,
+          "lines": [
+            "g.\\fn{sub}=\\none\\;\\land\\; \\var{claimed}\\allowbreak\\text{ is }\\allowbreak\\text{a }\\allowbreak\\text{sublist }\\allowbreak\\text{of }\\var{ks}",
+            "\\text{or}\\quad\\allowbreak\\forall(x,n)\\in\\var{claimed},\\;\\fn{decide}(\\var{ks},\\fn{put}_g(x))=n"
+          ]
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "lines": [
+            "g.\\fn{sub}=\\none\\implies\\fn{put}_g(x)=x",
+            "(x,n)\\in\\var{claimed}\\implies(x,n)\\in\\var{ks}",
+            "\\evalx{x}{\\varphi}=\\fn{word}(n)"
+          ]
+        },
+        {
+          "from": 8,
+          "to": 10,
+          "lines": [
+            "\\fn{decide}(\\var{ks},\\fn{put}_g(x))=n\\implies \\evalx{\\fn{put}_g(x)}{\\varphi}=\\fn{word}(n)"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Same.fits_sound": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "o\\in\\type{Others},\\; \\var{nodes}\\in\\listof{\\type{Node}},\\; \\varphi:\\Nat\\to\\type{Val}",
+          "of": ["o", "nodes", "φ"]
+        },
+        {
+          "part": "let",
+          "tex": "g\\in\\type{Go},\\; i,j\\in\\Nat,\\; \\var{old},\\var{new}\\in\\type{Places},\\; \\var{held},\\var{held}'\\in\\type{Opened},\\; \\var{ks}\\in\\type{Known}",
+          "of": ["g", "i", "j", "old", "new", "held", "held'", "ks"]
+        },
+        {
+          "part": "let",
+          "tex": "e,e'\\in\\type{Env},\\; k,k',r,r'\\in\\listof{\\type{Frame}},\\; \\var{es},\\var{es}'\\in\\listof{\\type{Env}}",
+          "of": ["e", "e'", "k", "k'", "r", "r'", "es", "es'"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{fits}(\\var{nodes},\\allowbreak g,\\allowbreak i,\\allowbreak j,\\allowbreak\\var{old},\\allowbreak\\var{new},\\allowbreak\\var{held},\\allowbreak\\var{held}',\\allowbreak\\var{ks})=\\true",
+          "of": ["h"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Side}(\\var{held},e,k,r,\\var{es}),\\quad\\allowbreak \\fn{Side}(\\var{held}',e',k',r',\\var{es}')",
+          "of": ["s", "s'"]
+        },
+        {
+          "part": "given",
+          "tex": "o,\\varphi\\models\\var{ks}",
+          "of": ["hk"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Valued}^{o}_{\\varphi}(\\var{old},\\var{es}),\\quad\\allowbreak \\fn{Valued}^{o}_{\\varphi}(\\var{new},\\var{es}')",
+          "of": ["v", "v'"]
+        },
+        {
+          "part": "then",
+          "tex": "(i,e,k)\\sim_{g.\\fn{to}}^{r,r'}(j,e',k')"
+        }
+      ],
+      "where": [
+        "fits",
+        "related",
+        "move",
+        "goTo",
+        "side",
+        "valued",
+        "holds",
+        "places",
+        "node",
+        "env",
+        "evalSym",
+        "val",
+        "psi",
+        "goEx",
+        "placesClaims",
+        "claims",
+        "goSub",
+        "put",
+        "look",
+        "lookup",
+        "equal"
+      ],
+      "steps": [
+        {
+          "from": 6,
+          "to": 7,
+          "lines": [
+            "\\var{nodes}_{g.\\fn{to}}=m\\quad\\allowbreak\\text{or}\\quad\\allowbreak\\var{nodes}_{g.\\fn{to}}=\\none"
+          ]
+        },
+        {
+          "from": 8,
+          "to": 10,
+          "lines": [
+            "m.\\fn{src}=i,\\quad\\allowbreak m.\\fn{tgt}=j,\\quad\\allowbreak m.\\fn{held}=\\var{held},\\quad\\allowbreak m.\\fn{held}'=\\var{held}'",
+            "\\fn{claims}(\\var{old},\\var{ks},g,m.\\fn{old})=\\true,\\quad\\allowbreak \\fn{claims}(\\var{new},\\var{ks},g,m.\\fn{new})=\\true",
+            "\\fn{claims}(\\var{ks},g,m.\\fn{known})=\\true"
+          ]
+        },
+        {
+          "from": 11,
+          "to": 15,
+          "lines": [
+            "\\fn{claims}(\\var{ps},\\var{ks},g,\\var{claimed})=\\true\\;\\land\\; \\fn{Valued}^{o}_{\\varphi}(\\var{ps},\\var{es})\\implies\\fn{Valued}^{o}_{\\psi}(\\var{claimed},\\var{es})",
+            "\\text{If }g.\\fn{sub}=\\none\\allowbreak\\text{ and }\\var{claimed}\\allowbreak\\text{ is }\\allowbreak\\text{a }\\allowbreak\\text{sublist }\\allowbreak\\text{of }\\var{ps}\\text{, each }(x,a)\\in\\var{claimed}\\allowbreak\\text{ has}",
+            "\\fn{look}(\\var{es},x)=\\evalx{a}{\\varphi}=\\evalx{a}{\\psi}"
+          ]
+        },
+        {
+          "from": 16,
+          "to": 20,
+          "lines": [
+            "\\fn{lookup}(\\var{ps},x)=b\\;\\land\\; \\fn{equal}(\\var{ks},b,\\fn{put}_g(a))=\\true\\quad\\allowbreak\\text{for each }(x,a)\\in\\var{claimed}",
+            "\\fn{look}(\\var{es},x)=\\evalx{b}{\\varphi}=\\evalx{\\fn{put}_g(a)}{\\varphi}=\\evalx{a}{\\psi}",
+            "\\fn{lookup}(\\var{ps},x)=\\none\\text{, }\\allowbreak\\text{but }\\allowbreak\\text{the }\\allowbreak\\text{check }\\allowbreak\\text{passed, }\\allowbreak\\text{a }\\allowbreak\\text{contradiction}"
+          ]
+        },
+        {
+          "from": 21,
+          "to": 23,
+          "lines": [
+            "\\fn{Valued}^{o}_{\\psi}(m.\\fn{old},\\var{es}),\\quad\\allowbreak \\fn{Valued}^{o}_{\\psi}(m.\\fn{new},\\var{es}'),\\quad\\allowbreak o,\\psi\\models m.\\fn{known}",
+            "(i,e,k)\\sim_{g.\\fn{to}}^{r,r'}(j,e',k')"
+          ]
+        },
+        {
+          "from": 24,
+          "to": 24,
+          "lines": [
+            "\\var{nodes}_{g.\\fn{to}}=\\none\\implies\\fn{fits}(\\var{nodes},\\allowbreak g,\\allowbreak i,\\allowbreak j,\\allowbreak\\ldots)=\\false",
+            "\\text{but }\\allowbreak\\text{the }\\allowbreak\\text{answer }\\allowbreak\\text{was }\\true\\text{, }\\allowbreak\\text{a }\\allowbreak\\text{contradiction}"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Same.binds_sound": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "o\\in\\type{Others},\\; \\var{decl}:\\Nat\\to\\opt{\\type{Decl}},\\; \\varphi:\\Nat\\to\\type{Val}",
+          "of": ["o", "decl", "φ"]
+        },
+        {
+          "part": "let",
+          "tex": "d\\in\\type{Decl},\\; \\var{act}\\in\\type{Act},\\; \\var{lib},\\var{fresh},n,b\\in\\Nat",
+          "of": ["d", "act", "lib", "fresh", "n", "b"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{es},\\var{rs}\\in\\listof{\\type{Ex}},\\; \\var{outs}\\in\\listof{\\type{Val}}",
+          "of": ["es", "rs", "outs"]
+        },
+        {
+          "part": "given",
+          "tex": "\\var{decl}(\\var{lib})=d,\\quad\\allowbreak \\fn{model}(\\var{lib})=\\var{act}",
+          "of": ["hd", "hact"]
+        },
+        {
+          "part": "given",
+          "tex": "\\forall x\\in\\var{es},\\;\\fn{top}(x)\\le\\var{fresh}",
+          "of": ["small"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{binds}(d,\\var{es},\\var{fresh},n)=\\var{rs}",
+          "of": ["h"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{May}(\\var{act},\\,\\evalx{\\var{es}}{\\varphi},\\,b,\\,\\var{outs})",
+          "of": ["may"]
+        },
+        {
+          "part": "given",
+          "tex": "\\len{\\var{outs}}=n",
+          "of": ["len"]
+        },
+        {
+          "part": "then",
+          "tex": "\\evalx{\\var{rs}}{\\varphi'}=\\var{outs},\\quad\\allowbreak\\text{where }\\varphi'=\\fn{extend}(\\varphi,\\var{fresh},\\var{outs})"
+        }
+      ],
+      "where": [
+        "evalSym",
+        "extend",
+        "binds",
+        "may",
+        "model",
+        "decl",
+        "top",
+        "val",
+        "atom",
+        "take",
+        "append",
+        "none"
+      ],
+      "steps": [
+        {
+          "from": 6,
+          "to": 8,
+          "lines": [
+            "\\forall\\var{xs}\\in\\listof{\\type{Ex}},\\;(\\forall x\\in\\var{xs},\\;x\\in\\var{es})\\implies \\evalx{\\var{xs}}{\\varphi'}=\\evalx{\\var{xs}}{\\varphi}",
+            "c<\\var{fresh}\\implies\\varphi'(c)=\\varphi(c)"
+          ]
+        },
+        {
+          "from": 9,
+          "to": 10,
+          "lines": [
+            "\\text{Some }\\allowbreak\\text{run }\\allowbreak\\text{of }\\var{act}\\allowbreak\\text{ on }\\evalx{\\var{es}}{\\varphi}\\allowbreak\\text{ takes }\\allowbreak\\text{branch }b\\allowbreak\\text{ and }\\allowbreak\\text{gives }\\var{outs}",
+            "d\\allowbreak\\text{ is }\\fn{sure},\\,\\fn{syscall},\\,\\fn{squash},\\,\\fn{withdraw},\\,\\fn{refund}\\allowbreak\\text{ or }\\fn{other}"
+          ]
+        },
+        {
+          "from": 11,
+          "to": 13,
+          "lines": [
+            "d\\allowbreak\\text{ is }\\fn{sure}\\implies\\fn{binds}(d,\\var{es},\\var{fresh},n)=\\none\\text{, }\\allowbreak\\text{but }\\allowbreak\\text{it }\\allowbreak\\text{gave }\\var{rs}\\text{, }\\allowbreak\\text{a }\\allowbreak\\text{contradiction}",
+            "d\\allowbreak\\text{ is }\\fn{syscall}\\allowbreak\\text{ or }\\fn{squash}\\implies\\var{rs}=[\\,\\fn{atom}(\\var{fresh}+j)\\mid j<n\\,]",
+            "\\varphi'(\\var{fresh}+j)=\\var{outs}_j\\quad\\allowbreak\\text{for each }j<n"
+          ]
+        },
+        {
+          "from": 14,
+          "to": 19,
+          "lines": [
+            "d=\\fn{withdraw}\\implies\\var{rs}=\\fn{take}_2(\\var{es})",
+            "\\evalx{\\var{rs}}{\\varphi'}=\\fn{take}_2\\bigl(\\evalx{\\var{es}}{\\varphi}\\bigr)=\\var{outs}"
+          ]
+        },
+        {
+          "from": 20,
+          "to": 25,
+          "lines": [
+            "d=\\fn{refund}\\implies\\var{rs}=\\var{es}",
+            "\\evalx{\\var{es}}{\\varphi'}=\\evalx{\\var{es}}{\\varphi}=\\var{outs}"
+          ]
+        },
+        {
+          "from": 26,
+          "to": 32,
+          "lines": [
+            "d=\\fn{other}(k)\\;\\land\\; k\\le\\len{\\var{es}}\\implies\\var{rs}=\\fn{take}_k(\\var{es})\\mathbin{+\\!\\!+}[\\,\\fn{atom}(\\var{fresh}+(k+j))\\mid j<n-k\\,]"
+          ]
+        },
+        {
+          "from": 33,
+          "to": 40,
+          "lines": [
+            "\\exists\\var{ys}\\in\\listof{\\type{Val}},\\;\\var{outs}=\\fn{take}_k\\bigl(\\evalx{\\var{es}}{\\varphi}\\bigr)\\mathbin{+\\!\\!+}\\var{ys}"
+          ]
+        },
+        {
+          "from": 41,
+          "to": 43,
+          "lines": [
+            "\\len{\\fn{take}_k(\\var{es})}=k",
+            "\\evalx{\\var{rs}}{\\varphi'}=\\evalx{\\fn{take}_k(\\var{es})}{\\varphi}\\mathbin{+\\!\\!+}[\\,\\varphi'(\\var{fresh}+(k+j))\\mid j<n-k\\,]",
+            "\\text{To show:}\\quad\\allowbreak\\forall i\\in\\Nat,\\;\\bigl(\\evalx{\\var{rs}}{\\varphi'}\\bigr)_i=\\var{outs}_i"
+          ]
+        },
+        {
+          "from": 44,
+          "to": 46,
+          "lines": [
+            "i<k\\implies\\bigl(\\evalx{\\var{rs}}{\\varphi'}\\bigr)_i=\\bigl(\\evalx{\\var{es}}{\\varphi}\\bigr)_i=\\var{outs}_i"
+          ]
+        },
+        {
+          "from": 47,
+          "to": 54,
+          "lines": [
+            "k\\le i\\;\\land\\; i<n\\implies\\bigl(\\evalx{\\var{rs}}{\\varphi'}\\bigr)_i=\\varphi'(\\var{fresh}+i)=\\var{outs}_i"
+          ]
+        },
+        {
+          "from": 55,
+          "to": 56,
+          "lines": [
+            "k\\le i\\;\\land\\; n\\le i\\implies\\bigl(\\evalx{\\var{rs}}{\\varphi'}\\bigr)_i=\\none=\\var{outs}_i",
+            "\\len{\\var{es}}<k\\implies\\fn{binds}(d,\\var{es},\\var{fresh},n)=\\none\\text{, }\\allowbreak\\text{but }\\allowbreak\\text{it }\\allowbreak\\text{gave }\\var{rs}\\text{, }\\allowbreak\\text{a }\\allowbreak\\text{contradiction}"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Same.steps": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "o\\in\\type{Others},\\; \\var{decl}:\\Nat\\to\\opt{\\type{Decl}},\\; p,q\\in\\type{Listing}",
+          "of": ["o", "decl", "p", "q"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{posts}\\in\\listof{(\\listof{\\type{Deal}})},\\; \\var{nodes}\\in\\listof{\\type{Node}},\\; \\var{decode}:\\listof{\\type{Val}}\\to\\type{Ending}",
+          "of": ["posts", "nodes", "decode"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{nodesOk}(\\var{decl},\\allowbreak p,\\allowbreak q,\\allowbreak\\var{posts},\\allowbreak\\var{nodes})=\\true",
+          "of": ["hn"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Shaped}_o(\\var{decl})",
+          "of": ["shaped"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{Steps}_{\\fn{model},\\,\\var{decode}}\\bigl(p,\\;q,\\;{\\sim},\\;\\allowbreak\\top,\\;\\fn{gives},\\;\\var{rank},\\;\\var{rank}'\\bigr)"
+        }
+      ],
+      "where": [
+        "steps",
+        "related",
+        "gives",
+        "rank",
+        "noGas",
+        "nodesOk",
+        "model",
+        "shaped",
+        "node",
+        "listing",
+        "decl",
+        "posts",
+        "ending",
+        "evalSym",
+        "equals",
+        "envGet",
+        "may",
+        "binds",
+        "extend",
+        "fresh",
+        "envAfter",
+        "params",
+        "holds",
+        "side",
+        "valued",
+        "move",
+        "goEx"
+      ],
+      "steps": [
+        {
+          "from": 6,
+          "to": 12,
+          "lines": [
+            "\\var{nodes}_c=n,\\quad\\allowbreak n.\\fn{src}=i,\\quad\\allowbreak n.\\fn{tgt}=j",
+            "\\text{The node }n\\allowbreak\\text{ proposes }\\allowbreak\\text{one }\\allowbreak\\text{of: }\\allowbreak\\text{the }\\allowbreak\\text{same }\\allowbreak\\text{operation, }\\allowbreak\\text{a }\\allowbreak\\text{call, }\\allowbreak\\text{a }\\allowbreak\\text{return, }\\allowbreak\\text{old }\\allowbreak\\text{alone, }\\allowbreak\\text{new }\\allowbreak\\text{alone}"
+          ]
+        },
+        {
+          "from": 13,
+          "to": 26,
+          "lines": [
+            "p.\\fn{rows}_i=\\fn{op}(\\var{lib},\\var{site},\\var{args},\\var{brs}),\\quad\\allowbreak q.\\fn{rows}_j=\\fn{op}(\\var{lib}',\\var{site}',\\var{args}',\\var{brs}')",
+            "\\text{With }\\var{xs},\\var{xs}'\\allowbreak\\text{ the }\\allowbreak\\text{expressions }\\allowbreak\\text{of }\\allowbreak\\text{the }\\allowbreak\\text{inputs:}\\quad\\allowbreak\\fn{equals}(n.\\fn{known},\\var{xs},\\var{xs}')=\\true",
+            "e[\\var{args}]=\\evalx{\\var{xs}}{\\varphi}=\\evalx{\\var{xs}'}{\\varphi}=e'[\\var{args}']"
+          ]
+        },
+        {
+          "from": 27,
+          "to": 32,
+          "lines": [
+            "\\var{lib}=\\var{lib}'\\quad\\allowbreak\\text{or}\\quad\\allowbreak\\var{decl}(\\var{lib})=\\var{decl}(\\var{lib}')=\\fn{withdraw}",
+            "\\fn{model}(\\var{lib}')=\\fn{model}(\\var{lib})\\text{, }\\allowbreak\\text{and }\\allowbreak\\text{on }\\allowbreak\\text{each }\\allowbreak\\text{side }\\allowbreak\\text{a }\\allowbreak\\text{withdrawal }\\allowbreak\\text{and }\\allowbreak\\text{a }\\allowbreak\\text{readable }\\allowbreak\\text{reply }\\allowbreak\\text{find }\\allowbreak\\text{their }\\allowbreak\\text{branch, }\\allowbreak\\text{by }\\allowbreak\\text{the }\\allowbreak\\text{check }\\allowbreak\\text{of }n\\allowbreak\\text{ and }\\fn{Shaped}_o(\\var{decl})",
+            "\\text{To show:}\\quad\\allowbreak\\text{the }\\allowbreak\\text{move }\\allowbreak\\text{is }\\allowbreak\\text{right }\\allowbreak\\text{for }\\allowbreak\\text{all }b,\\var{outs}\\allowbreak\\text{ with }\\fn{model}(\\var{lib})=\\var{act}\\;\\land\\; \\fn{May}(\\var{act},\\,\\evalx{\\var{xs}}{\\varphi},\\,b,\\,\\var{outs})"
+          ]
+        },
+        {
+          "from": 33,
+          "to": 45,
+          "lines": [
+            "b<\\len{\\var{brs}}\\implies\\var{brs}_b=(t,\\var{ys}),\\quad\\allowbreak\\var{brs}'_b=(t',\\var{ys}'),\\quad\\allowbreak\\len{\\var{ys}}=\\len{\\var{ys}'}",
+            "\\text{With }g\\allowbreak\\text{ the }\\allowbreak\\text{move }\\allowbreak\\text{that }n\\allowbreak\\text{ lists }\\allowbreak\\text{for }\\allowbreak\\text{branch }b\\text{:}\\quad\\allowbreak\\fn{gives}_{g.\\fn{to}}(\\var{vs},\\var{vs}')\\implies\\fn{gives}_c(\\var{vs},\\var{vs}')",
+            "\\fn{binds}(d,\\var{xs},\\fn{fresh}(n),\\len{\\var{ys}})=\\var{rs},\\quad\\allowbreak\\text{where }d=\\var{decl}(\\var{lib})"
+          ]
+        },
+        {
+          "from": 46,
+          "to": 53,
+          "lines": [
+            "\\text{When }\\len{\\var{outs}}=\\len{\\var{ys}}\\text{:}\\quad\\allowbreak \\evalx{\\var{rs}}{\\varphi'}=\\var{outs},\\quad\\allowbreak\\text{where }\\varphi'=\\fn{extend}(\\varphi,\\fn{fresh}(n),\\var{outs})",
+            "\\text{and then}\\quad\\allowbreak\\bigl(t,\\;\\after{e}{\\var{args}}{\\var{ys}}{\\var{outs}},\\;k\\bigr)\\sim_{g.\\fn{to}}^{r,r'}\\bigl(t',\\;\\after{e'}{\\var{args}'}{\\var{ys}'}{\\var{outs}},\\;k'\\bigr)",
+            "\\fn{binds}(d,\\var{xs},\\fn{fresh}(n),\\len{\\var{ys}})=\\none\\text{, }\\allowbreak\\text{but }\\allowbreak\\text{the }\\allowbreak\\text{check }\\allowbreak\\text{passed, }\\allowbreak\\text{a }\\allowbreak\\text{contradiction}"
+          ]
+        },
+        {
+          "from": 54,
+          "to": 58,
+          "lines": [
+            "\\len{\\var{brs}}\\le b\\implies\\var{brs}_b=\\none=\\var{brs}'_b",
+            "\\text{The }\\allowbreak\\text{lines }\\allowbreak\\text{do }\\allowbreak\\text{not }\\allowbreak\\text{fit }n\\text{, }\\allowbreak\\text{but }\\allowbreak\\text{its }\\allowbreak\\text{check }\\allowbreak\\text{passed, }\\allowbreak\\text{a }\\allowbreak\\text{contradiction}"
+          ]
+        },
+        {
+          "from": 59,
+          "to": 76,
+          "lines": [
+            "p.\\fn{rows}_i=\\fn{call}(\\var{entry},\\var{ps},\\var{args},\\var{xs}),\\quad\\allowbreak q.\\fn{rows}_j=\\fn{call}(\\var{entry}',\\var{ps}',\\var{args}',\\var{xs}')",
+            "\\text{With }\\var{as},\\var{as}'\\allowbreak\\text{ the }\\allowbreak\\text{expressions }\\allowbreak\\text{of }\\allowbreak\\text{the }\\allowbreak\\text{arguments:}\\quad\\allowbreak e[\\var{args}]=\\evalx{\\var{as}}{\\varphi},\\quad\\allowbreak e'[\\var{args}']=\\evalx{\\var{as}'}{\\varphi}",
+            "\\text{At }\\allowbreak\\text{the }\\allowbreak\\text{node }a\\allowbreak\\text{ of }\\allowbreak\\text{the }\\allowbreak\\text{call, }\\allowbreak\\text{for }\\allowbreak\\text{all }K,K'\\text{:}\\quad\\allowbreak\\bigl(\\var{entry},\\,[\\var{ps}\\mapsto \\evalx{\\var{as}}{\\varphi}],\\,K\\bigr)\\sim_{a}^{K,K'}\\bigl(\\var{entry}',\\,[\\var{ps}'\\mapsto \\evalx{\\var{as}'}{\\varphi}],\\,K'\\bigr)"
+          ]
+        },
+        {
+          "from": 77,
+          "to": 87,
+          "lines": [
+            "\\fn{gives}_a(\\var{outs},\\var{outs}')\\implies\\len{\\var{outs}}=\\len{\\var{xs}}\\;\\land\\; \\len{\\var{outs}'}=\\len{\\var{xs}'}",
+            "\\text{With }g\\allowbreak\\text{ the }\\allowbreak\\text{move }\\allowbreak\\text{that }n\\allowbreak\\text{ lists }\\allowbreak\\text{for }\\allowbreak\\text{this }\\allowbreak\\text{way }\\allowbreak\\text{to }\\allowbreak\\text{return:}",
+            "\\bigl(i+1,\\;\\after{e}{\\var{args}}{\\var{xs}}{\\var{outs}},\\;k\\bigr)\\sim_{g.\\fn{to}}^{r,r'}\\bigl(j+1,\\;\\after{e'}{\\var{args}'}{\\var{xs}'}{\\var{outs}'},\\;k'\\bigr)"
+          ]
+        },
+        {
+          "from": 88,
+          "to": 102,
+          "lines": [
+            "p.\\fn{rows}_i=\\fn{ret}(\\var{args}),\\quad\\allowbreak q.\\fn{rows}_j=\\fn{ret}(\\var{args}')",
+            "\\text{With }\\var{xs},\\var{xs}'\\allowbreak\\text{ the }\\allowbreak\\text{expressions }\\allowbreak\\text{returned:}\\quad\\allowbreak e[\\var{args}]=\\evalx{\\var{xs}}{\\varphi},\\quad\\allowbreak e'[\\var{args}']=\\evalx{\\var{xs}'}{\\varphi}",
+            "n.\\fn{held}=n.\\fn{held}'=[\\,],\\quad\\allowbreak k=r,\\quad\\allowbreak k'=r'"
+          ]
+        },
+        {
+          "from": 103,
+          "to": 114,
+          "lines": [
+            "\\text{For }\\allowbreak\\text{a }\\allowbreak\\text{way }d\\allowbreak\\text{ listed }\\allowbreak\\text{at }c\\text{, a move }g\\allowbreak\\text{ of }\\allowbreak\\text{names, }\\allowbreak\\text{and }\\psi(x)=\\evalx{\\fn{ex}_g(x)}{\\varphi}\\text{:}",
+            "\\evalx{\\var{xs}}{\\varphi}=\\evalx{d.\\fn{old}}{\\psi},\\quad\\allowbreak \\evalx{\\var{xs}'}{\\varphi}=\\evalx{d.\\fn{new}}{\\psi},\\quad\\allowbreak o,\\psi\\models d.\\fn{known}",
+            "\\fn{gives}_c\\bigl(\\evalx{\\var{xs}}{\\varphi},\\,\\evalx{\\var{xs}'}{\\varphi}\\bigr)"
+          ]
+        },
+        {
+          "from": 115,
+          "to": 127,
+          "lines": [
+            "\\text{The }\\allowbreak\\text{old }\\allowbreak\\text{program }\\allowbreak\\text{moves }\\allowbreak\\text{from }(i,e,k)\\allowbreak\\text{ to }(a.\\fn{to},e_2,k_2)\\text{, }\\allowbreak\\text{for }\\allowbreak\\text{an }\\allowbreak\\text{outcome }a\\allowbreak\\text{ that }\\allowbreak\\text{the }\\allowbreak\\text{checker }\\allowbreak\\text{listed}",
+            "\\fn{Side}(a.\\fn{held},e_2,k_2,r,\\var{es}_2),\\quad\\allowbreak\\fn{Valued}^{o}_{\\varphi}(a.\\fn{places},\\var{es}_2),\\quad\\allowbreak o,\\varphi\\models a.\\fn{known}"
+          ]
+        },
+        {
+          "from": 128,
+          "to": 136,
+          "lines": [
+            "\\text{With }g\\allowbreak\\text{ the }\\allowbreak\\text{move }\\allowbreak\\text{that }n\\allowbreak\\text{ lists }\\allowbreak\\text{for }a\\text{:}\\quad\\allowbreak\\var{rank}(g.\\fn{to})<\\var{rank}(c)",
+            "(a.\\fn{to},e_2,k_2)\\sim_{g.\\fn{to}}^{r,r'}(j,e',k')"
+          ]
+        },
+        {
+          "from": 137,
+          "to": 158,
+          "lines": [
+            "\\text{The }\\allowbreak\\text{new }\\allowbreak\\text{program }\\allowbreak\\text{moves }\\allowbreak\\text{from }(j,e',k')\\allowbreak\\text{ to }(a.\\fn{to},e_2,k_2)\\text{, }\\allowbreak\\text{for }\\allowbreak\\text{a }\\allowbreak\\text{listed }\\allowbreak\\text{outcome }a",
+            "\\text{With }g\\allowbreak\\text{ the }\\allowbreak\\text{move }\\allowbreak\\text{that }n\\allowbreak\\text{ lists }\\allowbreak\\text{for }a\\text{:}\\quad\\allowbreak\\var{rank}'(g.\\fn{to})<\\var{rank}'(c)",
+            "(i,e,k)\\sim_{g.\\fn{to}}^{r,r'}(a.\\fn{to},e_2,k_2)"
+          ]
+        }
+      ]
+    },
+    "hc/HairyCairoSpec.Same.accepted": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "o\\in\\type{Others},\\; \\var{decl}:\\Nat\\to\\opt{\\type{Decl}},\\; p,q\\in\\type{Listing}",
+          "of": ["o", "decl", "p", "q"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{posts}\\in\\listof{(\\listof{\\type{Deal}})},\\; \\var{nodes}\\in\\listof{\\type{Node}},\\; \\var{decode}:\\listof{\\type{Val}}\\to\\type{Ending}",
+          "of": ["posts", "nodes", "decode"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{first}\\in\\Nat,\\; f,f'\\in\\Nat\\times\\listof{\\Nat}",
+          "of": ["first", "f", "f'"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{accepts}(\\var{decl},\\allowbreak p,\\allowbreak q,\\allowbreak\\var{posts},\\allowbreak\\var{nodes},\\allowbreak\\var{first},\\allowbreak f,\\allowbreak f')=\\true",
+          "of": ["h"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{Shaped}_o(\\var{decl})",
+          "of": ["shaped"]
+        },
+        {
+          "part": "then",
+          "tex": "\\langle\\fn{model},p,f\\rangle\\approx_{\\var{decode}}\\langle\\fn{model},q,f'\\rangle"
+        }
+      ],
+      "where": [
+        "alike",
+        "accepts",
+        "entry",
+        "model",
+        "shaped",
+        "ending",
+        "node",
+        "listing",
+        "decl",
+        "posts",
+        "steps",
+        "related",
+        "gives",
+        "rank",
+        "noGas",
+        "nodesOk",
+        "deals",
+        "evalSym",
+        "atom",
+        "params"
+      ],
+      "steps": [
+        {
+          "from": 7,
+          "to": 8,
+          "lines": [
+            "\\text{With }f=(s,\\var{ps})\\allowbreak\\text{ and }f'=(s',\\var{ps}')\\text{:}\\quad\\allowbreak\\len{\\var{ps}}=\\len{\\var{ps}'}\\text{, }\\allowbreak\\text{and }\\allowbreak\\text{neither }\\allowbreak\\text{list }\\allowbreak\\text{has }\\allowbreak\\text{an }\\allowbreak\\text{item }\\allowbreak\\text{twice}",
+            "\\text{The node }\\var{first}\\allowbreak\\text{ fits }\\allowbreak\\text{the }\\allowbreak\\text{two }\\allowbreak\\text{starts,}\\quad\\allowbreak\\fn{nodesOk}(\\var{decl},\\allowbreak p,\\allowbreak q,\\allowbreak\\var{posts},\\allowbreak\\var{nodes})=\\true",
+            "\\forall d\\in\\fn{deals}(\\var{first}),\\;d.\\fn{old}=d.\\fn{new}"
+          ]
+        },
+        {
+          "from": 9,
+          "to": 9,
+          "lines": [
+            "\\fn{Steps}_{\\fn{model},\\,\\var{decode}}\\bigl(p,\\;q,\\;{\\sim},\\;\\allowbreak\\top,\\;\\fn{gives},\\;\\var{rank},\\;\\var{rank}'\\bigr)",
+            "\\text{To show:}\\quad\\allowbreak\\fn{gives}_{\\var{first}}(x,y)\\implies x=y",
+            "\\text{To show:}\\quad\\allowbreak\\len{\\var{args}}=\\len{\\var{ps}}\\implies\\bigl(s,\\,[\\var{ps}\\mapsto\\var{args}],\\,[\\,]\\bigr)\\sim_{\\var{first}}^{[\\,],[\\,]}\\bigl(s',\\,[\\var{ps}'\\mapsto\\var{args}],\\,[\\,]\\bigr)"
+          ]
+        },
+        {
+          "from": 10,
+          "to": 13,
+          "lines": [
+            "\\fn{gives}_{\\var{first}}(x,y)\\implies x=\\evalx{d.\\fn{old}}{\\varphi},\\quad\\allowbreak y=\\evalx{d.\\fn{new}}{\\varphi}\\quad\\allowbreak\\text{for some }\\varphi\\allowbreak\\text{ and }d\\in\\fn{deals}(\\var{first})",
+            "d.\\fn{old}=d.\\fn{new},\\quad\\allowbreak\\text{so }x=y"
+          ]
+        },
+        {
+          "from": 14,
+          "to": 16,
+          "lines": [
+            "\\text{With }\\varphi(c)=\\var{args}_c\\allowbreak\\text{ for }\\allowbreak\\text{each }c<\\len{\\var{ps}}\\text{:}\\quad\\allowbreak \\evalx{[\\,\\fn{atom}(c)\\mid c<\\len{\\var{ps}}\\,]}{\\varphi}=\\var{args}",
+            "\\bigl(s,\\,[\\var{ps}\\mapsto\\var{args}],\\,[\\,]\\bigr)\\sim_{\\var{first}}^{[\\,],[\\,]}\\bigl(s',\\,[\\var{ps}'\\mapsto\\var{args}],\\,[\\,]\\bigr)"
+          ]
+        }
+      ]
+    },
+    "vm/CairoVM.Hints.supply_frame": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "s,t\\in\\type{MachineState}(\\type{Store})",
+          "of": ["s", "t"]
+        },
+        {
+          "part": "let",
+          "tex": "w\\in\\type{Proposal}",
+          "of": ["w"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{addr}\\in\\type{Address}",
+          "of": ["addr"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{supply}(s,w)=\\ok{t}",
+          "of": ["h"]
+        },
+        {
+          "part": "given",
+          "tex": "\\forall(a,v)\\in w,\\;a\\ne\\var{addr}",
+          "of": ["untouched"]
+        },
+        {
+          "part": "then",
+          "tex": "t.\\fn{memory}[\\var{addr}]=s.\\fn{memory}[\\var{addr}]"
+        }
+      ],
+      "where": ["supply", "proposal", "read", "stateMemory", "ok"]
+    },
+    "vm/CairoVM.Hints.supply_complete": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "s\\in\\type{MachineState}(\\type{Store})",
+          "of": ["s"]
+        },
+        {
+          "part": "let",
+          "tex": "w\\in\\type{Proposal}",
+          "of": ["w"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{model}\\in\\type{MemoryView}",
+          "of": ["model"]
+        },
+        {
+          "part": "given",
+          "tex": "s.\\fn{memory}\\sqsubseteq\\var{model}",
+          "of": ["extendsInput"]
+        },
+        {
+          "part": "given",
+          "tex": "\\forall(a,v)\\in w,\\;\\fn{Valid64}(a)\\;\\land\\; \\fn{Valid64}(v)\\;\\land\\; \\var{model}[a]=v",
+          "of": ["consistent"]
+        },
+        {
+          "part": "then",
+          "tex": "\\exists t\\in\\type{MachineState}(\\type{Store}),\\;\\fn{supply}(s,w)=\\ok{t}\\;\\land\\; t.\\fn{memory}\\sqsubseteq\\var{model}"
+        }
+      ],
+      "where": [
+        "supply",
+        "proposal",
+        "extends",
+        "valid64",
+        "stateMemory",
+        "read",
+        "ok",
+        "memoryView"
+      ]
+    },
+    "vm/CairoVM.Builtin.Output.validate_iff": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "a\\in\\type{Allocation}",
+          "of": ["a"]
+        },
+        {
+          "part": "let",
+          "tex": "s\\in\\type{Store}",
+          "of": ["s"]
+        },
+        {
+          "part": "then",
+          "tex": "\\fn{validate}_{\\fn{binding}(a)}(s)=\\true\\iff\\fn{Fits}_{\\fn{binding}(a)}\\;\\land\\; \\fn{ExactExtent}_{\\fn{binding}(a)}(s)\\;\\land\\; \\fn{StopMatches}_{\\fn{binding}(a)}(s)\\;\\land\\; a.\\fn{capacity}=a.\\fn{usedCells}"
+        }
+      ],
+      "where": [
+        "outputBinding",
+        "outputValidate",
+        "builtinFits",
+        "exactExtent",
+        "stopMatches",
+        "capacity"
+      ]
+    },
+    "vm/CairoVM.Builtin.Output.accepted_stop_cell": {
+      "statement": [
+        {
+          "part": "let",
+          "tex": "a\\in\\type{Allocation},\\; s\\in\\type{Store}",
+          "of": ["a", "s"]
+        },
+        {
+          "part": "let",
+          "tex": "\\var{slot}\\in\\type{Address}",
+          "of": ["slot"]
+        },
+        {
+          "part": "given",
+          "tex": "\\fn{validate}_{\\fn{binding}(a)}(s)=\\true",
+          "of": ["accepted"]
+        },
+        {
+          "part": "given",
+          "tex": "a.\\fn{stopCell}=\\var{slot}",
+          "of": ["included"]
+        },
+        {
+          "part": "then",
+          "tex": "s[\\var{slot}]=\\fn{relocatable}\\bigl(a.\\fn{addr}(a.\\fn{usedCells})\\bigr)"
+        }
+      ],
+      "where": ["stopCell", "afterUsed", "outputBinding", "outputValidate", "read"]
+    }
+  }
+}

@@ -435,6 +435,7 @@ function ClaimStation({
             <ClaimReading
               id={id}
               reading={text}
+              next={placeIn(course, id).after}
               labelOf={labelOf}
               saysOf={(other) => readings[other]?.guide.says}
               isOnMap={(other) => stationOf(map, other) !== null}

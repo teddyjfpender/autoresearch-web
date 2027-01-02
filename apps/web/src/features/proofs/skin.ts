@@ -84,6 +84,16 @@ kbd,
 .diagram .smallLabel {
   font-family: var(--ar-font-mono);
 }
+/* Lean has the colours it has under "Read". */
+pre, pre code { font-family: var(--lean-font); }
+pre [data-kind="keyword"] { color: var(--lean-keyword); font-weight: 650; }
+pre [data-kind="tactic"] { color: var(--lean-tactic); }
+pre [data-kind="type"] { color: var(--lean-type); }
+pre [data-kind="def"] { color: var(--lean-def); font-weight: 650; }
+pre [data-kind="ctor"] { color: var(--lean-ctor); }
+pre [data-kind="number"] { color: var(--lean-number); }
+pre :is([data-kind="bound"], [data-kind="sign"]) { color: var(--lean-ink); }
+pre [data-kind="comment"] { color: var(--lean-comment); }
 .label {
   font-size: 15.6px;
 }

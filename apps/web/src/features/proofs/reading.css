@@ -266,12 +266,80 @@
   font-size: 14px;
 }
 
+/* ── The maths ── */
+.formula {
+  /* Keeps the words for a screen reader inside, so that they never widen the page. */
+  position: relative;
+  padding-block: 1px 3px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+}
+.formula .katex {
+  font-size: 1.08em;
+}
+/* The second step down in size would be half of the text, too small for the names and marks we put there. */
+.formula .katex .katex-html .reset-size3.size1 {
+  font-size: 0.86em;
+}
+/* Until the formulas come, their place is kept. */
+.maths dd,
+.step-maths {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0;
+  min-height: calc(var(--lines) * 1.65rem);
+}
+.stack .reading .maths {
+  margin: 0.35rem 0 0.5rem;
+}
+.reading .maths > div {
+  grid-template-columns: 3.6rem minmax(0, 1fr);
+}
+.step-maths {
+  margin-block: 0.15rem 0.35rem;
+  font-size: 15px;
+}
+.signs {
+  margin-block: 0.35rem 0.6rem;
+  font-size: 14px;
+}
+.signs summary {
+  width: fit-content;
+  color: var(--ar-fg-muted);
+  cursor: pointer;
+}
+.signs summary:hover {
+  color: var(--ar-fg);
+}
+.signs dl {
+  gap: 0;
+  min-height: calc(var(--lines) * 1.9rem);
+  margin-top: 0.25rem;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.reading .signs dl > div {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.1rem 1.25rem;
+  align-items: start;
+  padding-block: 0.3rem;
+  border-top: 1px solid var(--ar-line);
+}
+.reading .signs dt {
+  color: var(--ar-fg);
+}
+.name-card .formula {
+  margin-block: 0.2rem 0.4rem;
+  font-size: 14px;
+}
+
 /* ── Lean ── */
 .lean {
   margin: 0.25rem 0;
   overflow-x: auto;
   color: var(--ar-fg);
-  font: 12.5px/1.65 var(--ar-font-mono);
+  font: 12.5px/1.65 var(--lean-font);
   font-variant-ligatures: none;
   tab-size: 2;
 }
@@ -290,13 +358,58 @@
   color: var(--ar-fg-faint);
   text-align: right;
 }
-.lean i {
-  color: var(--ar-fg-muted);
-  font-style: normal;
+/* Each kind of word in the hue of a line of the site, toned down to read on its paper. */
+.reading,
+.claim-view {
+  /* The site's own list goes on to a font of uneven width, which breaks the columns at each φ and ↔. */
+  --lean-font: "Geist Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --lean-keyword: #003688;
+  --lean-tactic: #614a99;
+  --lean-type: #006322;
+  --lean-def: #9b0056;
+  --lean-ctor: #005c63;
+  --lean-number: #854200;
+  --lean-ink: #3d3b36;
+  --lean-comment: #56544e;
 }
-.lean b,
-.lean [data-kind="word"] {
+[data-theme="dark"] :is(.reading, .claim-view) {
+  --lean-keyword: #6fa3fa;
+  --lean-tactic: #c3a6ec;
+  --lean-type: #7cc77c;
+  --lean-def: #ee82b8;
+  --lean-ctor: #45c0cf;
+  --lean-number: #eda35c;
+  --lean-ink: #d3cfc6;
+  --lean-comment: #a5a29a;
+}
+.lean .lean-line [data-kind="keyword"] {
+  color: var(--lean-keyword);
   font-weight: 650;
+}
+.lean .lean-line [data-kind="tactic"] {
+  color: var(--lean-tactic);
+}
+.lean .lean-line [data-kind="type"] {
+  color: var(--lean-type);
+}
+.lean .lean-line [data-kind="def"] {
+  color: var(--lean-def);
+  font-weight: 650;
+}
+.lean .lean-line [data-kind="ctor"] {
+  color: var(--lean-ctor);
+}
+.lean .lean-line [data-kind="number"] {
+  color: var(--lean-number);
+}
+.lean .lean-line :is([data-kind="bound"], [data-kind="sign"]) {
+  color: var(--lean-ink);
+}
+.lean .lean-line [data-kind="comment"] {
+  color: var(--lean-comment);
+}
+.lean code {
+  font: inherit;
 }
 .lean button {
   font: inherit;
@@ -691,6 +804,9 @@
   }
 }
 @media (max-width: 740px) {
+  .reading .signs dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .guide,
   .reading,
   .claim-tabs,

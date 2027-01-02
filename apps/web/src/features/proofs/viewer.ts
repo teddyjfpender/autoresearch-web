@@ -2,6 +2,7 @@ import type { Atlas, Declaration } from "@/vendor/proof-atlas/index"
 import type { mount as Mount } from "@/vendor/proof-atlas/view"
 
 import { claimsOf, fragmentOf, readPlace, type Claim } from "./claim"
+import { readLean } from "./lean"
 import { inPlainWords, shortNames } from "./plain"
 import { SKIN } from "./skin"
 
@@ -80,6 +81,27 @@ function groupAccordions(app: Element) {
     if (set.filter((other) => other.open).length > 1) continue
     const name = set.find((other) => other.name !== "")?.name ?? `set-${String((groups += 1))}`
     for (const other of set) other.name = name
+  }
+}
+
+/** Gives the Lean in the viewer's own boxes the colours that it has under “Read”. */
+function colourLean(app: Element) {
+  for (const pre of app.querySelectorAll<HTMLElement>("pre:not([data-lean])")) {
+    pre.dataset["lean"] = ""
+    const text = pre.textContent
+    // Some of them only list names.
+    if (!/[:→∀=]/.test(text)) continue
+    const pieces = readLean(text, []).flatMap((line, row) => [
+      ...(row === 0 ? [] : ["\n"]),
+      ...line.map(({ kind, text: piece }) => {
+        if (kind === undefined) return piece
+        const span = document.createElement("span")
+        span.dataset["kind"] = kind
+        span.textContent = piece
+        return span
+      }),
+    ])
+    pre.replaceChildren(...pieces)
   }
 }
 
@@ -234,6 +256,7 @@ function createViewer() {
         host.toggleAttribute("data-tour", tour !== null)
         groupAccordions(app)
         inPlainWords(app)
+        colourLean(app)
         if (!isDrawn) return
         shortNames(app)
         showAll()

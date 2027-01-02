@@ -283,7 +283,11 @@ the help dialog, then run `node scripts/pack-proofs.mjs <file>` and `node --test
 
 A claim opens to its proof. `public/proofs/names.json`, made by the same script, holds the names that
 a proof links to. The order of the claims, their plain words and the notes beside each proof are in
-`src/data/content/proof-course.json`, `proof-guide.json` and `proof-notes.json`.
+`src/data/content/proof-course.json`, `proof-guide.json` and `proof-notes.json`. Each claim, and each
+step of a public proof, also has its formula in `proof-maths.json`, in LaTeX with the macros at the top
+of that file. KaTeX draws them when the site is built, into one file for each claim, so the browser gets
+no maths library. A claim whose proof is private has the formula of its statement and no steps, and the
+test keeps it so.
 
 The Cairo VM repository is private, so its source and notes stay out of the site. When it is public,
 run `node scripts/pack-proofs.mjs <file> --with-source vm --notes <its notes>`. To check that no

@@ -6,6 +6,8 @@ import { runInNewContext } from "node:vm"
 import { gunzipSync } from "node:zlib"
 
 import { codeChange, describeGas, share } from "../apps/web/src/features/live/runs-data.ts"
+import { meaningOf, readLean } from "../apps/web/src/features/proofs/lean.ts"
+import { drawTex, sayTex } from "../apps/web/src/features/proofs/tex.ts"
 import { themeInitScript } from "../packages/ui/src/lib/theme.ts"
 import { clobRuns, ethereumRuns, mathRuns } from "./import-starknet-runs.mjs"
 import { samplesOf, stationRuns } from "./vm-runs.mjs"
@@ -410,6 +412,177 @@ test("Source is there for the public projects, and for no other", withProofs, ()
       assert.ok(source.split("\n")[line - start]?.slice(from, to).length === to - from, id)
     }
   }
+})
+/** The steps of a note that only go over lines of the statement, which has its own formulas. */
+const isOfStatement = ({ text }) => /^(?:The statement|What we (?:are given|must show))/.test(text)
+const linesOf = ({ statement, steps = [] }) => [
+  ...statement.map(({ tex }) => tex),
+  ...steps.flatMap(({ lines }) => lines),
+]
+test("Every claim has its statement in maths, with nothing in it left out", withProofs, () => {
+  const { claims, nodes } = readProofs()
+  const maths = content("proof-maths")
+  assert.equal(claims.length, 48)
+  assert.deepEqual(Object.keys(maths.claims).toSorted(), claims.toSorted())
+  const order = ["let", "given", "then"]
+  for (const [id, { statement, where }] of Object.entries(maths.claims)) {
+    const parts = statement.map(({ part }) => order.indexOf(part))
+    assert.ok(parts.includes(2) && !parts.includes(-1), id)
+    assert.deepEqual(
+      parts,
+      parts.toSorted((a, b) => a - b),
+      id,
+    )
+    // Each value and each condition of the Lean is in one formula, and no formula adds another.
+    const covered = statement.flatMap(({ part, of = [] }) => of.map((label) => [label, part]))
+    const binders = (nodes.get(id).binders ?? []).map(({ label, hypothesis }) => [
+      label,
+      hypothesis ? "given" : "let",
+    ])
+    assert.deepEqual(covered.toSorted(), binders.toSorted(), id)
+    assert.ok(where.length > 0 && new Set(where).size === where.length, id)
+  }
+  const names = read("proofs/names.json")
+  const used = new Set(Object.values(maths.claims).flatMap(({ where }) => where))
+  assert.deepEqual(Object.keys(maths.definitions).toSorted(), [...used].toSorted())
+  for (const [key, { text, names: about }] of Object.entries(maths.definitions)) {
+    assert.ok(text.length > 0 && text.length <= 230, key)
+    for (const id of about) assert.ok(Object.hasOwn(names, id), id)
+  }
+})
+test(
+  "Each step of a public proof has its line of maths, and no private proof has one",
+  withProofs,
+  () => {
+    const { atlas } = readProofs()
+    const open = openProjects(atlas)
+    const notes = content("proof-notes")
+    for (const [id, { steps }] of Object.entries(content("proof-maths").claims)) {
+      if (!open.has(projectOf(id))) {
+        assert.equal(steps, undefined, `${id} is private, so how it is proved stays out`)
+        continue
+      }
+      assert.ok(steps !== undefined, `${id} is public now, so its steps need their formulas`)
+      // A condition of a list is assumed and has no proof, so its note goes over the statement only.
+      const wanted = id.endsWith("Gas.Sound.credit")
+        ? []
+        : notes[id].steps.filter((step) => !isOfStatement(step))
+      const places = (list) => list.map(({ from, to }) => `${from} to ${to}`)
+      assert.deepEqual(places(steps), places(wanted), id)
+      for (const { from, lines } of steps)
+        assert.ok(lines.length > 0 && lines.length <= 3, `${id}, line ${from}`)
+    }
+  },
+)
+test("The maths of a private claim uses only names that are public", withProofs, () => {
+  const { atlas, claims, nodes } = readProofs()
+  const open = openProjects(atlas)
+  const names = read("proofs/names.json")
+  const maths = content("proof-maths")
+  const secret = claims.filter((id) => !open.has(projectOf(id)))
+  const words = (from) => new Set(JSON.stringify(from).match(/[\p{L}\p{N}_']+/gu))
+  const known = words([names, claims.map((id) => [nodes.get(id).binders, nodes.get(id).claim])])
+  assert.ok(open.has("vm") || secret.length === 30)
+  for (const id of secret) {
+    const claim = maths.claims[id]
+    assert.deepEqual(Object.keys(claim).toSorted(), ["statement", "where"], id)
+    const { binders = [], claim: says, signature, type } = nodes.get(id)
+    const own = words([binders, says, signature, type, type.map((use) => names[use])])
+    const signs = claim.where.map((key) => maths.definitions[key])
+    const all = [
+      ...linesOf(claim).map((tex) => [tex, own]),
+      // A sign can serve several claims, so its names can be those of any public statement.
+      ...signs.map((sign) => [sign.tex, known]),
+    ]
+    for (const [tex, allowed] of all) {
+      for (const [, name] of tex.matchAll(/\\(?:fn|type|var)\{([^}]*)\}/g))
+        assert.ok(allowed.has(name), `${id}: ${name}`)
+      assert.doesNotMatch(tex, /\\text\{(?:To show|Assume|With|but )/, id)
+    }
+    for (const { text, names: about } of signs) {
+      // Words only: no Lean, and nothing on how a claim is proved.
+      assert.doesNotMatch(text, /:=|=>|⟨|\b(?:proof|proved|lemma|theorem|induction)\b/i, id)
+      for (const use of about) assert.ok(type.includes(use) || Object.hasOwn(names, use), use)
+    }
+  }
+})
+test("Each formula can be drawn, and said in words", withProofs, () => {
+  const { macros, definitions, claims } = content("proof-maths")
+  const all = [
+    ...Object.entries(definitions).map(([key, { tex }]) => [key, tex]),
+    ...Object.entries(claims).flatMap(([id, claim]) => linesOf(claim).map((tex) => [id, tex])),
+  ]
+  assert.ok(all.length > 500)
+  for (const [id, tex] of all) {
+    const html = drawTex(tex, macros)
+    assert.ok(html.includes('aria-hidden="true"') && !html.includes("katex-error"), id)
+    const words = sayTex(tex)
+    assert.ok(words.length > 0, id)
+    assert.doesNotMatch(words, /[\\{}_^$&]|undefined|\s,|\s\s/, `${id}: ${words}`)
+  }
+  // The page tells the formulas of one place apart by their words.
+  for (const [id, { statement, where, steps = [] }] of Object.entries(claims))
+    for (const set of [
+      statement.map(({ tex }) => tex),
+      where.map((key) => definitions[key].tex),
+      ...steps.map(({ lines }) => lines),
+    ])
+      assert.equal(new Set(set.map(sayTex)).size, set.length, id)
+  assert.throws(() => drawTex("\\nope", macros))
+  assert.throws(() => sayTex("\\nope"))
+  assert.equal(sayTex("\\fn{Sum}_m(a,b,r)"), "Sum sub m of a, b, r")
+  assert.equal(
+    sayTex("a+b<2^{64}\\implies x\\ne\\none"),
+    "a plus b is less than 2 to the power 64, implies x is not equal to no value",
+  )
+})
+test("Lean is cut into coloured pieces, and none of it is lost", withProofs, () => {
+  const { nodes } = readProofs()
+  const names = read("proofs/names.json")
+  const all = [...nodes.values(), ...Object.values(names)]
+    .flatMap(({ source, signature, claim }) => [source, signature, claim])
+    .filter((text) => text !== undefined)
+  for (const text of new Set(all)) {
+    const lines = readLean(text, [])
+    assert.equal(lines.map((line) => line.map((token) => token.text).join("")).join("\n"), text)
+    for (const line of lines)
+      for (const { word } of line) assert.ok(word === undefined || meaningOf(word) !== undefined)
+  }
+  /** The kind of a piece of a source, by its text. The first one counts. */
+  const kinds = (source, ...texts) => {
+    const tokens = readLean(source, []).flat()
+    return texts.map((text) => tokens.find((token) => token.text === text)?.kind)
+  }
+  const cases = [
+    [
+      "theorem add (n : Nat) : n < 2 := by",
+      ["theorem", "add", "n", "Nat", "2", ":="],
+      "keyword def bound type number sign",
+    ],
+    ["  simp only [foo] at h", ["simp", "only", "at", "foo"], "tactic tactic tactic "],
+    ["  exact ⟨h.1, h.only⟩", ["exact", "1", "only"], "tactic  "],
+    ["∀ i V, L.dom i → R i V", ["∀", "i", "V", "L", "R", "dom"], "sign bound bound bound bound "],
+    ["  | ret hp hv => exact .ret hp", ["hp"], "bound"],
+    [
+      "  cases d with\n  | sure k => rfl\n  | other => omega",
+      ["sure", "other", "k", "rfl", "omega"],
+      "ctor ctor bound ctor tactic",
+    ],
+    ["  = some (.invoke x brs)", ["some", "invoke", "brs"], "ctor ctor "],
+    ["inductive Op where\n  | add (x : Nat)", ["Op", "add", "x"], "def ctor bound"],
+    ["  | a :: as => b", ["a", "as"], "bound bound"],
+    ["-- by omega", ["-- by omega"], "comment"],
+    ['if n == "by 2" then xs.map (·.val)', ['"by 2"', "then", "·", "val"], "number keyword sign "],
+    [
+      "  have ok := h\n  simp only [Node.ok] at ok\n  cases h with\n  | _ => exact Except.ok x",
+      ["ok", "Node.ok", "_", "Except.ok"],
+      "bound   ctor",
+    ],
+    ["  obtain ⟨na, ok, keep⟩ := h\n  exact ok", ["ok"], "bound"],
+    ["  have left : Felt := this", ["have", "Felt", "this"], "tactic type bound"],
+  ]
+  for (const [source, texts, expected] of cases)
+    assert.equal(kinds(source, ...texts).join(" "), expected, source)
 })
 // Run with PROOF_EXPORT=<joint.source.atlas.json> to look for private proofs in every file of the site.
 const exported = process.env.PROOF_EXPORT

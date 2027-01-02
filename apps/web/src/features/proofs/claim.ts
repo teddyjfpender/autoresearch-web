@@ -182,3 +182,6 @@ export function claimPrompt(id: string, claim: Claim) {
     },
   )
 }
+
+/** What the file with the formulas of a claim is called. An id has one slash in it. */
+export const fileName = (id: string) => id.replace("/", "~")
