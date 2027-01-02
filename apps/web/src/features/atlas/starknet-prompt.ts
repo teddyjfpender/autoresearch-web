@@ -10,8 +10,9 @@ import {
   statusOf,
   valueAt,
 } from "@/features/live/runs-data"
+import { changeOf, inUnit, rangeOf } from "@/features/live/gauge-data"
 import { headline } from "@/features/live/race-data"
-import type { Race, Spread, StationProgress } from "@/lib/stack-manifest"
+import type { Gauge, Race, Spread, StationProgress } from "@/lib/stack-manifest"
 import { station, waysIn } from "@/lib/station"
 
 /** Every run on one class of hardware, with its interval and its paired change. */
@@ -104,10 +105,39 @@ function headlineText(race: Race) {
   return now === null ? "" : `${now.of} ${now.value} ${now.means}`.trim()
 }
 
+/** One measurement of the node, run by run. */
+function gaugeText(gauge: Gauge) {
+  const { by, label, title, better, on, note, names, runs } = gauge
+  return [
+    `### ${by}, ${label.toLowerCase()}: ${title}`,
+    `${better === "higher" ? "Higher" : "Lower"} is better. ${on}. ${note}`,
+    list(
+      runs.map((run) =>
+        [
+          `${run.name}, ${run.at} UTC: ${inUnit(gauge, run.value[0])}`,
+          rangeOf(run.value) === "" ? "" : ` (${rangeOf(run.value)})`,
+          run.beside === undefined ? "" : `, ${names?.[1] ?? ""} ${inUnit(gauge, run.beside[0])}`,
+          `. ${[changeOf(run), run.state].filter(Boolean).join(", ")}. ${run.words}`,
+        ].join(""),
+      ),
+    ),
+  ].join("\n")
+}
+
 /** Everything an agent needs to start on a station, in one message. */
 export function starknetPrompt(id: string, progress: StationProgress | undefined) {
   const { name, role, input, output, metric, task, repo, implementations, finish } = station(id)
-  const { rounds = [], history, note = "", label, runs, races = [], samples } = progress ?? {}
+  const {
+    rounds = [],
+    history,
+    note = "",
+    label,
+    runs,
+    races = [],
+    samples,
+    gauges = [],
+    checks = [],
+  } = progress ?? {}
   const all = progress === undefined || label === undefined ? [] : seriesOf(progress)
   const gas = history?.each !== undefined
   const proof = finish.length > 0
@@ -122,34 +152,44 @@ export function starknetPrompt(id: string, progress: StationProgress | undefined
       "Finished means": proof ? list(finish) : "",
       "First experiment": task,
       "Next target":
-        races.length > 0
-          ? "Improve one workload in time or memory, without changing any result. Time the baseline beside it in the same session, and report every workload, also those that got worse. A change counts where the 95% interval of its ratio leaves out 1. Where a public baseline is missing, recording it is the best first step."
-          : all.length === 0
-            ? proof && history !== undefined
-              ? `Fewer than ${String(history.points.at(-1)?.[1])} ${history.unit}, with the same gate and programs. The goal is 0.`
-              : ""
-            : gas
-              ? `Lower the mean without changing any result.\n${targets(all)}\nGas is exact, so one run is enough. Compare ${history.each} by ${history.each}, and list every one that got dearer.${history.tools === undefined ? "" : " Measure the code before and after your change on the same tools. A move to other tools is never a change to the library."}`
-              : `Beat the best on the same hardware. All 15 blocks must give a root that the independent verifier accepts.\n${targets(all)}\nThe same 15 blocks are in every run, so compare block by block, by block number. The 95% interval of that paired change must leave out zero.`,
+        gauges.length > 0
+          ? "Include more transfers or app calls each second, without losing on delay, memory, storage, recovery or a check. Report every one of them, also those that got worse. Keep three rates apart: sent, accepted and included. Only included counts. Run the code before and after your change in turns on the same machine, at least four times each."
+          : races.length > 0
+            ? "Improve one workload in time or memory, without changing any result. Time the baseline beside it in the same session, and report every workload, also those that got worse. A change counts where the 95% interval of its ratio leaves out 1. Where a public baseline is missing, recording it is the best first step."
+            : all.length === 0
+              ? proof && history !== undefined
+                ? `Fewer than ${String(history.points.at(-1)?.[1])} ${history.unit}, with the same gate and programs. The goal is 0.`
+                : ""
+              : gas
+                ? `Lower the mean without changing any result.\n${targets(all)}\nGas is exact, so one run is enough. Compare ${history.each} by ${history.each}, and list every one that got dearer.${history.tools === undefined ? "" : " Measure the code before and after your change on the same tools. A move to other tools is never a change to the library."}`
+                : `Beat the best on the same hardware. All 15 blocks must give a root that the independent verifier accepts.\n${targets(all)}\nThe same 15 blocks are in every run, so compare block by block, by block number. The 95% interval of that paired change must leave out zero.`,
       "Runs so far":
-        races.length > 0
-          ? `Each value is a median, then the middle half of its samples, or the smallest and largest where there are fewer than six. The ratio is the other side divided by ours, so above 1 ours needs less. Each series says what the interval of its ratios is. Compare only inside one series: machines and builds differ between them.\n\n${races.map(raceText).join("\n\n")}`
-          : history === undefined
-            ? `Nothing yet. Your first job is a baseline. ${note}`.trim()
-            : gas
-              ? `In ${history.unit}. ${note}\n\n${all.map(runsOn).join("\n\n")}`
-              : all.length > 0
-                ? `${history.title}, in ${history.unit}, then the ${history.spread?.label ?? ""}. That interval is about small and large blocks, not run-to-run noise.\n\n${all.map(runsOn).join("\n\n")}`
-                : `${history.title}, in ${history.unit}, by time (UTC):\n${list(
-                    rounds.map(
-                      (round, index) =>
-                        `${String(history.points[index]?.[0])}, ${String(history.points[index]?.[1])} ${history.unit}, ${round.name}: ${round.change}`,
-                    ),
-                  )}\n${note}${runs === undefined ? "" : `\nThese pull requests are in https://github.com/${runs}, not in the source below.`}`,
+        gauges.length > 0
+          ? `Compare only inside one series. Different machines, loads and settings never share one.\n\n${gauges.map(gaugeText).join("\n\n")}`
+          : races.length > 0
+            ? `Each value is a median, then the middle half of its samples, or the smallest and largest where there are fewer than six. The ratio is the other side divided by ours, so above 1 ours needs less. Each series says what the interval of its ratios is. Compare only inside one series: machines and builds differ between them.\n\n${races.map(raceText).join("\n\n")}`
+            : history === undefined
+              ? `Nothing yet. Your first job is a baseline. ${note}`.trim()
+              : gas
+                ? `In ${history.unit}. ${note}\n\n${all.map(runsOn).join("\n\n")}`
+                : all.length > 0
+                  ? `${history.title}, in ${history.unit}, then the ${history.spread?.label ?? ""}. That interval is about small and large blocks, not run-to-run noise.\n\n${all.map(runsOn).join("\n\n")}`
+                  : `${history.title}, in ${history.unit}, by time (UTC):\n${list(
+                      rounds.map(
+                        (round, index) =>
+                          `${String(history.points[index]?.[0])}, ${String(history.points[index]?.[1])} ${history.unit}, ${round.name}: ${round.change}`,
+                      ),
+                    )}\n${note}${runs === undefined ? "" : `\nThese pull requests are in https://github.com/${runs}, not in the source below.`}`,
+      "What was checked": list(
+        checks.map(
+          (check) =>
+            `${[check.name, check.at, check.size].filter(Boolean).join(", ")}: ${check.result}. ${check.words}`,
+        ),
+      ),
       "Public source":
         sources.length === 0 ? "None is public yet. Ask before you start." : list(sources),
       Files: list([
-        `${SITE}/starknet.json (this station is "${id}"${races.length > 0 ? ", with its series under progress.races" : gas ? ", with the first series in the entry itself and the others under more" : all.length === 0 ? "" : ", one card in the entry itself and two cards under more. In each, history.samples.values has one list of times for each run, in the order of the block numbers in history.samples.blocks"})`,
+        `${SITE}/starknet.json (this station is "${id}"${gauges.length > 0 ? ", with its series under progress.gauges" : races.length > 0 ? ", with its series under progress.races" : gas ? ", with the first series in the entry itself and the others under more" : all.length === 0 ? "" : ", one card in the entry itself and two cards under more. In each, history.samples.values has one list of times for each run, in the order of the block numbers in history.samples.blocks"})`,
         ...(gas
           ? [`https://github.com/${repo}/blob/main/bench/README.md (how to run it again)`]
           : []),

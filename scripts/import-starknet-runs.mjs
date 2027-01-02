@@ -16,6 +16,8 @@
  * hairy  every count of the open obligations in Hairy Cairo, from the page its release gate is recorded
  *        on, at the commits in src/data/content/proof-gate/hairy.json.
  * lean   how many theorems of the Cairo VM the proof atlas holds. What is open there has no public count.
+ * node   every measurement in src/data/content/node.json. Its repository is private, so nothing is read
+ *        from there: a new result is added to that file by hand, without links or numbers of its pull requests.
  * vm, executor  every run listed in src/data/content/vm, read again by commit and path, or from its
  *        CI job. See vm-runs.mjs. It needs the gh command, signed in.
  */
@@ -466,6 +468,20 @@ async function gasHistory(id, repository) {
   return JSON.parse(text)
 }
 
+/** Every side of the node. An `against` of up to 9 is the place of the run it was measured beside. */
+export const nodeRuns = ({ note, gauges, checks }) => ({
+  note,
+  gauges: gauges.map((gauge) => ({
+    ...gauge,
+    runs: gauge.runs.map((run) =>
+      Number.isInteger(run.against) && run.against < 10
+        ? { ...run, against: gauge.runs[run.against].value[0] }
+        : run,
+    ),
+  })),
+  checks,
+})
+
 /** What the release gate found open, run by run, with nothing assumed. */
 export const proofRuns = ({ runs }) => {
   const { programs, clean, open } = runs.at(-1)
@@ -549,6 +565,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     cairo: cairoRuns,
     clob: async () => clobRuns(await gasHistory("clob", "teddyjfpender/cairo-clob")),
     math: async () => mathRuns(await gasHistory("math", "teddyjfpender/alexandria")),
+    node: () => nodeRuns(read("src/data/content/node.json")),
     hairy: gateRuns,
     lean: () => atlasNote(atlasFile()),
     vm: () => vmRuns("vm"),

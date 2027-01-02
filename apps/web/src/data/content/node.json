@@ -1,0 +1,654 @@
+{
+  "note": "Recorded runs only. Nothing was run for this page. The repository is private, so its results are copied here.",
+  "gauges": [
+    {
+      "id": "transfers",
+      "by": "Speed",
+      "label": "Transfers",
+      "title": "Transfers included, two-second blocks",
+      "unit": "tx/s",
+      "better": "higher",
+      "on": "Apple M4 Max laptop, four validators and the load on it",
+      "note": "The highest load step of each rehearsal. Code, settings and load changed between them, so read it as milestones. Most of these peaks failed the delay check, and block limits were raised for the test.",
+      "runs": [
+        {
+          "name": "Rehearsal 2",
+          "words": "Full-size blocks for the first time. Sending more made it collapse to about 244.",
+          "at": "2026-12-14T16:53:43",
+          "value": [377.6],
+          "state": "Merged"
+        },
+        {
+          "name": "Rehearsal 3",
+          "words": "The proposer stops early enough for the others to check its block in time.",
+          "at": "2026-12-15T03:42:19",
+          "value": [433, 415, 433],
+          "state": "Merged"
+        },
+        {
+          "name": "Rehearsal 4",
+          "words": "Validators check blocks on four threads. This is the best of eight settings, and the usual one gave 441.",
+          "at": "2026-12-15T11:17:54",
+          "value": [701],
+          "state": "Merged"
+        },
+        {
+          "name": "Rehearsal 5",
+          "words": "The proposer builds on eight threads.",
+          "at": "2026-12-15T15:09:35",
+          "value": [990, 974, 990],
+          "state": "Merged"
+        },
+        {
+          "name": "Rehearsal 6",
+          "words": "Less waiting while blocks are built and checked. The best step that passed every check was 1,025.",
+          "at": "2026-12-16T07:05:57",
+          "value": [1226.5],
+          "state": "Merged"
+        },
+        {
+          "name": "Rehearsal 7",
+          "words": "Validators refuse excess load at the door. The best step that passed every check rose to 1,067.",
+          "at": "2026-12-16T09:36:59",
+          "value": [1146.1],
+          "state": "Merged"
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "by": "Speed",
+      "label": "Apps",
+      "title": "App calls included, two-second blocks",
+      "unit": "tx/s",
+      "better": "higher",
+      "on": "Apple M4 Max laptop, four validators and the load on it",
+      "note": "Swaps, liquidity, transfers, mints and airdrops. The highest load step of each rehearsal. Code, settings and load changed between them, so read it as milestones. Most of these peaks failed the delay check, and block limits were raised for the test.",
+      "runs": [
+        {
+          "name": "Rehearsal 2",
+          "words": "Full-size blocks for the first time. Under overload it held about 25.",
+          "at": "2026-12-14T16:53:43",
+          "value": [39.4],
+          "state": "Merged"
+        },
+        {
+          "name": "Rehearsal 3",
+          "words": "Only the load tool changed, and no step at 40 was run. So the dip is not a slowdown.",
+          "at": "2026-12-15T03:42:19",
+          "value": [30.3],
+          "state": "Merged"
+        },
+        {
+          "name": "Rehearsal 4",
+          "words": "Validators check blocks on four threads. At least 54: the top step was not full.",
+          "at": "2026-12-15T11:17:54",
+          "value": [54],
+          "state": "Merged"
+        },
+        {
+          "name": "Rehearsal 5",
+          "words": "The proposer builds on eight threads.",
+          "at": "2026-12-15T15:09:35",
+          "value": [67.2],
+          "state": "Merged"
+        },
+        {
+          "name": "Rehearsal 6",
+          "words": "The proposer gets longer to fill a block. The best step that passed every check was 70.",
+          "at": "2026-12-16T07:05:57",
+          "value": [80.2],
+          "state": "Merged"
+        },
+        {
+          "name": "Rehearsal 7",
+          "words": "Less repeated work. The best step that passed every check rose to 78.",
+          "at": "2026-12-16T09:36:59",
+          "value": [82.4],
+          "state": "Merged"
+        }
+      ]
+    },
+    {
+      "id": "transfers-now",
+      "by": "Speed",
+      "label": "Transfers, 1 s",
+      "title": "Transfers included, one-second blocks",
+      "unit": "tx/s",
+      "better": "higher",
+      "on": "Apple M4 Max laptop, four validators and the load on it",
+      "note": "5,000 sent each second. Four runs each, in turns. More is sent than the network takes, so it is a comparison and not a capacity. The one-second block target is a test setting. Runs on the C Cairo VM.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "The code it is compared with.",
+          "at": "2027-01-02T01:51:08",
+          "value": [3600.5, 3579, 3647],
+          "state": "Starting point",
+          "samples": [3579, 3591, 3610, 3647]
+        },
+        {
+          "name": "Hash kept",
+          "words": "A node keeps the hash it worked out at the door. One of the four pairs showed no gain.",
+          "at": "2027-01-02T01:51:08",
+          "value": [3805.5, 3607, 3833],
+          "state": "Not merged",
+          "samples": [3833, 3793, 3607, 3818],
+          "against": 0
+        }
+      ]
+    },
+    {
+      "id": "apps-now",
+      "by": "Speed",
+      "label": "Apps, 1 s",
+      "title": "App calls included, one-second blocks",
+      "unit": "tx/s",
+      "better": "higher",
+      "on": "Apple M4 Max laptop, four validators and the load on it",
+      "note": "3,000 sent each second. Four runs each, in turns. More is sent than the network takes, so it is a comparison and not a capacity. The one-second block target is a test setting. Runs on the C Cairo VM.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "The code it is compared with.",
+          "at": "2027-01-02T01:22:45",
+          "value": [765.0, 761, 790],
+          "state": "Starting point",
+          "samples": [761, 769, 790, 761]
+        },
+        {
+          "name": "Cheaper swaps",
+          "words": "After a swap the VM clears its memory in place, and does not hand it back.",
+          "at": "2027-01-02T01:22:45",
+          "value": [884.0, 874, 897],
+          "state": "Not merged",
+          "samples": [874, 897, 883, 885],
+          "against": 0
+        }
+      ]
+    },
+    {
+      "id": "delay-transfers",
+      "by": "Latency",
+      "label": "Transfers",
+      "title": "Transfers, sent until all four validators show it",
+      "unit": "ms",
+      "better": "lower",
+      "on": "Apple M4 Max laptop, four validators and the load on it",
+      "note": "Eight pairs under full load. 95 of 100 transactions were faster than this, and the dashed line is 99 of 100.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "The code it is compared with.",
+          "at": "2026-12-30T18:26:01",
+          "value": [2395.0, 2347.0, 2430.0],
+          "beside": [2651.5, 2585.0, 2772.0],
+          "state": "Starting point"
+        },
+        {
+          "name": "Less waiting",
+          "words": "Less work while a block is put together and transactions are passed on.",
+          "at": "2026-12-30T18:26:01",
+          "value": [2236.5, 2218.0, 2254.0],
+          "beside": [2427.5, 2391.0, 2488.0],
+          "state": "Not merged",
+          "against": 0
+        }
+      ],
+      "names": ["95 of 100", "99 of 100"]
+    },
+    {
+      "id": "delay-apps",
+      "by": "Latency",
+      "label": "Apps",
+      "title": "App calls, sent until all four validators show it",
+      "unit": "ms",
+      "better": "lower",
+      "on": "Apple M4 Max laptop, four validators and the load on it",
+      "note": "Eight pairs under full load. 95 of 100 transactions were faster than this, and the dashed line is 99 of 100.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "The code it is compared with.",
+          "at": "2026-12-30T18:26:01",
+          "value": [4190.0, 4011.0, 4416.0],
+          "beside": [4677.5, 4270.0, 4941.0],
+          "state": "Starting point"
+        },
+        {
+          "name": "Less waste",
+          "words": "Fewer wasted attempts while a block is put together.",
+          "at": "2026-12-30T18:26:01",
+          "value": [3935.5, 3842.0, 3972.0],
+          "beside": [4246.0, 3983.0, 4708.0],
+          "state": "Not merged",
+          "against": 0
+        }
+      ],
+      "names": ["95 of 100", "99 of 100"]
+    },
+    {
+      "id": "delay-one",
+      "by": "Latency",
+      "label": "One sequencer",
+      "title": "Sent until it is in a block, with no consensus",
+      "unit": "ms",
+      "better": "lower",
+      "on": "Apple M4 Max laptop, one sequencer",
+      "note": "Six runs each, mixed load. Half of the transactions were faster than this, and the dashed line is 99 of 100.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "The code it is compared with.",
+          "at": "2026-12-07T13:22:01",
+          "value": [2508, 2486, 2570],
+          "beside": [5167],
+          "state": "Starting point"
+        },
+        {
+          "name": "In parallel",
+          "words": "Transactions run side by side, and a signature is checked once.",
+          "at": "2026-12-07T13:22:01",
+          "value": [144, 141, 148],
+          "beside": [252],
+          "state": "Merged",
+          "against": 0
+        }
+      ],
+      "names": ["50 of 100", "99 of 100"]
+    },
+    {
+      "id": "pool",
+      "by": "Memory",
+      "label": "Waiting transaction",
+      "title": "Memory kept for each waiting transaction",
+      "unit": "bytes",
+      "better": "lower",
+      "on": "Exact count, the same on any machine",
+      "note": "10,000 waiting transactions, one from each account.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "Several copies of each transaction.",
+          "at": "2026-12-23T23:01:38",
+          "value": [7556],
+          "state": "Starting point"
+        },
+        {
+          "name": "One shared copy",
+          "words": "The pool, the status and the network share one copy.",
+          "at": "2026-12-23T23:01:38",
+          "value": [1562],
+          "state": "Merged",
+          "against": 0
+        }
+      ]
+    },
+    {
+      "id": "large",
+      "by": "Memory",
+      "label": "Large blocks",
+      "title": "Peak memory while storing large blocks",
+      "unit": "MB",
+      "better": "lower",
+      "on": "Apple M4 Max laptop, a state of 5 million entries",
+      "note": "Six runs each, with 160 transactions in a block.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "The code it is compared with.",
+          "at": "2026-12-08T05:06:18",
+          "value": [1047, 1020, 1096],
+          "state": "Starting point"
+        },
+        {
+          "name": "Compact history",
+          "words": "Each block writes its undo history as 3 rows.",
+          "at": "2026-12-08T05:06:18",
+          "value": [784, 753, 808],
+          "state": "Merged",
+          "against": 0
+        }
+      ]
+    },
+    {
+      "id": "validator",
+      "by": "Memory",
+      "label": "Validator",
+      "title": "Largest validator, 200 transfers sent each second",
+      "unit": "MiB",
+      "better": "lower",
+      "on": "Apple M4 Max laptop, four validators and the load on it",
+      "note": "One run each of the same plan, with no control beside it. In another test the optional C engine needed more: up to 1,290 MiB against 811.",
+      "runs": [
+        {
+          "name": "Rehearsal 2",
+          "words": "The first of three.",
+          "at": "2026-12-14T19:26:22",
+          "value": [1005],
+          "state": "Merged"
+        },
+        {
+          "name": "Rehearsal 3",
+          "words": "Each run now starts with nothing waiting.",
+          "at": "2026-12-14T19:26:22",
+          "value": [849],
+          "state": "Merged"
+        },
+        {
+          "name": "Longer blocks",
+          "words": "The block limit was raised, so 199 went in each second instead of 127.",
+          "at": "2026-12-14T19:26:22",
+          "value": [796],
+          "state": "Merged"
+        }
+      ]
+    },
+    {
+      "id": "small",
+      "by": "Storage",
+      "label": "Small block",
+      "title": "Time to store a small block, middle value",
+      "unit": "ms",
+      "better": "lower",
+      "on": "Apple M4 Max laptop, a state of 5 million entries",
+      "note": "Six runs, 64 blocks each, two transactions in a block. Each change was timed beside the code before it. macOS does not wait for the disk here.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "The code on 6 December.",
+          "at": "2026-12-06T12:23:11",
+          "value": [20.7, 20.1, 21.3],
+          "state": "Starting point"
+        },
+        {
+          "name": "Fewer flushes",
+          "words": "Syncs one log, and no longer flushes memory after every block.",
+          "at": "2026-12-06T12:23:11",
+          "value": [13.4, 13.1, 13.6],
+          "state": "Merged",
+          "against": 20.7
+        },
+        {
+          "name": "One write",
+          "words": "Seven log syncs became one. No clear change in time.",
+          "at": "2026-12-07T08:52:12",
+          "value": [13.56, 13.11, 15.73],
+          "state": "Merged",
+          "against": 13.82,
+          "unclear": true
+        },
+        {
+          "name": "Compact history",
+          "words": "3 rows for each block, where there were 915.",
+          "at": "2026-12-08T05:06:18",
+          "value": [12.11, 11.93, 12.27],
+          "state": "Merged",
+          "against": 13.29
+        },
+        {
+          "name": "Cheaper pruning",
+          "words": "Deletes old history row by row, with other small changes. Its spread was not written down.",
+          "at": "2026-12-08T11:54:04",
+          "value": [9.82],
+          "state": "Merged",
+          "against": 12.2
+        }
+      ]
+    },
+    {
+      "id": "medium",
+      "by": "Storage",
+      "label": "Medium block",
+      "title": "Time to store a medium block, middle value",
+      "unit": "ms",
+      "better": "lower",
+      "on": "Apple M4 Max laptop, a state of 5 million entries",
+      "note": "Six runs, 64 blocks each, eight transactions in a block. Each change was timed beside the code before it. macOS does not wait for the disk here.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "The code on 6 December.",
+          "at": "2026-12-06T12:23:11",
+          "value": [39.8],
+          "state": "Starting point"
+        },
+        {
+          "name": "Fewer flushes",
+          "words": "Syncs one log, and no longer flushes memory after every block.",
+          "at": "2026-12-06T12:23:11",
+          "value": [29.2],
+          "state": "Merged",
+          "against": 39.8
+        },
+        {
+          "name": "One write",
+          "words": "Seven log syncs became one. No clear change in time.",
+          "at": "2026-12-07T08:52:12",
+          "value": [29.31, 28.82, 29.91],
+          "state": "Merged",
+          "against": 29.99,
+          "unclear": true
+        },
+        {
+          "name": "Compact history",
+          "words": "Far fewer rows for each block.",
+          "at": "2026-12-08T05:06:18",
+          "value": [24.47, 24.26, 24.81],
+          "state": "Merged",
+          "against": 28.11
+        },
+        {
+          "name": "Cheaper pruning",
+          "words": "Deletes old history row by row, with other small changes. Its spread was not written down.",
+          "at": "2026-12-08T11:54:04",
+          "value": [16.17],
+          "state": "Merged",
+          "against": 25.7
+        }
+      ]
+    },
+    {
+      "id": "growth",
+      "by": "Storage",
+      "label": "Long chain",
+      "title": "Time to store a block after thousands of others",
+      "unit": "ms",
+      "better": "lower",
+      "on": "Apple M4 Max laptop, a state of 5 million entries",
+      "note": "Two runs each of 6,000 small blocks in a row.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "Every block left a mark that all later blocks had to step over.",
+          "at": "2026-12-08T05:06:18",
+          "value": [108.4, 108.2, 108.62],
+          "state": "Starting point"
+        },
+        {
+          "name": "No marks left",
+          "words": "Deletes only the rows that exist.",
+          "at": "2026-12-08T05:06:18",
+          "value": [4.56, 4.52, 4.59],
+          "state": "Merged",
+          "against": 0
+        },
+        {
+          "name": "Compact history",
+          "words": "The same fix, with fewer rows for each block.",
+          "at": "2026-12-08T05:06:18",
+          "value": [3.31, 3.3, 3.31],
+          "state": "Merged",
+          "against": 1
+        }
+      ]
+    },
+    {
+      "id": "late",
+      "by": "Recovery",
+      "label": "After a fault",
+      "title": "How far a restarted validator stays behind",
+      "unit": "blocks",
+      "better": "lower",
+      "on": "One computer, four validators under load",
+      "note": "Three runs each. One validator was killed and another was paused.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "It stayed about 1.2 seconds behind.",
+          "at": "2026-12-22T17:47:16",
+          "value": [11, 10, 15],
+          "state": "Starting point"
+        },
+        {
+          "name": "Catches up",
+          "words": "It gets back in step within a few blocks, and stays there.",
+          "at": "2026-12-22T17:47:16",
+          "value": [2, 1, 2],
+          "state": "Merged",
+          "against": 0
+        }
+      ]
+    },
+    {
+      "id": "restart",
+      "by": "Recovery",
+      "label": "Restart",
+      "title": "Restart after a crash with a full 1 GiB log",
+      "unit": "s",
+      "better": "lower",
+      "on": "Apple M4 Max laptop, a state of 5 million entries",
+      "note": "Two runs each. The crash is a killed process, not a power cut.",
+      "runs": [
+        {
+          "name": "Before",
+          "words": "4,900 blocks in the log.",
+          "at": "2026-12-08T05:06:18",
+          "value": [6.46, 6.43, 6.48],
+          "state": "Starting point"
+        },
+        {
+          "name": "No marks left",
+          "words": "The same 4,900 blocks.",
+          "at": "2026-12-08T05:06:18",
+          "value": [1.36, 1.35, 1.37],
+          "state": "Merged",
+          "against": 0
+        },
+        {
+          "name": "Compact history",
+          "words": "The same log now holds 13,650 blocks, so it takes a little longer.",
+          "at": "2026-12-08T05:06:18",
+          "value": [1.66, 1.65, 1.67],
+          "state": "Merged"
+        }
+      ]
+    },
+    {
+      "id": "mainnet",
+      "by": "Recovery",
+      "label": "Mainnet replay",
+      "title": "Real mainnet blocks run again, on the full state",
+      "unit": "blocks/s",
+      "better": "higher",
+      "on": "Cloud server, 16 virtual CPUs, 64 GB",
+      "note": "Every block is run and stored, and the blocks differ from run to run. Nothing newer than 4 December is on record.",
+      "runs": [
+        {
+          "name": "Cold start",
+          "words": "The first 200 blocks.",
+          "at": "2026-12-04T06:32:34",
+          "value": [0.29],
+          "state": "Starting point"
+        },
+        {
+          "name": "Warm",
+          "words": "The next 800 blocks, in four parts.",
+          "at": "2026-12-04T06:32:34",
+          "value": [1.14, 1.02, 1.57],
+          "state": "Same code"
+        },
+        {
+          "name": "Before the change",
+          "words": "Two parts of 300 blocks.",
+          "at": "2026-12-04T10:14:50",
+          "value": [1.672, 1.575, 1.769],
+          "state": "Starting point"
+        },
+        {
+          "name": "Fewer flushes",
+          "words": "Syncs one log after each block. Timed in turns with the run before it.",
+          "at": "2026-12-04T10:14:50",
+          "value": [1.974, 1.849, 2.098],
+          "state": "Merged",
+          "against": 2
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "Mainnet state, rebuilt",
+      "at": "2026-11-28",
+      "size": "10,919,887 blocks",
+      "result": "Passed",
+      "words": "The state root matches the header at both blocks checked, and Ethereum at one. Built from state changes, without running the transactions."
+    },
+    {
+      "name": "Mainnet blocks, run again",
+      "at": "2026-12-04",
+      "size": "4,450 blocks",
+      "result": "Passed",
+      "words": "Every part ended on the right state root. These blocks hold about two transactions each."
+    },
+    {
+      "name": "Mainnet receipts",
+      "at": "2026-12-27",
+      "size": "374 transactions",
+      "result": "Passed",
+      "words": "No difference in fee, gas, events or state changes over 100 blocks. That is under three minutes of mainnet, and the state root was taken from the record."
+    },
+    {
+      "name": "Agreement under load",
+      "at": "2026-12-16",
+      "size": "876,564 receipts",
+      "result": "Passed",
+      "words": "Networks of four and seven validators agreed on all 2,817 heights they shared. All ran on one laptop."
+    },
+    {
+      "name": "One of four validators killed",
+      "at": "2026-12-16",
+      "size": "75,998 transactions",
+      "result": "Passed",
+      "words": "Blocks kept coming, and every accepted transaction went in. The validator was slow to catch up, which was fixed later."
+    },
+    {
+      "name": "Planted state faults",
+      "at": "2026-12-25",
+      "size": "334 faults",
+      "result": "314 caught",
+      "words": "Mistakes are put into the code on purpose, to see if a test notices. 20 were not noticed."
+    },
+    {
+      "name": "Killed just after accepting",
+      "at": "2026-12-15",
+      "size": "1 transaction",
+      "result": "Lost",
+      "words": "A validator was killed 0.44 seconds after it accepted a transaction, and that one was lost. The repair frees the sender's later ones."
+    },
+    {
+      "name": "Power cut",
+      "at": "",
+      "size": "",
+      "result": "Not tested",
+      "words": "Every crash so far is a killed process. No real power cut is on record."
+    },
+    {
+      "name": "A machine for each validator",
+      "at": "",
+      "size": "",
+      "result": "Not tested",
+      "words": "Every result here has all validators on one computer."
+    }
+  ]
+}

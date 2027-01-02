@@ -9,7 +9,14 @@ import { codeChange, describeGas, share } from "../apps/web/src/features/live/ru
 import { meaningOf, readLean } from "../apps/web/src/features/proofs/lean.ts"
 import { drawTex, sayTex } from "../apps/web/src/features/proofs/tex.ts"
 import { themeInitScript } from "../packages/ui/src/lib/theme.ts"
-import { atlasNote, clobRuns, ethereumRuns, mathRuns, proofRuns } from "./import-starknet-runs.mjs"
+import {
+  atlasNote,
+  clobRuns,
+  ethereumRuns,
+  mathRuns,
+  nodeRuns,
+  proofRuns,
+} from "./import-starknet-runs.mjs"
 import { samplesOf, stationRuns } from "./vm-runs.mjs"
 
 const root = new URL("../apps/web/public/", import.meta.url)
@@ -77,7 +84,7 @@ test("No station takes an address that a page has", () => {
   for (const map of maps) assert.ok(!Object.hasOwn(map.nodes, "proofs"))
 })
 test("The runs on the Starknet map match their source, and none of them is a model", () => {
-  const { rv64, cairo, clob, math, vm, executor, hairy, lean, ...others } = manifest.progress
+  const { rv64, cairo, clob, math, vm, executor, hairy, lean, node, ...others } = manifest.progress
   assert.ok(vm.races.length > 0 && executor.races.length > 0)
   assert.deepEqual(others, {})
   assert.ok(hairy.rounds.length > 0 && lean.note.length > 0)
@@ -128,6 +135,36 @@ test("A proof station is measured by what is open, and says when it is finished"
   const standard = new Set(["propext", "Classical.choice", "Quot.sound"])
   for (const { id, axioms } of atlas.nodes)
     for (const name of axioms) assert.ok(standard.has(name), `${id} rests on ${name}`)
+})
+test("The node's results match their kept copy, and say what was compared and what is merged", () => {
+  const text = readFileSync(new URL("../src/data/content/node.json", root), "utf8")
+  // Its repository is private: no links, pull requests, commits or addresses go out with the numbers.
+  assert.doesNotMatch(text, /https?:|github|#\d|\b[0-9a-f]{8,40}\b|\d+\.\d+\.\d+\.\d+/)
+  const { node } = manifest.progress
+  assert.deepEqual(node, nodeRuns(JSON.parse(text)))
+  assert.deepEqual(
+    [...new Set(node.gauges.map(({ by }) => by))],
+    ["Speed", "Latency", "Memory", "Storage", "Recovery"],
+  )
+  for (const { id, better, on, note, runs, names } of node.gauges) {
+    assert.match(better, /^(higher|lower)$/, id)
+    assert.ok(on.length > 0 && note.length > 0, id)
+    const times = runs.map(({ at }) => at)
+    assert.deepEqual(times, times.toSorted(), id)
+    assert.equal(new Set(runs.map(({ name }) => name)).size, runs.length, id)
+    for (const { value, beside, state, samples = [] } of runs) {
+      const [middle, low = middle, high = middle] = value
+      assert.ok(low <= middle && middle <= high, id)
+      assert.ok(
+        samples.every((sample) => sample >= low && sample <= high),
+        id,
+      )
+      assert.equal(beside === undefined, names === undefined, id)
+      assert.match(state, /^(Starting point|Same code|Merged|Not merged)$/, id)
+    }
+  }
+  const results = new Set(node.checks.map(({ result }) => result))
+  for (const result of ["Passed", "Lost", "Not tested"]) assert.ok(results.has(result), result)
 })
 test("The VM and Blockifier runs match their kept copy, and name their baseline and machine", () => {
   for (const id of ["vm", "executor"]) {

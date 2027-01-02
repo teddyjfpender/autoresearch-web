@@ -68,6 +68,49 @@ export interface Race {
   }[]
 }
 
+/** One thing measured on the same work over several versions of a station, with no outside baseline. */
+export interface Gauge {
+  id: string
+  /** The side of the station it belongs to, such as Speed or Memory. */
+  by: string
+  label: string
+  title: string
+  unit: string
+  better: string
+  /** The machine, for the chart. */
+  on: string
+  note: string
+  /** What the line and the broken line beside it are, where there are two. */
+  names?: readonly string[]
+  /** Oldest first. */
+  runs: readonly {
+    name: string
+    words: string
+    /** When it was recorded, in UTC. */
+    at: string
+    value: Spread
+    /** The broken line. */
+    beside?: Spread
+    samples?: readonly number[]
+    /** What the code before it gave, measured beside it. */
+    against?: number
+    /** True where the two cannot be told apart. */
+    unclear?: boolean
+    /** Whether the change is in the node: Starting point, Same code, Merged or Not merged. */
+    state: string
+  }[]
+}
+
+/** Something that must hold, and whether it did. */
+export interface Check {
+  name: string
+  /** Empty where it was never tried. */
+  at: string
+  size: string
+  result: string
+  words: string
+}
+
 /** An exact change in gas, in percent, and how many calls or tests moved each way. */
 interface GasChange {
   percent: number
@@ -154,6 +197,9 @@ export interface StationProgress {
   }
   /** Implementations that race each other, with a series for each thing that was measured. */
   races?: readonly Race[]
+  /** Every side of a station that is more than one number, and what was checked. */
+  gauges?: readonly Gauge[]
+  checks?: readonly Check[]
   /** Where every sample behind `races` is: by id, then run, workload and side. */
   samples?: string
   note: string

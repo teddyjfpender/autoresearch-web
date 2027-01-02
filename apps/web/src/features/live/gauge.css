@@ -1,0 +1,59 @@
+/* The same table as for the other stations, with a column for whether the change is in the node. */
+.gauge-runs :is(th, td):nth-child(2) {
+  width: 5.6rem;
+}
+.gauge-runs :is(th, td):nth-child(3) {
+  width: 7rem;
+}
+.gauge-runs :is(th, td):nth-child(4) {
+  width: 8rem;
+}
+.gauge-runs :is(th, td):nth-child(5) {
+  width: 7.6rem;
+}
+.gauge-runs :is(th, td):nth-child(6) {
+  width: 7.4rem;
+}
+/* A value and its range read as one, so they meet in the middle. */
+.gauge-runs :is(th, td):nth-child(3) {
+  text-align: right;
+}
+.gauge-runs :is(th, td):nth-child(4) {
+  padding-left: 0.9rem;
+  text-align: left;
+}
+.gauge-runs td:nth-child(3) {
+  color: var(--ar-fg);
+}
+.gauge-runs td:nth-child(4) {
+  color: var(--ar-fg-muted);
+}
+.gauge-runs[data-checks] {
+  flex: 0 0 auto;
+  margin-top: 1rem;
+  margin-bottom: auto;
+}
+.gauge-runs[data-checks] :is(th, td):nth-child(3) {
+  width: 11rem;
+}
+.gauge-runs[data-checks] td b {
+  color: var(--ar-fg);
+  font-weight: 560;
+}
+
+@media (min-width: 901px) and (max-height: 760px) {
+  .race-runs.gauge-runs {
+    height: calc((var(--rows) + 1) * var(--row) + 1px);
+  }
+}
+@container (max-width: 600px) {
+  .gauge-runs:not([data-checks]) td:first-child ~ td:nth-child(3) {
+    order: 1;
+  }
+  .gauge-runs:not([data-checks]) td:first-child ~ td:nth-child(4) {
+    order: 2;
+  }
+  .gauge-runs td:empty {
+    display: none;
+  }
+}

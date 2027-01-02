@@ -4,6 +4,7 @@ import type { StationSlot } from "@/features/console/console"
 import { EmptyChart } from "@/features/console/empty-chart"
 import { stopOn } from "@/features/console/map-spec"
 import { AgentPanel, Rounds, StationFrame, WaysIn } from "@/features/console/station-frame"
+import { GaugeChart, GaugeNote, GaugePick, GaugeTable, useGauges } from "@/features/live/gauge"
 import { History } from "@/features/live/history"
 import { RaceChart, RaceNote, RacePick, RaceTable } from "@/features/live/race"
 import { RunNote, RunsChart, RunsTable } from "@/features/live/runs"
@@ -37,7 +38,9 @@ export function StarknetStation({
   const { rounds = [], history, note, label, runs: home } = progress ?? {}
   /** Runs on named hardware have a table, which then stands in for the list beside the chart. */
   const race = useRace(progress ?? NOTHING)
-  const table = label !== undefined || race.race !== undefined
+  const gauges = useGauges(progress ?? NOTHING)
+  const measured = gauges.gauges.length > 0
+  const table = label !== undefined || race.race !== undefined || measured
   const runs = useRuns(progress ?? NOTHING)
   const { point, setPoint } = runs
   const sources =
@@ -68,7 +71,13 @@ export function StarknetStation({
               {output}
             </div>
           </div>
-          {race.race !== undefined ? (
+          {measured ? (
+            <>
+              <GaugePick view={gauges} />
+              <GaugeChart view={gauges} />
+              <GaugeTable view={gauges} />
+            </>
+          ) : race.race !== undefined ? (
             <>
               <RacePick view={race} />
               <RaceChart view={race} />
@@ -131,7 +140,9 @@ export function StarknetStation({
             summary="The goal, the first experiment, every run so far and the rules, in one message."
             prompt={starknetPrompt(id, progress)}
           />
-          {race.race !== undefined ? (
+          {measured ? (
+            <GaugeNote view={gauges} />
+          ) : race.race !== undefined ? (
             <RaceNote view={race} />
           ) : table ? (
             <RunNote runs={runs} />
